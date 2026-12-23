@@ -1292,8 +1292,8 @@ function AboutPage(): React.ReactNode {
   return (
     <div>
       <h1>关于</h1>
-      <h2>农业诊断工作台</h2>
-      <p className="sdesc">作物病虫害智能诊断与防治决策系统 · 0.1.0</p>
+      <h2>Agshield</h2>
+      <p className="sdesc">作物病虫害智能诊断与防治决策 · 0.1.0</p>
       <div className="scard">
         <Row label="版本" hint="开源毕设级项目；交付源码、不做打包（ADR-0011）。" control={<><span className="badge mute">不做自更新</span></>} />
         <Row label="运行时" hint={`${appInfo?.platform ?? ""} · Electron · Node · 自写 harness 底座`} />

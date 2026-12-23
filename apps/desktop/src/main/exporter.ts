@@ -19,7 +19,7 @@ export async function exportSession(ctx: MainContext, sessionId: string, title: 
   const imagesDir = `${target.replace(/\.md$/, "")}-images`;
   let imageCount = 0;
 
-  const lines: string[] = [`# ${title}`, "", `> 导出自「农业诊断工作台」· ${new Date().toLocaleString("zh-CN")}`, ""];
+  const lines: string[] = [`# ${title}`, "", `> 导出自「Agshield」· ${new Date().toLocaleString("zh-CN")}`, ""];
   for (const row of rows) {
     switch (row.kind) {
       case "userInput":

@@ -73,7 +73,7 @@ export function Sidebar(): React.ReactNode {
           <Leaf size={15} />
         </div>
         <div>
-          <div className="brand-name">农业诊断工作台</div>
+          <div className="brand-name">Agshield</div>
           <div className="brand-sub">作物病虫害智能诊断</div>
         </div>
       </div>

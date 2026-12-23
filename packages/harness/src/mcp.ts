@@ -259,7 +259,7 @@ export function createMcpClient(
       await rpc("initialize", {
         protocolVersion: MCP_PROTOCOL_VERSION,
         capabilities: {},
-        clientInfo: { name: "agri-workbench", version: "0.1.0" },
+        clientInfo: { name: "agshield", version: "0.1.0" },
       });
       await rpc("notifications/initialized", undefined, requestTimeoutMs, true);
       const result = await rpc("tools/list", {});

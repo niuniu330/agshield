@@ -131,7 +131,7 @@ async function exaMcpSearch(query: string, limit: number, signal?: AbortSignal):
     return parsed.result;
     void sessionId;
   };
-  await call({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "agri-workbench", version: "0.1.0" } } });
+  await call({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "agshield", version: "0.1.0" } } });
   await call({ jsonrpc: "2.0", method: "notifications/initialized" }).catch(() => undefined);
   const tools = (await call({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} })) as { tools?: Array<{ name: string }> } | undefined;
   const toolName = tools?.tools?.find((t) => /search/i.test(t.name))?.name ?? "web_search";

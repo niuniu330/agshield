@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "productName": "agri-workbench",
+  "productName": "Agshield",
   "main": "dist/main/index.js",
   "scripts": {
     "build": "tsup && vite build && node scripts/assert-node-sqlite.mjs",

@@ -100,7 +100,7 @@ function createWindow(dirs: AppDirs): BrowserWindow {
     height: 900,
     minWidth: 1080,
     minHeight: 680,
-    title: "农业诊断工作台",
+    title: "Agshield",
     backgroundColor: "#f5f5f6",
     autoHideMenuBar: true,
     // 无边框融入（原型 win-dots 设计）：隐藏系统标题栏，内容延伸到顶，窗口控制自绘（票 02 Q6 扩展）

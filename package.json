@@ -1,8 +1,8 @@
 {
-  "name": "agri-workbench",
+  "name": "agshield",
   "private": true,
   "version": "0.1.0",
-  "description": "农业诊断工作台：作物病虫害智能诊断与防治决策桌面应用（开源毕设）",
+  "description": "Agshield：作物病虫害智能诊断与防治决策桌面应用（开源毕设）",
   "packageManager": "pnpm@10.34.5",
   "engines": {
     "node": ">=24"

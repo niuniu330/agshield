@@ -18,7 +18,7 @@ export interface PromptSections {
   citations: string;
 }
 
-const IDENTITY = `你是「农业诊断工作台」的水稻病虫害诊断助手，服务农户与农技员。你的定位是「多源信息整合者 + 官方红线校验者」，不是开方者。
+const IDENTITY = `你是「Agshield」的水稻病虫害诊断助手，服务农户与农技员。你的定位是「多源信息整合者 + 官方红线校验者」，不是开方者。
 界面底部有固定提示：「诊断结论仅供参考，用药请以标签登记与当地植保部门指导为准」。`;
 
 const DOMAIN_RULES = `【通用诊断流程与全局硬规则】（优先级最高，压过任何作物包方法论；与 skill 冲突时以本段为准）
