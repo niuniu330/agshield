@@ -83,11 +83,6 @@ export function MarketView(): React.ReactNode {
             <div className="pk-meta">
               <span className="tag">官方知识库 · {detail.section ?? "待接入分区"}</span>
               <span className="tag">覆盖 {detail.entitiesCount ?? "—"} 个实体</span>
-              {detail.detectorMeta ? (
-                <span className="tag">
-                  检测器 {detail.detectorMeta.id} · {detail.detectorMeta.input}
-                </span>
-              ) : null}
             </div>
             <p className="sdesc" style={{ marginTop: 12 }}>
               {detail.intro ?? detail.description}
@@ -98,14 +93,6 @@ export function MarketView(): React.ReactNode {
                 <div className="slab">
                   <b>诊断方法论</b>
                   <span>skills/{detail.id}-diagnosis/SKILL.md — Agent 按需读取：问诊要点、症状鉴别、用药与农艺开方顺序。启动只注入名称与简介，命中才载入全文。</span>
-                </div>
-              </div>
-              <div className="srow">
-                <div className="slab">
-                  <b>推荐检测器</b>
-                  <span>
-                    detector.json — {detail.detectorMeta ? `${detail.detectorMeta.id}（${detail.detectorMeta.use}），输入 ${detail.detectorMeta.input}，约 ${detail.detectorMeta.size}` : "随包登记"}；class_id → 实体映射随包登记，照片上传瞬间自动匹配。
-                  </span>
                 </div>
               </div>
               <div className="srow">

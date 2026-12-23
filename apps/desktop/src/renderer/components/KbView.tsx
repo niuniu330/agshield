@@ -75,7 +75,7 @@ export function KbView(): React.ReactNode {
           <div className="srow">
             <div className="slab">
               <b>官方知识库</b>
-              <span>我们的权威资料（共享分区：农药准则 / MRL / 禁限用 / 抗性监测；作物分区：水稻 {entities.length} 个实体）。本质是云端服务，v1 为本地替身，同名同接口。</span>
+              <span>我们的权威资料（共享分区：红线 + 权威源目录；作物分区：水稻 {entities.length} 个实体，即作物最小诊断框架）。本质是云端服务，v1 为本地替身，同名同接口。</span>
             </div>
             <div className="sctl">
               <span className="badge">已就绪</span>

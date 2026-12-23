@@ -1,6 +1,6 @@
 # UI 数据面：行投影在 agent 侧完成，UI 只装配不推断
 
-渲染进程消费的唯一数据单位是**会话行（`ConversationRow`）**，而**投影在 agent 侧完成**——一个纯函数把事件日志变成行数组；UI 只按行装配，**不做任何语义推断**。传输是**快照 + 封闭增量集**。共 **8 种行**：`userInput` / `assistantText` / `reasoning` / `toolCall` / `diagnosis` / `imageAsset` / `sensorSnapshot` / `consultation`。这套形态借自 zcode 的 UI 事件投影（见 [`research/zcode-ui-event-projection.md`](../../.scratch/agri-diagnosis-wayfinding/research/zcode-ui-event-projection.md)）。
+渲染进程消费的唯一数据单位是**会话行（`ConversationRow`）**，而**投影在 agent 侧完成**——一个纯函数把事件日志变成行数组；UI 只按行装配，**不做任何语义推断**。传输是**快照 + 封闭增量集**。共 **7 种行**：`userInput` / `assistantText` / `reasoning` / `toolCall` / `diagnosis` / `imageAsset` / `sensorSnapshot`。这套形态借自 zcode 的 UI 事件投影（见 [`research/zcode-ui-event-projection.md`](../../.scratch/agri-diagnosis-wayfinding/research/zcode-ui-event-projection.md)）。
 
 ## Considered Options
 

@@ -1,8 +1,10 @@
 # 农业诊断工作台（agri-workbench）
 
-作物病虫害智能诊断与防治决策的 **Windows 桌面应用**（开源毕设级项目）。统一对话式界面：用户拍叶 / 传图 / 描述症状，agent 结合**本地知识库检索、联网检索、多专家会诊**给出诊断与防治建议——每条建议**强制标注出处**，超范围拒答并转 12316。
+作物病虫害智能诊断与防治决策的 **Windows 桌面应用**（开源毕设级项目）。统一对话式界面：用户拍叶 / 传图 / 描述症状，agent 结合**官方知识库检索、本地资料检索、联网检索**给出诊断与防治建议——每条建议**强制标注出处与安全间隔期**，用药前必须核对现行禁限用名录；超范围**拒答并说明缺少的依据**（不转人工、不外部转介）。
 
 > **交付物是源码**：不做打包 / 签名 / 自更新（ADR-0011）。用户自行安装依赖并运行。
+>
+> **2026-12-22 框架修订**：删除多专家会诊；本地 YOLO 检测降为 v2 可选扩展（v1 不含）；官方知识库改为「红线 + 作物最小诊断框架 + 权威源目录」；诊断卡与防治决策分块输出。
 
 ## 运行
 
@@ -12,7 +14,7 @@
 2. **pnpm ≥ 10**（`npm i -g pnpm` 或 corepack）
 
 ```bash
-pnpm install        # 依赖全部装在本仓 node_modules（首次会下载 Electron 与 onnxruntime，约 400MB）
+pnpm install        # 依赖全部装在本仓 node_modules（首次会下载 Electron，约 200MB）
 pnpm build          # 双构建：main/preload/agent 走 tsup，renderer 走 Vite（含产物断言）
 pnpm start          # 启动桌面应用（= pnpm --filter @agri/desktop start）
 ```
@@ -26,12 +28,12 @@ pnpm smoke          # e2e 冒烟：agent 进程 + 假 provider 跑到诊断卡�
 pnpm lint           # oxlint
 ```
 
-首次启动后需要：**设置 → 模型设置** 填一个 OpenAI Chat Completions 兼容端点（图像诊断需要多模态模型）——应用会引导。检测器权重已随仓附带（`assets/detectors/best.onnx`，首次启动自动注册；也可在设置页导入自己的 ONNX 或按给的地址自行下载）。
+首次启动后需要：**设置 → 模型设置** 填一个 OpenAI Chat Completions 兼容端点（图像诊断需要多模态模型）——应用会引导。
 
 ## 架构速览
 
 ```
-渲染进程(React) ──MessagePort──▶ 主进程（agri.db(sqlite) · MCP 连接 · YOLO worker · 资产）
+渲染进程(React) ──MessagePort──▶ 主进程（agri.db(sqlite) · MCP 连接 · 资产）
                                      │ NDJSON stdio + zod + 版本握手
                                      ▼
                               agent 子进程（自写 harness：循环/工具/投影；叶子进程，无 DB 无文件）
@@ -43,19 +45,30 @@ pnpm lint           # oxlint
 | 位置 | 内容 |
 |---|---|
 | `packages/harness` | 自写 agent 底座：事件循环、OpenAI 流式适配、MCP 客户端、skill 解析、假 provider（`PROVENANCE.md` 记 pi 语义参照） |
-| `packages/domain` | 跨进程契约：协议 zod schema、8 种会话行 + 行投影、工具契约、系统提示词装配、会诊编排 |
-| `apps/desktop/src/main` | sqlite（七表+FTS）、内容寻址资产、YOLO 滑窗推理（worker_thread）、MCP 宿主、AgentHost（崩溃退避）、命令处理器 |
+| `packages/domain` | 跨进程契约：协议 zod schema、**7 种会话行** + 行投影、工具契约、系统提示词装配 |
+| `apps/desktop/src/main` | sqlite（七表+FTS）、内容寻址资产、MCP 宿主、AgentHost（崩溃退避）、命令处理器 |
 | `apps/desktop/src/agent` | agent 子进程入口：会话运行时、桥方法、投影 |
-| `apps/desktop/src/renderer` | 三栏 UI（会话/对话/工作台）、8 种行渲染、设置、工作区、记忆管理 |
-| `assets/` | 官方知识库种子（28 实体卡 / 禁限用名录 80 条 / 机理分组）、水稻技能包、虚拟 MCP、静态市场清单、检测器权重 |
+| `apps/desktop/src/renderer` | 三栏 UI（会话/对话/工作台）、7 种行渲染、设置、工作区、记忆管理 |
+| `assets/` | 官方知识库种子（**23 实体卡 + L0 入口词表 + L1 非病害排除层 + 分作物标准**；红线：禁限用名录 80 条 + 法律禁止性条款；权威源目录；机理分组）、水稻技能包、虚拟 MCP、静态市场清单 |
+
+### 工具面与会话行
+
+- **五个只读领域工具**：`archive_search`（知识库检索）、`web_search`（联网检索）、`get_sensor_data`、`get_camera_snapshot`、`recall_memory`。
+- **两个零副作用的结构化回报工具**：`report_diagnosis`（诊断卡，卡与防治决策分块）、`propose_memory`（记忆提案，宿主确认后才落库）。
+- **7 种会话行**：userInput / assistantText / reasoning / toolCall / diagnosis / imageAsset / sensorSnapshot（已移除会诊行）。
+
+### 官方知识库（新框架）
+
+- **共享分区（shared）** = 红线（禁限用名录 + 法律法规禁止性条款，全国统一、不分作物）+ 权威源目录 + 药名归一化 + IRAC/FRAC 机理映射。
+- **包分区（pack）** = 作物最小诊断框架：23 个病虫害实体卡（识别/发生规律/鉴别判据/出处）+ L0 入口词表 + L1 非病害排除层 + 分作物明确标准（GB/T 8321 / MRL / 防治指标 / 抗性轮换 / 登记范围，缺口如实标注）。
 
 ## 决策与文档
 
-- **ADR**：`docs/adr/`（0027 条，0001-0021 收编自研究仓，0022-0027 为实施定案）
+- **ADR**：`docs/adr/`（0001-0021 收编自研究仓，0022-0027 为实施定案；0007 会诊已删除）
 - **术语**：`GLOSSARY.md`
 - **设计底稿**：`docs/research/agent-harness-design.md`（harness 七件事解剖 + 决策 DAG）
 - **票据现场**：`.scratch/agri-diagnosis/issues/`（27 张，全部 resolved，各票 Answer 指向 ADR）
-- **已知缺口**：`docs/known-gaps.md`（检测器域闸判据、GB/T 8321 解析、评测运行器等 10 项）
+- **已知缺口**：`docs/known-gaps.md`（GB/T 8321 解析、评测运行器、真实云替身等）
 
 ## 数据出口（隐私承诺，逐项可核对）
 
@@ -65,11 +78,11 @@ pnpm lint           # oxlint
 
 ## 免责
 
-诊断结论由模型生成，仅供参考。用药请以农药标签登记与当地植保部门指导为准；超出知识范围时请咨询 **12316** 三农服务热线。
+诊断结论由模型生成，仅供参考。用药请以农药标签登记与当地植保部门指导为准；超出官方资料范围的问题**明确拒答并说明缺少的依据**，不提供确定用药建议（本应用没有转人工或外部转介能力）。
 
 ## 许可
 
 - 本仓代码：开源毕设交付，MIT
 - 语义参照：pi（MIT, © 2025 Mario Zechner）——见 `packages/harness/PROVENANCE.md`
-- 检测器权重：YOLO-DP（AGPL-3.0，训练数据无许可声明；登记见 `assets/packs/rice/detector.json`）
 - 知识内容：依据官方公开文本**自行整理**（数值表可分发，标准原文不入仓——ADR-0019）
+- v1 不含本地 YOLO 检测器（2026-12-22 起降为 v2 可选扩展，由用户自行导入匹配的 ONNX 模型，无官方推荐、无映射表）

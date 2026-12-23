@@ -5,14 +5,13 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
-import type { DetectorStatus, InstalledPack, McpServerSetting, ModelEntry, ProviderConfig, Workspace, MemoryItem } from "@agri/domain";
-import { Leaf, Search, Layers, GridDots, Cube, Sliders, Smile, Keyboard, Bookmark, CameraIcon, Lock, Info, Back, X, Plus, Star, Bolt, Edit, Trash, Check } from "./icons";
+import type { InstalledPack, McpServerSetting, ModelEntry, ProviderConfig, Workspace, MemoryItem } from "@agri/domain";
+import { Leaf, Search, Layers, Cube, Sliders, Smile, Keyboard, Bookmark, CameraIcon, Lock, Info, Back, Plus, Star, Bolt, Edit, Trash } from "./icons";
 
-type PageId = "appearance" | "general" | "model" | "detect" | "packs" | "workspace" | "memory" | "search" | "devices" | "privacy" | "shortcuts" | "about";
+type PageId = "appearance" | "general" | "model" | "packs" | "workspace" | "memory" | "search" | "devices" | "privacy" | "shortcuts" | "about";
 
 const PAGES: Array<{ id: PageId; label: string; icon: React.ReactNode; group: string }> = [
   { id: "model", label: "模型设置", icon: <Layers size={15} />, group: "模型与检测" },
-  { id: "detect", label: "检测模型", icon: <GridDots size={15} />, group: "模型与检测" },
   { id: "packs", label: "作物技能包", icon: <Cube size={15} />, group: "模型与检测" },
   { id: "general", label: "常规", icon: <Sliders size={15} />, group: "基础设置" },
   { id: "appearance", label: "外观", icon: <Smile size={15} />, group: "基础设置" },
@@ -106,7 +105,6 @@ export function Settings(): React.ReactNode {
           {page === "appearance" && <AppearancePage />}
           {page === "general" && <GeneralPage />}
           {page === "model" && <ModelPage />}
-          {page === "detect" && <DetectPage />}
           {page === "packs" && <PacksPage />}
           {page === "workspace" && <WorkspacePage />}
           {page === "memory" && <MemoryPage />}
@@ -243,10 +241,9 @@ function GeneralPage(): React.ReactNode {
         <Row label="启动时打开" hint="应用启动后默认进入的界面。" control={<div className="sel"><span className="v">上次的会话</span><span className="cv"><ChevDown /></span></div>} />
         <Row label="默认作物技能包" hint="新建会话浮层中默认选中的作物包（建会话仍必选，见 ADR-0020）。" control={<div className="sel"><span className="v">{builtin ? `${builtin.name}（内置）` : "—"}</span><span className="cv"><ChevDown /></span></div>} />
       </div>
-      <h2>会诊与记忆</h2>
-      <p className="sdesc">成本门控与长期记忆的全局开关。</p>
+      <h2>长期记忆</h2>
+      <p className="sdesc">病例记忆的全局开关。</p>
       <div className="scard">
-        <Row label="会诊需确认" hint="发起专家会诊前需要你确认（成本门控，ADR-0007）。" control={<Toggle checked={settings.consultConfirmation} onChange={(v) => void saveSettings({ consultConfirmation: v })} />} />
         <Row label="启用长期记忆" hint="全局开关，默认关闭。关闭时 agent 不会提议保存，也不会注入任何记忆。" control={<Toggle checked={settings.memoryEnabled} onChange={(v) => void saveSettings({ memoryEnabled: v })} />} />
       </div>
       <h2>更新</h2>
@@ -538,63 +535,6 @@ function ModelDraft({ initial, onSubmit, onCancel }: { initial: ModelEntry; onSu
 }
 
 // ---------------------------------------------------------------------------
-// 检测模型
-// ---------------------------------------------------------------------------
-
-function DetectPage(): React.ReactNode {
-  const packs = useStore((s) => s.packs);
-  const detector = useStore((s) => s.detector);
-  const showToast = useStore((s) => s.showToast);
-  const builtin = packs.find((p) => p.official);
-  const rec = builtin?.detector;
-  const cur: DetectorStatus | null = detector;
-
-  const doImport = async (): Promise<void> => {
-    try {
-      await request("detector.importFromDialog");
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : String(err));
-    }
-  };
-
-  return (
-    <div>
-      <h1>检测模型</h1>
-      <h2>当前检测器</h2>
-      <p className="sdesc">用于叶片照片中病虫害目标的检测（本地 CPU 推理，不上传图像）。检测结果只喂给模型、不展示给用户（ADR-0012）。</p>
-      <div className="scard">
-        <Row
-          label={rec ? `${rec.id}` : "未配置推荐检测器"}
-          hint={rec ? `来自「${builtin?.name}」技能包 · ${rec.classes.length} 个类别 · 输入 ${rec.inputSize}×${rec.inputSize} · ONNX opset ${rec.opset}` : undefined}
-          control={<span className={`badge ${rec ? "" : "mute"}`}>{rec ? "推荐" : "—"}</span>}
-        />
-        <Row label="权重文件指纹" hint="SHA-256（导入与升级时校验；与推荐一致才做类别映射）" control={<span className="mono">{cur?.sha256 ? `${cur.sha256.slice(0, 8)}…${cur.sha256.slice(-4)}` : "未安装"}</span>} />
-        <Row label="类别映射" hint="非推荐检测器不做类别映射，原始输出原样交给模型自行判断。" control={<span className={`badge ${cur?.matchesRecommended ? "" : "mute"}`}>{cur?.matchesRecommended ? "已映射（推荐版本）" : cur?.available ? "未映射（降级原始输出）" : "—"}</span>} />
-        <Row label="许可" hint={rec?.license || "来源与许可登记，便于日后替换。"} control={<span />} />
-      </div>
-      <h2>下载与导入</h2>
-      <p className="sdesc">应用只提供官方下载地址，不代下载。文件需由你自行获取后导入。</p>
-      <div className="scard">
-        <Row
-          label="官方下载地址"
-          hint="在浏览器中打开以获取权重文件。"
-          control={
-            <>
-              <button className="bs" onClick={() => void navigator.clipboard.writeText(rec?.downloadUrl ?? "").then(() => showToast("已复制下载地址"))}>
-                复制地址
-              </button>
-            </>
-          }
-        />
-        <Row label="导入模型文件" hint="支持 ONNX。导入时校验 SHA-256，形状不符将明确报错。" control={<button className="bp" onClick={() => void doImport()}>选择文件…</button>} />
-        <Row label="未映射模型的处理" hint="非推荐模型不做类别映射，原始输出原样交给模型自行判断。" control={<span className="badge mute">降级为原始输出</span>} />
-      </div>
-      <p className="snote">更换检测器后，历史会话中的检测结果保留原样并标注其来源检测器，不会重新解释。已知限制：推荐检测器仅在近景单叶照片上可靠，田间整株照可能高置信度误报（票 35/36 实测）。</p>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
 // 作物技能包
 // ---------------------------------------------------------------------------
 
@@ -649,7 +589,7 @@ function PacksPage(): React.ReactNode {
     <div>
       <h1>作物技能包</h1>
       <h2>已安装</h2>
-      <p className="sdesc">技能包提供诊断方法论、推荐检测器与指向官方知识库的索引（包本身不携带知识）。</p>
+      <p className="sdesc">技能包提供作物诊断方法论与指向官方知识库的索引（包本身不携带知识）。</p>
       <div className="scard">
         {packs.map((p) => (
           <div className="packrow" key={p.id}>
@@ -662,7 +602,7 @@ function PacksPage(): React.ReactNode {
                 {p.builtin ? <span className="badge mute" style={{ marginLeft: 6 }}>内置</span> : null}
               </b>
               <span>
-                v{p.version} · {p.official ? "官方包：可检索官方库三值全允许" : "第三方包：检索面收窄为仅本地知识库"} · 推荐检测器 {p.detector ? 1 : 0} 个
+                v{p.version} · {p.official ? "官方包：可检索官方库三值全允许" : "第三方包：检索面收窄为仅本地知识库"}
                 {p.scriptsIgnored ? " · 包内 scripts/ 已忽略并警告" : ""}
               </span>
             </div>
@@ -683,7 +623,7 @@ function PacksPage(): React.ReactNode {
       </div>
       <h2>导入第三方包</h2>
       <p className="sdesc">
-        第三方包不在市场列出。导入是唯一的安装方式：选择本地 pack 目录 → 校验是否符合 skill 包格式（pack.json + SKILL.md + detector.json）→ 通过后出现在上方已安装列表；不符合则明确报错并说明原因。git 仓库安装需要本机有 git。
+        第三方包不在市场列出。导入是唯一的安装方式：选择本地 pack 目录 → 校验是否符合 skill 包格式（pack.json + SKILL.md + references/）→ 通过后出现在上方已安装列表；不符合则明确报错并说明原因。git 仓库安装需要本机有 git。
       </p>
       <div className="scard">
         <Row label="选择本地 pack 目录" hint="包为纯声明式内容，不含可执行脚本；发现 scripts/ 目录将被忽略并警告（票 16）。" control={<button className="bs" disabled={busy === "dir"} onClick={() => void installDir()}>{busy === "dir" ? "…" : "选择目录…"}</button>} />
@@ -784,7 +724,6 @@ function MemoryPage(): React.ReactNode {
   const workspaces = useStore((s) => s.workspaces);
   const settings = useStore((s) => s.settings);
   const saveSettings = useStore((s) => s.saveSettings);
-  const showToast = useStore((s) => s.showToast);
   const [editing, setEditing] = useState<MemoryItem | null>(null);
   const [draft, setDraft] = useState({ title: "", brief: "" });
 
@@ -1307,7 +1246,7 @@ function PrivacyPage(): React.ReactNode {
       <div className="scard">
         <Row label="数据目录" hint={appInfo?.dataDirDisplay ?? "—"} control={<button className="bs" onClick={() => void window.agri.revealUserData()}>打开目录</button>} />
         <Row label="本地占用" hint="图像按内容寻址存储原件 + 缩略图；配额软上限 2GB，只提示、绝不自动删（ADR-0005）。" control={<span className="badge mute">{appInfo ? `${(appInfo.usageBytes / 1024 / 1024).toFixed(1)} MB` : "—"}</span>} />
-        <Row label="图像本地处理" hint="检测在本地完成，原始图像不随检测上传；发往模型前重编码剥离 EXIF/GPS。" control={<span className="badge">始终启用</span>} />
+        <Row label="图像本地处理" hint="发往模型前重编码剥离 EXIF/GPS。" control={<span className="badge">始终启用</span>} />
       </div>
       <h2>上传范围</h2>
       <p className="sdesc">除模型调用外，是否向云端发送其他数据。</p>
@@ -1357,11 +1296,11 @@ function AboutPage(): React.ReactNode {
       <p className="sdesc">作物病虫害智能诊断与防治决策系统 · 0.1.0</p>
       <div className="scard">
         <Row label="版本" hint="开源毕设级项目；交付源码、不做打包（ADR-0011）。" control={<><span className="badge mute">不做自更新</span></>} />
-        <Row label="运行时" hint={`${appInfo?.platform ?? ""} · Electron · Node · onnxruntime-node（CPU）· 自写 harness 底座`} />
-        <Row label="内置技能包" hint="水稻 v1.0.0（15 实体卡 + YOLO-DP 映射表 + 水稻分区指针）" />
+        <Row label="运行时" hint={`${appInfo?.platform ?? ""} · Electron · Node · 自写 harness 底座`} />
+        <Row label="内置技能包" hint="水稻 v1.0.0（23 个病虫害实体 + 水稻分区指针；YOLO 为 v2 可选扩展，v1 不含本地检测）" />
         <Row label="数据与隐私" hint="会话与图像保存在本机；仅推理时发送上下文至所配置的模型服务商。" />
       </div>
-      <p className="snote">诊断结论由模型生成，仅供参考。用药请以农药标签登记与当地植保部门指导为准；超出知识范围时请咨询 12316。</p>
+      <p className="snote">诊断结论由模型生成，仅供参考。用药请以农药标签登记与当地植保部门指导为准；超出知识范围时明确拒答并说明缺少的依据。</p>
     </div>
   );
 }

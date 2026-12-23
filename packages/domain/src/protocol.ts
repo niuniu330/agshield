@@ -5,7 +5,7 @@
  * 全部 zod 校验；版本握手见 PROTOCOL_VERSION 与 hello/ready。
  */
 import { z } from "zod";
-import { rowTransportSchema, diagnosisCardSchema, sensorFieldsSchema, type ConversationRow, type RowTransport } from "./rows.js";
+import { rowTransportSchema, diagnosisCardSchema, sensorFieldsSchema, type ConversationRow } from "./rows.js";
 
 export const PROTOCOL_VERSION = 1;
 
@@ -185,8 +185,6 @@ export const settingsSchema = z.object({
     })
     .prefault({}),
   memoryEnabled: z.boolean().default(true),
-  /** 会诊成本门控：调用前需用户确认（ADR-0007）。 */
-  consultConfirmation: z.boolean().default(true),
   sensorPollSeconds: z.number().min(1).max(60).default(2.5),
   archiveDir: z.string().optional(),
   mcpServers: z.array(mcpServerSettingSchema).default([]),
@@ -194,7 +192,7 @@ export const settingsSchema = z.object({
 export type SettingsDoc = z.infer<typeof settingsSchema>;
 
 // ---------------------------------------------------------------------------
-// 作物技能包（ADR-0006：三块结构，包不携带知识）
+// 作物技能包（ADR-0006：两块结构，包不携带知识；2026-12-22 起 YOLO 为 v2 可选扩展，v1 不含检测器）
 // ---------------------------------------------------------------------------
 
 export const packSkillSchema = z.object({
@@ -204,27 +202,6 @@ export const packSkillSchema = z.object({
   references: z.array(z.object({ name: z.string(), body: z.string() })).default([]),
 });
 export type PackSkill = z.infer<typeof packSkillSchema>;
-
-export const detectorClassMappingSchema = z.object({
-  classId: z.number().int(),
-  name: z.string(),
-  zh: z.string().optional(),
-  /** 映射到官方知识库实体 id（健康类映射到 "healthy" 占位）。 */
-  entity: z.string().optional(),
-  isHealthy: z.boolean().default(false),
-});
-export type DetectorClassMapping = z.infer<typeof detectorClassMappingSchema>;
-
-export const packDetectorMetaSchema = z.object({
-  id: z.string(),
-  sha256: z.string(),
-  downloadUrl: z.string(),
-  license: z.string().default(""),
-  inputSize: z.number().int().default(640),
-  opset: z.number().int().default(12),
-  classes: z.array(detectorClassMappingSchema).default([]),
-});
-export type PackDetectorMeta = z.infer<typeof packDetectorMetaSchema>;
 
 export const packInfoSchema = z.object({
   id: z.string(),
@@ -237,7 +214,6 @@ export const packInfoSchema = z.object({
   /** 检索范围：官方包三值全允许；第三方包收窄为仅 user-archive（ADR-0006）。 */
   libraries: z.array(z.enum(["shared", "pack", "user-archive"])).default(["shared", "pack", "user-archive"]),
   skills: z.array(packSkillSchema).default([]),
-  detector: packDetectorMetaSchema.nullable().default(null),
   builtin: z.boolean().default(false),
 });
 export type PackInfo = z.infer<typeof packInfoSchema>;
@@ -265,8 +241,6 @@ export const marketEntrySchema = z.object({
   section: z.string().optional(),
   /** 覆盖实体数。 */
   entitiesCount: z.number().int().optional(),
-  /** 推荐检测器展示元信息。 */
-  detectorMeta: z.object({ id: z.string(), use: z.string(), input: z.string(), size: z.string() }).optional(),
   /** 版本历史 [[版本, 说明]]。 */
   changelog: z.array(z.tuple([z.string(), z.string()])).optional(),
   /** 详细介绍（详情页正文）。 */
@@ -275,24 +249,6 @@ export const marketEntrySchema = z.object({
   builtin: z.boolean().default(false),
 });
 export type MarketEntry = z.infer<typeof marketEntrySchema>;
-
-// ---------------------------------------------------------------------------
-// 检测器状态（票 15）
-// ---------------------------------------------------------------------------
-
-export const detectorStatusSchema = z.object({
-  available: z.boolean(),
-  activeId: z.string().optional(),
-  sha256: z.string().optional(),
-  matchesRecommended: z.boolean().default(false),
-  classes: z.array(z.string()).default([]),
-  inputSize: z.number().int().optional(),
-  opset: z.number().int().optional(),
-  recommended: z.object({ id: z.string(), sha256: z.string(), downloadUrl: z.string(), license: z.string() }).optional(),
-  installedAt: z.number().optional(),
-  loadError: z.string().optional(),
-});
-export type DetectorStatus = z.infer<typeof detectorStatusSchema>;
 
 // ---------------------------------------------------------------------------
 // 本地知识库（用户资料库）状态（ADR-0013）
@@ -319,23 +275,12 @@ export const sessionInitSchema = z.object({
   model: modelConfigSchema,
   /** 注入集 = 当前工作区 × 当前会话作物（ADR-0021），每条带 id。 */
   memories: z.array(z.object({ id: z.string(), title: z.string(), brief: z.string(), createdAt: z.number() })).default([]),
-  detector: z
-    .object({
-      available: z.boolean(),
-      matchesRecommended: z.boolean().default(false),
-      classes: z.array(z.string()).default([]),
-      /** 当前会话包推荐检测器的映射表（matchesRecommended 才映射）。 */
-      mapping: z.array(detectorClassMappingSchema).default([]),
-      inputSize: z.number().int().default(640),
-    })
-    .prefault({ available: false }),
   mcpTools: z
     .array(z.object({ serverId: z.string(), name: z.string(), description: z.string().default(""), inputSchema: z.unknown().optional() }))
     .default([]),
   settings: z
     .object({
       webSearchEnabled: z.boolean().default(true),
-      consultConfirmation: z.boolean().default(true),
       memoryEnabled: z.boolean().default(true),
       today: z.string(),
     })
@@ -360,7 +305,6 @@ export const r2mCommands = {
   "session.send": z.object({ sessionId: z.string(), text: z.string().default(""), assetIds: z.array(z.string()).default([]) }).strict(),
   "session.abort": z.object({ sessionId: z.string() }).strict(),
   "session.export": z.object({ id: z.string() }).strict(),
-  "session.consultDecide": z.object({ sessionId: z.string(), toolCallId: z.string(), approved: z.boolean() }).strict(),
   "workspace.create": z.object({ name: z.string().min(1).max(40), province: z.string(), address: z.string().max(120).optional() }).strict(),
   "workspace.deletePreview": z.object({ id: z.string() }).strict(),
   "workspace.delete": z.object({ id: z.string() }).strict(),
@@ -370,7 +314,6 @@ export const r2mCommands = {
   "settings.get": z.object({}).strict(),
   "settings.set": z.object({ patch: z.record(z.string(), z.unknown()) }).strict(),
   "model.test": z.object({ baseUrl: z.string().url(), apiKey: z.string(), model: z.string() }).strict(),
-  "detector.importFromDialog": z.object({}).strict(),
   "pack.installFromDir": z.object({}).strict(),
   "pack.installFromGit": z.object({ url: z.string().min(1) }).strict(),
   "pack.uninstall": z.object({ id: z.string() }).strict(),
@@ -405,9 +348,6 @@ export const m2rEvents = {
   }),
   agent: z.object({ status: z.enum(["starting", "ready", "restarting", "failed"]), message: z.string().optional() }),
   mcp: z.object({ serverId: z.string(), status: z.string(), message: z.string().optional() }),
-  detector: z.object({ status: detectorStatusSchema }),
-  /** 会诊成本门控确认卡（ADR-0007）。 */
-  "tool.confirm": z.object({ sessionId: z.string(), toolCallId: z.string(), toolName: z.string(), args: z.record(z.string(), z.unknown()) }),
 } as const;
 export type M2rEvent = keyof typeof m2rEvents;
 
@@ -424,13 +364,11 @@ export const m2aCommands = {
     turnId: z.string(),
     text: z.string().default(""),
     assetIds: z.array(z.string()).default([]),
-    detectionHints: z.array(z.object({ assetId: z.string(), text: z.string() })).default([]),
-    assetMeta: z.array(z.object({ assetId: z.string(), mimeType: z.string(), width: z.number().optional(), height: z.number().optional(), sizeBytes: z.number().optional(), source: z.enum(["upload", "camera"]), detector: z.unknown().optional() })).default([]),
+    assetMeta: z.array(z.object({ assetId: z.string(), mimeType: z.string(), width: z.number().optional(), height: z.number().optional(), sizeBytes: z.number().optional(), source: z.enum(["upload", "camera"]) })).default([]),
   }).strict(),
   steer: z.object({ sessionId: z.string(), text: z.string() }).strict(),
   abort: z.object({ sessionId: z.string() }).strict(),
   shutdown: z.object({}).strict(),
-  "tool.confirmDecision": z.object({ sessionId: z.string(), toolCallId: z.string(), approved: z.boolean() }).strict(),
 } as const;
 export type M2aCommand = keyof typeof m2aCommands;
 
@@ -449,7 +387,6 @@ export const a2mEvents = {
     contextWindow: z.number(),
   }),
   log: z.object({ level: z.enum(["info", "warn", "error"]), message: z.string() }),
-  "tool.confirm": z.object({ sessionId: z.string(), toolCallId: z.string(), toolName: z.string(), args: z.record(z.string(), z.unknown()) }),
 } as const;
 export type A2mEvent = keyof typeof a2mEvents;
 
@@ -515,13 +452,3 @@ export const diagnosisRecentItemSchema = z.object({
 });
 export type DiagnosisRecentItem = z.infer<typeof diagnosisRecentItemSchema>;
 
-// ---------------------------------------------------------------------------
-// 工具确认卡（会诊成本门控，ADR-0007）
-// ---------------------------------------------------------------------------
-
-export interface PendingToolConfirm {
-  toolCallId: string;
-  toolName: string;
-  args: Record<string, unknown>;
-  resolve: (approved: boolean) => void;
-}

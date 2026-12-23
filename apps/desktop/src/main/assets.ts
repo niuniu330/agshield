@@ -142,34 +142,6 @@ export function llmImage(id: string): { data: string; mimeType: string; width?: 
   return null;
 }
 
-/** YOLO worker 输入：原始 RGBA 位图（nativeImage toBitmap = BGRA？——统一转 RGBA 由 worker 处理）。 */
-export function rawBitmap(id: string): { width: number; height: number; buffer: Buffer } | null {
-  const bytes = readAssetBytes(id);
-  if (!bytes) return null;
-  try {
-    const img = nativeImage.createFromBuffer(bytes);
-    if (img.isEmpty()) return null;
-    const size = img.getSize();
-    return { width: size.width, height: size.height, buffer: img.toBitmap() };
-  } catch {
-    return null;
-  }
-}
-
-export function getDetectionPayload(id: string): { text: string; boxes: number; detectorId: string; matchesRecommended: boolean; classes: string[] } | null {
-  const row = db.raw.prepare("SELECT detector_payload FROM asset WHERE id = ?").get(id) as { detector_payload: string | null } | undefined;
-  if (!row?.detector_payload) return null;
-  try {
-    return JSON.parse(row.detector_payload) as { text: string; boxes: number; detectorId: string; matchesRecommended: boolean; classes: string[] };
-  } catch {
-    return null;
-  }
-}
-
-export function setDetectionPayload(id: string, payload: { text: string; boxes: number; detectorId: string; matchesRecommended: boolean; classes: string[] }): void {
-  db.raw.prepare("UPDATE asset SET detector_payload = ? WHERE id = ?").run(JSON.stringify(payload), id);
-}
-
 export function usageBytes(): number {
   const row = db.raw.prepare("SELECT COALESCE(SUM(bytes), 0) AS total FROM asset").get() as { total: number };
   return row.total;

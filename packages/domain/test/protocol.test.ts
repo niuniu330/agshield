@@ -17,10 +17,9 @@ describe("sessionInit（main → agent）", () => {
   const base = {
     sessionId: "s1",
     workspace: { id: "w1", name: "东田", province: "湖南省", address: "村东头" },
-    cropPack: { id: "builtin-rice", name: "水稻", crop: "水稻", version: "1.0.0", official: true, libraries: ["shared", "pack", "user-archive"], skills: [], detector: null, builtin: true },
+    cropPack: { id: "builtin-rice", name: "水稻", crop: "水稻", version: "1.0.0", official: true, libraries: ["shared", "pack", "user-archive"], skills: [], builtin: true },
     model: { baseUrl: "https://x/v1", apiKey: "k", model: "m", contextWindow: 128000, maxOutputTokens: 8192 },
     memories: [{ id: "m1", title: "t", brief: "b", createdAt: 1 }],
-    detector: { available: false },
     mcpTools: [],
     settings: { today: "2026年11月21日 星期五" },
     history: [],
@@ -31,7 +30,7 @@ describe("sessionInit（main → agent）", () => {
   it("默认值补齐（memoryEnabled 等）", () => {
     const parsed = sessionInitSchema.parse(base);
     expect(parsed.settings.webSearchEnabled).toBe(true);
-    expect(parsed.settings.consultConfirmation).toBe(true);
+    expect(parsed.settings.memoryEnabled).toBe(true);
   });
 });
 
@@ -40,7 +39,6 @@ describe("settings / pack（票 08/21）", () => {
     const s = settingsSchema.parse({});
     expect(s.webSearch.mode).toBe("default");
     expect(s.memoryEnabled).toBe(true);
-    expect(s.consultConfirmation).toBe(true);
     expect(s.sensorPollSeconds).toBe(2.5);
   });
   it("libraries 字段可表达收窄（结构性收窄在包装载与装配层实施，见 librariesForPack）", () => {
@@ -54,7 +52,7 @@ describe("settings / pack（票 08/21）", () => {
   });
 });
 
-describe("conversationRow（8 种行）", () => {
+describe("conversationRow（7 种行）", () => {
   const base = { rowId: 1, turnId: "t", createdAt: 1 };
   it("userInput", () => {
     expect(conversationRowSchema.safeParse({ ...base, kind: "userInput", text: "hi", assetIds: [] }).success).toBe(true);
@@ -66,7 +64,30 @@ describe("conversationRow（8 种行）", () => {
       expect(r.card.refused).toBe(false);
     }
   });
+  it("diagnosis 卡与防治决策分块（2026-12-22 新框架）", () => {
+    const r = conversationRowSchema.parse({
+      ...base,
+      kind: "diagnosis",
+      card: {
+        entity: "稻飞虱",
+        confidence: 0.86,
+        crop: "水稻",
+        prevention: {
+          plans: [{ name: "吡蚜酮", timing: "分蘖期达标防治", citationIds: ["c1"], redLineChecked: true }],
+          redLineSummary: "已核对现行禁限用名录（公告第 1039 号）",
+        },
+      },
+    });
+    if (r.kind === "diagnosis") {
+      expect(r.card.prevention?.plans[0]?.redLineChecked).toBe(true);
+      // 诊断结论与防治方案是两个独立结构（分块）
+      expect(r.card.prevention?.plans[0]?.name).toBe("吡蚜酮");
+    }
+  });
   it("未知 kind 拒绝（封闭增量集）", () => {
     expect(conversationRowSchema.safeParse({ ...base, kind: "unicorn" }).success).toBe(false);
+  });
+  it("consultation 行已移除（删多专家会诊）", () => {
+    expect(conversationRowSchema.safeParse({ ...base, kind: "consultation", state: { status: "running" } }).success).toBe(false);
   });
 });

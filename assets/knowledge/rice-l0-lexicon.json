@@ -1,0 +1,21 @@
+{
+  "note": "L0 入口词表（作物最小诊断框架·水稻，2026-12-22 新框架）：土话 / 症状词 / 别名的双向映射，含常见错误说法。用于把用户的口语描述对齐到知识库实体；命中后仍需走鉴别流程，不能直接下结论。",
+  "entries": [
+    { "surface": "冒穿 / 虱烧 / 穿顶 / 团枯", "mapsTo": "rice-planthopper", "kind": "土话", "note": "稻飞虱（尤其褐飞虱）重发致整丛枯死倒伏的俗称" },
+    { "surface": "枯心 / 枯心团 / 抽心死 / 钻心", "mapsTo": "striped-rice-borer;yellow-rice-borer", "kind": "症状词", "note": "螟虫钻蛀致心叶枯死；是症状不是独立病害，需按虫粪/蛀孔区分二化螟或三化螟" },
+    { "surface": "白穗 / 枯孕穗", "mapsTo": "striped-rice-borer;yellow-rice-borer;rice-blast", "kind": "症状词", "note": "孕穗抽穗期蛀茎或穗颈瘟均可致白穗，需结合蛀孔与病斑区分" },
+    { "surface": "梭形斑 / 灰白中央褐边 / 灰绿霉层", "mapsTo": "rice-blast", "kind": "症状词", "note": "叶瘟典型病斑；苗瘟/叶瘟/节瘟/穗颈瘟是稻瘟病的部位别名，不是独立病害" },
+    { "surface": "云纹斑 / 水渍状大斑", "mapsTo": "sheath-blight", "kind": "症状词", "note": "纹枯病云纹状病斑，多见于叶鞘" },
+    { "surface": "白条斑 / 卷叶 / 单叶纵卷", "mapsTo": "rice-leaf-folder", "kind": "症状词", "note": "稻纵卷叶螟幼虫卷叶取食致白条状叶" },
+    { "surface": "条斑 + 菌脓 / 细条斑", "mapsTo": "bacterial-leaf-streak", "kind": "症状词", "note": "细菌性条斑病，潮湿时菌脓明显；与白叶枯区分看条斑位置与菌脓" },
+    { "surface": "黄化 / 矮缩 / 僵苗", "mapsTo": "srbsdv;rice-stripe-disease;rice-tungro", "kind": "症状词", "note": "病毒病只能疑似，需送检；传毒介体不同（南矮→白背飞虱，条纹叶枯→灰飞虱，东格鲁→叶蝉）" },
+    { "surface": "叶尖卷黄 / 银白斑", "mapsTo": "rice-thrips", "kind": "症状词", "note": "稻蓟马锉吸致叶尖银白；与秆潜蝇纵向平行条斑区分" },
+    { "surface": "葱管 / 标葱", "mapsTo": "rice-gall-midge", "kind": "错误说法纠正", "note": "「葱管」常指稻瘿蚊为害状，但稻瘿蚊不在 v1 的 23 实体内；遇此描述按超出覆盖面处理并说明" },
+    { "surface": "黑条矮缩 / 南方黑条矮缩", "mapsTo": "srbsdv", "kind": "别名", "note": "南方水稻黑条矮缩病，白背飞虱传毒" },
+    { "surface": "恶苗 / 徒长苗 / 公稻", "mapsTo": "bakanae", "kind": "别名", "note": "恶苗病（赤霉菌）致秧苗徒长细弱" },
+    { "surface": "穗颈瘟 / 穗瘟 / 穗节瘟", "mapsTo": "rice-blast", "kind": "部位别名", "note": "稻瘟病的穗颈部为害，破口前 3–5 天与齐穗期是预防窗口" },
+    { "surface": "黄点 / 叶背褐点 / 基部发黄", "mapsTo": "rice-planthopper", "kind": "症状词", "note": "飞虱群集基部刺吸，自下叶向上发黄；与缺素黄化区分看是否有虫体与冒穿" },
+    { "surface": "成排孔洞 / 蛀食茎秆", "mapsTo": "rice-weevil", "kind": "症状词", "note": "稻象甲成虫喙管蛀食成排孔洞；该实体无公开药剂底本，只出诊断不出剂量" },
+    { "surface": "稻粒黑粉 / 黑粉病 / 乌米", "mapsTo": "kernel-smut", "kind": "别名", "note": "稻粒黑粉病，谷粒变黑粉状；无公开药剂底本，只出诊断不出剂量" }
+  ]
+}

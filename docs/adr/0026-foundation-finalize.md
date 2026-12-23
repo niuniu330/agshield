@@ -9,11 +9,11 @@
 ```
 packages/harness   自写底座：类型/循环/PushStream/LLM 流式适配/MCP 客户端/skill 解析/faux provider
                    依赖：zod（仅此一个运行时依赖）——无 electron、无 DB、无 UI
-packages/domain    跨进程契约层：协议(zod)/会话行(8种)/行投影/工具定义/提示词装配/会诊编排/历史重建
+packages/domain    跨进程契约层：协议(zod)/会话行(7种)/行投影/工具定义/提示词装配/历史重建
                    依赖：harness + zod；无进程 API（可被三个进程共用）
-apps/desktop       Electron 应用：main（db/资产/YOLO worker/MCP 宿主/AgentHost/命令处理器）+
+apps/desktop       Electron 应用：main（db/资产/MCP 宿主/AgentHost/命令处理器）+
                    agent 子进程入口 + preload（四件）+ renderer（React/Vite/Tailwind4/zustand）
-                   依赖：domain + harness + onnxruntime-node + electron
+                   依赖：domain + harness + electron
 ```
 
 纯函数可单测的层：harness 全部、domain 全部、main 的 kb/judge/packs（不 import electron）。**不变量**：agent 子进程不 import electron、不打开 DB、不写文件（票 03 §2）；renderer 不 import node 内建模块（票 02 Q5）。
@@ -34,8 +34,8 @@ apps/desktop       Electron 应用：main（db/资产/YOLO worker/MCP 宿主/Age
 
 ## 版本基线（票 02 定、本票汇总）
 
-Electron **44.11.5** 精确钉死（内置 Node 24.22.3）；pnpm 10.34.5（本机实装版；票 02 写 10.33.2，按"44.x 内可跟补丁"同理取补丁版）；TypeScript 6.0.2（target es2024 / nodenext / verbatimModuleSyntax / noUncheckedIndexedAccess）；tsup 8.5（removeNodeProtocol:false + 产物断言）；Vite 8 + @vitejs/plugin-react 6 + Tailwind 4.2（@tailwindcss/vite）+ zustand 5；zod 4；onnxruntime-node 1.31.1（N-API 免 rebuild，CUDA postinstall 不放行）；vitest 4.1。pi 参照基线 = 研究仓 `D:\grharness\pi`（v1.5.2）。
+Electron **44.11.5** 精确钉死（内置 Node 24.22.3）；pnpm 10.34.5（本机实装版；票 02 写 10.33.2，按"44.x 内可跟补丁"同理取补丁版）；TypeScript 6.0.2（target es2024 / nodenext / verbatimModuleSyntax / noUncheckedIndexedAccess）；tsup 8.5（removeNodeProtocol:false + 产物断言）；Vite 8 + @vitejs/plugin-react 6 + Tailwind 4.2（@tailwindcss/vite）+ zustand 5；zod 4；vitest 4.1。pi 参照基线 = 研究仓 `D:\grharness\pi`（v1.5.2）。**2026-12-22 起移除 `onnxruntime-node`（YOLO 降为 v2 可选扩展，v1 不含本地检测）。**
 
 ## 许可与归属
 
-pi 语义参照的出处声明集中在 `packages/harness/PROVENANCE.md`（MIT, Copyright (c) 2025 Mario Zechner）；本仓代码为原创实现。检测器权重 AGPL-3.0 登记（assets/packs/rice/detector.json）；知识内容自行整理声明（ADR-0019）位于 assets/knowledge/*.json 的 note 字段。
+pi 语义参照的出处声明集中在 `packages/harness/PROVENANCE.md`（MIT, Copyright (c) 2025 Mario Zechner）；本仓代码为原创实现。知识内容自行整理声明（ADR-0019）位于 assets/knowledge/*.json 的 note 字段。**v1 不含 YOLO 检测器权重（2026-12-22 起降为 v2 可选扩展，无官方推荐、无类别映射表）。**

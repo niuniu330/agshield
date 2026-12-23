@@ -14,7 +14,6 @@ import { envelopeSchema } from "@agri/domain";
 import {
   a2mBridgeCommands,
   a2mEvents,
-  m2aCommands,
   PROTOCOL_VERSION,
   type SessionInit,
   type KbSearchResult,
@@ -25,7 +24,6 @@ import type { McpHost } from "./mcp-host.js";
 import type { OfficialKb } from "./kb/official.js";
 import type { UserArchive } from "./kb/user.js";
 import * as assets from "./assets.js";
-import type { PackDetectorMeta, DetectorClassMapping } from "@agri/domain";
 
 export interface AgentHostCallbacks {
   /** 转发给渲染层的事件。 */
@@ -34,7 +32,7 @@ export interface AgentHostCallbacks {
   persistUsage(sessionId: string, turnId: string, usage: { promptTokens: number; completionTokens: number }, model: string): void;
   setSessionStatus(sessionId: string, status: "idle" | "streaming" | "error", errorMessage?: string): void;
   /** 取会话上下文（桥与重启重开用）。 */
-  sessionContext(sessionId: string): { workspaceId: string | null; crop: string; detector: PackDetectorMeta | null; mapping: DetectorClassMapping[]; model: string } | undefined;
+  sessionContext(sessionId: string): { workspaceId: string | null; crop: string; model: string } | undefined;
   /** agent 状态变化（starting/ready/restarting/failed）。 */
   onAgentStatus(status: "starting" | "ready" | "restarting" | "failed", message?: string): void;
 }
@@ -205,12 +203,6 @@ export class AgentHost {
       this.callbacks.sendToRenderer({ type: "usage", ...parsed.data, contextWindow: parsed.data.contextWindow });
       return;
     }
-    if (kind === "tool.confirm") {
-      const parsed = a2mEvents["tool.confirm"].safeParse(evt);
-      if (!parsed.success) return;
-      this.callbacks.sendToRenderer({ type: "tool.confirm", ...parsed.data });
-      return;
-    }
     if (kind === "log") {
       appendAgentLog(this.db, `[${String(evt["level"] ?? "info")}] ${String(evt["message"] ?? "")}\n`);
       return;
@@ -256,8 +248,7 @@ export class AgentHost {
     }
     if (cmd === "mcp.call") {
       const p = a2mBridgeCommands["mcp.call"].parse(params);
-      const ctx = this.callbacks.sessionContext(p.sessionId);
-      const result = await this.mcp.call(p.serverId, p.tool, p.args, ctx?.detector ?? null, ctx?.mapping ?? []);
+      const result = await this.mcp.call(p.serverId, p.tool, p.args);
       this.respond(id, { ok: true, result });
       return;
     }
@@ -318,7 +309,7 @@ export class AgentHost {
     await this.send("session.close", { sessionId });
   }
 
-  async prompt(sessionId: string, params: { turnId: string; text: string; assetIds: string[]; assetMeta: Array<Record<string, unknown>>; detectionHints: Array<{ assetId: string; text: string }> }): Promise<void> {
+  async prompt(sessionId: string, params: { turnId: string; text: string; assetIds: string[]; assetMeta: Array<Record<string, unknown>> }): Promise<void> {
     await this.send("prompt", { sessionId, ...params });
   }
 
@@ -328,10 +319,6 @@ export class AgentHost {
 
   async abort(sessionId: string): Promise<void> {
     await this.send("abort", { sessionId });
-  }
-
-  async confirmDecision(sessionId: string, toolCallId: string, approved: boolean): Promise<void> {
-    await this.send("tool.confirmDecision", { sessionId, toolCallId, approved });
   }
 
   async shutdown(): Promise<void> {
@@ -371,9 +358,6 @@ export class AgentHost {
           changed = true;
         } else if (r.kind === "reasoning" && payload["status"] === "streaming") {
           payload["status"] = "done";
-          changed = true;
-        } else if (r.kind === "consultation" && (payload["state"] as Record<string, unknown> | undefined)?.["status"] === "running") {
-          payload["state"] = { ...(payload["state"] as Record<string, unknown>), status: "failed" };
           changed = true;
         }
         if (changed) update.run(JSON.stringify(payload), sessionId, r.row_id);

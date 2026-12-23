@@ -5,7 +5,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import path from "node:path";
 import type { AppDirs } from "./paths.js";
 
 export interface Db {
@@ -48,7 +47,6 @@ CREATE TABLE IF NOT EXISTS asset (
   width INTEGER,
   height INTEGER,
   thumb_path TEXT,
-  detector_payload TEXT,
   created_at INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS asset_ref (
@@ -106,6 +104,13 @@ const MIGRATIONS: Array<{ version: number; checksum: string; sql: string }> = [
     checksum: sha256(SCHEMA_V1),
     sql: SCHEMA_V1,
   },
+  {
+    // v2：YOLO 降为 v2 可选扩展（2026-12-22），v1 移除本地检测——资产不再保存检测载荷。
+    // 条件执行：仅当旧库仍存在 detector_payload 列时才 DROP（新库 SCHEMA_V1 已无此列）。
+    version: 2,
+    checksum: sha256("drop-asset-detector-payload"),
+    sql: "",
+  },
 ];
 
 function sha256(s: string): string {
@@ -128,7 +133,12 @@ export function openDb(dirs: AppDirs): Db {
   );
   for (const m of MIGRATIONS) {
     if (applied.has(m.version)) continue;
-    db.exec(m.sql);
+    if (m.version === 2) {
+      const cols = (db.prepare("PRAGMA table_info(asset)").all() as Array<{ name: string }>).map((c) => c.name);
+      if (cols.includes("detector_payload")) db.exec("ALTER TABLE asset DROP COLUMN detector_payload;");
+    } else {
+      db.exec(m.sql);
+    }
     db.prepare("INSERT INTO schema_migration (version, checksum, applied_at) VALUES (?, ?, ?)").run(m.version, m.checksum, Date.now());
   }
   return {

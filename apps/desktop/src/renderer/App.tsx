@@ -12,7 +12,6 @@ import { Settings } from "./components/Settings";
 import { MarketView } from "./components/MarketView";
 import { KbView } from "./components/KbView";
 import { Flyouts } from "./components/Flyouts";
-import { ConfirmCards } from "./components/ConfirmCards";
 
 function applyTheme(theme: "light" | "dark" | "system") {
   const dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
@@ -72,7 +71,7 @@ export default function App(): React.ReactNode {
         e.preventDefault();
         window.agri.pickImage().then((picked) => {
           for (const p of picked) {
-            s.addAttachment({ assetId: p.assetId, mimeType: p.mimeType, kind: "image", detection: p.detection });
+            s.addAttachment({ assetId: p.assetId, mimeType: p.mimeType, kind: "image" });
           }
         }).catch(() => undefined);
       } else if (e.key === "Escape") {
@@ -97,7 +96,6 @@ export default function App(): React.ReactNode {
       <KbView />
       <Flyouts />
       <Settings />
-      <ConfirmCards />
       {toast && <div className="toast">{toast}</div>}
     </div>
   );

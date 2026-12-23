@@ -4,26 +4,24 @@
  */
 import { app, BrowserWindow, ipcMain, protocol, dialog, shell, MessageChannelMain } from "electron";
 import path from "node:path";
-import { existsSync, readFileSync, statSync, createReadStream, copyFileSync, mkdirSync, appendFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync, createReadStream, appendFileSync } from "node:fs";
 import { Readable } from "node:stream";
 import {
   PROTOCOL_VERSION,
   resolveModelConfig,
   type SettingsDoc,
   type MarketEntry,
-  type RowDelta,
 } from "@agri/domain";
 import { resolveDirs, shardDir, type AppDirs } from "./paths.js";
 import { openDb, type Db } from "./db.js";
 import { loadSettings, saveSettings } from "./settings.js";
 import * as assets from "./assets.js";
-import { initYolo, detectorStatus } from "./yolo/host.js";
 import { McpHost } from "./mcp-host.js";
 import { AgentHost, setAgentLogPath } from "./agent-host.js";
 import { initOfficialKb } from "./kb/official.js";
 import { UserArchive } from "./kb/user.js";
 import { createPackStore, type PackStore } from "./packs.js";
-import { createHandlers, seedBuiltinDetector, type MainContext } from "./handlers.js";
+import { createHandlers, type MainContext } from "./handlers.js";
 
 let win: BrowserWindow | null = null;
 
@@ -212,9 +210,6 @@ app.whenReady().then(async () => {
     }
   })();
 
-  initYolo(dirs);
-  seedBuiltinDetector(dirs);
-
   protocol.handle("agri-asset", (req) => serveAsset(req));
 
   const mcp = new McpHost(dirs, (s) => {
@@ -255,8 +250,6 @@ app.whenReady().then(async () => {
       return {
         workspaceId: row.workspace_id,
         crop: pack?.crop ?? "",
-        detector: pack?.detector ?? null,
-        mapping: pack?.detector?.classes ?? [],
         model: resolveModelConfig(settingsHolder.current)?.model ?? "",
       };
     },
@@ -290,14 +283,11 @@ app.whenReady().then(async () => {
       return null;
     }
   };
-  // 装饰一层：settings 变化后重读、检测器导入后广播状态
+  // 装饰一层：settings 变化后重读
   handlers = async (cmd, params) => {
     const result = await handle(cmd, params);
     if (cmd === "settings.set" || cmd === "memory.setEnabled" || cmd === "archive.scanDir") {
       settingsHolder.current = loadSettings(dirs.settings);
-    }
-    if (cmd === "detector.importFromDialog") {
-      sendToRenderer({ type: "detector", status: detectorStatus(packs.builtin()?.detector ?? null) });
     }
     return result;
   };
@@ -313,23 +303,17 @@ app.whenReady().then(async () => {
       properties: ["openFile", "multiSelections"],
     });
     if (res.canceled || res.filePaths.length === 0) return [];
-    const out: Array<{ assetId: string; mimeType: string; width?: number; height?: number; sizeBytes: number; detection?: { boxes: number } }> = [];
-    const pack = packs.builtin();
-    const { detectAndAttach } = await import("./yolo/host.js");
+    const out: Array<{ assetId: string; mimeType: string; width?: number; height?: number; sizeBytes: number }> = [];
     for (const file of res.filePaths.slice(0, 4)) {
       const bytes = readFileSync(file);
       const mime = file.toLowerCase().endsWith(".png") ? "image/png" : "image/jpeg";
       const stored = assets.storeAsset(bytes, mime, "upload");
-      // 上传瞬间检测（票 03 §4 入口一）；结果只喂 LLM 不展示（存 payload）
-      const detection = await detectAndAttach(stored.id, pack?.detector ?? null);
-      const det = assets.getDetectionPayload(stored.id);
       out.push({
         assetId: stored.id,
         mimeType: stored.mimeType,
         width: stored.width,
         height: stored.height,
         sizeBytes: stored.sizeBytes,
-        detection: det ? { boxes: det.boxes } : detection ? { boxes: detection.boxes.length } : undefined,
       });
     }
     return out;
@@ -348,7 +332,6 @@ app.whenReady().then(async () => {
       for (const s of mcp.statusList()) {
         sendToRenderer({ type: "mcp", ...s });
       }
-      sendToRenderer({ type: "detector", status: detectorStatus(packs.builtin()?.detector ?? null) });
     }, 50);
   });
   ipcMain.handle("reveal-user-data", () => {

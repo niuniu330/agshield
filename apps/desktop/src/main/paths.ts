@@ -9,7 +9,6 @@ export interface AppDirs {
   root: string;
   assets: string;
   thumbs: string;
-  detectors: string;
   packs: string;
   logs: string;
   exports: string;
@@ -23,18 +22,16 @@ export function resolveDirs(userDataDir: string, appAssetsDir: string): AppDirs 
   const root = userDataDir;
   const assets = path.join(root, "assets");
   const thumbs = path.join(root, "assets-thumbs");
-  const detectors = path.join(root, "detectors");
   const packs = path.join(root, "packs");
   const logs = path.join(root, "logs");
   const exportsDir = path.join(root, "exports");
-  for (const d of [root, assets, thumbs, detectors, packs, logs, exportsDir]) {
+  for (const d of [root, assets, thumbs, packs, logs, exportsDir]) {
     if (!existsSync(d)) mkdirSync(d, { recursive: true });
   }
   return {
     root,
     assets,
     thumbs,
-    detectors,
     packs,
     logs,
     exports: exportsDir,

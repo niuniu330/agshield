@@ -1,5 +1,5 @@
 /**
- * MCP 宿主（票 03：连接永远住 main —— 摄像头快照要与 YOLO 串接，工具声明下发给 agent）。
+ * MCP 宿主（票 03：连接永远住 main —— 摄像头快照存为资产，工具声明下发给 agent）。
  * 出厂两个虚拟设备进程（ADR-0014：数据假、协议路径真）；第三方服务器走设置（票 06/24）。
  */
 import { createMcpClient, type McpClient, type McpContentPart, type McpToolDeclaration, type McpServerConfig } from "@agri/harness";
@@ -7,9 +7,8 @@ import { nativeImage } from "electron";
 import { existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import * as assets from "./assets.js";
-import { detectAndAttach } from "./yolo/host.js";
 import type { AppDirs } from "./paths.js";
-import type { PackDetectorMeta, DetectorClassMapping, McpServerSetting } from "@agri/domain";
+import type { McpServerSetting } from "@agri/domain";
 
 export interface McpToolEntry {
   serverId: string;
@@ -116,8 +115,8 @@ export class McpHost {
     return out;
   }
 
-  /** agent 的 mcp.call 桥实现（camera.get_current_frame 在这里增强：帧→资产→YOLO→说明文本）。 */
-  async call(serverId: string, tool: string, args: Record<string, unknown>, detector?: PackDetectorMeta | null, mapping?: DetectorClassMapping[]): Promise<{ content: McpContentPart[]; isError: boolean }> {
+  /** agent 的 mcp.call 桥实现（camera.get_current_frame 在这里增强：帧→资产）。 */
+  async call(serverId: string, tool: string, args: Record<string, unknown>): Promise<{ content: McpContentPart[]; isError: boolean }> {
     const client = this.clients.get(serverId);
     if (!client) return { content: [{ type: "text", text: `MCP 服务器 ${serverId} 不存在` }], isError: true };
     if (client.status() !== "ready") {
@@ -125,20 +124,18 @@ export class McpHost {
     }
     const result = await client.call(tool, args);
     if (serverId === "camera" && tool === "get_current_frame" && !result.isError) {
-      return await this.enhanceCameraFrame(result, detector, mapping);
+      return this.enhanceCameraFrame(result);
     }
     return result;
   }
 
-  private async enhanceCameraFrame(result: { content: McpContentPart[]; isError: boolean }, detector?: PackDetectorMeta | null, mapping?: DetectorClassMapping[]): Promise<{ content: McpContentPart[]; isError: boolean }> {
+  private enhanceCameraFrame(result: { content: McpContentPart[]; isError: boolean }): { content: McpContentPart[]; isError: boolean } {
     const img = result.content.find((c) => c.type === "image" && c.data);
     if (!img?.data) return result;
     const bytes = Buffer.from(img.data, "base64");
     const stored = assets.storeAsset(bytes, img.mimeType ?? "image/jpeg", "camera");
-    const detection = await detectAndAttach(stored.id, detector, (r) => describeWithMapping(r, mapping));
-    const note = detection ? detectionText(detection) : "（检测器未安装或加载失败，本帧未做本地检测）";
     return {
-      content: [{ type: "text", text: `asset:${stored.id}\n${note}` }],
+      content: [{ type: "text", text: `asset:${stored.id}` }],
       isError: false,
     };
   }
@@ -199,25 +196,3 @@ export class McpHost {
   }
 }
 
-import type { DetectionResult } from "./yolo/host.js";
-
-/** 类别映射（matchesRecommended 才翻译；健康类映射到占位，ADR-0012/GLOSSARY）。 */
-function describeWithMapping(r: DetectionResult, mapping?: DetectorClassMapping[]): string {
-  if (r.boxes.length === 0) return "本地检测器未检出目标（阈值 0.3 以上无框）。";
-  const zh = (classId: number): string => {
-    if (!mapping) return r.classes[classId] ?? `class_${classId}`;
-    const m = mapping.find((c) => c.classId === classId);
-    if (!m) return r.classes[classId] ?? `class_${classId}`;
-    return m.zh ?? m.name;
-  };
-  const lines = r.boxes.slice(0, 12).map((b) => {
-    const [x, y, bw, bh] = b.box;
-    return `- ${zh(b.classId)}（原始类 ${b.className}）置信 ${b.conf}，位置约 x=${x}, y=${y}, w=${bw}, h=${bh}（原图坐标）`;
-  });
-  return `本地检测器检出 ${r.boxes.length} 个目标：\n${lines.join("\n")}\n注意：该检测器仅在近景单叶照片上可靠，田间整株照可能高置信度误报——请结合图像自行校验。`;
-}
-
-function detectionText(r: DetectionResult): string {
-  if (r.boxes.length === 0) return "本地检测器未检出目标（阈值 0.3 以上无框）。";
-  return `本地检测器检出 ${r.boxes.length} 个目标（原始类别输出）。注意：仅在近景单叶照片上可靠，田间整株照可能高置信度误报——请结合图像自行校验。`;
-}

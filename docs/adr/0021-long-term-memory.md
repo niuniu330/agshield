@@ -23,7 +23,7 @@
 
 注入时给出 `name` + `brief` + **创建日期**，**时效由 agent 自行判断**。理由：一条判据（如某老品种的抗性）**不会因为时间自动失效**，硬贴"历史记录，非现行建议"的标签是**替 agent 下判断**，且每条重复、噪音大。
 
-**⚠ 但时间戳本身防不住"用药建议过期"**：采用记忆里的**用药**建议前，**必须**用 `archive_search` 核对现行**禁限用名录**（[ADR-0018](0018-test-and-eval-strategy.md) 的 L1 判据是一票否决）。**这是一条系统提示词通则（2026-11-16 定，写入 [ADR-0008](0008-diagnosis-anchored-to-official-sources.md)）**——对记忆、对 `web_search` 结果**一视同仁**（它们都是"会过期的外部文本"），**不是**每条记忆上的标签。
+**⚠ 但时间戳本身防不住"用药建议过期"**：采用记忆里的**用药**建议前，**必须**用 `archive_search` 核对现行**禁限用名录**（[ADR-0018](0018-test-and-eval-strategy.md) 的 L1 判据是一票否决）。**这是一条系统提示词通则（2026-11-16 定，写入 [ADR-0008](0008-diagnosis-anchored-to-official-sources.md)）**——对记忆、`web_search` 结果、**本地知识库**里的用药片段**一视同仁**（它们都是"会过期的外部文本"），**不是**每条记忆上的标签。
 
 ## 本会话存下的记忆，本会话不再回灌（2026-11-16 定）
 
@@ -47,7 +47,7 @@
 
 ## Consequences
 
-- **schema**：新增记忆表 `memory`（`{id, workspace_id, crop, created_at, title, brief, body, source_session_id}`），`body` 是**结构化病例**（复用 [ADR-0005](0005-sqlite-persistence-content-addressed-assets.md) 的 `diagnosis` 行字段：作物/病害/依据/结论/用药），不是自由文本 ⇒ 将来可被程序处理（评测、统计）。`crop` 落库时取自会话的 `crop_pack_id`。⇒ [ADR-0005](0005-sqlite-persistence-content-addressed-assets.md) 的表数经 [ADR-0020](0020-workspace-is-a-domain-entity.md)（`workspace`）与本条（`memory`）由五张变**七张**。
+- **schema**：新增记忆表 `memory`（`{id, workspace_id, crop, created_at, title, brief, body, source_session_id}`），`body` 是**结构化病例**（复用 [ADR-0005](0005-sqlite-persistence-content-addressed-assets.md) 的 `diagnosis` 行字段：作物/病害/依据/结论/用药；诊断卡与防治报告分块，字段表见 [票 38](../../.scratch/agri-diagnosis-wayfinding/issues/38-diagnosis-flow-design.md)），不是自由文本 ⇒ 将来可被程序处理（评测、统计）。`crop` 落库时取自会话的 `crop_pack_id`。⇒ [ADR-0005](0005-sqlite-persistence-content-addressed-assets.md) 的表数经 [ADR-0020](0020-workspace-is-a-domain-entity.md)（`workspace`）与本条（`memory`）由五张变**七张**。
 - **注入集 = 当前工作区 × 当前会话作物**，每条附**自身 id**；**默认区（无工作区的会话）没有记忆**（[ADR-0020](0020-workspace-is-a-domain-entity.md)）——也因此**没有 id 被注入**，agent 无从也无须取回。
 - **开关全局一个**，**默认关闭**。
 - **可删可编辑** + 「记忆管理」页（列表 / 编辑 / 删除 / 清空某田）——记忆是**用户的数据**。

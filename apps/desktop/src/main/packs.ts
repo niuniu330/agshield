@@ -1,12 +1,13 @@
 /**
- * 作物技能包（ADR-0006 三块结构 / 票 21）：内置包 + 本地安装 + git 安装 + 静态市场清单。
+ * 作物技能包（ADR-0006 两块结构 / 票 21）：内置包 + 本地安装 + git 安装 + 静态市场清单。
  * 包是纯指针不携带知识；scripts/ 目录若出现将被忽略并警告（零可执行代码）。
+ * 2026-12-22 起 YOLO 为 v2 可选扩展，v1 包不含 detector.json。
  */
 import { readFileSync, readdirSync, existsSync, statSync, rmSync, mkdirSync, cpSync } from "node:fs";
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { parseSkillMarkdown } from "@agri/harness";
-import type { InstalledPack, PackInfo, PackDetectorMeta, PackSkill, DetectorClassMapping } from "@agri/domain";
+import type { InstalledPack, PackInfo, PackSkill } from "@agri/domain";
 import type { AppDirs } from "./paths.js";
 
 export interface PackStore {
@@ -48,25 +49,6 @@ function readPackDir(packRoot: string, builtin: boolean): InstalledPack | null {
       skills.push({ name: parsed.name || name, description: parsed.description, body: parsed.body, references });
     }
   }
-  // detector.json
-  let detector: PackDetectorMeta | null = null;
-  const detPath = path.join(packRoot, "detector.json");
-  if (existsSync(detPath)) {
-    try {
-      const d = JSON.parse(readFileSync(detPath, "utf8")) as Record<string, unknown>;
-      detector = {
-        id: String(d.id ?? ""),
-        sha256: String(d.sha256 ?? ""),
-        downloadUrl: String(d.downloadUrl ?? ""),
-        license: String(d.license ?? ""),
-        inputSize: Number(d.inputSize ?? 640),
-        opset: Number(d.opset ?? 12),
-        classes: (d.classes as DetectorClassMapping[]) ?? [],
-      };
-    } catch {
-      detector = null;
-    }
-  }
   const official = Boolean(meta.official);
   const scriptsIgnored = existsSync(path.join(packRoot, "scripts"));
   const pack: InstalledPack = {
@@ -80,7 +62,6 @@ function readPackDir(packRoot: string, builtin: boolean): InstalledPack | null {
     // 检索面收窄（ADR-0006）：官方包三值全允许；第三方包仅 user-archive —— 结构性保证
     libraries: official ? ["shared", "pack", "user-archive"] : ["user-archive"],
     skills,
-    detector,
     builtin,
     installedAt: statSync(packRoot).mtimeMs,
     scriptsIgnored,
@@ -185,7 +166,6 @@ export function toPackInfo(p: InstalledPack): PackInfo {
     description: p.description,
     libraries: p.libraries,
     skills: p.skills,
-    detector: p.detector,
     builtin: p.builtin,
   };
 }

@@ -47,8 +47,8 @@ export async function exportSession(ctx: MainContext, sessionId: string, title: 
           "",
           `- 作物：${c.crop}${c.site ? ` · ${c.site}` : ""}${c.severity ? ` · 严重程度：${c.severity}` : ""}`,
           c.evidence.length > 0 ? `- 依据：${c.evidence.join("；")}` : "",
-          c.treatments.length > 0
-            ? `- 防治建议：\n${c.treatments.map((t) => `  - ${t.name}${t.dosage ? ` ${t.dosage}` : ""}${t.timing ? `（${t.timing}）` : ""}${t.phiDays ? ` · 安全间隔期 ${t.phiDays} 天` : ""}`).join("\n")}`
+          c.prevention && c.prevention.plans.length > 0
+            ? `## 防治决策${c.prevention.redLineSummary ? `（${c.prevention.redLineSummary}）` : ""}\n${c.prevention.plans.map((t) => `  - ${t.name}${t.dosage ? ` ${t.dosage}` : ""}${t.timing ? `（${t.timing}）` : ""}${t.phiDays ? ` · 安全间隔期 ${t.phiDays} 天` : ""}${t.redLineChecked ? " · 已核对禁限用名录" : ""}${t.citationIds.length > 0 ? ` [${t.citationIds.join(",")}]` : ""}`).join("\n")}`
             : "",
           c.citations.length > 0 ? `- 出处：${c.citations.map((x) => `${x.title}（${x.ref}）`).join("；")}` : "",
           c.caveats.length > 0 ? `- 说明：${c.caveats.join("；")}` : "",
@@ -63,14 +63,6 @@ export async function exportSession(ctx: MainContext, sessionId: string, title: 
           "",
         );
         break;
-      case "consultation": {
-        lines.push(`## 专家会诊（${row.state.consensus ?? row.state.status}）`, "");
-        for (const e of row.state.experts) {
-          lines.push(e.attended ? `- **${e.name}**：${e.verdict ?? ""}（置信 ${e.confidence ?? "?"}）${e.rationale ? ` —— ${e.rationale}` : ""}` : `- **${e.name}**：未能到席（${e.error ?? ""}）`);
-        }
-        lines.push("");
-        break;
-      }
       case "imageAsset":
       case "reasoning":
       default:

@@ -16,7 +16,6 @@
   "dependencies": {
     "@agri/domain": "workspace:*",
     "@agri/harness": "workspace:*",
-    "onnxruntime-node": "1.31.1",
     "zod": "^4.0.0"
   },
   "devDependencies": {

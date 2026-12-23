@@ -1,31 +1,27 @@
 /**
  * 会话运行时（agent 子进程内，票 03：一个进程 N 个 Agent 实例）。
  * 工具定义住这里；数据操作过桥（kb.search / memory.recall / mcp.call / asset.read）；
- * 投影在 agent 侧（ADR-0010）；会诊 = 同进程子 Agent 实例（ADR-0007）。
+ * 投影在 agent 侧（ADR-0010）。
  */
-import { createOpenAiCompletionsStreamFn, createFauxStreamFn, smokeFauxScript, type AgentEvent, type AgentToolResult, type Model, type StreamFn } from "@agri/harness";
+import { createOpenAiCompletionsStreamFn, createFauxStreamFn, smokeFauxScript, type AgentEvent, type Model, type StreamFn } from "@agri/harness";
 import {
   assembleSystemPrompt,
   buildToolset,
-  orchestrateConsultation,
   rowsToMessages,
   createProjection,
   librariesForPack,
   type AgentBridge,
-  type ConsultationOutcome,
   type ConversationRow,
   type KbSearchResult,
   type McpToolDecl,
   type RowDelta,
   type SessionInit,
-  type ExpertOpinion,
 } from "@agri/domain";
 
 export interface SessionEvents {
   sendRows(sessionId: string, deltas: RowDelta[]): void;
   sendStatus(sessionId: string, status: "idle" | "streaming" | "error", errorMessage?: string): void;
   sendUsage(sessionId: string, turnId: string, usage: { promptTokens: number; completionTokens: number }, contextWindow: number): void;
-  requestConfirm(sessionId: string, toolCallId: string, toolName: string, args: Record<string, unknown>): Promise<boolean>;
 }
 
 export interface Bridge {
@@ -40,7 +36,6 @@ interface Prompt {
   text: string;
   assetIds: string[];
   assetMeta: Array<Record<string, unknown>>;
-  detectionHints: Array<{ assetId: string; text: string }>;
 }
 
 const FLUSH_MS = 40;
@@ -110,62 +105,9 @@ export class SessionRuntime {
         mode: "default" as const,
       },
       mcpTools: this.init.mcpTools as McpToolDecl[],
-      runConsultation: async (focus: string, options: { signal?: AbortSignal; onUpdate?: (partial: AgentToolResult<unknown>) => void }) => {
-        return await this.runConsultation(focus, options.signal, options.onUpdate);
-      },
       memoryAvailable: this.init.memories.length > 0 && this.init.settings.memoryEnabled,
     };
     return buildToolset(deps);
-  }
-
-  private async runConsultation(focus: string, signal?: AbortSignal, onUpdate?: (partial: AgentToolResult<unknown>) => void): Promise<ConsultationOutcome> {
-    // 会诊单材料：主会话最近的用户描述与图像（票 18：同一份会诊单）
-    const lastUser = [...this.messages].reverse().find((m) => m.role === "user");
-    const description = lastUser && lastUser.role === "user" ? lastUser.content.filter((c) => c.type === "text").map((c) => (c.type === "text" ? c.text : "")).join("\n").slice(0, 2000) : "";
-    const imageAssetIds = [...this.messages]
-      .filter((m) => m.role === "user")
-      .flatMap((m) => (m.role === "user" ? m.content.filter((c) => c.type === "image").map(() => "") : []))
-      .filter((id) => id.length > 0);
-    // 摄像头/上传图像的 assetId 从行里取（最近 3 张）
-    const recentAssets = ((this.init.history as ConversationRow[]) ?? [])
-      .filter((r) => r.kind === "imageAsset")
-      .map((r) => (r.kind === "imageAsset" ? r.assetId : ""))
-      .filter(Boolean)
-      .slice(-3);
-    const outcome = await orchestrateConsultation(
-      {
-        focus,
-        experts: undefined,
-        materials: {
-          description: description || "(用户未提供文字描述)",
-          imageAssetIds: imageAssetIds.length > 0 ? imageAssetIds : recentAssets,
-        },
-      },
-      {
-        model: this.model(),
-        streamFn: this.streamFn,
-        bridge: {
-          kbSearch: (p) => this.bridge.kbSearch({ ...p, sessionId: this.init.sessionId }),
-          memoryRecall: (memoryId) => this.bridge.memoryRecall(this.init.sessionId, memoryId),
-          mcpCall: (serverId, tool, args) => this.bridge.mcpCall(this.init.sessionId, serverId, tool, args),
-          assetRead: (assetId) => this.bridge.assetRead(this.init.sessionId, assetId),
-        },
-        libraries: librariesForPack(this.init.cropPack),
-        webSearch: { enabled: this.init.settings.webSearchEnabled, mode: "default" },
-        mcpTools: this.init.mcpTools as McpToolDecl[],
-        signal,
-        onProgress: (experts: ExpertOpinion[], round: number) => {
-          onUpdate?.({ content: [{ type: "text", text: `专家进度 ${experts.length}` }], details: { experts, round } });
-        },
-      },
-    );
-    return outcome;
-  }
-
-  /** 会诊成本门控：consult_experts 执行前需用户确认（ADR-0007）。 */
-  private async confirmGate(toolCallId: string, toolName: string, args: Record<string, unknown>): Promise<boolean> {
-    if (toolName !== "consult_experts" || !this.init.settings.consultConfirmation) return true;
-    return await this.events.requestConfirm(this.init.sessionId, toolCallId, toolName, args);
   }
 
   async prompt(p: Prompt): Promise<void> {
@@ -186,7 +128,6 @@ export class SessionRuntime {
       height: m.height as number | undefined,
       sizeBytes: m.sizeBytes as number | undefined,
       source: "upload" as const,
-      detector: m.detector as never,
     }));
     this.projection.beginPrompt({
       turnId: p.turnId,
@@ -197,12 +138,9 @@ export class SessionRuntime {
     });
     this.flushSoon();
 
-    // 组用户消息：文本 + 图（经桥取 1568px 版本）+ 检测提示
+    // 组用户消息：文本 + 图（经桥取 1568px 版本）
     const content: Array<{ type: "text"; text: string } | { type: "image"; data: string; mimeType: string }> = [];
-    let text = p.text;
-    for (const hint of p.detectionHints ?? []) {
-      text += `\n\n[本地检测结果 · ${hint.assetId.slice(0, 8)}]\n${hint.text}`;
-    }
+    const text = p.text;
     content.push({ type: "text", text: text || "（请看图）" });
     for (const assetId of p.assetIds) {
       const img = await this.bridge.assetRead(this.init.sessionId, assetId).catch(() => null);
@@ -231,11 +169,6 @@ export class SessionRuntime {
           model,
           maxTurns: 32,
           getSteeringMessages: () => steerFactory(),
-          beforeToolCall: async (ctx) => {
-            const approved = await this.confirmGate(ctx.toolCallId, ctx.toolName, (ctx.args as Record<string, unknown>) ?? {});
-            if (!approved) return { block: true, reason: "用户取消了会诊。可以在用户明确同意后再次发起。" };
-            return undefined;
-          },
         },
         controller.signal,
         this.streamFn,
@@ -271,7 +204,7 @@ export class SessionRuntime {
 
   steer(text: string): void {
     if (this.running) this.steerQueue.push(text);
-    else void this.prompt({ turnId: `t_${Date.now()}`, text, assetIds: [], assetMeta: [], detectionHints: [] });
+    else void this.prompt({ turnId: `t_${Date.now()}`, text, assetIds: [], assetMeta: [] });
   }
 
   abortRun(): void {

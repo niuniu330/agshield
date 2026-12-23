@@ -49,9 +49,24 @@ describe("官方知识库替身（ADR-0006/0009：接口即缝）", () => {
     expect(hits.length).toBeGreaterThan(0);
   });
 
-  it("实体清单可枚举（右栏知识库页）", () => {
-    expect(kb.entities().length).toBeGreaterThanOrEqual(28);
+  it("实体清单可枚举（右栏知识库页）：23 个实体", () => {
+    expect(kb.entities().length).toBe(23);
     expect(kb.entityById("rice-blast")?.name).toBe("稻瘟病");
+    expect(kb.entityById("rice-planthopper")?.name).toBe("稻飞虱");
+  });
+
+  it("L0 入口词表 / L1 非病害排除层 / 权威源目录可检索", () => {
+    const l0 = kb.search({ library: "pack", query: "冒穿", limit: 5 });
+    expect(l0.length).toBeGreaterThan(0);
+    const l1 = kb.search({ library: "pack", query: "药害", limit: 5 });
+    expect(l1.length).toBeGreaterThan(0);
+    const auth = kb.search({ library: "shared", query: "农药登记", limit: 5 });
+    expect(auth.length).toBeGreaterThan(0);
+  });
+
+  it("法律禁止性条款进 shared 分区（红线扩展）", () => {
+    const hits = kb.search({ library: "shared", query: "安全间隔期", limit: 5 });
+    expect(hits.length).toBeGreaterThan(0);
   });
 
   it("短查询回退 LIKE 不炸", () => {

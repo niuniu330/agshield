@@ -35,7 +35,7 @@ function eventsForFullTurn(): AgentEvent[] {
       type: "tool_execution_end",
       toolCallId: "t3",
       toolName: "report_diagnosis",
-      result: { content: [{ type: "text", text: "诊断结论" }], details: {}, structuredContent: { entity: "稻飞虱", entityType: "insect", crop: "水稻", confidence: 0.9, evidence: [], differentials: [], treatments: [], citations: [], caveats: [], refused: false }, terminate: true },
+      result: { content: [{ type: "text", text: "诊断结论" }], details: {}, structuredContent: { entity: "稻飞虱", entityType: "insect", crop: "水稻", confidence: 0.9, evidence: [], differentials: [], citations: [], prevention: { plans: [], redLineSummary: "已核对名录" }, caveats: [], refused: false }, terminate: true },
       isError: false,
     },
     { type: "turn_end", message: { role: "assistant", content: [], timestamp: now } as never, toolResults: [] },

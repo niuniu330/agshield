@@ -9,7 +9,6 @@ import type {
   ArchiveScanResult,
   ArchiveStatus,
   ConversationRow,
-  DetectorStatus,
   InstalledPack,
   KbEntity,
   MarketEntry,
@@ -30,14 +29,6 @@ export interface Attachment {
   assetId: string;
   mimeType: string;
   kind: "image" | "camera" | "sensor";
-  detection?: { boxes: number };
-}
-
-interface PendingConfirm {
-  sessionId: string;
-  toolCallId: string;
-  toolName: string;
-  args: Record<string, unknown>;
 }
 
 interface Store {
@@ -62,11 +53,9 @@ interface Store {
   memories: MemoryItem[];
   packs: InstalledPack[];
   market: MarketEntry[];
-  detector: DetectorStatus | null;
   archive: ArchiveStatus | null;
   kbEntities: KbEntity[];
   sensorLive: SensorLive | { error: string } | null;
-  pendingConfirm: PendingConfirm | null;
   toast: string | null;
   /** 右栏工作台折叠（组件级卸载——窗控与折叠按钮随所有权迁移，参照 ZCode）。 */
   paneCollapsed: boolean;
@@ -154,11 +143,9 @@ export const useStore = create<Store>((set, get) => ({
   memories: [],
   packs: [],
   market: [],
-  detector: null,
   archive: null,
   kbEntities: [],
   sensorLive: null,
-  pendingConfirm: null,
   toast: null,
   // 右栏看板默认收起：点标题栏的「展开右栏」键才拉出（ZCode 侧栏同理）
   paneCollapsed: true,
@@ -333,21 +320,6 @@ export const useStore = create<Store>((set, get) => ({
       }
       case "mcp": {
         set((s) => ({ mcpStatus: { ...s.mcpStatus, [evt["serverId"] as string]: { status: evt["status"] as string, message: evt["message"] as string | undefined } } }));
-        break;
-      }
-      case "tool.confirm": {
-        set({
-          pendingConfirm: {
-            sessionId: evt["sessionId"] as string,
-            toolCallId: evt["toolCallId"] as string,
-            toolName: evt["toolName"] as string,
-            args: (evt["args"] as Record<string, unknown>) ?? {},
-          },
-        });
-        break;
-      }
-      case "detector": {
-        set({ detector: evt["status"] as DetectorStatus });
         break;
       }
       default:

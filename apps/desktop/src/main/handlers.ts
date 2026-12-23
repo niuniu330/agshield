@@ -1,9 +1,7 @@
 /**
  * 渲染↔main 命令处理器（票 04 命令表的实现）。
  */
-import { app, dialog, shell } from "electron";
-import path from "node:path";
-import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from "node:fs";
+import { dialog, shell } from "electron";
 import {
   PROVINCES,
   sessionSummarySchema,
@@ -11,18 +9,14 @@ import {
   type ArchiveStatus,
   type ArchiveScanResult,
   type AppInfo,
-  type DetectorStatus,
   type DiagnosisRecentItem,
-  type InstalledPack,
   type MarketEntry,
   type MemoryItem,
   type ModelConfig,
-  type PackInfo,
   type SessionInit,
   type SessionSummary,
   type SettingsDoc,
   type Workspace,
-  type DetectorClassMapping,
   type ConversationRow,
   type McpServerSetting,
 } from "@agri/domain";
@@ -38,7 +32,6 @@ import type { OfficialKb } from "./kb/official.js";
 import type { UserArchive } from "./kb/user.js";
 import type { PackStore } from "./packs.js";
 import { toPackInfo } from "./packs.js";
-import { detectorStatus } from "./yolo/host.js";
 import { exportSession } from "./exporter.js";
 
 export interface MainContext {
@@ -138,12 +131,14 @@ export function createHandlers(ctx: MainContext) {
       case "session.send": {
         const p = params as { sessionId: string; text: string; assetIds: string[] };
         if (!ctx.agentHost.isReady()) throw new Error("诊断服务尚未就绪，请稍候");
-        const detectionHints: Array<{ assetId: string; text: string }> = [];
+        // 标题自动生成（票 24）：首条用户消息截断 24 字；用户可经 session.rename 手改，改后不再覆盖
+        const cur = ctx.db.raw.prepare("SELECT title FROM session WHERE id = ?").get(p.sessionId) as { title: string } | undefined;
+        if (cur && cur.title === "新会话" && p.text.trim()) {
+          ctx.db.raw.prepare("UPDATE session SET title = ? WHERE id = ?").run(p.text.trim().slice(0, 24), p.sessionId);
+        }
         const assetMeta: Array<Record<string, unknown>> = [];
         for (const assetId of p.assetIds) {
           const meta = assets.assetMeta(assetId);
-          const det = assets.getDetectionPayload(assetId);
-          if (det) detectionHints.push({ assetId, text: det.text });
           assetMeta.push({
             assetId,
             mimeType: meta?.mime ?? "image/jpeg",
@@ -151,7 +146,6 @@ export function createHandlers(ctx: MainContext) {
             height: meta?.height,
             sizeBytes: meta?.bytes,
             source: "upload",
-            detector: det ? { id: det.detectorId, matchesRecommended: det.matchesRecommended, classes: det.classes, boxes: det.boxes } : undefined,
           });
         }
         await ctx.agentHost.prompt(p.sessionId, {
@@ -159,7 +153,6 @@ export function createHandlers(ctx: MainContext) {
           text: p.text,
           assetIds: p.assetIds,
           assetMeta,
-          detectionHints,
         });
         return {};
       }
@@ -174,12 +167,6 @@ export function createHandlers(ctx: MainContext) {
         const result = await exportSession(ctx, p.id, meta.title, rows);
         return result;
       }
-      case "session.consultDecide": {
-        const p = params as { sessionId: string; toolCallId: string; approved: boolean };
-        await ctx.agentHost.confirmDecision(p.sessionId, p.toolCallId, p.approved);
-        return {};
-      }
-
       // ------------------------------------------------------------------
       // 工作区（ADR-0020：不可变；删除连带删）
       // ------------------------------------------------------------------
@@ -289,31 +276,6 @@ export function createHandlers(ctx: MainContext) {
       }
 
       // ------------------------------------------------------------------
-      // 检测器（票 15：宿主设置界面行为，不是 agent 工具）
-      // ------------------------------------------------------------------
-      case "detector.importFromDialog": {
-        const rec = ctx.packs.builtin()?.detector ?? null;
-        const res = await dialog.showOpenDialog({
-          title: "导入检测器 ONNX 文件",
-          filters: [{ name: "ONNX 模型", extensions: ["onnx"] }],
-          properties: ["openFile"],
-        });
-        if (res.canceled || res.filePaths.length === 0) {
-          return currentDetectorStatus(ctx, rec);
-        }
-        const src = res.filePaths[0];
-        if (!src) return currentDetectorStatus(ctx, rec);
-        const bytes = readFileSync(src);
-        const { createHash } = await import("node:crypto");
-        const sha256 = createHash("sha256").update(bytes).digest("hex");
-        const dest = path.join(ctx.dirs.detectors, `${sha256.slice(0, 12)}.onnx`);
-        copyFileSync(src, dest);
-        // 元数据旁挂（导入的未知模型：通用默认值，形状不符加载时 fail loud，ADR-0012）
-        writeFileSync(dest.replace(/\.onnx$/, ".json"), JSON.stringify({ id: `imported-${sha256.slice(0, 8)}`, note: "用户导入（通用默认值：640 输入）" }));
-        return currentDetectorStatus(ctx, rec);
-      }
-
-      // ------------------------------------------------------------------
       // 技能包与市场
       // ------------------------------------------------------------------
       case "pack.list": {
@@ -368,8 +330,7 @@ export function createHandlers(ctx: MainContext) {
       case "device.sensorLive":
         return await ctx.mcp.sensorLive();
       case "device.cameraFrame": {
-        const pack = ctx.packs.builtin();
-        const r = await ctx.mcp.call("camera", "get_current_frame", {}, pack?.detector ?? null, pack?.detector?.classes ?? []);
+        const r = await ctx.mcp.call("camera", "get_current_frame", {});
         const text = r.content.find((c) => c.type === "text")?.text ?? "";
         const assetId = /^asset:(\S+)/.exec(text)?.[1];
         if (!assetId) return { error: "摄像头未返回帧" };
@@ -486,7 +447,6 @@ export function createHandlers(ctx: MainContext) {
             .all(session.workspace_id, pack.crop) as Array<{ id: string; title: string; brief: string; created_at: number }>
         ).map((m) => ({ id: m.id, title: m.title, brief: m.brief, createdAt: m.created_at }))
       : [];
-    const detector = detectorStatus(pack.detector);
     return {
       sessionId,
       workspace,
@@ -499,17 +459,9 @@ export function createHandlers(ctx: MainContext) {
         maxOutputTokens: 8192,
       }) satisfies ModelConfig,
       memories,
-      detector: {
-        available: detector.available,
-        matchesRecommended: detector.matchesRecommended,
-        classes: detector.classes,
-        mapping: pack.detector?.classes ?? [],
-        inputSize: pack.detector?.inputSize ?? 640,
-      },
       mcpTools: context.mcp.toolDeclarations(),
       settings: {
         webSearchEnabled: context.getSettings().webSearch.enabled,
-        consultConfirmation: context.getSettings().consultConfirmation,
         memoryEnabled: context.getSettings().memoryEnabled,
         today: new Date().toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric", weekday: "long" }),
       },
@@ -559,31 +511,6 @@ function safeParse(s: string): unknown {
     return JSON.parse(s) as unknown;
   } catch {
     return {};
-  }
-}
-
-export function currentDetectorStatus(ctx: MainContext, rec: { id: string; sha256: string; downloadUrl: string; license: string; inputSize?: number; opset?: number } | null): DetectorStatus {
-  const st = detectorStatus(
-    rec
-      ? { id: rec.id, sha256: rec.sha256, downloadUrl: rec.downloadUrl, license: rec.license, inputSize: rec.inputSize ?? 640, opset: rec.opset ?? 12, classes: [] }
-      : null,
-  );
-  return { ...st, inputSize: rec?.inputSize, opset: rec?.opset };
-}
-
-/** 首次启动：把随仓开发副本 best.onnx 复制进 detectors（经用户确认的交付安排；正式用户走导入/下载地址）。 */
-export function seedBuiltinDetector(dirs: AppDirs): void {
-  const src = path.join(dirs.appAssets, "detectors", "best.onnx");
-  const dest = path.join(dirs.detectors, "best.onnx");
-  if (existsSync(dest)) return;
-  if (!existsSync(src)) return;
-  try {
-    mkdirSync(dirs.detectors, { recursive: true });
-    copyFileSync(src, dest);
-    const meta = path.join(dirs.appAssets, "packs", "rice", "detector.json");
-    if (existsSync(meta)) copyFileSync(meta, path.join(dirs.detectors, "best.json"));
-  } catch {
-    /* 复制失败不致命 */
   }
 }
 

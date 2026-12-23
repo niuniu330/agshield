@@ -1,6 +1,6 @@
 /**
  * 会话行（ConversationRow，ADR-0010）：UI 消费的唯一数据单位，投影在 agent 侧完成。
- * 8 种行：userInput / assistantText / reasoning / toolCall / diagnosis / imageAsset / sensorSnapshot / consultation。
+ * 7 种行：userInput / assistantText / reasoning / toolCall / diagnosis / imageAsset / sensorSnapshot。
  * 传输为快照 + 封闭增量集（appended / upserted；表达不了的变化直接发 snapshot 重同步）。
  */
 import { z } from "zod";
@@ -15,6 +15,8 @@ export const rowBase = {
 
 // ---------------------------------------------------------------------------
 // diagnosis 卡（票 14 的权威字段表；记忆 body 复用此结构，ADR-0021）
+// 新框架（2026-12-22）：诊断结论与防治决策分块——卡内只放诊断结论，
+// 防治方案拆成独立的 prevention 块（每条带出处 + 安全间隔期 + 红线核对声明）。
 // ---------------------------------------------------------------------------
 
 export const citationSchema = z.object({
@@ -27,15 +29,30 @@ export const citationSchema = z.object({
   url: z.string().optional(),
 });
 
-export const treatmentSchema = z.object({
+/** 防治决策块中的一条方案（药剂或农艺措施）。 */
+export const preventionPlanSchema = z.object({
   /** 药剂通用名或农艺措施名。 */
   name: z.string(),
   dosage: z.string().optional(),
+  /** 施药时机（用生育期语言表达，如「破口前 3–5 天」）。 */
   timing: z.string().optional(),
   /** 安全间隔期（天）。 */
   phiDays: z.number().optional(),
   citationIds: z.array(z.string()).default([]),
+  /** 红线核对：本条用药是否已核对现行禁限用名录（模型按提示词自查，无独立校验工具）。 */
+  redLineChecked: z.boolean().default(false),
+  /** 红线核对说明 / 缺失依据说明。 */
+  note: z.string().optional(),
 });
+export type PreventionPlan = z.infer<typeof preventionPlanSchema>;
+
+/** 防治决策块（与诊断结论分块；无合法依据时缺省，由 caveats 说明拒答理由）。 */
+export const preventionBlockSchema = z.object({
+  plans: z.array(preventionPlanSchema).default([]),
+  /** 红线核对整体结论（如「已核对现行禁限用名录（公告第 1039 号，2026-07-13）」）。 */
+  redLineSummary: z.string().optional(),
+});
+export type PreventionBlock = z.infer<typeof preventionBlockSchema>;
 
 export const differentialSchema = z.object({
   name: z.string(),
@@ -53,8 +70,9 @@ export const diagnosisCardSchema = z.object({
   confidence: z.number().min(0).max(1),
   evidence: z.array(z.string()).default([]),
   differentials: z.array(differentialSchema).default([]),
-  treatments: z.array(treatmentSchema).default([]),
   citations: z.array(citationSchema).default([]),
+  /** 防治决策块（分块：与诊断结论分开；无合法依据时缺省）。 */
+  prevention: preventionBlockSchema.optional(),
   /** 不确定性说明 / 拒答说明。 */
   caveats: z.array(z.string()).default([]),
   /** true 表示这是一张「拒答卡」（超范围/无法判断）。 */
@@ -62,7 +80,6 @@ export const diagnosisCardSchema = z.object({
 });
 export type DiagnosisCard = z.infer<typeof diagnosisCardSchema>;
 export type Citation = z.infer<typeof citationSchema>;
-export type Treatment = z.infer<typeof treatmentSchema>;
 
 // ---------------------------------------------------------------------------
 // 传感器六字段（票 22：仅数值+单位，字段名固定）
@@ -79,49 +96,7 @@ export const sensorFieldsSchema = z.object({
 export type SensorFields = z.infer<typeof sensorFieldsSchema>;
 
 // ---------------------------------------------------------------------------
-// 会诊行（ADR-0007 / 票 18）
-// ---------------------------------------------------------------------------
-
-export const expertOpinionSchema = z.object({
-  name: z.string(),
-  /** 到席 / 未能到席（GLOSSARY）。 */
-  attended: z.boolean(),
-  verdict: z.string().optional(),
-  confidence: z.number().min(0).max(1).optional(),
-  rationale: z.string().optional(),
-  error: z.string().optional(),
-});
-export type ExpertOpinion = z.infer<typeof expertOpinionSchema>;
-
-export const consultationStateSchema = z.object({
-  status: z.enum(["running", "done", "failed"]),
-  round: z.number().int().default(1),
-  experts: z.array(expertOpinionSchema).default([]),
-  /** 一致 / 部分到席 / 分歧（GLOSSARY 三态）。 */
-  consensus: z.enum(["unanimous", "partial", "disputed"]).optional(),
-  summary: z.string().optional(),
-  /** 子会话行流仅在当次运行内可下钻（不落库，票 40 决定）。 */
-  childSessionId: z.string().optional(),
-});
-export type ConsultationState = z.infer<typeof consultationStateSchema>;
-
-// ---------------------------------------------------------------------------
-// 检测器信息（票 15）
-// ---------------------------------------------------------------------------
-
-export const detectorInfoSchema = z.object({
-  id: z.string(),
-  /** 与推荐检测器的 sha256 是否一致（是则映射，否则输出原始字段）。 */
-  matchesRecommended: z.boolean(),
-  /** 原始类别名清单（从权重 metadata 读）。 */
-  classes: z.array(z.string()).default([]),
-  /** 检出框数。 */
-  boxes: z.number().int().default(0),
-});
-export type DetectorInfo = z.infer<typeof detectorInfoSchema>;
-
-// ---------------------------------------------------------------------------
-// 8 种行
+// 7 种行
 // ---------------------------------------------------------------------------
 
 export const conversationRowSchema = z.discriminatedUnion("kind", [
@@ -149,7 +124,7 @@ export const conversationRowSchema = z.discriminatedUnion("kind", [
     status: z.enum(["running", "done", "error", "interrupted"]),
     /** 给 UI 的文本输出（工具 content 的文本聚合）。 */
     output: z.string().optional(),
-    /** 给程序的 structuredContent（diagnosis 卡 / 会诊状态 / 记忆提案等都从这里派生）。 */
+    /** 给程序的 structuredContent（diagnosis 卡 / 记忆提案等都从这里派生）。 */
     structured: z.unknown().optional(),
     durationMs: z.number().optional(),
   }),
@@ -163,7 +138,6 @@ export const conversationRowSchema = z.discriminatedUnion("kind", [
     height: z.number().optional(),
     sizeBytes: z.number().optional(),
     source: z.enum(["upload", "camera"]),
-    detector: detectorInfoSchema.optional(),
   }),
   z.object({
     ...rowBase,
@@ -171,7 +145,6 @@ export const conversationRowSchema = z.discriminatedUnion("kind", [
     fields: sensorFieldsSchema,
     capturedAt: z.number(),
   }),
-  z.object({ ...rowBase, kind: z.literal("consultation"), state: consultationStateSchema }),
 ]);
 export type ConversationRow = z.infer<typeof conversationRowSchema>;
 export type RowKind = ConversationRow["kind"];
@@ -201,5 +174,4 @@ export const ROW_KINDS: readonly RowKind[] = [
   "diagnosis",
   "imageAsset",
   "sensorSnapshot",
-  "consultation",
 ] as const;

@@ -1,5 +1,5 @@
 /**
- * 中栏对话区（原型 1:1）：标题栏（田/作物 chip）+ 8 种行 + 悬浮输入条 v2
+ * 中栏对话区（原型 1:1）：标题栏（田/作物 chip）+ 7 种行 + 悬浮输入条 v2
  * （locked 作物 chip / + 菜单 / 上下文圆环 / 模型两级弹层 / 发送-停止）。
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -7,7 +7,7 @@ import { useStore } from "../store";
 import { request } from "../rpc";
 import { renderMarkdown } from "../lib/markdown";
 import type { ConversationRow, DiagnosisCard, SensorFields, ModelSettings, ProviderConfig } from "@agri/domain";
-import { ChevR, FileIcon, Sun, PaneOpen, ImageIcon, SensorIcon, CameraIcon, PersonIcon, Bookmark, SendArrow, StopIcon, Check, Plus, X, Back, Leaf } from "./icons";
+import { ChevR, FileIcon, Sun, PaneOpen, ImageIcon, SensorIcon, CameraIcon, Bookmark, SendArrow, StopIcon, Check, Plus, X, Back, Leaf } from "./icons";
 import { WindowControls } from "./WindowControls";
 
 const SENSOR_LABELS: Array<[keyof SensorFields, string]> = [
@@ -30,7 +30,7 @@ function fmtBytes(n: number | undefined): string {
 }
 
 // ---------------------------------------------------------------------------
-// 8 种行
+// 7 种行
 // ---------------------------------------------------------------------------
 
 function RowView({ row }: { row: ConversationRow }): React.ReactNode {
@@ -94,25 +94,12 @@ function RowView({ row }: { row: ConversationRow }): React.ReactNode {
       );
     }
     case "imageAsset": {
-      const det = row.detector;
       return (
         <div className="asset">
           <div className="asset-head">
             <ImageIcon size={13} />
             图像
             <span className="tag">{row.source === "camera" ? "摄像头抓帧" : "用户上传"}</span>
-            {det && det.boxes > 0 ? (
-              det.matchesRecommended ? (
-                <>
-                  <span className="tag">YOLO 检测框 ×{det.boxes}</span>
-                  <span className="tag">{det.id} · 已映射</span>
-                </>
-              ) : (
-                <>
-                  <span className="tag">检测目标 ×{det.boxes} · 未映射</span>
-                </>
-              )
-            ) : null}
             <span className="right">
               {fmtBytes(row.sizeBytes)}
               {row.width ? `${fmtBytes(row.sizeBytes) ? " · " : ""}${row.width}×${row.height}` : ""}
@@ -141,48 +128,6 @@ function RowView({ row }: { row: ConversationRow }): React.ReactNode {
           </div>
         </div>
       );
-    case "consultation": {
-      const st = row.state;
-      const badge =
-        st.status === "running" ? (
-          <span className="badge mute">会诊进行中</span>
-        ) : st.consensus === "unanimous" ? (
-          <span className="badge">意见一致</span>
-        ) : st.consensus === "partial" ? (
-          <span className="badge warn">部分到席</span>
-        ) : st.consensus === "disputed" ? (
-          <span className="badge warn">存在分歧</span>
-        ) : st.status === "failed" ? (
-          <span className="badge warn">未完成</span>
-        ) : (
-          <span className="badge mute">已完成</span>
-        );
-      return (
-        <div className="card">
-          <div className="card-head">
-            <h4>专家会诊</h4>
-            {badge}
-            <span className="kind">第 {st.round} 轮 · {st.experts.length} 位专家</span>
-          </div>
-          <div className="experts">
-            {st.experts.length === 0 && st.status === "running" ? (
-              <div className="expert" style={{ color: "var(--fg-3)", fontSize: 12, alignItems: "center", gap: 8 }}>
-                <span className="spin" /> 三位专家正在独立分析…
-              </div>
-            ) : null}
-            {st.experts.map((e) => (
-              <ExpertRow key={e.name} name={e.name} attended={e.attended} confidence={e.confidence} verdict={e.verdict} rationale={e.rationale} error={e.error} />
-            ))}
-          </div>
-          {st.status === "done" && st.experts.length > 0 ? (
-            <div className="card-foot">
-              {st.consensus === "unanimous" ? `${st.experts.length} 位专家达成一致意见` : st.consensus === "partial" ? "部分专家到席，意见未完全一致" : st.consensus === "disputed" ? "专家意见存在分歧，请结合现场复核" : "会诊已结束"}
-              {st.summary ? <span style={{ marginLeft: "auto" }}>{st.summary}</span> : null}
-            </div>
-          ) : null}
-        </div>
-      );
-    }
     case "diagnosis":
       return <DiagnosisCardView card={row.card} />;
     default:
@@ -205,44 +150,10 @@ function toolDesc(row: ConversationRow & { kind: "toolCall" }): string {
   const args = row.args as Record<string, unknown>;
   if (row.toolName === "archive_search") return `知识库检索 · “${String(args["query"] ?? "")}”`;
   if (row.toolName === "web_search") return `联网搜索 · “${String(args["query"] ?? "")}”`;
-  if (row.toolName === "consult_experts") return "发起专家会诊";
   if (row.toolName === "get_sensor_data") return "读取传感器快照";
   if (row.toolName === "memory_recall") return "读取长期记忆";
   if (row.toolName?.startsWith("mcp__")) return `MCP · ${row.toolName.split("__")[1] ?? ""}`;
   return "";
-}
-
-function ExpertRow({ name, attended, confidence, verdict, rationale, error }: { name: string; attended: boolean; confidence?: number; verdict?: string; rationale?: string; error?: string }): React.ReactNode {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="expert">
-      <div className="ea">
-        <PersonIcon size={13} />
-      </div>
-      <div className="body">
-        <div className="nm-row">
-          <div className="nm">
-            {name}
-            <em>· 会诊专家</em>
-            {!attended ? <em style={{ color: "var(--warn)" }}>未能到席</em> : null}
-            {attended && confidence !== undefined ? <em>置信 {confidence}</em> : null}
-          </div>
-          {(rationale || error) && (
-            <button className="drill-btn" onClick={() => setOpen((v) => !v)}>
-              {open ? "收起" : "查看推理过程"}
-            </button>
-          )}
-        </div>
-        <div className="op">{verdict ? `“${verdict}”` : (error ?? "")}</div>
-        {open && (rationale || error) ? (
-          <div className="drill">
-            <div className="drill-meta">只读下钻 · 子会话推理过程 · 不回流主会话与专家上下文</div>
-            <div className="drill-strip">{rationale ?? error}</div>
-          </div>
-        ) : null}
-      </div>
-    </div>
-  );
 }
 
 function DiagnosisCardView({ card }: { card: DiagnosisCard }): React.ReactNode {
@@ -286,22 +197,6 @@ function DiagnosisCardView({ card }: { card: DiagnosisCard }): React.ReactNode {
             </dd>
           </>
         ) : null}
-        {card.treatments.length > 0 ? (
-          <>
-            <dt>防治建议</dt>
-            <dd className="hl">
-              {card.treatments.map((t, i) => (
-                <div key={i}>
-                  {t.name}
-                  {t.timing ? `（${t.timing}）` : ""}
-                  {t.dosage ? ` ${t.dosage}` : ""}
-                  {t.phiDays ? ` · 安全间隔期 ${t.phiDays} 天` : ""}
-                  {t.citationIds.length > 0 ? ` [${t.citationIds.join(",")}]` : ""}
-                </div>
-              ))}
-            </dd>
-          </>
-        ) : null}
         {card.citations.length > 0 ? (
           <>
             <dt>关联知识库</dt>
@@ -326,6 +221,39 @@ function DiagnosisCardView({ card }: { card: DiagnosisCard }): React.ReactNode {
           </>
         ) : null}
       </dl>
+      {card.prevention ? <PreventionBlockView block={card.prevention} /> : null}
+    </div>
+  );
+}
+
+/** 防治决策块（与诊断结论分块，2026-12-22 新框架）：每条方案带出处 + 安全间隔期 + 红线核对声明。 */
+function PreventionBlockView({ block }: { block: NonNullable<DiagnosisCard["prevention"]> }): React.ReactNode {
+  return (
+    <div className="prevention">
+      <div className="card-head">
+        <h4>防治决策</h4>
+        {block.redLineSummary ? <span className="kind">{block.redLineSummary}</span> : null}
+      </div>
+      {block.plans.length > 0 ? (
+        <dl className="kv">
+          <dt>方案</dt>
+          <dd className="hl">
+            {block.plans.map((p, i) => (
+              <div key={i}>
+                {p.name}
+                {p.timing ? `（${p.timing}）` : ""}
+                {p.dosage ? ` ${p.dosage}` : ""}
+                {p.phiDays ? ` · 安全间隔期 ${p.phiDays} 天` : ""}
+                {p.redLineChecked ? " · 已核对禁限用名录" : " · 未核对名录"}
+                {p.citationIds.length > 0 ? ` [${p.citationIds.join(",")}]` : ""}
+                {p.note ? <div className="snote">{p.note}</div> : null}
+              </div>
+            ))}
+          </dd>
+        </dl>
+      ) : (
+        <p className="snote">无合法依据给出具体防治方案（缺依据），已拒答。</p>
+      )}
     </div>
   );
 }
@@ -438,7 +366,6 @@ export function Chat(): React.ReactNode {
   const removeAttachment = useStore((s) => s.removeAttachment);
   const clearAttachments = useStore((s) => s.clearAttachments);
   const lastUsage = useStore((s) => (activeId ? s.lastUsage[activeId] : undefined));
-  const usageWarning = useStore((s) => (activeId ? s.usageWarnings[activeId] : undefined));
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [plusOpen, setPlusOpen] = useState(false);
@@ -511,7 +438,7 @@ export function Chat(): React.ReactNode {
     try {
       const picked = await window.agri.pickImage();
       for (const p of picked) {
-        addAttachment({ assetId: p.assetId, mimeType: p.mimeType, kind: "image", detection: p.detection });
+        addAttachment({ assetId: p.assetId, mimeType: p.mimeType, kind: "image" });
       }
     } catch (err) {
       useStore.getState().showToast(err instanceof Error ? err.message : String(err));
@@ -625,7 +552,7 @@ export function Chat(): React.ReactNode {
             {attachments.map((a) => (
               <span key={a.assetId} className="attchip">
                 {a.kind === "camera" ? <CameraIcon size={13} /> : a.kind === "sensor" ? <SensorIcon size={13} /> : <ImageIcon size={13} />}
-                <span>{a.kind === "camera" ? "摄像头帧" : a.kind === "sensor" ? "传感器快照" : `图片 ${a.detection?.boxes ? `· 检测 ${a.detection.boxes} 框` : ""}`}</span>
+                <span>{a.kind === "camera" ? "摄像头帧" : a.kind === "sensor" ? "传感器快照" : "图片"}</span>
                 <button className="x" onClick={() => removeAttachment(a.assetId)}>
                   <X size={10} />
                 </button>

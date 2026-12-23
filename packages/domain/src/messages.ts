@@ -108,7 +108,7 @@ export async function rowsToMessages(rows: ConversationRow[], readAsset: AssetRe
         break;
       }
       default:
-        // reasoning / imageAsset / sensorSnapshot / consultation 不进上下文
+        // reasoning / imageAsset / sensorSnapshot 不进上下文
         break;
     }
   }

@@ -66,18 +66,16 @@ rl.on("line", (line) => {
                 {
                   name: "rice-diagnosis",
                   description: "方法论",
-                  body: "观察→鉴别→确诊→开方。",
+                  body: "信息收集→排除非病害→鉴别→防治决策→时序→拒答。",
                   references: [],
                 },
               ],
-              detector: null,
               builtin: true,
             },
             model: { baseUrl: "http://localhost:9", apiKey: "", model: "faux", contextWindow: 128000, maxOutputTokens: 4096 },
             memories: [],
-            detector: { available: false },
             mcpTools: [],
-            settings: { webSearchEnabled: false, consultConfirmation: false, memoryEnabled: true, today: "2026年11月21日 星期五" },
+            settings: { webSearchEnabled: false, memoryEnabled: true, today: "2026年11月21日 星期五" },
             history: [],
           },
         },
@@ -86,7 +84,7 @@ rl.on("line", (line) => {
         t: "req",
         id: 3,
         cmd: "prompt",
-        params: { sessionId: "smoke", turnId: "t1", text: "叶子发黄卷曲，叶背有褐色小点，是什么病？", assetIds: [], assetMeta: [], detectionHints: [] },
+        params: { sessionId: "smoke", turnId: "t1", text: "叶子发黄卷曲，叶背有褐色小点，是什么病？", assetIds: [], assetMeta: [] },
       });
       return;
     }

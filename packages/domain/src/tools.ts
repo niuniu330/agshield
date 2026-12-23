@@ -1,10 +1,11 @@
 /**
  * 工具契约与注册表（票 09 / ADR-0003）。
- * 工具面 = 六个领域工具 + 两个结构化回报工具（report_diagnosis / propose_memory）+ MCP 动态工具。
- * 全部只读、副作用为零；写操作（记忆落库）由宿主 UI 在用户确认后完成。
+ * 工具面 = 五个只读领域工具（archive_search / web_search / get_sensor_data / get_camera_snapshot / recall_memory）
+ *        + 两个零副作用的结构化回报工具（report_diagnosis / propose_memory）+ MCP 动态工具。
+ * 领域工具全部只读、副作用为零；写操作（记忆落库）由宿主 UI 在用户确认后完成（ADR-0021）。
  * 工具定义住 agent（票 03 §3），数据操作经桥方法（kb.search / memory.recall / mcp.call / asset.read）。
  */
-import type { AgentTool, AgentToolResult, McpContentPart } from "@agri/harness";
+import type { AgentTool, McpContentPart } from "@agri/harness";
 import { diagnosisCardSchema, type DiagnosisCard, type SensorFields } from "./rows.js";
 import type { KbSearchResult } from "./protocol.js";
 
@@ -31,20 +32,8 @@ export interface ToolDeps {
   libraries: Library[];
   webSearch: { enabled: boolean; mode: "default" | "custom"; customSearxngUrl?: string };
   mcpTools: McpToolDecl[];
-  /** 会诊编排（consult.ts）。 */
-  runConsultation: (focus: string, options: { signal?: AbortSignal; onUpdate?: (partial: AgentToolResult) => void }) => Promise<ConsultationOutcome>;
   /** 当前会话是否有可取记忆（默认区没有记忆，ADR-0020）。 */
   memoryAvailable: boolean;
-}
-
-export interface ConsultationOutcome {
-  status: "done" | "failed";
-  round: number;
-  experts: Array<{ name: string; attended: boolean; verdict?: string; confidence?: number; rationale?: string; error?: string }>;
-  consensus?: "unanimous" | "partial" | "disputed";
-  summary?: string;
-  childSessionId?: string;
-  error?: string;
 }
 
 const jsonSchema = (s: object) => s;
@@ -241,58 +230,7 @@ export function makeWebSearchTool(deps: ToolDeps): AgentTool {
 }
 
 // ---------------------------------------------------------------------------
-// 3. consult_experts —— 多专家会诊（ADR-0007；成本门控走 beforeToolCall 确认卡）
-// ---------------------------------------------------------------------------
-
-export function makeConsultExpertsTool(deps: ToolDeps): AgentTool {
-  return {
-    name: "consult_experts",
-    label: "专家会诊",
-    kind: "domain",
-    description:
-      "发起多专家会诊（病理 / 昆虫 / 栽培营养三位专家独立诊断）。适用：多个候选难以取舍、证据冲突、或高抗药性风险的用药决策。三位专家各自独立分析后返回会诊意见（一致 / 部分到席 / 分歧）。用户需确认后才会真正发起。",
-    parameters: jsonSchema({
-      type: "object",
-      properties: {
-        focus: { type: "string", description: "会诊焦点：需要专家们判断的核心问题（一句话）" },
-        experts: {
-          type: "array",
-          items: { type: "string", enum: ["植物病理专家", "昆虫专家", "栽培营养专家"] },
-          description: "指定到席专家（留空 = 三位全到）。分歧二轮时只填分歧专家。",
-        },
-      },
-      required: ["focus"],
-      additionalProperties: false,
-    }),
-    outputSchema: { type: "object" },
-    async execute(_id, params, signal, onUpdate) {
-      const p = params as { focus: string; experts?: string[] };
-      const outcome = await deps.runConsultation(p.focus, { signal, onUpdate });
-      const lines = outcome.experts.map((e) =>
-        e.attended
-          ? `- ${e.name}：${e.verdict ?? "(未给出结论)"}（置信 ${e.confidence ?? "?"}）${e.rationale ? ` —— ${e.rationale}` : ""}`
-          : `- ${e.name}：未能到席（${e.error ?? "超时或失败"}）`,
-      );
-      const consensusText =
-        outcome.consensus === "unanimous"
-          ? "三位专家意见一致"
-          : outcome.consensus === "partial"
-            ? "部分专家未能到席"
-            : outcome.consensus === "disputed"
-              ? "专家意见存在分歧（请向用户追问区分性信息后，可再次发起仅含分歧专家的二轮会诊）"
-              : "会诊未完成";
-      return {
-        content: [{ type: "text", text: `会诊结果（${consensusText}）：\n${lines.join("\n")}` }],
-        details: outcome,
-        structuredContent: outcome,
-        isError: outcome.status === "failed",
-      };
-    },
-  };
-}
-
-// ---------------------------------------------------------------------------
-// 4. get_sensor_data —— 传感器 MCP（票 22）
+// 3. get_sensor_data —— 传感器 MCP（票 22）
 // ---------------------------------------------------------------------------
 
 export function makeGetSensorDataTool(deps: ToolDeps): AgentTool {
@@ -334,7 +272,7 @@ export function makeGetSensorDataTool(deps: ToolDeps): AgentTool {
 }
 
 // ---------------------------------------------------------------------------
-// 5. get_camera_snapshot —— 摄像头 MCP → 存资产 → YOLO（main 侧串接，票 03 §4）
+// 4. get_camera_snapshot —— 摄像头 MCP → 存资产（main 侧串接，票 03 §4）
 // ---------------------------------------------------------------------------
 
 export function makeGetCameraSnapshotTool(deps: ToolDeps): AgentTool {
@@ -372,7 +310,7 @@ export function makeGetCameraSnapshotTool(deps: ToolDeps): AgentTool {
 }
 
 // ---------------------------------------------------------------------------
-// 6. recall_memory —— 按 id 取单条记忆正文（ADR-0021；默认区/关闭时不存在）
+// 5. recall_memory —— 按 id 取单条记忆正文（ADR-0021；默认区/关闭时不存在）
 // ---------------------------------------------------------------------------
 
 export function makeRecallMemoryTool(deps: ToolDeps): AgentTool | null {
@@ -402,7 +340,7 @@ export function makeRecallMemoryTool(deps: ToolDeps): AgentTool | null {
 }
 
 // ---------------------------------------------------------------------------
-// 7. report_diagnosis —— 结构化诊断结论（票 14 路线 A'：结构化回报工具，零副作用）
+// 6. report_diagnosis —— 结构化诊断结论（票 14 路线 A'：结构化回报工具，零副作用）
 // ---------------------------------------------------------------------------
 
 export function makeReportDiagnosisTool(): AgentTool {
@@ -411,7 +349,7 @@ export function makeReportDiagnosisTool(): AgentTool {
     label: "生成诊断结论",
     kind: "report",
     description:
-      "给出结构化诊断结论卡（一次诊断的收束动作）。字段：entity（病虫害名）、confidence（0-1）、crop、site（危害部位/生育期）、severity、evidence（依据清单）、differentials（鉴别要点）、treatments（防治建议，每条必须带 citationIds 指向 citations）、citations（出处：library+ref+title）、caveats（不确定性说明）、refused（是否为拒答卡）。超出官方资料范围的用药问题必须 refused=true 并在 caveats 说明。",
+      "给出结构化诊断结论卡（一次诊断的收束动作）。诊断结论与防治决策分块：诊断结论字段 = entity（病虫害名）、confidence（0-1）、crop、site（危害部位/生育期）、severity、evidence（依据清单）、differentials（鉴别要点）、citations（出处：library+ref+title）、caveats（不确定性说明）、refused（是否为拒答卡）；防治方案放独立的 prevention 块（plans：每条药剂/措施带 timing 生育期时机、phiDays 安全间隔期、citationIds 指向 citations、redLineChecked 是否已核对现行禁限用名录、note），无合法依据时 prevention 缺省并在 caveats 说明。超出官方资料范围的用药问题必须 refused=true 并在 caveats 说明（不转人工、不外部转介）。",
     parameters: jsonSchema(diagnosisCardSchema),
     outputSchema: { type: "object" },
     execute: async (_id, params) => {
@@ -436,7 +374,7 @@ export function makeReportDiagnosisTool(): AgentTool {
 }
 
 // ---------------------------------------------------------------------------
-// 8. propose_memory —— 记忆提案（宿主介导写入，ADR-0021：agent 不落库）
+// 7. propose_memory —— 记忆提案（宿主介导写入，ADR-0021：agent 不落库）
 // ---------------------------------------------------------------------------
 
 export function makeProposeMemoryTool(): AgentTool {
@@ -445,7 +383,7 @@ export function makeProposeMemoryTool(): AgentTool {
     label: "提议保存记忆",
     kind: "report",
     description:
-      "提议把本次病例保存为长期记忆（用户确认后才落库）。title 一句话概括，brief 两三句简述（会注入未来同田同作物的会话），body 为结构化病例（复用诊断卡字段：entity/confidence/evidence/treatments/citations 等）。只有用户明确希望记住本病例时才提议，不要主动频繁提议。",
+      "提议把本次病例保存为长期记忆（用户确认后才落库）。title 一句话概括，brief 两三句简述（会注入未来同田同作物的会话），body 为结构化病例（复用诊断卡字段：entity/confidence/evidence/differentials/citations，以及可选的 prevention 防治块）。只有用户明确希望记住本病例时才提议，不要主动频繁提议。",
     parameters: jsonSchema({
       type: "object",
       properties: {
@@ -498,7 +436,6 @@ export function buildToolset(deps: ToolDeps): AgentTool[] {
   const tools: AgentTool[] = [];
   tools.push(makeArchiveSearchTool(deps));
   tools.push(makeWebSearchTool(deps));
-  tools.push(makeConsultExpertsTool(deps));
   tools.push(makeGetSensorDataTool(deps));
   tools.push(makeGetCameraSnapshotTool(deps));
   const recall = makeRecallMemoryTool(deps);
@@ -515,7 +452,6 @@ export function buildToolset(deps: ToolDeps): AgentTool[] {
 export const TOOL_LABELS: Record<string, string> = {
   archive_search: "知识库检索",
   web_search: "联网检索",
-  consult_experts: "专家会诊",
   get_sensor_data: "读取传感器",
   get_camera_snapshot: "抓取摄像头帧",
   recall_memory: "取用记忆",

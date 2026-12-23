@@ -10,4 +10,4 @@
 ## Consequences
 
 - **打包已出界**（[ADR-0011](0011-no-app-auto-update.md)：交付源码、用户自行编译）⇒「安装包体积」与「打包须处理原生模块」**不再是本项目的决策面**；`onnxruntime-node` 解包 293 MB 与 `win_delay_load_hook` 只在**用户自行编译**时作为提示存在（见 [票 04](../../.scratch/agri-diagnosis-wayfinding/issues/04-desktop-shell-process-model.md) §5）。
-- 进程模型定为**三个**：渲染进程 / 主进程（含 `AgentHost` 与 YOLO `worker_thread`）/ agent `utilityProcess.fork` 子进程。**不为任何功能新增第四个自有进程**（含"云端知识库"）。**边界说明**：用户自行配置的 **MCP server 是外部程序**（harness spawn 它），**不算"我们新增的进程"**——"三个进程"指应用自有进程。
+- 进程模型定为**三个**：渲染进程 / 主进程（含 `AgentHost`；v2 的 YOLO 扩展另开 `worker_thread`）/ agent `utilityProcess.fork` 子进程。**不为任何功能新增第四个自有进程**（含"云端知识库"）。**边界说明**：用户自行配置的 **MCP server 是外部程序**（harness spawn 它），**不算"我们新增的进程"**——"三个进程"指应用自有进程。

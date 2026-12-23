@@ -7,9 +7,9 @@
 import { contextBridge, ipcRenderer } from "electron";
 
 contextBridge.exposeInMainWorld("agri", {
-  /** dialog.showOpenDialog → 存资产 → 检测；返回资产元信息（无路径、无字节）。 */
+  /** dialog.showOpenDialog → 存资产；返回资产元信息（无路径、无字节）。 */
   pickImage: (): Promise<
-    Array<{ assetId: string; mimeType: string; width?: number; height?: number; sizeBytes: number; detection?: { boxes: number } }>
+    Array<{ assetId: string; mimeType: string; width?: number; height?: number; sizeBytes: number }>
   > => ipcRenderer.invoke("pick-image"),
   /**
    * 请求主进程转移服务端口；端口经 `window.postMessage("agri-service-port", "*", [port])` 抵达页面。

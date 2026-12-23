@@ -14,12 +14,12 @@ const common = {
 export default defineConfig([
   {
     ...common,
-    entry: { "main/index": "src/main/index.ts", "yolo/worker": "src/main/yolo/worker.ts" },
+    entry: { "main/index": "src/main/index.ts" },
     outDir: "dist",
     format: ["esm"],
     platform: "node",
     // native 模块与 workspace 包不打包，运行时解析
-    external: ["electron", "onnxruntime-node", "@agri/domain", "@agri/harness", "zod"],
+    external: ["electron", "@agri/domain", "@agri/harness", "zod"],
     clean: true,
     shims: { "process.require": true },
   },
@@ -39,7 +39,7 @@ export default defineConfig([
     outDir: "dist",
     format: ["esm"],
     platform: "node",
-    external: ["electron", "onnxruntime-node", "@agri/domain", "@agri/harness", "zod"],
+    external: ["electron", "@agri/domain", "@agri/harness", "zod"],
     shims: { "process.require": true },
   },
 ]);

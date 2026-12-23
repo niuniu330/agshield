@@ -50,7 +50,6 @@ function bridgeRequest(cmd: string, params: Record<string, unknown>): Promise<un
 let bridgeReqId = 1;
 
 const sessions = new Map<string, SessionRuntime>();
-let consultConfirms = new Map<string, (approved: boolean) => void>();
 
 const paramsSchemas = m2aCommands;
 
@@ -88,7 +87,6 @@ function handleCommand(id: number, cmd: string, params: unknown): void {
             text: p.text,
             assetIds: p.assetIds,
             assetMeta: p.assetMeta as Array<Record<string, unknown>>,
-            detectionHints: p.detectionHints,
           });
           return;
         }
@@ -100,15 +98,6 @@ function handleCommand(id: number, cmd: string, params: unknown): void {
         case "abort": {
           const p = paramsSchemas.abort.parse(params);
           sessions.get(p.sessionId)?.abortRun();
-          return;
-        }
-        case "tool.confirmDecision": {
-          const p = paramsSchemas["tool.confirmDecision"].parse(params);
-          const resolver = consultConfirms.get(p.toolCallId);
-          if (resolver) {
-            consultConfirms.delete(p.toolCallId);
-            resolver(p.approved);
-          }
           return;
         }
         case "shutdown": {
@@ -152,19 +141,6 @@ function openSession(init: SessionInit): void {
       sendRows: (sessionId, deltas) => evt({ type: "rows", sessionId, transport: { mode: "deltas", deltas } }),
       sendStatus: (sessionId, status, errorMessage) => evt({ type: "session.status", sessionId, status, errorMessage }),
       sendUsage: (sessionId, turnId, usage, contextWindow) => evt({ type: "usage", sessionId, turnId, usage, contextWindow }),
-      requestConfirm: (sessionId, toolCallId, toolName, args) => {
-        evt({ type: "tool.confirm", sessionId, toolCallId, toolName, args });
-        return new Promise<boolean>((resolve) => {
-          consultConfirms.set(toolCallId, resolve);
-          // 防悬挂：2 分钟无响应视为取消
-          setTimeout(() => {
-            if (consultConfirms.has(toolCallId)) {
-              consultConfirms.delete(toolCallId);
-              resolve(false);
-            }
-          }, 120_000).unref();
-        });
-      },
     },
   );
   sessions.set(init.sessionId, runtime);

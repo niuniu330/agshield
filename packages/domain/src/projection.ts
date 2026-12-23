@@ -3,14 +3,7 @@
  * UI 只装配行，不做语义推断；新增一种行 = 投影 + 渲染两端同时改。
  */
 import type { AgentEvent, AssistantMessage } from "@agri/harness";
-import {
-  type ConversationRow,
-  type RowDelta,
-  type DiagnosisCard,
-  type ConsultationState,
-  type ExpertOpinion,
-  type DetectorInfo,
-} from "./rows.js";
+import { type ConversationRow, type RowDelta, type DiagnosisCard } from "./rows.js";
 import { TOOL_LABELS } from "./tools.js";
 
 export interface AssetMeta {
@@ -20,7 +13,6 @@ export interface AssetMeta {
   height?: number;
   sizeBytes?: number;
   source: "upload" | "camera";
-  detector?: DetectorInfo;
 }
 
 export interface PromptBoundary {
@@ -54,7 +46,6 @@ export function createProjection(): Projection {
   let nextRowId = 1;
   let deltas: RowDelta[] = [];
   let currentTurnId = "";
-  let currentPrompt: PromptBoundary | null = null;
   let assistantRefs: AssistantRowRefs = {};
   /** 本轮已产出 userInput 行的条数（steering 消息会追加新行）。 */
   let userRowsCreated = 0;
@@ -75,7 +66,6 @@ export function createProjection(): Projection {
   return {
     beginPrompt(p) {
       currentTurnId = p.turnId;
-      currentPrompt = p;
       assistantRefs = {};
       userRowsCreated = 0;
       const row: ConversationRow = {
@@ -100,7 +90,6 @@ export function createProjection(): Projection {
           height: meta.height,
           sizeBytes: meta.sizeBytes,
           source: meta.source,
-          detector: meta.detector,
         };
         push(assetRow);
       }
@@ -214,28 +203,9 @@ export function createProjection(): Projection {
             status: "running",
           };
           push(row);
-          if (ev.toolName === "consult_experts") {
-            const st: ConsultationState = { status: "running", round: 1, experts: [] };
-            const cRow: ConversationRow = {
-              kind: "consultation",
-              rowId: allocId(),
-              turnId: currentTurnId,
-              createdAt: Date.now(),
-              state: st,
-            };
-            push(cRow);
-          }
           return;
         }
         case "tool_execution_update": {
-          if (ev.toolName === "consult_experts") {
-            const partial = ev.partial as { details?: { experts?: ExpertOpinion[]; round?: number } };
-            const cRow = [...rows].reverse().find((r) => r.kind === "consultation");
-            if (cRow && cRow.kind === "consultation" && partial?.details?.experts) {
-              cRow.state = { ...cRow.state, experts: partial.details.experts, round: partial.details.round ?? cRow.state.round };
-              upsert(cRow);
-            }
-          }
           return;
         }
         case "tool_execution_end": {
@@ -285,20 +255,6 @@ export function createProjection(): Projection {
               card: structured as unknown as DiagnosisCard,
             });
           }
-          if (ev.toolName === "consult_experts" && structured) {
-            const cRow = [...rows].reverse().find((r) => r.kind === "consultation" && r.state.status === "running");
-            if (cRow && cRow.kind === "consultation") {
-              cRow.state = {
-                status: outcomeStatus(structured),
-                round: (structured.round as number) ?? 1,
-                experts: (structured.experts as ExpertOpinion[]) ?? [],
-                consensus: structured.consensus as ConsultationState["consensus"],
-                summary: structured.summary as string | undefined,
-                childSessionId: structured.childSessionId as string | undefined,
-              };
-              upsert(cRow);
-            }
-          }
           return;
         }
         default:
@@ -316,10 +272,6 @@ export function createProjection(): Projection {
       return out;
     },
   };
-}
-
-function outcomeStatus(structured: Record<string, unknown>): "done" | "failed" | "running" {
-  return structured.status === "failed" ? "failed" : structured.status === "running" ? "running" : "done";
 }
 
 function structuredCloneRow(r: ConversationRow): ConversationRow {

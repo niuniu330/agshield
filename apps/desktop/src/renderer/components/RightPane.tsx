@@ -114,7 +114,7 @@ export function RightPane(): React.ReactNode {
           <NewTabRow icon={<Chart size={15} />} title="数据看板" desc="本周诊断、趋势图与田块传感器实时读数（2.5 秒刷新）" onOpen={() => openFromNew("dash")} />
           <NewTabRow icon={<Book size={15} />} title="知识库" desc="官方/本地知识库的病虫害实体、别名与数据出处" onOpen={() => openFromNew("kb")} />
           <NewTabRow icon={<CameraIcon size={15} />} title="摄像头画面" desc="摄像头 MCP 当前帧的实时预览，可抓帧发给 agent" onOpen={() => openFromNew("cam")} />
-          <NewTabRow icon={<ImageIcon size={15} />} title="会话资产" desc="本会话上传的图像与检测结果，随会话保存、可回看" onOpen={() => openFromNew("assets")} />
+          <NewTabRow icon={<ImageIcon size={15} />} title="会话资产" desc="本会话上传的图像，随会话保存、可回看" onOpen={() => openFromNew("assets")} />
           <p className="newtab-h" style={{ marginTop: 10 }}>
             要添加作物 Skill？用左栏的「Skill 市场」浏览和安装。
           </p>
@@ -356,7 +356,7 @@ function KnowledgePane(): React.ReactNode {
         </div>
         <div className="kbver-row">
           <b>共享分区</b>
-          <span>农药准则 / MRL / 禁限用 / 抗性监测</span>
+          <span>红线（禁限用名录）+ 权威源目录</span>
         </div>
         <div className="fly-hint">本质是云端服务，v1 为本地替身（同名同接口）；检索结果一律标注出处。</div>
       </div>
@@ -475,22 +475,20 @@ function assetUrlOf(assetId: string): string {
 }
 
 // ---------------------------------------------------------------------------
-// 会话资产（票 08：本会话图像与检测结果）
+// 会话资产（票 08：本会话图像）
 // ---------------------------------------------------------------------------
 
 function AssetsPane(): React.ReactNode {
   const activeId = useStore((s) => s.activeSessionId);
   const rows = useStore((s) => (activeId ? s.rows[activeId] : undefined)) as ConversationRow[] | undefined;
   const assets = (rows ?? []).filter((r) => r.kind === "imageAsset") as Array<ConversationRow & { kind: "imageAsset" }>;
-  const detector = useStore((s) => s.detector);
-  const totalBoxes = assets.reduce((n, a) => n + (a.detector?.boxes ?? 0), 0);
 
   return (
     <div className="pane-body scroll">
       <div className="pane-h" style={{ marginTop: 0 }}>
         <b>本会话资产</b>
         <span className="right" style={{ fontSize: 11, color: "var(--fg-3)" }}>
-          {assets.length} 张图像{totalBoxes > 0 ? ` · ${totalBoxes} 个检测框` : ""}
+          {assets.length} 张图像
         </span>
       </div>
       {assets.length === 0 ? (
@@ -502,21 +500,14 @@ function AssetsPane(): React.ReactNode {
               <img className="thumb" src={assetUrlOf(a.assetId)} alt="会话资产" />
               <div className="am">
                 <b>{a.source === "camera" ? "摄像头抓帧" : "叶片照片"}</b>
-                {a.source === "camera" ? "摄像头 MCP" : "用户上传"} · {a.width ? `${a.width}×${a.height}` : ""} · {a.detector ? `${a.detector.boxes} 个检测框` : "未检测"}
+                {a.source === "camera" ? "摄像头 MCP" : "用户上传"} · {a.width ? `${a.width}×${a.height}` : ""}
               </div>
             </div>
           ))}
         </div>
       )}
-      <div className="astsum">
-        <b>检测汇总</b>
-        <br />
-        检测器：{detector?.activeId ?? "未安装"} · {detector?.matchesRecommended ? "已映射" : detector?.available ? "未映射" : "不可用"} · 输入 {detector?.inputSize ?? 640}×{detector?.inputSize ?? 640}
-        <br />
-        结果：检测目标 ×{totalBoxes}（类别映射自推荐检测器，结果只喂给模型、不展示框）
-      </div>
       <p className="newtab-h" style={{ marginTop: 10 }}>
-        资产按 sha256 内容寻址存储（票 08）；更换检测器后历史结果保留原样并标注来源检测器（票 15）。
+        资产按 sha256 内容寻址存储（票 08）。
       </p>
     </div>
   );
