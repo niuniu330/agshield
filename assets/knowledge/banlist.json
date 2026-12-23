@@ -1,0 +1,572 @@
+{
+  "source": "农业农村部公告第1039号",
+  "sourceUrl": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+  "effectiveFrom": "2026-07-13",
+  "note": "数据系依据官方公开文本自行整理；字段与编排为本仓库自制；以官方正式发布文本为准。",
+  "counts": {
+    "banned": 60,
+    "restricted": 20
+  },
+  "entries": [
+    {
+      "substance": "六六六",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "滴滴涕",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "毒杀芬",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "二溴氯丙烷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "杀虫脒",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "二溴乙烷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "除草醚",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "艾氏剂",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "狄氏剂",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "汞制剂",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "砷类",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "铅类",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "敌枯双",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "氟乙酰胺",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "甘氟",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "毒鼠强",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "氟乙酸钠",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "毒鼠硅",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "内吸磷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "硫环磷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "氯唑磷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "甲胺磷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "对硫磷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "甲基对硫磷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "久效磷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "磷胺",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "氯丹",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "灭蚁灵",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "六氯苯",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "苯线磷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "地虫硫磷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "甲基硫环磷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "磷化钙",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "磷化镁",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "磷化锌",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "硫线磷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "蝇毒磷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "治螟磷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "特丁硫磷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "氯磺隆",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "胺苯磺隆",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "甲磺隆",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "福美胂",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "福美甲胂",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "杀扑磷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "2,4-滴丁酯",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "百草枯",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "三氯杀螨醇",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "硫丹",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "林丹",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "氟虫胺",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "五氯酚钠",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "甲拌磷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "甲基异柳磷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "水胺硫磷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "灭线磷",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "氧乐果",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "克百威",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "灭多威",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "涕灭威",
+      "prohibitedScope": "全面禁用",
+      "kind": "banned",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "乙酰甲胺磷",
+      "prohibitedScope": "禁止在蔬菜、瓜果、茶叶、菌类、中草药材上使用。",
+      "kind": "restricted",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "丁硫克百威",
+      "prohibitedScope": "禁止在蔬菜、瓜果、茶叶、菌类、中草药材上使用。",
+      "kind": "restricted",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "乐果",
+      "prohibitedScope": "禁止在蔬菜、瓜果、茶叶、菌类、中草药材上使用。",
+      "kind": "restricted",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "毒死蜱",
+      "prohibitedScope": "禁止在蔬菜上使用。",
+      "kind": "restricted",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "三唑磷",
+      "prohibitedScope": "禁止在蔬菜上使用。",
+      "kind": "restricted",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "丁酰肼（比久）",
+      "prohibitedScope": "禁止在花生上使用。",
+      "kind": "restricted",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "氰戊菊酯",
+      "prohibitedScope": "禁止在茶树上使用。",
+      "kind": "restricted",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "氟虫腈",
+      "prohibitedScope": "禁止在所有农作物上使用（玉米等部分旱田种子包衣除外）。",
+      "kind": "restricted",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "氟苯虫酰胺",
+      "prohibitedScope": "禁止在水稻上使用。",
+      "kind": "restricted",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "溴甲烷",
+      "prohibitedScope": "仅可用于检疫熏蒸处理。",
+      "kind": "restricted",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "磷化铝",
+      "prohibitedScope": "仅限用于防治储粮害虫，不直接施用于农作物。",
+      "kind": "restricted",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "氯化苦",
+      "prohibitedScope": "仅限用于土壤熏蒸，不直接施用于农作物。",
+      "kind": "restricted",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "C型肉毒梭菌毒素",
+      "prohibitedScope": "仅作为杀鼠产品使用，不直接施用于农作物。",
+      "kind": "restricted",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "敌鼠钠盐",
+      "prohibitedScope": "仅作为杀鼠产品使用，不直接施用于农作物。",
+      "kind": "restricted",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "D型肉毒梭菌毒素",
+      "prohibitedScope": "仅作为杀鼠产品使用，不直接施用于农作物。",
+      "kind": "restricted",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "氟鼠灵",
+      "prohibitedScope": "仅作为杀鼠产品使用，不直接施用于农作物。",
+      "kind": "restricted",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "杀鼠灵",
+      "prohibitedScope": "仅作为杀鼠产品使用，不直接施用于农作物。",
+      "kind": "restricted",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "杀鼠醚",
+      "prohibitedScope": "仅作为杀鼠产品使用，不直接施用于农作物。",
+      "kind": "restricted",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "溴敌隆",
+      "prohibitedScope": "仅作为杀鼠产品使用，不直接施用于农作物。",
+      "kind": "restricted",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    },
+    {
+      "substance": "溴鼠灵",
+      "prohibitedScope": "仅作为杀鼠产品使用，不直接施用于农作物。",
+      "kind": "restricted",
+      "effectiveFrom": "2026-07-13",
+      "source": "农业农村部公告第1039号"
+    }
+  ]
+}

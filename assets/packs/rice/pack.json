@@ -1,0 +1,11 @@
+{
+  "id": "builtin-rice",
+  "name": "水稻",
+  "crop": "水稻",
+  "version": "1.0.0",
+  "official": true,
+  "license": "内容为本项目自行整理（LLM 起草 + 出处标注）；检测器权重许可 AGPL-3.0，见 detector.json",
+  "description": "官方内置水稻包：诊断方法论 + 指向官方知识库水稻分区的检索索引 + 推荐检测器（YOLO-DP）。",
+  "knowledgePartition": "rice",
+  "notes": "包不携带知识（ADR-0006）：知识全在官方知识库；本包只提供方法论与索引。scripts/ 目录若出现将被忽略并警告（包零可执行代码）。"
+}

@@ -1,0 +1,39 @@
+{
+  "name": "@agri/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "productName": "agri-workbench",
+  "main": "dist/main/index.js",
+  "scripts": {
+    "build": "tsup && vite build && node scripts/assert-node-sqlite.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "dev": "node scripts/dev.mjs",
+    "start": "electron .",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@agri/domain": "workspace:*",
+    "@agri/harness": "workspace:*",
+    "onnxruntime-node": "1.31.1",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.2.2",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "6.0.1",
+    "electron": "44.11.5",
+    "tailwindcss": "4.2.2",
+    "tsup": "8.5.0",
+    "typescript": "6.0.2",
+    "vite": "8.0.2",
+    "vitest": "4.1.1",
+    "zustand": "5.0.12",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "lucide-react": "^0.469.0",
+    "@types/node": "^24.0.0"
+  }
+}

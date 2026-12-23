@@ -1,0 +1,527 @@
+/**
+ * 跨边界协议（票 04 / ADR-0015）：一套信封、两张命令面。
+ * - 渲染↔main：MessagePort 上的 NDJSON（Channel RPC 的最小形态）
+ * - main↔agent：NDJSON stdio
+ * 全部 zod 校验；版本握手见 PROTOCOL_VERSION 与 hello/ready。
+ */
+import { z } from "zod";
+import { rowTransportSchema, diagnosisCardSchema, sensorFieldsSchema, type ConversationRow, type RowTransport } from "./rows.js";
+
+export const PROTOCOL_VERSION = 1;
+
+// ---------------------------------------------------------------------------
+// 信封
+// ---------------------------------------------------------------------------
+
+export const envelopeSchema = z.union([
+  z.object({ t: z.literal("req"), id: z.number().int(), cmd: z.string(), params: z.unknown().optional() }),
+  z.union([
+    z.object({ t: z.literal("res"), id: z.number().int(), ok: z.literal(true), result: z.unknown().optional() }),
+    z.object({ t: z.literal("res"), id: z.number().int(), ok: z.literal(false), error: z.object({ code: z.string(), message: z.string() }) }),
+  ]),
+  z.object({ t: z.literal("evt"), evt: z.record(z.string(), z.unknown()) }),
+]);
+export type Envelope = z.infer<typeof envelopeSchema>;
+export type EnvelopeSender = (env: Envelope) => void;
+
+export class ProtocolError extends Error {
+  constructor(
+    public code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 领域数据形状（两个边界共用）
+// ---------------------------------------------------------------------------
+
+export const workspaceSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  /** 必填枚举：34 个省级单位（ADR-0020）。 */
+  province: z.string(),
+  address: z.string().optional(),
+  createdAt: z.number(),
+  sessionCount: z.number().int().optional(),
+  memoryCount: z.number().int().optional(),
+});
+export type Workspace = z.infer<typeof workspaceSchema>;
+
+export const PROVINCES = [
+  "北京市", "天津市", "河北省", "山西省", "内蒙古自治区", "辽宁省", "吉林省", "黑龙江省",
+  "上海市", "江苏省", "浙江省", "安徽省", "福建省", "江西省", "山东省", "河南省",
+  "湖北省", "湖南省", "广东省", "广西壮族自治区", "海南省", "重庆市", "四川省", "贵州省",
+  "云南省", "西藏自治区", "陕西省", "甘肃省", "青海省", "宁夏回族自治区", "新疆维吾尔自治区",
+  "香港特别行政区", "澳门特别行政区", "台湾省",
+] as const;
+
+export const memoryItemSchema = z.object({
+  id: z.string(),
+  workspaceId: z.string().nullable(),
+  crop: z.string(),
+  createdAt: z.number(),
+  title: z.string(),
+  brief: z.string(),
+  /** 结构化病例（复用 diagnosis 卡字段，ADR-0021）。 */
+  body: diagnosisCardSchema.partial().catchall(z.unknown()),
+  sourceSessionId: z.string().optional(),
+});
+export type MemoryItem = z.infer<typeof memoryItemSchema>;
+
+export const sessionSummarySchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  workspaceId: z.string().nullable(),
+  workspaceName: z.string().nullable().optional(),
+  cropPackId: z.string(),
+  cropPackName: z.string().optional(),
+  createdAt: z.number(),
+  updatedAt: z.number(),
+});
+export type SessionSummary = z.infer<typeof sessionSummarySchema>;
+
+export const modelConfigSchema = z.object({
+  baseUrl: z.string().default(""),
+  apiKey: z.string().default(""),
+  model: z.string().default(""),
+  contextWindow: z.number().int().positive().default(131072),
+  maxOutputTokens: z.number().int().positive().default(8192),
+  temperature: z.number().min(0).max(2).optional(),
+});
+export type ModelConfig = z.infer<typeof modelConfigSchema>;
+
+// ---------------------------------------------------------------------------
+// 模型设置（票 07 UI 定稿：自定义供应商管理 + 思考档位）
+// 多供应商列表 + 当前选中（activeProviderId/activeModelId + think 三档）。
+// agent 侧仍消费旧的 ModelConfig 形状 —— resolveModelConfig 负责解析。
+// ---------------------------------------------------------------------------
+
+export const modelEntrySchema = z.object({
+  id: z.string().min(1),
+  contextWindow: z.number().int().positive().default(131072),
+  maxOutputTokens: z.number().int().positive().default(8192),
+  /** 视觉标记：仅提示用途，看图是否可用由模型本身决定（ADR-0004）。 */
+  vision: z.boolean().default(false),
+});
+export type ModelEntry = z.infer<typeof modelEntrySchema>;
+
+export const providerConfigSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1).max(40),
+  baseUrl: z.string().default(""),
+  apiKey: z.string().default(""),
+  /** 连接测试结果缓存：ok / fail / untested（状态点）。 */
+  status: z.enum(["ok", "fail", "untested"]).default("untested"),
+  /** 启用后才出现在聊天的可选列表。 */
+  enabled: z.boolean().default(true),
+  models: z.array(modelEntrySchema).default([]),
+});
+export type ProviderConfig = z.infer<typeof providerConfigSchema>;
+
+/** 思考档位 → temperature 映射：低 0.2 / 中 0.4 / 高 0.7。 */
+export const THINK_TEMPERATURE = { low: 0.2, mid: 0.4, high: 0.7 } as const;
+export type ThinkLevel = keyof typeof THINK_TEMPERATURE;
+
+export const modelSettingsSchema = z.object({
+  providers: z.array(providerConfigSchema).default([]),
+  activeProviderId: z.string().optional(),
+  activeModelId: z.string().optional(),
+  think: z.enum(["low", "mid", "high"]).default("mid"),
+});
+export type ModelSettings = z.infer<typeof modelSettingsSchema>;
+
+/** 解析当前生效模型；未配置返回 null。 */
+export function resolveModelConfig(s: { model: ModelSettings }): ModelConfig | null {
+  const ms = s.model;
+  const providers = ms.providers.filter((p) => p.enabled && p.models.length > 0);
+  const provider = providers.find((p) => p.id === ms.activeProviderId) ?? providers[0];
+  if (!provider) return null;
+  const entry = provider.models.find((m) => m.id === ms.activeModelId) ?? provider.models[0];
+  if (!entry) return null;
+  return {
+    baseUrl: provider.baseUrl,
+    apiKey: provider.apiKey,
+    model: entry.id,
+    contextWindow: entry.contextWindow,
+    maxOutputTokens: entry.maxOutputTokens,
+    temperature: THINK_TEMPERATURE[ms.think],
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 第三方 MCP 服务器（票 06/24：任意第三方可接，stdio / streamable-HTTP）
+// 官方两个虚拟设备不在此列（出厂预配置，mcp-host 内置）。
+// ---------------------------------------------------------------------------
+
+export const mcpServerSettingSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1).max(40),
+  transport: z.enum(["stdio", "http"]),
+  /** stdio */
+  command: z.string().optional(),
+  args: z.array(z.string()).default([]),
+  env: z.record(z.string(), z.string()).default({}),
+  /** http */
+  url: z.string().optional(),
+  headers: z.record(z.string(), z.string()).default({}),
+  timeoutMs: z.number().int().min(1000).max(120000).default(30000),
+  /** 工具暴露：direct = 注入工具清单；hidden = 保留登记但暂不下发（票 06）。 */
+  exposure: z.enum(["direct", "hidden"]).default("direct"),
+  enabled: z.boolean().default(true),
+});
+export type McpServerSetting = z.infer<typeof mcpServerSettingSchema>;
+
+export const settingsSchema = z.object({
+  theme: z.enum(["light", "dark", "system"]).default("system"),
+  model: modelSettingsSchema.prefault({}),
+  webSearch: z
+    .object({
+      enabled: z.boolean().default(true),
+      /** default = 免 key 公共出口（degoog 优先 + Exa 兜底）；custom = 自建 SearXNG。 */
+      mode: z.enum(["default", "custom"]).default("default"),
+      customSearxngUrl: z.string().optional(),
+    })
+    .prefault({}),
+  memoryEnabled: z.boolean().default(true),
+  /** 会诊成本门控：调用前需用户确认（ADR-0007）。 */
+  consultConfirmation: z.boolean().default(true),
+  sensorPollSeconds: z.number().min(1).max(60).default(2.5),
+  archiveDir: z.string().optional(),
+  mcpServers: z.array(mcpServerSettingSchema).default([]),
+});
+export type SettingsDoc = z.infer<typeof settingsSchema>;
+
+// ---------------------------------------------------------------------------
+// 作物技能包（ADR-0006：三块结构，包不携带知识）
+// ---------------------------------------------------------------------------
+
+export const packSkillSchema = z.object({
+  name: z.string(),
+  description: z.string(),
+  body: z.string(),
+  references: z.array(z.object({ name: z.string(), body: z.string() })).default([]),
+});
+export type PackSkill = z.infer<typeof packSkillSchema>;
+
+export const detectorClassMappingSchema = z.object({
+  classId: z.number().int(),
+  name: z.string(),
+  zh: z.string().optional(),
+  /** 映射到官方知识库实体 id（健康类映射到 "healthy" 占位）。 */
+  entity: z.string().optional(),
+  isHealthy: z.boolean().default(false),
+});
+export type DetectorClassMapping = z.infer<typeof detectorClassMappingSchema>;
+
+export const packDetectorMetaSchema = z.object({
+  id: z.string(),
+  sha256: z.string(),
+  downloadUrl: z.string(),
+  license: z.string().default(""),
+  inputSize: z.number().int().default(640),
+  opset: z.number().int().default(12),
+  classes: z.array(detectorClassMappingSchema).default([]),
+});
+export type PackDetectorMeta = z.infer<typeof packDetectorMetaSchema>;
+
+export const packInfoSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  crop: z.string(),
+  version: z.string(),
+  official: z.boolean(),
+  license: z.string().default(""),
+  description: z.string().default(""),
+  /** 检索范围：官方包三值全允许；第三方包收窄为仅 user-archive（ADR-0006）。 */
+  libraries: z.array(z.enum(["shared", "pack", "user-archive"])).default(["shared", "pack", "user-archive"]),
+  skills: z.array(packSkillSchema).default([]),
+  detector: packDetectorMetaSchema.nullable().default(null),
+  builtin: z.boolean().default(false),
+});
+export type PackInfo = z.infer<typeof packInfoSchema>;
+
+export const installedPackSchema = packInfoSchema.extend({
+  installedAt: z.number().default(0),
+  scriptsIgnored: z.boolean().default(false),
+});
+export type InstalledPack = z.infer<typeof installedPackSchema>;
+
+export const marketEntrySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  crop: z.string(),
+  version: z.string(),
+  description: z.string().default(""),
+  license: z.string().default(""),
+  /** git 仓库地址（静态清单，ADR-0009）。 */
+  repo: z.string(),
+  official: z.boolean().default(false),
+  /** ---- 以下为市场页展示字段（票 16，可选，缺省走兜底文案）---- */
+  /** 一句话简介（卡片正文）。 */
+  brief: z.string().optional(),
+  /** 官方知识库分区名，如「水稻分区」。 */
+  section: z.string().optional(),
+  /** 覆盖实体数。 */
+  entitiesCount: z.number().int().optional(),
+  /** 推荐检测器展示元信息。 */
+  detectorMeta: z.object({ id: z.string(), use: z.string(), input: z.string(), size: z.string() }).optional(),
+  /** 版本历史 [[版本, 说明]]。 */
+  changelog: z.array(z.tuple([z.string(), z.string()])).optional(),
+  /** 详细介绍（详情页正文）。 */
+  intro: z.string().optional(),
+  /** 随应用内置（不可卸载）。 */
+  builtin: z.boolean().default(false),
+});
+export type MarketEntry = z.infer<typeof marketEntrySchema>;
+
+// ---------------------------------------------------------------------------
+// 检测器状态（票 15）
+// ---------------------------------------------------------------------------
+
+export const detectorStatusSchema = z.object({
+  available: z.boolean(),
+  activeId: z.string().optional(),
+  sha256: z.string().optional(),
+  matchesRecommended: z.boolean().default(false),
+  classes: z.array(z.string()).default([]),
+  inputSize: z.number().int().optional(),
+  opset: z.number().int().optional(),
+  recommended: z.object({ id: z.string(), sha256: z.string(), downloadUrl: z.string(), license: z.string() }).optional(),
+  installedAt: z.number().optional(),
+  loadError: z.string().optional(),
+});
+export type DetectorStatus = z.infer<typeof detectorStatusSchema>;
+
+// ---------------------------------------------------------------------------
+// 本地知识库（用户资料库）状态（ADR-0013）
+// ---------------------------------------------------------------------------
+
+export const archiveStatusSchema = z.object({
+  dir: z.string().optional(),
+  docs: z.number().int().default(0),
+  chunks: z.number().int().default(0),
+  invalidCount: z.number().int().default(0),
+  lastScanAt: z.number().optional(),
+  invalidDocs: z.array(z.object({ docId: z.string(), path: z.string(), reason: z.string() })).default([]),
+});
+export type ArchiveStatus = z.infer<typeof archiveStatusSchema>;
+
+// ---------------------------------------------------------------------------
+// 会话初始化（main → agent，session.open 载荷）
+// ---------------------------------------------------------------------------
+
+export const sessionInitSchema = z.object({
+  sessionId: z.string(),
+  workspace: z.object({ id: z.string(), name: z.string(), province: z.string(), address: z.string().optional() }).nullable(),
+  cropPack: packInfoSchema,
+  model: modelConfigSchema,
+  /** 注入集 = 当前工作区 × 当前会话作物（ADR-0021），每条带 id。 */
+  memories: z.array(z.object({ id: z.string(), title: z.string(), brief: z.string(), createdAt: z.number() })).default([]),
+  detector: z
+    .object({
+      available: z.boolean(),
+      matchesRecommended: z.boolean().default(false),
+      classes: z.array(z.string()).default([]),
+      /** 当前会话包推荐检测器的映射表（matchesRecommended 才映射）。 */
+      mapping: z.array(detectorClassMappingSchema).default([]),
+      inputSize: z.number().int().default(640),
+    })
+    .prefault({ available: false }),
+  mcpTools: z
+    .array(z.object({ serverId: z.string(), name: z.string(), description: z.string().default(""), inputSchema: z.unknown().optional() }))
+    .default([]),
+  settings: z
+    .object({
+      webSearchEnabled: z.boolean().default(true),
+      consultConfirmation: z.boolean().default(true),
+      memoryEnabled: z.boolean().default(true),
+      today: z.string(),
+    })
+    .prefault({ today: "" }),
+  history: z.array(z.unknown()).default([]),
+});
+export type SessionInit = z.infer<typeof sessionInitSchema>;
+export type HistoryRow = ConversationRow;
+
+// ---------------------------------------------------------------------------
+// 渲染 → main 命令面（票 04 命令表）
+// ---------------------------------------------------------------------------
+
+export const r2mCommands = {
+  "app.info": z.object({}).strict(),
+  "app.revealUserData": z.object({}).strict(),
+  "session.create": z.object({ workspaceId: z.string().nullable(), cropPackId: z.string() }).strict(),
+  "session.list": z.object({}).strict(),
+  "session.open": z.object({ id: z.string() }).strict(),
+  "session.delete": z.object({ id: z.string() }).strict(),
+  "session.rename": z.object({ id: z.string(), title: z.string().min(1).max(80) }).strict(),
+  "session.send": z.object({ sessionId: z.string(), text: z.string().default(""), assetIds: z.array(z.string()).default([]) }).strict(),
+  "session.abort": z.object({ sessionId: z.string() }).strict(),
+  "session.export": z.object({ id: z.string() }).strict(),
+  "session.consultDecide": z.object({ sessionId: z.string(), toolCallId: z.string(), approved: z.boolean() }).strict(),
+  "workspace.create": z.object({ name: z.string().min(1).max(40), province: z.string(), address: z.string().max(120).optional() }).strict(),
+  "workspace.deletePreview": z.object({ id: z.string() }).strict(),
+  "workspace.delete": z.object({ id: z.string() }).strict(),
+  "memory.create": z.object({ workspaceId: z.string().nullable(), crop: z.string(), title: z.string(), brief: z.string(), body: z.unknown(), sourceSessionId: z.string().optional() }).strict(),
+  "memory.delete": z.object({ id: z.string() }).strict(),
+  "memory.setEnabled": z.object({ enabled: z.boolean() }).strict(),
+  "settings.get": z.object({}).strict(),
+  "settings.set": z.object({ patch: z.record(z.string(), z.unknown()) }).strict(),
+  "model.test": z.object({ baseUrl: z.string().url(), apiKey: z.string(), model: z.string() }).strict(),
+  "detector.importFromDialog": z.object({}).strict(),
+  "pack.installFromDir": z.object({}).strict(),
+  "pack.installFromGit": z.object({ url: z.string().min(1) }).strict(),
+  "pack.uninstall": z.object({ id: z.string() }).strict(),
+  "market.list": z.object({}).strict(),
+  "archive.scanDir": z.object({}).strict(),
+  "archive.rescan": z.object({}).strict(),
+  "archive.removeDoc": z.object({ docId: z.string() }).strict(),
+  "device.sensorLive": z.object({}).strict(),
+  "device.cameraFrame": z.object({}).strict(),
+  "kb.entities": z.object({}).strict(),
+  /** 右栏诊断足迹：最近 diagnosis 行（含会话/工作区归属）。 */
+  "diagnosis.recent": z.object({}).strict(),
+  /** 第三方 MCP 服务器管理（票 06/24）。 */
+  "mcp.save": z.object({ server: mcpServerSettingSchema }).strict(),
+  "mcp.delete": z.object({ id: z.string() }).strict(),
+  "mcp.test": z.object({ server: mcpServerSettingSchema }).strict(),
+} as const;
+export type R2mCommand = keyof typeof r2mCommands;
+
+// ---------------------------------------------------------------------------
+// main → 渲染 事件面
+// ---------------------------------------------------------------------------
+
+export const m2rEvents = {
+  rows: z.object({ sessionId: z.string(), transport: rowTransportSchema }),
+  "session.status": z.object({ sessionId: z.string(), status: z.enum(["idle", "streaming", "error"]), errorMessage: z.string().optional() }),
+  usage: z.object({
+    sessionId: z.string(),
+    turnId: z.string(),
+    usage: z.object({ promptTokens: z.number(), completionTokens: z.number() }),
+    contextWindow: z.number(),
+  }),
+  agent: z.object({ status: z.enum(["starting", "ready", "restarting", "failed"]), message: z.string().optional() }),
+  mcp: z.object({ serverId: z.string(), status: z.string(), message: z.string().optional() }),
+  detector: z.object({ status: detectorStatusSchema }),
+  /** 会诊成本门控确认卡（ADR-0007）。 */
+  "tool.confirm": z.object({ sessionId: z.string(), toolCallId: z.string(), toolName: z.string(), args: z.record(z.string(), z.unknown()) }),
+} as const;
+export type M2rEvent = keyof typeof m2rEvents;
+
+// ---------------------------------------------------------------------------
+// main → agent 命令面
+// ---------------------------------------------------------------------------
+
+export const m2aCommands = {
+  hello: z.object({ protocolVersion: z.number().int(), settings: z.record(z.string(), z.unknown()), mcpTools: z.array(z.object({ serverId: z.string(), name: z.string(), description: z.string().default(""), inputSchema: z.unknown().optional() })) }).strict(),
+  "session.open": z.object({ init: sessionInitSchema }).strict(),
+  "session.close": z.object({ sessionId: z.string() }).strict(),
+  prompt: z.object({
+    sessionId: z.string(),
+    turnId: z.string(),
+    text: z.string().default(""),
+    assetIds: z.array(z.string()).default([]),
+    detectionHints: z.array(z.object({ assetId: z.string(), text: z.string() })).default([]),
+    assetMeta: z.array(z.object({ assetId: z.string(), mimeType: z.string(), width: z.number().optional(), height: z.number().optional(), sizeBytes: z.number().optional(), source: z.enum(["upload", "camera"]), detector: z.unknown().optional() })).default([]),
+  }).strict(),
+  steer: z.object({ sessionId: z.string(), text: z.string() }).strict(),
+  abort: z.object({ sessionId: z.string() }).strict(),
+  shutdown: z.object({}).strict(),
+  "tool.confirmDecision": z.object({ sessionId: z.string(), toolCallId: z.string(), approved: z.boolean() }).strict(),
+} as const;
+export type M2aCommand = keyof typeof m2aCommands;
+
+// ---------------------------------------------------------------------------
+// agent → main 事件面 + 桥方法（票 03 §3：四个数据操作过边界）
+// ---------------------------------------------------------------------------
+
+export const a2mEvents = {
+  ready: z.object({ protocolVersion: z.number().int() }),
+  rows: z.object({ sessionId: z.string(), transport: rowTransportSchema }),
+  "session.status": z.object({ sessionId: z.string(), status: z.enum(["idle", "streaming", "error"]), errorMessage: z.string().optional() }),
+  usage: z.object({
+    sessionId: z.string(),
+    turnId: z.string(),
+    usage: z.object({ promptTokens: z.number(), completionTokens: z.number() }),
+    contextWindow: z.number(),
+  }),
+  log: z.object({ level: z.enum(["info", "warn", "error"]), message: z.string() }),
+  "tool.confirm": z.object({ sessionId: z.string(), toolCallId: z.string(), toolName: z.string(), args: z.record(z.string(), z.unknown()) }),
+} as const;
+export type A2mEvent = keyof typeof a2mEvents;
+
+export const a2mBridgeCommands = {
+  "kb.search": z.object({ sessionId: z.string(), library: z.enum(["shared", "pack", "user-archive"]), query: z.string().min(1), limit: z.number().int().min(1).max(20).optional() }).strict(),
+  "memory.recall": z.object({ sessionId: z.string(), memoryId: z.string() }).strict(),
+  "mcp.call": z.object({ sessionId: z.string(), serverId: z.string(), tool: z.string(), args: z.record(z.string(), z.unknown()).prefault({}) }).strict(),
+  "asset.read": z.object({ sessionId: z.string(), assetId: z.string() }).strict(),
+} as const;
+export type A2mBridgeCommand = keyof typeof a2mBridgeCommands;
+
+// 桥结果形状
+export const kbSearchResultSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  snippet: z.string(),
+  library: z.enum(["shared", "pack", "user-archive"]),
+  ref: z.string(),
+  score: z.number().optional(),
+  versionDate: z.string().optional(),
+});
+export type KbSearchResult = z.infer<typeof kbSearchResultSchema>;
+
+export const kbEntitySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  aliases: z.array(z.string()).default([]),
+  type: z.enum(["disease", "insect", "other"]).default("other"),
+  partition: z.enum(["shared", "pack"]).default("pack"),
+  docCount: z.number().int().default(0),
+});
+export type KbEntity = z.infer<typeof kbEntitySchema>;
+
+export const sensorLiveSchema = z.object({ fields: sensorFieldsSchema, capturedAt: z.number(), status: z.string() });
+export type SensorLive = z.infer<typeof sensorLiveSchema>;
+
+export const appInfoSchema = z.object({
+  version: z.string(),
+  platform: z.string(),
+  protocolVersion: z.number().int(),
+  agentStatus: z.enum(["starting", "ready", "restarting", "failed"]),
+  dataDirDisplay: z.string(),
+  usageBytes: z.number(),
+  sessionCount: z.number().int(),
+  theme: z.enum(["light", "dark", "system"]),
+});
+export type AppInfo = z.infer<typeof appInfoSchema>;
+
+export const archiveScanResultSchema = z.object({ added: z.number().int(), failed: z.number().int(), skipped: z.number().int(), messages: z.array(z.string()).default([]) });
+export type ArchiveScanResult = z.infer<typeof archiveScanResultSchema>;
+
+/** 诊断足迹条目（右栏数据看板，票 29 一并显示数据版本语境）。 */
+export const diagnosisRecentItemSchema = z.object({
+  sessionId: z.string(),
+  sessionTitle: z.string(),
+  workspaceId: z.string().nullable(),
+  workspaceName: z.string().nullable(),
+  entity: z.string(),
+  severity: z.string().optional(),
+  confidence: z.number(),
+  refused: z.boolean(),
+  createdAt: z.number(),
+});
+export type DiagnosisRecentItem = z.infer<typeof diagnosisRecentItemSchema>;
+
+// ---------------------------------------------------------------------------
+// 工具确认卡（会诊成本门控，ADR-0007）
+// ---------------------------------------------------------------------------
+
+export interface PendingToolConfirm {
+  toolCallId: string;
+  toolName: string;
+  args: Record<string, unknown>;
+  resolve: (approved: boolean) => void;
+}

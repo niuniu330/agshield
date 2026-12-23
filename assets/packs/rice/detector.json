@@ -1,0 +1,27 @@
+{
+  "id": "yolodp-rice-v1",
+  "sha256": "b940e4bbb0674a2f1b8ea67a03af977762a6333d342e161f0086e97798b17c92",
+  "downloadUrl": "https://github.com/ztx1448368118/yolodp",
+  "license": "AGPL-3.0（工具链）；训练数据无许可声明——开源项目可用，登记在案（票 35）",
+  "inputSize": 640,
+  "opset": 12,
+  "format": "onnx",
+  "note": "只提供下载地址不代管权重文件（ADR-0012）。仓库 assets/detectors/best.onnx 为开发期随附副本（经用户确认复制自研究仓实测产物），导入时按 sha256 校验。",
+  "classes": [
+    { "classId": 0, "name": "Bhopper", "zh": "褐飞虱", "entity": "brown-planthopper", "isHealthy": false },
+    { "classId": 1, "name": "Ghopper", "zh": "黑尾叶蝉", "entity": "green-leafhopper", "isHealthy": false },
+    { "classId": 2, "name": "Folder", "zh": "稻纵卷叶螟", "entity": "rice-leaf-folder", "isHealthy": false },
+    { "classId": 3, "name": "Rice-bug", "zh": "稻蝽", "entity": "rice-stinkbug", "isHealthy": false },
+    { "classId": 4, "name": "Stem-borer", "zh": "二化螟（螟虫类）", "entity": "striped-rice-borer", "isHealthy": false },
+    { "classId": 5, "name": "Whorl-maggot", "zh": "稻秆潜蝇", "entity": "rice-whorl-maggot", "isHealthy": false },
+    { "classId": 6, "name": "False", "zh": "稻曲病", "entity": "false-smut", "isHealthy": false },
+    { "classId": 7, "name": "Shea", "zh": "纹枯病", "entity": "sheath-blight", "isHealthy": false },
+    { "classId": 8, "name": "Streak", "zh": "细菌性条斑病", "entity": "bacterial-leaf-streak", "isHealthy": false },
+    { "classId": 9, "name": "Tungro", "zh": "东格鲁病", "entity": "rice-tungro", "isHealthy": false },
+    { "classId": 10, "name": "Blasst", "zh": "稻瘟病", "entity": "rice-blast", "isHealthy": false },
+    { "classId": 11, "name": "Blight", "zh": "白叶枯病", "entity": "bacterial-leaf-blight", "isHealthy": false },
+    { "classId": 12, "name": "Brown-spot", "zh": "胡麻叶斑病", "entity": "brown-spot", "isHealthy": false },
+    { "classId": 13, "name": "Dead-heart", "zh": "枯心（症状级）", "isHealthy": false },
+    { "classId": 14, "name": "Downy", "zh": "稻霜霉病", "entity": "rice-downy-mildew", "isHealthy": false }
+  ]
+}

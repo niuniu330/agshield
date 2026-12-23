@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+# 用户数据与本地日志（不入仓）
+*.log
+# 官方标准原文不入仓（ADR-0019）
+*.pdf

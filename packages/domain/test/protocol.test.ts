@@ -1,0 +1,72 @@
+/** 协议 schema（票 04）与行 schema 的往返校验。 */
+import { describe, expect, it } from "vitest";
+import { envelopeSchema, sessionInitSchema, settingsSchema, packInfoSchema, PROVINCES } from "../src/protocol.js";
+import { conversationRowSchema } from "../src/rows.js";
+
+describe("envelope（票 04 信封）", () => {
+  it("req / res / evt 三种信封", () => {
+    expect(envelopeSchema.safeParse({ t: "req", id: 1, cmd: "prompt", params: {} }).success).toBe(true);
+    expect(envelopeSchema.safeParse({ t: "res", id: 1, ok: true, result: null }).success).toBe(true);
+    expect(envelopeSchema.safeParse({ t: "res", id: 1, ok: false, error: { code: "x", message: "y" } }).success).toBe(true);
+    expect(envelopeSchema.safeParse({ t: "evt", evt: { type: "rows" } }).success).toBe(true);
+    expect(envelopeSchema.safeParse({ t: "nope" }).success).toBe(false);
+  });
+});
+
+describe("sessionInit（main → agent）", () => {
+  const base = {
+    sessionId: "s1",
+    workspace: { id: "w1", name: "东田", province: "湖南省", address: "村东头" },
+    cropPack: { id: "builtin-rice", name: "水稻", crop: "水稻", version: "1.0.0", official: true, libraries: ["shared", "pack", "user-archive"], skills: [], detector: null, builtin: true },
+    model: { baseUrl: "https://x/v1", apiKey: "k", model: "m", contextWindow: 128000, maxOutputTokens: 8192 },
+    memories: [{ id: "m1", title: "t", brief: "b", createdAt: 1 }],
+    detector: { available: false },
+    mcpTools: [],
+    settings: { today: "2026年11月21日 星期五" },
+    history: [],
+  };
+  it("完整 payload 通过", () => {
+    expect(sessionInitSchema.safeParse(base).success).toBe(true);
+  });
+  it("默认值补齐（memoryEnabled 等）", () => {
+    const parsed = sessionInitSchema.parse(base);
+    expect(parsed.settings.webSearchEnabled).toBe(true);
+    expect(parsed.settings.consultConfirmation).toBe(true);
+  });
+});
+
+describe("settings / pack（票 08/21）", () => {
+  it("settings 默认值 + 检索面枚举", () => {
+    const s = settingsSchema.parse({});
+    expect(s.webSearch.mode).toBe("default");
+    expect(s.memoryEnabled).toBe(true);
+    expect(s.consultConfirmation).toBe(true);
+    expect(s.sensorPollSeconds).toBe(2.5);
+  });
+  it("libraries 字段可表达收窄（结构性收窄在包装载与装配层实施，见 librariesForPack）", () => {
+    const third = packInfoSchema.parse({ id: "x", name: "x", crop: "x", version: "0.1.0", official: false, libraries: ["user-archive"] });
+    expect(third.libraries).toEqual(["user-archive"]);
+    const official = packInfoSchema.parse({ id: "y", name: "y", crop: "y", version: "1.0.0", official: true, libraries: ["shared", "pack", "user-archive"] });
+    expect(official.libraries).toEqual(["shared", "pack", "user-archive"]);
+  });
+  it("省份枚举 34 项（ADR-0020）", () => {
+    expect(PROVINCES.length).toBe(34);
+  });
+});
+
+describe("conversationRow（8 种行）", () => {
+  const base = { rowId: 1, turnId: "t", createdAt: 1 };
+  it("userInput", () => {
+    expect(conversationRowSchema.safeParse({ ...base, kind: "userInput", text: "hi", assetIds: [] }).success).toBe(true);
+  });
+  it("diagnosis 卡缺省字段补齐", () => {
+    const r = conversationRowSchema.parse({ ...base, kind: "diagnosis", card: { entity: "稻瘟病", confidence: 0.5, crop: "水稻" } });
+    if (r.kind === "diagnosis") {
+      expect(r.card.evidence).toEqual([]);
+      expect(r.card.refused).toBe(false);
+    }
+  });
+  it("未知 kind 拒绝（封闭增量集）", () => {
+    expect(conversationRowSchema.safeParse({ ...base, kind: "unicorn" }).success).toBe(false);
+  });
+});
