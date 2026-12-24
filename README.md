@@ -67,7 +67,7 @@ pnpm lint           # oxlint
 - **ADR**：`docs/adr/`（0001-0021 收编自研究仓，0022-0027 为实施定案；0007 会诊已删除）
 - **术语**：`GLOSSARY.md`
 - **设计底稿**：`docs/research/agent-harness-design.md`（harness 七件事解剖 + 决策 DAG）
-- **票据现场**：`.scratch/agri-diagnosis/issues/`（27 张，全部 resolved，各票 Answer 指向 ADR）
+- **研究仓讨论现场**：`D:\grharness\.scratch\agri-diagnosis-wayfinding\`（42 张票 + map.md，2026-12-22/23 新框架；本仓旧实施讨论已清理）
 - **已知缺口**：`docs/known-gaps.md`（GB/T 8321 解析、评测运行器、真实云替身等）
 
 ## 数据出口（隐私承诺，逐项可核对）

@@ -31,4 +31,4 @@
 | [0026](0026-foundation-finalize.md) | 底座定稿 | 底座自写（改判 0001）；包结构；借鉴/自写清单；版本基线（票 13/02） |
 | [0027](0027-feature-decisions.md) | 功能定案集 | 视觉/检索/联网/记忆/工作区/包/传感器/设置/UI/知识内容/语料（票 14–27；已删会诊与 YOLO v1） |
 
-术语见仓库根 [GLOSSARY.md](../../GLOSSARY.md)。票据现场见 `.scratch/agri-diagnosis/issues/`。
+术语见仓库根 [GLOSSARY.md](../../GLOSSARY.md)。新框架讨论现场见研究仓 `D:\grharness\.scratch\agri-diagnosis-wayfinding\`（本仓旧票据现场已清理）。
