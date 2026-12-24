@@ -69,7 +69,11 @@ async function exaMcpSearch(query: string, limit: number, signal?: AbortSignal):
     const title = /Title:\s*(.+)/.exec(block)?.[1]?.trim();
     const url = /URL:\s*(\S+)/.exec(block)?.[1]?.trim();
     if (title && url) {
-      out.push({ title, url, snippet: block.slice(block.indexOf("URL:") + 4).replace(/^:\s*/, "").slice(0, 400) });
+      // 摘要从 URL 行之后开始，避免输出里 URL 重复出现
+      const afterUrl = block.slice(block.indexOf("URL:") + 4).replace(/^:\s*/, "");
+      const nl = afterUrl.indexOf("\n");
+      const snippet = (nl >= 0 ? afterUrl.slice(nl + 1) : "").trim();
+      out.push({ title, url, snippet: snippet.slice(0, 400) });
     }
   }
   return out.slice(0, limit);

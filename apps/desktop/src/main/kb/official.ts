@@ -12,6 +12,7 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import type { Db, KbSearchResultLike } from "./types.js";
 import { getKv, setKv } from "../db.js";
+import { ftsMatchExpr, likeTerms, splitQueryTerms } from "./fts.js";
 
 export interface KbEntity {
   id: string;
@@ -242,55 +243,45 @@ function rebuildFts(database: Db): void {
 }
 
 // ---------------------------------------------------------------------------
-// 检索：FTS5 trigram 起步（零依赖）；<3 字符查询回退 LIKE
+// 检索：FTS5 trigram 多词 OR 起步（零依赖）；短词/无命中回退 LIKE（长词优先）
 // ---------------------------------------------------------------------------
-
-function ftsQuery(query: string): string | null {
-  const cleaned = query.replace(/["'`]/g, " ").trim();
-  if (cleaned.length === 0) return null;
-  const phrases = cleaned
-    .split(/[\s,，、;；]+/)
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0)
-    .map((s) => `"${s}"`);
-  return phrases.join(" ");
-}
 
 function searchInternal(database: Db, p: { library: "shared" | "pack"; query: string; limit?: number }): KbSearchResultLike[] {
   const limit = Math.min(Math.max(p.limit ?? 5, 1), 20);
-  const q = ftsQuery(p.query);
-  if (q && q.replace(/"/g, "").length >= 3) {
-    const rows = database.raw
+  const terms = splitQueryTerms(p.query);
+  if (terms.length === 0) return [];
+  type Row = { id: string; title: string; text: string; ref: string; library: string; version_date: string; score?: number };
+  let rows: Row[] = [];
+  const q = ftsMatchExpr(terms);
+  if (q) {
+    rows = database.raw
       .prepare(
         `SELECT id, title, text, ref, library, version_date, entity, bm25(kb_official_fts) AS score
          FROM kb_official_fts WHERE kb_official_fts MATCH ? AND library = ?
          ORDER BY score LIMIT ?`,
       )
-      .all(q, p.library, limit) as Array<{ id: string; title: string; text: string; ref: string; library: string; version_date: string; entity: string; score: number }>;
-    return rows.map((r) => ({
-      id: r.id,
-      title: r.title,
-      snippet: r.text.slice(0, 700),
-      library: r.library as KbSearchResultLike["library"],
-      ref: r.ref,
-      score: r.score,
-      versionDate: r.version_date || undefined,
-    }));
+      .all(q, p.library, limit) as Row[];
   }
-  // 短查询回退：LIKE 子串
-  const like = `%${p.query.trim()}%`;
-  const rows = database.raw
-    .prepare(
-      `SELECT id, title, text, ref, library, version_date, entity FROM kb_official_fts
-       WHERE library = ? AND (title LIKE ? OR text LIKE ?) LIMIT ?`,
-    )
-    .all(p.library, like, like, limit) as Array<{ id: string; title: string; text: string; ref: string; library: string; version_date: string; entity: string }>;
+  if (rows.length === 0) {
+    // 短查询 / FTS 无命中回退：LIKE 子串，长词优先
+    for (const term of likeTerms(terms)) {
+      const like = `%${term}%`;
+      rows = database.raw
+        .prepare(
+          `SELECT id, title, text, ref, library, version_date, entity FROM kb_official_fts
+           WHERE library = ? AND (title LIKE ? OR text LIKE ?) LIMIT ?`,
+        )
+        .all(p.library, like, like, limit) as Row[];
+      if (rows.length > 0) break;
+    }
+  }
   return rows.map((r) => ({
     id: r.id,
     title: r.title,
     snippet: r.text.slice(0, 700),
     library: r.library as KbSearchResultLike["library"],
     ref: r.ref,
+    score: r.score,
     versionDate: r.version_date || undefined,
   }));
 }

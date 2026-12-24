@@ -72,6 +72,12 @@ describe("官方知识库替身（ADR-0006/0009：接口即缝）", () => {
     const hits = kb.search({ library: "pack", query: "螟", limit: 5 });
     expect(Array.isArray(hits)).toBe(true);
   });
+
+  it("多词查询按 OR 召回（长句不再因全词 AND 命中 0）", () => {
+    const hits = kb.search({ library: "pack", query: "稻瘟病 叶瘟 梭形病斑 症状 鉴别要点", limit: 5 });
+    expect(hits.length).toBeGreaterThan(0);
+    expect(hits.some((h) => h.title.includes("稻瘟病") || h.snippet.includes("稻瘟病"))).toBe(true);
+  });
 });
 
 describe("用户资料库（ADR-0013）", () => {

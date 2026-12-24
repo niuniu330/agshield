@@ -36,8 +36,6 @@ export interface Projection {
 interface AssistantRowRefs {
   textRowId?: number;
   reasoningRowId?: number;
-  /** message_start 已到、正文行尚未创建（懒创建标记）。 */
-  pendingAssistant?: boolean;
 }
 
 export function createProjection(seed: ConversationRow[] = []): Projection {
@@ -117,10 +115,7 @@ export function createProjection(seed: ConversationRow[] = []): Projection {
             });
             return;
           }
-          if (m.role === "assistant") {
-            // assistantText 行懒创建：思考流先到时 reasoning 行排在正文前（原型顺序）
-            assistantRefs.pendingAssistant = true;
-          }
+          // assistant 的 reasoning / assistantText 行均懒创建：思考流先到时 reasoning 排在正文前
           return;
         }
         case "message_update": {
@@ -140,12 +135,12 @@ export function createProjection(seed: ConversationRow[] = []): Projection {
             return;
           }
           if (delta.kind === "text") {
+            if (delta.text.length === 0) return;
             let rowId = assistantRefs.textRowId;
             let row = rowId !== undefined ? (byId.get(rowId) as ConversationRow | undefined) : undefined;
             if (!row || row.kind !== "assistantText") {
               row = { kind: "assistantText", rowId: allocId(), turnId: currentTurnId, createdAt: Date.now(), text: "", status: "streaming" };
               assistantRefs.textRowId = row.rowId;
-              assistantRefs.pendingAssistant = false;
               push(row);
             }
             if (row.kind === "assistantText") {
@@ -158,13 +153,21 @@ export function createProjection(seed: ConversationRow[] = []): Projection {
         case "message_end": {
           const m = ev.message as AssistantMessage;
           if (m.role !== "assistant") return;
+          const finalText = m.content.map((c) => (c.type === "text" ? c.text : "")).join("");
+          const statusOnly = m.stopReason === "aborted" || m.stopReason === "error" || m.stopReason === "length";
           let rowId = assistantRefs.textRowId;
           let row = rowId !== undefined ? (byId.get(rowId) as ConversationRow | undefined) : undefined;
           if (!row || row.kind !== "assistantText") {
-            // 无正文（纯工具轮）也要有一行收口状态；或 message_start 后直接结束
-            row = { kind: "assistantText", rowId: allocId(), turnId: currentTurnId, createdAt: Date.now(), text: "", status: "streaming" };
-            assistantRefs.textRowId = row.rowId;
-            push(row);
+            // 纯工具轮不产生空正文行；错误/中断/截断仍需一行承载状态
+            if (finalText.length > 0 || statusOnly) {
+              row = { kind: "assistantText", rowId: allocId(), turnId: currentTurnId, createdAt: Date.now(), text: finalText, status: "streaming" };
+              assistantRefs.textRowId = row.rowId;
+              push(row);
+            } else {
+              row = undefined;
+            }
+          } else if (row.kind === "assistantText" && row.text.length === 0 && finalText.length > 0) {
+            row.text = finalText;
           }
           if (row && row.kind === "assistantText") {
             if (m.stopReason === "aborted") {

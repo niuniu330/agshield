@@ -1,6 +1,6 @@
 /** 设备工具消费结构化结果（C4）：不解析 asset:<id> 字符串约定，不重复 JSON.parse。 */
 import { describe, expect, it } from "vitest";
-import { makeGetCameraSnapshotTool, makeGetSensorDataTool, type AgentBridge, type ToolDeps } from "../src/tools.js";
+import { makeGetCameraSnapshotTool, makeGetSensorDataTool, makeReportDiagnosisTool, type AgentBridge, type ToolDeps } from "../src/tools.js";
 
 function deps(overrides: Partial<AgentBridge> = {}): ToolDeps {
   const bridge: AgentBridge = {
@@ -59,5 +59,33 @@ describe("设备工具消费结构化结果", () => {
     const tool = makeGetCameraSnapshotTool(deps({ mcpCall: async () => ({ content: [], isError: false }) }));
     const r = await tool.execute("c2", {}, undefined);
     expect(r.isError).toBe(true);
+  });
+
+  it("report_diagnosis 暴露合法 JSON Schema，并兼容网关把嵌套参数序列化为字符串", async () => {
+    const tool = makeReportDiagnosisTool();
+    const params = tool.parameters as { type?: string; properties?: Record<string, { type?: string }>; required?: string[] };
+    expect(params.type).toBe("object");
+    expect(params.properties?.confidence?.type).toBe("number");
+    expect(params.properties?.evidence?.type).toBe("array");
+    expect(params.properties?.prevention?.type).toBe("object");
+    expect(params.required).toEqual(["entity", "crop", "confidence"]);
+
+    const r = await tool.execute(
+      "c3",
+      {
+        entity: "稻瘟病",
+        crop: "水稻",
+        confidence: "0.75",
+        evidence: "[\"梭形病斑\"]",
+        differentials: "[]",
+        citations: "[]",
+        prevention: "{\"plans\":[{\"name\":\"三环唑\",\"citationIds\":[],\"redLineChecked\":true}]}",
+        caveats: "[\"照片模糊\"]",
+        refused: "false",
+      },
+      undefined,
+    );
+    expect(r.isError).not.toBe(true);
+    expect(r.structuredContent).toMatchObject({ entity: "稻瘟病", confidence: 0.75, refused: false });
   });
 });

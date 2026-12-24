@@ -9,6 +9,7 @@ import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
 import path from "node:path";
 import type { Db } from "./types.js";
 import { newId } from "../db.js";
+import { ftsMatchExpr, likeTerms, splitQueryTerms } from "./fts.js";
 
 export interface ExtractResult {
   title: string;
@@ -322,21 +323,28 @@ export class UserArchive {
 
   /** 检索（archive_search 的 user-archive 面）。 */
   search(query: string, limit = 5): Array<{ id: string; title: string; snippet: string; ref: string; path: string }> {
-    const q = query.replace(/["'`]/g, " ").trim();
-    if (q.length >= 3) {
-      const phrase = `"${q}"`;
-      const rows = this.db.raw
+    const terms = splitQueryTerms(query);
+    if (terms.length === 0) return [];
+    type Row = { id: string; doc_id: string; title: string; text: string; ref: string; path: string; score?: number };
+    let rows: Row[] = [];
+    const q = ftsMatchExpr(terms);
+    if (q) {
+      rows = this.db.raw
         .prepare(
           `SELECT id, doc_id, title, text, ref, path, bm25(kb_user_fts) AS score FROM kb_user_fts
            WHERE kb_user_fts MATCH ? ORDER BY score LIMIT ?`,
         )
-        .all(phrase, limit) as Array<{ id: string; doc_id: string; title: string; text: string; ref: string; path: string; score: number }>;
-      if (rows.length > 0) return rows.map((r) => ({ id: r.doc_id, title: r.title, snippet: r.text.slice(0, 700), ref: r.ref, path: r.path }));
+        .all(q, limit) as Row[];
     }
-    const like = `%${q}%`;
-    const rows = this.db.raw
-      .prepare("SELECT id, doc_id, title, text, ref, path FROM kb_user_fts WHERE title LIKE ? OR text LIKE ? LIMIT ?")
-      .all(like, like, limit) as Array<{ id: string; doc_id: string; title: string; text: string; ref: string; path: string }>;
+    if (rows.length === 0) {
+      for (const term of likeTerms(terms)) {
+        const like = `%${term}%`;
+        rows = this.db.raw
+          .prepare("SELECT id, doc_id, title, text, ref, path FROM kb_user_fts WHERE title LIKE ? OR text LIKE ? LIMIT ?")
+          .all(like, like, limit) as Row[];
+        if (rows.length > 0) break;
+      }
+    }
     return rows.map((r) => ({ id: r.doc_id, title: r.title, snippet: r.text.slice(0, 700), ref: r.ref, path: r.path }));
   }
 }

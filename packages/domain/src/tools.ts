@@ -6,6 +6,7 @@
  * 工具定义住 agent（票 03 §3），数据操作经桥方法（kb.search / memory.recall / mcp.call / asset.read）。
  */
 import type { AgentTool, McpContentPart } from "@agri/harness";
+import { z } from "zod";
 import { diagnosisCardSchema, sensorFieldsSchema, type DiagnosisCard, type SensorFields } from "./rows.js";
 import type { KbSearchResult } from "./protocol.js";
 import { searchWeb } from "./web-search.js";
@@ -37,7 +38,38 @@ export interface ToolDeps {
   memoryAvailable: boolean;
 }
 
-const jsonSchema = (s: object) => s;
+/** report_diagnosis 的入参 JSON Schema（Zod v4 生成；模型据此按类型产出参数）。 */
+const diagnosisParameters: Record<string, unknown> = { ...z.toJSONSchema(diagnosisCardSchema, { io: "input" }) };
+delete diagnosisParameters["$schema"];
+
+/** 兼容部分 OpenAI 兼容网关把嵌套参数序列化为字符串的行为；schema 仍是最终裁判。 */
+function normalizeDiagnosisParams(input: unknown): unknown {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return input;
+  const src = input as Record<string, unknown>;
+  const parseJsonString = (v: unknown): unknown => {
+    if (typeof v !== "string") return v;
+    const t = v.trim();
+    if (!t.startsWith("{") && !t.startsWith("[")) return v;
+    try {
+      return JSON.parse(t) as unknown;
+    } catch {
+      return v;
+    }
+  };
+  const out: Record<string, unknown> = { ...src };
+  for (const key of ["evidence", "differentials", "citations", "prevention", "caveats"]) {
+    out[key] = parseJsonString(out[key]);
+  }
+  if (typeof out.confidence === "string") {
+    const n = Number(out.confidence);
+    if (!Number.isNaN(n)) out.confidence = n;
+  }
+  if (typeof out.refused === "string") {
+    if (out.refused === "true") out.refused = true;
+    else if (out.refused === "false") out.refused = false;
+  }
+  return out;
+}
 
 // ---------------------------------------------------------------------------
 // 1. archive_search —— 官方知识库 + 本地知识库（票 16）
@@ -57,7 +89,7 @@ export function makeArchiveSearchTool(deps: ToolDeps): AgentTool {
             ? `"pack"（官方·作物分区：病虫害实体卡与防治要点）`
             : `"user-archive"（本地知识库：用户自存资料全文）`,
       ).join("；")}。检索结果带出处（ref/title），引用时必须标注出处。`,
-    parameters: jsonSchema({
+    parameters: {
       type: "object",
       properties: {
         library: { type: "string", enum: libraries, description: "查哪个库" },
@@ -66,7 +98,7 @@ export function makeArchiveSearchTool(deps: ToolDeps): AgentTool {
       },
       required: ["library", "query"],
       additionalProperties: false,
-    }),
+    },
     outputSchema: { type: "array", items: { type: "object" } },
     async execute(_id, params) {
       const p = params as { library: Library; query: string; limit?: number };
@@ -96,7 +128,7 @@ export function makeWebSearchTool(deps: ToolDeps): AgentTool {
     kind: "domain",
     description:
       "联网搜索补检索（知识库不足时使用）。只返回标题+URL+摘要，不抓正文。默认走免 key 公共出口（degoog 优先、Exa 兜底），失败时明确报告「未能联网」。注意：采用任何非官方库来源的用药建议前，必须先用 archive_search 核对现行禁限用名录。",
-    parameters: jsonSchema({
+    parameters: {
       type: "object",
       properties: {
         query: { type: "string", description: "搜索词" },
@@ -104,7 +136,7 @@ export function makeWebSearchTool(deps: ToolDeps): AgentTool {
       },
       required: ["query"],
       additionalProperties: false,
-    }),
+    },
     outputSchema: { type: "array", items: { type: "object" } },
     async execute(_id, params, signal) {
       const p = params as { query: string; limit?: number };
@@ -159,7 +191,7 @@ export function makeGetSensorDataTool(deps: ToolDeps): AgentTool {
     kind: "domain",
     description:
       "读取当前田块环境六字段（空气温度℃、空气湿度%、叶面湿度%、光照 μmol/m²/s、土壤温度℃、土壤湿度%）。数值为原始读数，农业含义：高湿+适温利于稻瘟/纹枯等真菌病害侵染；叶面湿度持续 >8h 显著提高侵染风险。",
-    parameters: jsonSchema({ type: "object", properties: {}, additionalProperties: false }),
+    parameters: { type: "object", properties: {}, additionalProperties: false },
     outputSchema: { type: "object" },
     async execute(_id, _params, signal) {
       const r = await deps.bridge.mcpCall("sensor", "get_current_reading", {}, );
@@ -205,7 +237,7 @@ export function makeGetCameraSnapshotTool(deps: ToolDeps): AgentTool {
     label: "抓取摄像头帧",
     kind: "domain",
     description: "抓取田间摄像头当前帧（base64 内联，不落盘到会话外）。用于观察田间实况。",
-    parameters: jsonSchema({ type: "object", properties: {}, additionalProperties: false }),
+    parameters: { type: "object", properties: {}, additionalProperties: false },
     outputSchema: { type: "object" },
     async execute(_toolCallId, _params, _signal, onUpdate) {
       // main 的 mcp.call 对 camera.get_current_frame 做增强：帧 → 存资产，结果放 structuredContent.assetId。
@@ -244,12 +276,12 @@ export function makeRecallMemoryTool(deps: ToolDeps): AgentTool | null {
     label: "取用记忆",
     kind: "domain",
     description: "按记忆 id 取用一条历史病例记忆的完整正文（id 来自系统提示词中的记忆清单）。记忆是用户显式保存的病例摘要：采用其中任何用药建议前，必须先用 archive_search 核对现行禁限用名录。",
-    parameters: jsonSchema({
+    parameters: {
       type: "object",
       properties: { memoryId: { type: "string", description: "记忆清单中的记忆 id" } },
       required: ["memoryId"],
       additionalProperties: false,
-    }),
+    },
     outputSchema: { type: "object" },
     async execute(_id, params) {
       const p = params as { memoryId: string };
@@ -274,10 +306,10 @@ export function makeReportDiagnosisTool(): AgentTool {
     kind: "report",
     description:
       "给出结构化诊断结论卡（一次诊断的收束动作）。诊断结论与防治决策分块：诊断结论字段 = entity（病虫害名）、confidence（0-1）、crop、site（危害部位/生育期）、severity、evidence（依据清单）、differentials（鉴别要点）、citations（出处：library+ref+title）、caveats（不确定性说明）、refused（是否为拒答卡）；防治方案放独立的 prevention 块（plans：每条药剂/措施带 timing 生育期时机、phiDays 安全间隔期、citationIds 指向 citations、redLineChecked 是否已核对现行禁限用名录、note），无合法依据时 prevention 缺省并在 caveats 说明。超出官方资料范围的用药问题必须 refused=true 并在 caveats 说明（不转人工、不外部转介）。",
-    parameters: jsonSchema(diagnosisCardSchema),
+    parameters: diagnosisParameters,
     outputSchema: { type: "object" },
     execute: async (_id, params) => {
-      const parsed = diagnosisCardSchema.safeParse(params);
+      const parsed = diagnosisCardSchema.safeParse(normalizeDiagnosisParams(params));
       if (!parsed.success) {
         return {
           content: [{ type: "text", text: `诊断卡字段不合法：${parsed.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}` }],
@@ -308,7 +340,7 @@ export function makeProposeMemoryTool(): AgentTool {
     kind: "report",
     description:
       "提议把本次病例保存为长期记忆（用户确认后才落库）。title 一句话概括，brief 两三句简述（会注入未来同田同作物的会话），body 为结构化病例（复用诊断卡字段：entity/confidence/evidence/differentials/citations，以及可选的 prevention 防治块）。只有用户明确希望记住本病例时才提议，不要主动频繁提议。",
-    parameters: jsonSchema({
+    parameters: {
       type: "object",
       properties: {
         title: { type: "string", description: "一句话标题（如：东块田稻飞虱偏重发生，联苯菊酯+吡蚜酮防治）" },
@@ -317,7 +349,7 @@ export function makeProposeMemoryTool(): AgentTool {
       },
       required: ["title", "brief", "body"],
       additionalProperties: false,
-    }),
+    },
     outputSchema: { type: "object" },
     execute: async (_id, params) => {
       const p = params as { title: string; brief: string; body: unknown };

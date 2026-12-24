@@ -64,6 +64,24 @@ describe("projection（ADR-0010）", () => {
     if (diag && diag.kind === "diagnosis") expect(diag.card.entity).toBe("稻飞虱");
   });
 
+  it("纯工具轮不产生空 assistantText 行；出错轮保留状态行", () => {
+    const p = createProjection();
+    p.beginPrompt({ turnId: "t1", text: "看图", assetIds: [], assetMeta: [], at: now });
+    p.onEvent({ type: "message_start", message: { role: "assistant", content: [], timestamp: now } as never });
+    p.onEvent({ type: "message_update", message: { role: "assistant", content: [], timestamp: now } as never, delta: { kind: "text", text: "" } });
+    p.onEvent({
+      type: "message_end",
+      message: { role: "assistant", content: [{ type: "toolCall", id: "c1", name: "archive_search", arguments: {} }], stopReason: "toolUse", timestamp: now } as never,
+    });
+    expect(p.snapshot().some((r) => r.kind === "assistantText")).toBe(false);
+
+    p.onEvent({ type: "message_start", message: { role: "assistant", content: [], timestamp: now } as never });
+    p.onEvent({ type: "message_end", message: { role: "assistant", content: [], stopReason: "error", errorMessage: "boom", timestamp: now } as never });
+    const rows = p.snapshot().filter((r) => r.kind === "assistantText");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.kind === "assistantText" ? rows[0].status : "").toBe("error");
+  });
+
   it("中断的流式文本在 message_end(aborted) 后标 interrupted", () => {
     const p = createProjection();
     p.beginPrompt({ turnId: "t1", text: "x", assetIds: [], assetMeta: [], at: now });
