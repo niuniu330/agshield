@@ -20,4 +20,4 @@ export {
   type McpToolDeclaration,
 } from "./mcp.js";
 export { parseSkillMarkdown, type SkillMeta } from "./skills.js";
-export { createFauxStreamFn, smokeFauxScript, type FauxScriptStep } from "./testing.js";
+export { createFauxStreamFn, type FauxScriptStep } from "./testing.js";

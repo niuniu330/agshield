@@ -6,16 +6,13 @@ import { create } from "zustand";
 import { request } from "./rpc";
 import type {
   AppInfo,
-  ArchiveScanResult,
   ArchiveStatus,
   ConversationRow,
   InstalledPack,
   KbEntity,
   MarketEntry,
   MemoryItem,
-  ModelConfig,
-  RowDelta,
-  RowTransport,
+  M2rEventMessage,
   SessionSummary,
   SettingsDoc,
   SensorLive,
@@ -96,9 +93,8 @@ interface Store {
   refreshArchive(): Promise<void>;
   refreshKb(): Promise<void>;
   refreshSensor(): Promise<void>;
-  refreshFootprints(): Promise<void>;
   saveSettings(patch: Partial<SettingsDoc>): Promise<void>;
-  handleEvent(evt: Record<string, unknown>): void;
+  handleEvent(evt: M2rEventMessage): void;
   showToast(msg: string): void;
 }
 
@@ -270,25 +266,20 @@ export const useStore = create<Store>((set, get) => ({
       set({ sensorLive: { error: err instanceof Error ? err.message : String(err) } });
     }
   },
-  async refreshFootprints() {
-    // 诊断足迹由调用方直接 request("diagnosis.recent")；此处留空保持接口完整
-  },
   async saveSettings(patch) {
     const next = await request<SettingsDoc>("settings.set", { patch });
     set({ settings: next });
   },
   handleEvent(evt) {
-    const type = evt["type"] as string;
-    switch (type) {
+    switch (evt.type) {
       case "rows": {
-        const sessionId = evt["sessionId"] as string;
-        const transport = evt["transport"] as RowTransport;
+        const { sessionId, transport } = evt;
         set((s) => {
           let current = s.rows[sessionId] ?? [];
           if (transport.mode === "snapshot") {
             current = transport.rows;
           } else {
-            for (const d of transport.deltas as RowDelta[]) {
+            for (const d of transport.deltas) {
               if (d.op === "appended") {
                 current = [...current, d.row];
               } else {
@@ -301,13 +292,11 @@ export const useStore = create<Store>((set, get) => ({
         break;
       }
       case "session.status": {
-        set((s) => ({ sessionStatus: { ...s.sessionStatus, [evt["sessionId"] as string]: evt["status"] as "idle" | "streaming" | "error" } }));
+        set((s) => ({ sessionStatus: { ...s.sessionStatus, [evt.sessionId]: evt.status } }));
         break;
       }
       case "usage": {
-        const sessionId = evt["sessionId"] as string;
-        const usage = evt["usage"] as { promptTokens: number };
-        const contextWindow = evt["contextWindow"] as number;
+        const { sessionId, usage, contextWindow } = evt;
         set((s) => ({ lastUsage: { ...s.lastUsage, [sessionId]: { promptTokens: usage.promptTokens, contextWindow } } }));
         if (contextWindow > 0 && usage.promptTokens / contextWindow > 0.8) {
           set((s) => ({ usageWarnings: { ...s.usageWarnings, [sessionId]: Date.now() } }));
@@ -315,11 +304,11 @@ export const useStore = create<Store>((set, get) => ({
         break;
       }
       case "agent": {
-        set({ agentStatus: evt["status"] as "starting" | "ready" | "restarting" | "failed", agentMessage: evt["message"] as string | undefined });
+        set({ agentStatus: evt.status, agentMessage: evt.message });
         break;
       }
       case "mcp": {
-        set((s) => ({ mcpStatus: { ...s.mcpStatus, [evt["serverId"] as string]: { status: evt["status"] as string, message: evt["message"] as string | undefined } } }));
+        set((s) => ({ mcpStatus: { ...s.mcpStatus, [evt.serverId]: { status: evt.status, message: evt.message } } }));
         break;
       }
       default:
@@ -332,5 +321,3 @@ export const useStore = create<Store>((set, get) => ({
     toastTimer = setTimeout(() => set({ toast: null }), 4000);
   },
 }));
-
-export type { ModelConfig };

@@ -2,7 +2,7 @@
  * 会话导出（票 08 §6：Markdown + 图片文件夹；不做 PDF）。
  */
 import { dialog } from "electron";
-import { writeFileSync, mkdirSync, existsSync, copyFileSync } from "node:fs";
+import { writeFileSync, mkdirSync, existsSync } from "node:fs";
 import path from "node:path";
 import type { ConversationRow } from "@agri/domain";
 import * as assets from "./assets.js";
@@ -86,5 +86,3 @@ function saveImage(imagesDir: string, assetId: string, index: number): string | 
     return null;
   }
 }
-
-export { existsSync, copyFileSync };

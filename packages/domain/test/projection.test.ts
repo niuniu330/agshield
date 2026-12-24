@@ -1,6 +1,7 @@
 /** 行投影（ADR-0010）：事件流 → 8 种行。 */
 import { describe, expect, it } from "vitest";
 import { createProjection, type AssetMeta } from "../src/projection.js";
+import type { ConversationRow } from "../src/rows.js";
 import type { AgentEvent } from "@agri/harness";
 
 const now = 1700000000000;
@@ -95,5 +96,54 @@ describe("projection（ADR-0010）", () => {
     p.beginPrompt({ turnId: "t2", text: "y", assetIds: [], assetMeta: [], at: now });
     const second = p.snapshot().find((r) => r.turnId === "t2")?.rowId ?? 0;
     expect(second).toBeGreaterThan(first);
+  });
+
+  it("并行同名工具调用按 toolCallId 匹配结果", () => {
+    const p = createProjection();
+    p.beginPrompt({ turnId: "t1", text: "x", assetIds: [], assetMeta: [], at: now });
+    p.onEvent({ type: "tool_execution_start", toolCallId: "c1", toolName: "archive_search", args: { query: "a" } });
+    p.onEvent({ type: "tool_execution_start", toolCallId: "c2", toolName: "archive_search", args: { query: "b" } });
+    p.onEvent({
+      type: "tool_execution_end",
+      toolCallId: "c2",
+      toolName: "archive_search",
+      result: { content: [{ type: "text", text: "second" }], details: {} },
+      isError: false,
+    });
+    p.onEvent({
+      type: "tool_execution_end",
+      toolCallId: "c1",
+      toolName: "archive_search",
+      result: { content: [{ type: "text", text: "first" }], details: {} },
+      isError: false,
+    });
+    const calls = p.snapshot().filter((r) => r.kind === "toolCall");
+    expect(calls.map((r) => (r.kind === "toolCall" ? [r.args.query, r.output, r.status] : null))).toEqual([
+      ["a", "first", "done"],
+      ["b", "second", "done"],
+    ]);
+  });
+
+  it("steering 用户消息产出独立 userInput 行", () => {
+    const p = createProjection();
+    p.beginPrompt({ turnId: "t1", text: "首问", assetIds: [], assetMeta: [], at: now });
+    p.onEvent({ type: "message_start", message: { role: "user", content: [{ type: "text", text: "补充一句" }], timestamp: now } });
+    p.onEvent({ type: "message_end", message: { role: "user", content: [{ type: "text", text: "补充一句" }], timestamp: now } });
+    const texts = p.snapshot().filter((r) => r.kind === "userInput").map((r) => (r.kind === "userInput" ? r.text : ""));
+    expect(texts).toEqual(["首问", "补充一句"]);
+  });
+
+  it("seed 历史行：snapshot 含历史，新行 rowId 从历史最大 rowId 续接", () => {
+    const history: ConversationRow[] = [
+      { kind: "userInput", rowId: 5, turnId: "t0", createdAt: 1, text: "旧问题", assetIds: [] },
+      { kind: "assistantText", rowId: 6, turnId: "t0", createdAt: 2, text: "旧回答", status: "done" },
+    ];
+    const p = createProjection(history);
+    p.beginPrompt({ turnId: "t1", text: "新问题", assetIds: [], assetMeta: [], at: now });
+    expect(p.snapshot().map((r) => r.rowId)).toEqual([5, 6, 7]);
+    const deltas = p.drainDeltas();
+    expect(deltas).toHaveLength(1);
+    expect(deltas[0]?.op).toBe("appended");
+    expect(deltas[0]?.row.rowId).toBe(7);
   });
 });

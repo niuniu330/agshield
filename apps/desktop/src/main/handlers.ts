@@ -4,34 +4,26 @@
 import { dialog, shell } from "electron";
 import {
   PROVINCES,
-  sessionSummarySchema,
-  resolveModelConfig,
   type ArchiveStatus,
   type ArchiveScanResult,
   type AppInfo,
-  type DiagnosisRecentItem,
   type MarketEntry,
   type MemoryItem,
-  type ModelConfig,
-  type SessionInit,
-  type SessionSummary,
   type SettingsDoc,
   type Workspace,
-  type ConversationRow,
   type McpServerSetting,
 } from "@agri/domain";
 import type { Db } from "./db.js";
-import { isSafeId, newId } from "./db.js";
+import { newId } from "./db.js";
 import { patchSettings } from "./settings.js";
 import * as assets from "./assets.js";
 import type { AppDirs } from "./paths.js";
 import type { McpHost } from "./mcp-host.js";
 import type { AgentHost } from "./agent-host.js";
-import { loadRows } from "./agent-host.js";
+import type { SessionStore } from "./session-store.js";
 import type { OfficialKb } from "./kb/official.js";
 import type { UserArchive } from "./kb/user.js";
 import type { PackStore } from "./packs.js";
-import { toPackInfo } from "./packs.js";
 import { exportSession } from "./exporter.js";
 
 export interface MainContext {
@@ -41,13 +33,13 @@ export interface MainContext {
   setSettings(doc: SettingsDoc): void;
   saveSettings(): void;
   agentHost: AgentHost;
+  sessionStore: SessionStore;
   mcp: McpHost;
   officialKb: OfficialKb;
   userArchive: UserArchive;
   packs: PackStore;
   marketEntries: MarketEntry[];
   getAppVersion(): string;
-  refreshSettings(): SettingsDoc;
 }
 
 export function createHandlers(ctx: MainContext) {
@@ -74,68 +66,31 @@ export function createHandlers(ctx: MainContext) {
       // 会话
       // ------------------------------------------------------------------
       case "session.create": {
-        const p = params as { workspaceId: string | null; cropPackId: string };
-        const pack = ctx.packs.byId(p.cropPackId);
-        if (!pack) throw new Error("作物技能包不存在");
-        if (p.workspaceId && !isSafeId(p.workspaceId)) throw new Error("非法工作区 id");
-        const id = newId("s");
-        const now = Date.now();
-        ctx.db.raw
-          .prepare("INSERT INTO session (id, workspace_id, crop_pack_id, title, created_at, updated_at, model_snapshot) VALUES (?, ?, ?, ?, ?, ?, ?)")
-          .run(id, p.workspaceId, p.cropPackId, "新会话", now, now, JSON.stringify(resolveModelConfig(ctx.getSettings())));
-        return { id };
+        return ctx.sessionStore.create(params as { workspaceId: string | null; cropPackId: string });
       }
       case "session.list": {
-        const rows = ctx.db.raw
-          .prepare(
-            `SELECT s.id, s.title, s.workspace_id, s.crop_pack_id, s.created_at, s.updated_at, w.name AS workspace_name
-             FROM session s LEFT JOIN workspace w ON w.id = s.workspace_id ORDER BY s.updated_at DESC`,
-          )
-          .all() as Array<{ id: string; title: string; workspace_id: string | null; crop_pack_id: string; created_at: number; updated_at: number; workspace_name: string | null }>;
-        return rows.map((r) =>
-          sessionSummarySchema.parse({
-            id: r.id,
-            title: r.title,
-            workspaceId: r.workspace_id,
-            workspaceName: r.workspace_name,
-            cropPackId: r.crop_pack_id,
-            cropPackName: ctx.packs.byId(r.crop_pack_id)?.name,
-            createdAt: r.created_at,
-            updatedAt: r.updated_at,
-          }),
-        ) satisfies SessionSummary[];
+        return ctx.sessionStore.list();
       }
       case "session.open": {
         const p = params as { id: string };
-        const init = buildSessionInit(ctx, p.id);
-        const meta = sessionMeta(ctx, p.id);
-        const rows = loadRows(ctx.db, p.id);
-        await ctx.agentHost.openSession(init);
-        return { meta, rows };
+        await ctx.agentHost.openSession(p.id);
+        return { meta: ctx.sessionStore.meta(p.id), rows: ctx.sessionStore.rows(p.id) };
       }
       case "session.delete": {
         const p = params as { id: string };
         await ctx.agentHost.closeSession(p.id);
-        ctx.db.raw.prepare("DELETE FROM session_row WHERE session_id = ?").run(p.id);
-        ctx.db.raw.prepare("DELETE FROM asset_ref WHERE session_id = ?").run(p.id);
-        ctx.db.raw.prepare("DELETE FROM model_usage WHERE session_id = ?").run(p.id);
-        ctx.db.raw.prepare("DELETE FROM memory WHERE source_session_id = ?").run(p.id);
-        ctx.db.raw.prepare("DELETE FROM session WHERE id = ?").run(p.id);
+        ctx.sessionStore.delete(p.id);
         return {};
       }
       case "session.rename": {
         const p = params as { id: string; title: string };
-        ctx.db.raw.prepare("UPDATE session SET title = ? WHERE id = ?").run(p.title, p.id);
+        ctx.sessionStore.rename(p.id, p.title);
         return {};
       }
       case "session.send": {
         const p = params as { sessionId: string; text: string; assetIds: string[] };
         if (!ctx.agentHost.isReady()) throw new Error("诊断服务尚未就绪，请稍候");
-        // 标题自动生成（票 24）：首条用户消息截断 24 字；用户可经 session.rename 手改，改后不再覆盖
-        const cur = ctx.db.raw.prepare("SELECT title FROM session WHERE id = ?").get(p.sessionId) as { title: string } | undefined;
-        if (cur && cur.title === "新会话" && p.text.trim()) {
-          ctx.db.raw.prepare("UPDATE session SET title = ? WHERE id = ?").run(p.text.trim().slice(0, 24), p.sessionId);
-        }
+        ctx.sessionStore.autoTitle(p.sessionId, p.text);
         const assetMeta: Array<Record<string, unknown>> = [];
         for (const assetId of p.assetIds) {
           const meta = assets.assetMeta(assetId);
@@ -162,10 +117,9 @@ export function createHandlers(ctx: MainContext) {
       }
       case "session.export": {
         const p = params as { id: string };
-        const rows = loadRows(ctx.db, p.id);
-        const meta = sessionMeta(ctx, p.id);
-        const result = await exportSession(ctx, p.id, meta.title, rows);
-        return result;
+        const rows = ctx.sessionStore.rows(p.id);
+        const meta = ctx.sessionStore.meta(p.id);
+        return await exportSession(ctx, p.id, meta.title, rows);
       }
       // ------------------------------------------------------------------
       // 工作区（ADR-0020：不可变；删除连带删）
@@ -197,16 +151,10 @@ export function createHandlers(ctx: MainContext) {
       }
       case "workspace.delete": {
         const p = params as { id: string };
-        const sessions = ctx.db.raw.prepare("SELECT id FROM session WHERE workspace_id = ?").all(p.id) as Array<{ id: string }>;
-        for (const s of sessions) {
-          await ctx.agentHost.closeSession(s.id);
-          ctx.db.raw.prepare("DELETE FROM session_row WHERE session_id = ?").run(s.id);
-          ctx.db.raw.prepare("DELETE FROM asset_ref WHERE session_id = ?").run(s.id);
-          ctx.db.raw.prepare("DELETE FROM model_usage WHERE session_id = ?").run(s.id);
-          ctx.db.raw.prepare("DELETE FROM session WHERE id = ?").run(s.id);
+        for (const sid of ctx.sessionStore.workspaceSessionIds(p.id)) {
+          await ctx.agentHost.closeSession(sid);
         }
-        ctx.db.raw.prepare("DELETE FROM memory WHERE workspace_id = ?").run(p.id);
-        ctx.db.raw.prepare("DELETE FROM workspace WHERE id = ?").run(p.id);
+        ctx.sessionStore.deleteWorkspace(p.id);
         return {};
       }
 
@@ -330,11 +278,7 @@ export function createHandlers(ctx: MainContext) {
       case "device.sensorLive":
         return await ctx.mcp.sensorLive();
       case "device.cameraFrame": {
-        const r = await ctx.mcp.call("camera", "get_current_frame", {});
-        const text = r.content.find((c) => c.type === "text")?.text ?? "";
-        const assetId = /^asset:(\S+)/.exec(text)?.[1];
-        if (!assetId) return { error: "摄像头未返回帧" };
-        return { assetId, mimeType: "image/jpeg" };
+        return await ctx.mcp.cameraFrame();
       }
       case "kb.entities": {
         return ctx.officialKb.entities().map((e) => ({
@@ -351,34 +295,7 @@ export function createHandlers(ctx: MainContext) {
       // 诊断足迹（右栏数据看板，票 29：诊断数据版本语境可见）
       // ------------------------------------------------------------------
       case "diagnosis.recent": {
-        const rows = ctx.db.raw
-          .prepare(
-            `SELECT r.session_id, s.title AS session_title, s.workspace_id, w.name AS workspace_name, r.payload, r.created_at
-             FROM session_row r JOIN session s ON s.id = r.session_id LEFT JOIN workspace w ON w.id = s.workspace_id
-             WHERE r.kind = 'diagnosis' ORDER BY r.created_at DESC LIMIT 24`,
-          )
-          .all() as Array<{ session_id: string; session_title: string; workspace_id: string | null; workspace_name: string | null; payload: string; created_at: number }>;
-        const out: DiagnosisRecentItem[] = [];
-        for (const r of rows) {
-          try {
-            const card = (JSON.parse(r.payload) as { card?: { entity?: string; severity?: string; confidence?: number; refused?: boolean } }).card;
-            if (!card?.entity) continue;
-            out.push({
-              sessionId: r.session_id,
-              sessionTitle: r.session_title,
-              workspaceId: r.workspace_id,
-              workspaceName: r.workspace_name,
-              entity: card.entity,
-              severity: card.severity,
-              confidence: card.confidence ?? 0,
-              refused: card.refused ?? false,
-              createdAt: r.created_at,
-            });
-          } catch {
-            /* 坏 payload 跳过 */
-          }
-        }
-        return out.slice(0, 12);
+        return ctx.sessionStore.recentDiagnoses(12);
       }
 
       // ------------------------------------------------------------------
@@ -424,71 +341,7 @@ export function createHandlers(ctx: MainContext) {
     }
   }
 
-  // 会话初始化构建（session.open + agent 崩溃重启重开共用）
-  function buildSessionInit(context: MainContext, sessionId: string): SessionInit {
-    const session = context.db.raw
-      .prepare("SELECT id, workspace_id, crop_pack_id, title, created_at, updated_at, model_snapshot FROM session WHERE id = ?")
-      .get(sessionId) as { id: string; workspace_id: string | null; crop_pack_id: string; title: string; created_at: number; updated_at: number; model_snapshot: string | null } | undefined;
-    if (!session) throw new Error("会话不存在");
-    const pack = context.packs.byId(session.crop_pack_id);
-    if (!pack) throw new Error("作物技能包不存在（可能已被卸载）");
-    let workspace: SessionInit["workspace"] = null;
-    if (session.workspace_id) {
-      const w = context.db.raw.prepare("SELECT id, name, province, address FROM workspace WHERE id = ?").get(session.workspace_id) as
-        | { id: string; name: string; province: string; address: string | null }
-        | undefined;
-      if (w) workspace = { id: w.id, name: w.name, province: w.province, address: w.address ?? undefined };
-    }
-    // 注入集 = 当前工作区 × 当前会话作物（ADR-0021）；默认区没有记忆
-    const memories = context.getSettings().memoryEnabled && session.workspace_id
-      ? (
-          context.db.raw
-            .prepare("SELECT id, title, brief, created_at FROM memory WHERE workspace_id = ? AND crop = ? ORDER BY created_at DESC")
-            .all(session.workspace_id, pack.crop) as Array<{ id: string; title: string; brief: string; created_at: number }>
-        ).map((m) => ({ id: m.id, title: m.title, brief: m.brief, createdAt: m.created_at }))
-      : [];
-    return {
-      sessionId,
-      workspace,
-      cropPack: toPackInfo(pack),
-      model: (resolveModelConfig(context.getSettings()) ?? {
-        baseUrl: "",
-        apiKey: "",
-        model: "",
-        contextWindow: 131072,
-        maxOutputTokens: 8192,
-      }) satisfies ModelConfig,
-      memories,
-      mcpTools: context.mcp.toolDeclarations(),
-      settings: {
-        webSearchEnabled: context.getSettings().webSearch.enabled,
-        memoryEnabled: context.getSettings().memoryEnabled,
-        today: new Date().toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric", weekday: "long" }),
-      },
-      history: loadRows(context.db, sessionId),
-    };
-  }
-
-  function sessionMeta(context: MainContext, id: string): SessionSummary {
-    const r = context.db.raw
-      .prepare(
-        `SELECT s.id, s.title, s.workspace_id, s.crop_pack_id, s.created_at, s.updated_at, w.name AS workspace_name
-         FROM session s LEFT JOIN workspace w ON w.id = s.workspace_id WHERE s.id = ?`,
-      )
-      .get(id) as { id: string; title: string; workspace_id: string | null; crop_pack_id: string; created_at: number; updated_at: number; workspace_name: string | null };
-    return sessionSummarySchema.parse({
-      id: r.id,
-      title: r.title,
-      workspaceId: r.workspace_id,
-      workspaceName: r.workspace_name,
-      cropPackId: r.crop_pack_id,
-      cropPackName: context.packs.byId(r.crop_pack_id)?.name,
-      createdAt: r.created_at,
-      updatedAt: r.updated_at,
-    });
-  }
-
-  return { handle, buildSessionInit };
+  return { handle };
 }
 
 type MemoryRow = { id: string; workspace_id: string | null; crop: string; created_at: number; title: string; brief: string; body: string; source_session_id: string | null };
@@ -513,5 +366,3 @@ function safeParse(s: string): unknown {
     return {};
   }
 }
-
-export type { ConversationRow };

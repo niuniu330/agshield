@@ -3,19 +3,20 @@
  * 叶子进程：不打开数据库、不写文件（票 03 §2 核心不变量——杀掉 agent 不丢数据）。
  */
 import { createInterface } from "node:readline";
-import { z } from "zod";
 import {
   envelopeSchema,
   m2aCommands,
   PROTOCOL_VERSION,
   type SessionInit,
 } from "@agri/domain";
+import { createFauxStreamFn } from "@agri/harness";
 import { SessionRuntime, type Bridge } from "./session.js";
+import { smokeFauxScript } from "./smoke-script.js";
 
 // ---- 协议端 ----
 
 function send(env: unknown): void {
-  process.stdout.write(JSON.stringify(env) + "\n");
+  process.stdout.write(`${JSON.stringify(env)}\n`);
 }
 
 function evt(e: Record<string, unknown>): void {
@@ -62,7 +63,7 @@ function handleCommand(id: number, cmd: string, params: unknown): void {
           bridge = {
             kbSearch: (p2) => bridgeRequest("kb.search", { sessionId: p2.sessionId, library: p2.library, query: p2.query, limit: p2.limit }) as Promise<import("@agri/domain").KbSearchResult[]>,
             memoryRecall: (sessionId, memoryId) => bridgeRequest("memory.recall", { sessionId, memoryId }) as Promise<{ title: string; brief: string; body: unknown; createdAt: number } | null>,
-            mcpCall: (sessionId, serverId, tool, args) => bridgeRequest("mcp.call", { sessionId, serverId, tool, args }) as Promise<{ content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>; isError: boolean }>,
+            mcpCall: (sessionId, serverId, tool, args) => bridgeRequest("mcp.call", { sessionId, serverId, tool, args }) as Promise<{ content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>; isError: boolean; structuredContent?: unknown }>,
             assetRead: (sessionId, assetId) => bridgeRequest("asset.read", { sessionId, assetId }) as Promise<{ data: string; mimeType: string; width?: number; height?: number } | null>,
           };
           void p;
@@ -116,6 +117,8 @@ function handleCommand(id: number, cmd: string, params: unknown): void {
 }
 
 function openSession(init: SessionInit): void {
+  // 冒烟/演示模式（AGRI_FAUX_STREAM=1）：假 provider，零网络（ADR-0018）
+  const streamFn = process.env.AGRI_FAUX_STREAM === "1" ? createFauxStreamFn(smokeFauxScript()) : undefined;
   const runtime = new SessionRuntime(
     init,
     // bridge 可能尚未注入（hello 顺序保证先于 session.open）；此处闭包引用，运行时已就绪
@@ -142,6 +145,7 @@ function openSession(init: SessionInit): void {
       sendStatus: (sessionId, status, errorMessage) => evt({ type: "session.status", sessionId, status, errorMessage }),
       sendUsage: (sessionId, turnId, usage, contextWindow) => evt({ type: "usage", sessionId, turnId, usage, contextWindow }),
     },
+    { streamFn },
   );
   sessions.set(init.sessionId, runtime);
 }
@@ -180,6 +184,5 @@ rl.on("line", (line) => {
 });
 
 // 就绪握手（票 03 §5）：窗口先出、agent 并行起；版本不一致由 main 杀掉重启
-void z;
 evt({ type: "ready", protocolVersion: PROTOCOL_VERSION });
 process.on("SIGTERM", () => process.exit(0));

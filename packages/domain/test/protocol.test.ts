@@ -1,6 +1,6 @@
 /** 协议 schema（票 04）与行 schema 的往返校验。 */
 import { describe, expect, it } from "vitest";
-import { envelopeSchema, sessionInitSchema, settingsSchema, packInfoSchema, PROVINCES } from "../src/protocol.js";
+import { envelopeSchema, sessionInitSchema, settingsSchema, packInfoSchema, parseR2mCommand, PROVINCES } from "../src/protocol.js";
 import { conversationRowSchema } from "../src/rows.js";
 
 describe("envelope（票 04 信封）", () => {
@@ -31,6 +31,24 @@ describe("sessionInit（main → agent）", () => {
     const parsed = sessionInitSchema.parse(base);
     expect(parsed.settings.webSearchEnabled).toBe(true);
     expect(parsed.settings.memoryEnabled).toBe(true);
+  });
+  it("history 校验为 ConversationRow（拒绝任意对象）", () => {
+    expect(sessionInitSchema.safeParse({ ...base, history: [{ nope: 1 }] }).success).toBe(false);
+    const row = { kind: "userInput", rowId: 1, turnId: "t", createdAt: 1, text: "hi", assetIds: [] };
+    expect(sessionInitSchema.safeParse({ ...base, history: [row] }).success).toBe(true);
+  });
+});
+
+describe("r2m 命令在 seam 处解析", () => {
+  it("合法参数通过并补齐默认值", () => {
+    const parsed = parseR2mCommand("session.send", { sessionId: "s1" });
+    expect(parsed.cmd).toBe("session.send");
+    expect(parsed.params).toMatchObject({ sessionId: "s1", text: "", assetIds: [] });
+  });
+  it("未知命令 / 缺参 / 多余字段都拒绝", () => {
+    expect(() => parseR2mCommand("nope", {})).toThrow();
+    expect(() => parseR2mCommand("session.open", {})).toThrow();
+    expect(() => parseR2mCommand("session.open", { id: "s1", extra: true })).toThrow();
   });
 });
 

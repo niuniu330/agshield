@@ -1,6 +1,7 @@
 /** MessagePort RPC 客户端（渲染↔main，票 04 信封）。 */
+import type { M2rEventMessage, R2mCommand } from "@agri/domain";
 
-type EventListener = (evt: Record<string, unknown>) => void;
+type EventListener = (evt: M2rEventMessage) => void;
 
 let port: MessagePort | null = null;
 let nextId = 1;
@@ -30,7 +31,9 @@ export function connect(): Promise<void> {
           return;
         }
         if (env.t === "evt" && env.evt) {
-          for (const l of listeners) l(env.evt);
+          // 事件由 main 产出（AgentHost 侧已按 a2m 事件校验），这里在 seam 处恢复联合类型
+          const evt = env.evt as M2rEventMessage;
+          for (const l of listeners) l(evt);
         }
       };
       p.start();
@@ -46,7 +49,7 @@ export function onEvent(l: EventListener): () => void {
   return () => listeners.delete(l);
 }
 
-export async function request<T>(cmd: string, params?: unknown): Promise<T> {
+export async function request<T = unknown>(cmd: R2mCommand, params?: unknown): Promise<T> {
   if (!port) await connect();
   const id = nextId++;
   const p = port as MessagePort;

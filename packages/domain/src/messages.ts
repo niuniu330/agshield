@@ -87,8 +87,11 @@ export async function rowsToMessages(rows: ConversationRow[], readAsset: AssetRe
         // 工具结果（文本输出；摄像头帧的图像在下方补）
         const resultContent: Array<{ type: "text"; text: string } | { type: "image"; data: string; mimeType: string }> = [];
         resultContent.push({ type: "text", text: row.output || "(无输出)" });
-        if (row.toolName === "get_camera_snapshot" && row.structured && typeof (row.structured as { assetId?: unknown }).assetId === "string") {
-          const img = await readAsset((row.structured as { assetId: string }).assetId);
+        // 工具结果里的资产引用（如摄像头帧）统一按 structured.assetId 取图，不按 toolName 特判
+        const structured = row.structured;
+        const assetId = structured && typeof structured === "object" && "assetId" in structured && typeof structured.assetId === "string" ? structured.assetId : null;
+        if (assetId) {
+          const img = await readAsset(assetId);
           if (img) resultContent.push({ type: "image", data: img.data, mimeType: img.mimeType });
         }
         flushAssistant();

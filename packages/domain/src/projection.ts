@@ -24,7 +24,7 @@ export interface PromptBoundary {
 }
 
 export interface Projection {
-  /** 一次用户 prompt 的边界（userInput + imageAsset 行在这里产出）。 */
+  /** 一次用户 prompt 的边界（userInput + imageAsset 行在这里产出）。seed 行不计入增量；新行 rowId 从历史最大 rowId 续接。 */
   beginPrompt(p: PromptBoundary): void;
   /** 消费循环事件。 */
   onEvent(ev: AgentEvent): void;
@@ -40,15 +40,19 @@ interface AssistantRowRefs {
   pendingAssistant?: boolean;
 }
 
-export function createProjection(): Projection {
-  const rows: ConversationRow[] = [];
+export function createProjection(seed: ConversationRow[] = []): Projection {
+  const rows: ConversationRow[] = [...seed];
   const byId = new Map<number, ConversationRow>();
   let nextRowId = 1;
+  for (const row of rows) {
+    byId.set(row.rowId, row);
+    if (row.rowId >= nextRowId) nextRowId = row.rowId + 1;
+  }
   let deltas: RowDelta[] = [];
   let currentTurnId = "";
   let assistantRefs: AssistantRowRefs = {};
-  /** 本轮已产出 userInput 行的条数（steering 消息会追加新行）。 */
-  let userRowsCreated = 0;
+  /** 并行工具批里按 toolCallId 关联 start/end（不能按 toolName 找最后一个 running）。 */
+  const toolRowByCallId = new Map<string, number>();
 
   const push = (row: ConversationRow): void => {
     rows.push(row);
@@ -67,7 +71,7 @@ export function createProjection(): Projection {
     beginPrompt(p) {
       currentTurnId = p.turnId;
       assistantRefs = {};
-      userRowsCreated = 0;
+      toolRowByCallId.clear();
       const row: ConversationRow = {
         kind: "userInput",
         rowId: allocId(),
@@ -77,7 +81,6 @@ export function createProjection(): Projection {
         assetIds: p.assetIds,
       };
       push(row);
-      userRowsCreated += 1;
       for (const meta of p.assetMeta) {
         const assetRow: ConversationRow = {
           kind: "imageAsset",
@@ -100,11 +103,7 @@ export function createProjection(): Projection {
         case "message_start": {
           const m = ev.message;
           if (m.role === "user") {
-            // steering / follow-up 注入的用户消息（首个 prompt 已在 beginPrompt 产出）
-            if (userRowsCreated > 0) {
-              userRowsCreated -= 1;
-              return;
-            }
+            // 循环只对 steering / follow-up 发 user message_start（首个 prompt 已由 beginPrompt 产出）
             const text = m.content
               .map((c) => (c.type === "text" ? c.text : ""))
               .join("");
@@ -203,13 +202,16 @@ export function createProjection(): Projection {
             status: "running",
           };
           push(row);
+          toolRowByCallId.set(ev.toolCallId, row.rowId);
           return;
         }
         case "tool_execution_update": {
           return;
         }
         case "tool_execution_end": {
-          const row = [...rows].reverse().find((r) => r.kind === "toolCall" && r.toolName === ev.toolName && r.status === "running");
+          const rowId = toolRowByCallId.get(ev.toolCallId);
+          toolRowByCallId.delete(ev.toolCallId);
+          const row = rowId !== undefined ? byId.get(rowId) : undefined;
           if (row && row.kind === "toolCall") {
             const aborted = (ev.result as { content?: Array<{ type: string; text?: string }> })?.content?.[0]?.text === "操作已取消";
             row.status = aborted ? "interrupted" : ev.isError ? "error" : "done";

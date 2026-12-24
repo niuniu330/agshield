@@ -4,7 +4,6 @@
  */
 import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import type { AppDirs } from "./paths.js";
 
 export interface Db {
@@ -174,8 +173,4 @@ export function setKv(db: Db, key: string, value: string): void {
   db.raw
     .prepare("INSERT INTO kv (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
     .run(key, value);
-}
-
-export function hashFile(p: string): string {
-  return createHash("sha256").update(readFileSync(p)).digest("hex");
 }

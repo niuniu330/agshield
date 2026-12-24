@@ -8,7 +8,9 @@ import { existsSync, readFileSync, statSync, createReadStream, appendFileSync } 
 import { Readable } from "node:stream";
 import {
   PROTOCOL_VERSION,
-  resolveModelConfig,
+  envelopeSchema,
+  parseR2mCommand,
+  type M2rEventMessage,
   type SettingsDoc,
   type MarketEntry,
 } from "@agri/domain";
@@ -21,6 +23,7 @@ import { AgentHost, setAgentLogPath } from "./agent-host.js";
 import { initOfficialKb } from "./kb/official.js";
 import { UserArchive } from "./kb/user.js";
 import { createPackStore, type PackStore } from "./packs.js";
+import { createSessionStore } from "./session-store.js";
 import { createHandlers, type MainContext } from "./handlers.js";
 
 let win: BrowserWindow | null = null;
@@ -168,19 +171,34 @@ function mainLog(message: string): void {
 }
 
 async function handlePortMessage(data: unknown, port: Electron.MessagePortMain): Promise<void> {
-  const env = data as { t?: string; id?: number; cmd?: string; params?: unknown };
-  if (!env || env.t !== "req" || typeof env.id !== "number" || typeof env.cmd !== "string") return;
-  mainLog(`cmd ${env.cmd}`);
+  const env = envelopeSchema.safeParse(data);
+  if (!env.success) {
+    const id = data && typeof data === "object" && "id" in data && typeof data.id === "number" ? data.id : null;
+    if (id !== null) port.postMessage({ t: "res", id, ok: false, error: { code: "invalid", message: "信封不合法" } });
+    return;
+  }
+  if (env.data.t !== "req") return;
+  let cmd: string;
+  let params: unknown;
   try {
-    const result = (await handlers?.(env.cmd, env.params)) as unknown;
-    port.postMessage({ t: "res", id: env.id, ok: true, result });
+    const parsed = parseR2mCommand(env.data.cmd, env.data.params);
+    cmd = parsed.cmd;
+    params = parsed.params;
   } catch (err) {
-    mainLog(`cmd ${env.cmd} 失败：${err instanceof Error ? err.message : String(err)}`);
-    port.postMessage({ t: "res", id: env.id, ok: false, error: { code: "error", message: err instanceof Error ? err.message : String(err) } });
+    port.postMessage({ t: "res", id: env.data.id, ok: false, error: { code: "invalid", message: err instanceof Error ? err.message : String(err) } });
+    return;
+  }
+  mainLog(`cmd ${cmd}`);
+  try {
+    const result = (await handlers?.(cmd, params)) as unknown;
+    port.postMessage({ t: "res", id: env.data.id, ok: true, result });
+  } catch (err) {
+    mainLog(`cmd ${cmd} 失败：${err instanceof Error ? err.message : String(err)}`);
+    port.postMessage({ t: "res", id: env.data.id, ok: false, error: { code: "error", message: err instanceof Error ? err.message : String(err) } });
   }
 }
 
-function sendToRenderer(evt: Record<string, unknown>): void {
+function sendToRenderer(evt: M2rEventMessage): void {
   rendererPort?.postMessage({ t: "evt", evt });
 }
 
@@ -218,41 +236,10 @@ app.whenReady().then(async () => {
   });
   void mcp.start(settingsHolder.current.mcpServers);
 
+  const sessionStore = createSessionStore({ db, packs, mcp, getSettings: () => settingsHolder.current });
   const agentEntry = path.resolve(import.meta.dirname, "../agent/index.js");
-  const agentHost = new AgentHost(agentEntry, db, mcp, officialKb, userArchive, {
+  const agentHost = new AgentHost(agentEntry, sessionStore, mcp, officialKb, userArchive, {
     sendToRenderer,
-    persistRows(sessionId, deltas) {
-      const upsert = db.raw.prepare(
-        "INSERT INTO session_row (session_id, row_id, turn_id, kind, payload, created_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(session_id, row_id) DO UPDATE SET payload=excluded.payload",
-      );
-      for (const d of deltas) {
-        upsert.run(sessionId, d.row.rowId, d.row.turnId, d.row.kind, JSON.stringify(d.row), d.row.createdAt);
-      }
-      if (deltas.length > 0) {
-        db.raw.prepare("UPDATE session SET updated_at = ? WHERE id = ?").run(Date.now(), sessionId);
-      }
-    },
-    persistUsage(sessionId, turnId, usage, model) {
-      db.raw
-        .prepare("INSERT INTO model_usage (session_id, turn_id, model, prompt_tokens, completion_tokens, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-        .run(sessionId, turnId, model, usage.promptTokens, usage.completionTokens, Date.now());
-    },
-    setSessionStatus(sessionId, status, errorMessage) {
-      db.raw.prepare("UPDATE session SET status = ?, updated_at = ? WHERE id = ?").run(status, Date.now(), sessionId);
-      void errorMessage;
-    },
-    sessionContext(sessionId) {
-      const row = db.raw.prepare("SELECT crop_pack_id, workspace_id FROM session WHERE id = ?").get(sessionId) as
-        | { crop_pack_id: string; workspace_id: string | null }
-        | undefined;
-      if (!row) return undefined;
-      const pack = packs.byId(row.crop_pack_id);
-      return {
-        workspaceId: row.workspace_id,
-        crop: pack?.crop ?? "",
-        model: resolveModelConfig(settingsHolder.current)?.model ?? "",
-      };
-    },
     onAgentStatus(status, message) {
       sendToRenderer({ type: "agent", status, message });
     },
@@ -267,30 +254,16 @@ app.whenReady().then(async () => {
     },
     saveSettings: persistSettings,
     agentHost,
+    sessionStore,
     mcp,
     officialKb,
     userArchive,
     packs,
     marketEntries,
     getAppVersion: () => app.getVersion(),
-    refreshSettings: () => settingsHolder.current,
   };
-  const { handle, buildSessionInit } = createHandlers(ctx);
-  agentHost.rebuildInitProvider = (sessionId) => {
-    try {
-      return buildSessionInit(ctx, sessionId);
-    } catch {
-      return null;
-    }
-  };
-  // 装饰一层：settings 变化后重读
-  handlers = async (cmd, params) => {
-    const result = await handle(cmd, params);
-    if (cmd === "settings.set" || cmd === "memory.setEnabled" || cmd === "archive.scanDir") {
-      settingsHolder.current = loadSettings(dirs.settings);
-    }
-    return result;
-  };
+  const { handle } = createHandlers(ctx);
+  handlers = handle;
 
   createWindow(dirs);
   agentHost.start();

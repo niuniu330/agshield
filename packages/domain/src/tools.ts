@@ -6,8 +6,9 @@
  * 工具定义住 agent（票 03 §3），数据操作经桥方法（kb.search / memory.recall / mcp.call / asset.read）。
  */
 import type { AgentTool, McpContentPart } from "@agri/harness";
-import { diagnosisCardSchema, type DiagnosisCard, type SensorFields } from "./rows.js";
+import { diagnosisCardSchema, sensorFieldsSchema, type DiagnosisCard, type SensorFields } from "./rows.js";
 import type { KbSearchResult } from "./protocol.js";
+import { searchWeb } from "./web-search.js";
 
 export type Library = "shared" | "pack" | "user-archive";
 
@@ -15,7 +16,7 @@ export type Library = "shared" | "pack" | "user-archive";
 export interface AgentBridge {
   kbSearch(p: { library: Library; query: string; limit?: number }): Promise<KbSearchResult[]>;
   memoryRecall(memoryId: string): Promise<{ title: string; brief: string; body: unknown; createdAt: number } | null>;
-  mcpCall(serverId: string, tool: string, args: Record<string, unknown>): Promise<{ content: McpContentPart[]; isError: boolean }>;
+  mcpCall(serverId: string, tool: string, args: Record<string, unknown>): Promise<{ content: McpContentPart[]; isError: boolean; structuredContent?: unknown }>;
   assetRead(assetId: string): Promise<{ data: string; mimeType: string; width?: number; height?: number } | null>;
 }
 
@@ -85,86 +86,8 @@ export function makeArchiveSearchTool(deps: ToolDeps): AgentTool {
 }
 
 // ---------------------------------------------------------------------------
-// 2. web_search —— 纯 HTTPS，不过桥（票 17 / ADR-0017）
+// 2. web_search —— 纯 HTTPS，不过桥（票 17 / ADR-0017；传输适配器在 web-search.ts）
 // ---------------------------------------------------------------------------
-
-const DEFAULT_SEARXNG_BASE = "https://degoog.org";
-const EXA_MCP_URL = "https://mcp.exa.ai/mcp";
-
-async function searxngSearch(baseUrl: string, query: string, limit: number, signal?: AbortSignal): Promise<Array<{ title: string; url: string; snippet: string }>> {
-  const url = `${baseUrl.replace(/\/+$/, "")}/search?q=${encodeURIComponent(query)}&format=json`;
-  const res = await fetch(url, { signal, headers: { accept: "application/json" } });
-  if (!res.ok) throw new Error(`搜索出口 HTTP ${res.status}`);
-  const data = (await res.json()) as { results?: Array<{ title?: string; url?: string; content?: string }> };
-  return (data.results ?? [])
-    .filter((r) => typeof r.url === "string" && r.url.length > 0)
-    .slice(0, limit)
-    .map((r) => ({ title: r.title ?? r.url ?? "", url: r.url ?? "", snippet: (r.content ?? "").slice(0, 400) }));
-}
-
-/** Exa 免费 MCP 兜底：streamable-HTTP，免 key（票 26 实证 3/3）。 */
-async function exaMcpSearch(query: string, limit: number, signal?: AbortSignal): Promise<Array<{ title: string; url: string; snippet: string }>> {
-  const headers: Record<string, string> = { "content-type": "application/json", accept: "application/json, text/event-stream" };
-  const call = async (body: Record<string, unknown>): Promise<unknown> => {
-    const res = await fetch(EXA_MCP_URL, { method: "POST", headers, body: JSON.stringify(body), signal });
-    if (!res.ok) throw new Error(`Exa MCP HTTP ${res.status}`);
-    const sessionId = res.headers.get("mcp-session-id");
-    const contentType = res.headers.get("content-type") ?? "";
-    const text = await res.text();
-    if (contentType.includes("text/event-stream")) {
-      for (const line of text.split("\n")) {
-        const t = line.trim();
-        if (!t.startsWith("data:")) continue;
-        try {
-          const parsed = JSON.parse(t.slice(5).trim()) as { id?: number; result?: unknown; error?: { message?: string } };
-          if (parsed.error) throw new Error(parsed.error.message);
-          if (parsed.result !== undefined) return parsed.result;
-        } catch (e) {
-          if (e instanceof SyntaxError) continue;
-          throw e;
-        }
-      }
-      throw new Error("Exa MCP SSE 无结果");
-    }
-    const parsed = JSON.parse(text) as { result?: unknown; error?: { message?: string }; id?: number };
-    if (parsed.error) throw new Error(parsed.error.message);
-    return parsed.result;
-    void sessionId;
-  };
-  await call({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "agshield", version: "0.1.0" } } });
-  await call({ jsonrpc: "2.0", method: "notifications/initialized" }).catch(() => undefined);
-  const tools = (await call({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} })) as { tools?: Array<{ name: string }> } | undefined;
-  const toolName = tools?.tools?.find((t) => /search/i.test(t.name))?.name ?? "web_search";
-  const result = (await call({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: toolName, arguments: { query, numResults: limit } } })) as
-    | { content?: Array<{ type: string; text?: string }> }
-    | undefined;
-  const text = result?.content?.map((c) => c.text ?? "").join("\n") ?? "";
-  // Exa 返回 "Title: ...\nURL: ...\nHighlights: ..." 文本块 —— 轻解析
-  const out: Array<{ title: string; url: string; snippet: string }> = [];
-  const blocks = text.split(/\n(?=Title:)/g);
-  for (const block of blocks) {
-    const title = /Title:\s*(.+)/.exec(block)?.[1]?.trim();
-    const url = /URL:\s*(\S+)/.exec(block)?.[1]?.trim();
-    if (title && url) {
-      out.push({ title, url, snippet: block.slice(block.indexOf("URL:") + 4).replace(/^:\s*/,"").slice(0, 400) });
-    }
-  }
-  return out.slice(0, limit);
-}
-
-/** SSRF 简化守卫（票 26：~20 行）：结果 URL 只允许 http(s) 公网地址。 */
-function isPublicHttpUrl(raw: string): boolean {
-  try {
-    const u = new URL(raw);
-    if (u.protocol !== "http:" && u.protocol !== "https:") return false;
-    const host = u.hostname;
-    if (/^(localhost|127\.|0\.|10\.|192\.168\.|169\.254\.|::1|\[)/i.test(host)) return false;
-    if (/^172\.(1[6-9]|2\d|3[01])\./.test(host)) return false;
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 export function makeWebSearchTool(deps: ToolDeps): AgentTool {
   return {
@@ -193,37 +116,24 @@ export function makeWebSearchTool(deps: ToolDeps): AgentTool {
         };
       }
       const limit = Math.min(Math.max(p.limit ?? 5, 1), 10);
-      const engines: Array<() => Promise<Array<{ title: string; url: string; snippet: string }>>> = [];
-      if (deps.webSearch.mode === "custom" && deps.webSearch.customSearxngUrl) {
-        engines.push(() => searxngSearch(deps.webSearch.customSearxngUrl ?? DEFAULT_SEARXNG_BASE, p.query, limit, signal));
-      } else {
-        engines.push(() => searxngSearch(DEFAULT_SEARXNG_BASE, p.query, limit, signal));
+      const { results, failures } = await searchWeb(
+        { query: p.query, limit, mode: deps.webSearch.mode, customSearxngUrl: deps.webSearch.customSearxngUrl },
+        signal,
+      );
+      if (results.length === 0) {
+        return {
+          content: [{ type: "text", text: `未能联网：所有搜索出口都失败了（${failures.join("；")}）。请基于知识库作答，并明确告知用户本次未能联网核实。` }],
+          details: { failed: true, failures },
+          isError: false,
+        };
       }
-      engines.push(() => exaMcpSearch(p.query, limit, signal));
-      const failures: string[] = [];
-      for (const engine of engines) {
-        try {
-          const results = (await engine()).filter((r) => isPublicHttpUrl(r.url));
-          if (results.length === 0) {
-            failures.push("出口返回 0 条");
-            continue;
-          }
-          const text = results
-            .map((r, i) => `[${i + 1}] ${r.title}\n${r.url}\n${r.snippet}`)
-            .join("\n\n");
-          return {
-            content: [{ type: "text", text: `（检索时间：${new Date().toISOString().slice(0, 10)}；结果需自行判断时效）\n\n${text}` }],
-            details: { count: results.length },
-            structuredContent: results,
-          };
-        } catch (err) {
-          failures.push(err instanceof Error ? err.message : String(err));
-        }
-      }
+      const text = results
+        .map((r, i) => `[${i + 1}] ${r.title}\n${r.url}\n${r.snippet}`)
+        .join("\n\n");
       return {
-        content: [{ type: "text", text: `未能联网：所有搜索出口都失败了（${failures.join("；")}）。请基于知识库作答，并明确告知用户本次未能联网核实。` }],
-        details: { failed: true, failures },
-        isError: false,
+        content: [{ type: "text", text: `（检索时间：${new Date().toISOString().slice(0, 10)}；结果需自行判断时效）\n\n${text}` }],
+        details: { count: results.length },
+        structuredContent: results,
       };
     },
   };
@@ -232,6 +142,15 @@ export function makeWebSearchTool(deps: ToolDeps): AgentTool {
 // ---------------------------------------------------------------------------
 // 3. get_sensor_data —— 传感器 MCP（票 22）
 // ---------------------------------------------------------------------------
+
+/** 传感器结果：优先 structuredContent，兼容只回文本 JSON 的真实设备。 */
+function parseSensorReading(value: unknown): { fields: SensorFields; capturedAt: number } | null {
+  if (!value || typeof value !== "object") return null;
+  const parsed = sensorFieldsSchema.safeParse(value);
+  if (!parsed.success) return null;
+  const capturedAt = "capturedAt" in value && typeof value.capturedAt === "number" ? value.capturedAt : Date.now();
+  return { fields: parsed.data, capturedAt };
+}
 
 export function makeGetSensorDataTool(deps: ToolDeps): AgentTool {
   return {
@@ -249,14 +168,19 @@ export function makeGetSensorDataTool(deps: ToolDeps): AgentTool {
         const text = r.content.map((c) => c.text ?? "").join("\n");
         return { content: [{ type: "text", text: `传感器读取失败：${text || "未知错误"}` }], details: r, isError: true };
       }
-      const raw = r.content.find((c) => c.type === "text")?.text ?? "{}";
-      let fields: Partial<SensorFields> = {};
-      try {
-        fields = JSON.parse(raw) as Partial<SensorFields>;
-      } catch {
+      let reading = parseSensorReading(r.structuredContent);
+      if (!reading) {
+        const raw = r.content.find((c) => c.type === "text")?.text ?? "{}";
+        try {
+          reading = parseSensorReading(JSON.parse(raw));
+        } catch {
+          reading = null;
+        }
+      }
+      if (!reading) {
         return { content: [{ type: "text", text: "传感器返回格式无法解析" }], details: r, isError: true };
       }
-      const f = fields as SensorFields;
+      const { fields: f, capturedAt } = reading;
       const text = [
         `空气温度：${f.airTempC} ℃`,
         `空气湿度：${f.airHumidityPct} %`,
@@ -264,9 +188,9 @@ export function makeGetSensorDataTool(deps: ToolDeps): AgentTool {
         `光照：${f.lightUmol} μmol/m²/s`,
         `土壤温度：${f.soilTempC} ℃`,
         `土壤湿度：${f.soilHumidityPct} %`,
-        `（读数时间：${new Date().toISOString()}）`,
+        `（读数时间：${new Date(capturedAt).toISOString()}）`,
       ].join("\n");
-      return { content: [{ type: "text", text }], details: { fields: f, capturedAt: Date.now() }, structuredContent: { fields: f, capturedAt: Date.now() } };
+      return { content: [{ type: "text", text }], details: { fields: f, capturedAt }, structuredContent: { fields: f, capturedAt } };
     },
   };
 }
@@ -280,26 +204,26 @@ export function makeGetCameraSnapshotTool(deps: ToolDeps): AgentTool {
     name: "get_camera_snapshot",
     label: "抓取摄像头帧",
     kind: "domain",
-    description: "抓取田间摄像头当前帧（base64 内联，不落盘到会话外），并附带本地检测结果（若有检测器）。用于观察田间实况。",
+    description: "抓取田间摄像头当前帧（base64 内联，不落盘到会话外）。用于观察田间实况。",
     parameters: jsonSchema({ type: "object", properties: {}, additionalProperties: false }),
     outputSchema: { type: "object" },
     async execute(_toolCallId, _params, _signal, onUpdate) {
-      // 约定：main 的 mcp.call 处理器对 camera.get_current_frame 做增强 ——
-      // 帧 → 存资产 → YOLO 检测 → content[0] = "asset:<assetId>\n<检测说明>"（票 03 §4 两入口都必经检测）。
+      // main 的 mcp.call 对 camera.get_current_frame 做增强：帧 → 存资产，结果放 structuredContent.assetId。
       const r = await deps.bridge.mcpCall("camera", "get_current_frame", {});
       if (r.isError) {
         const text = r.content.map((c) => c.text ?? "").join("\n");
         return { content: [{ type: "text", text: `摄像头读取失败：${text || "未知错误"}` }], details: r, isError: true };
       }
-      const note = r.content.find((c) => c.type === "text")?.text ?? "";
-      const assetId = /^asset:(\S+)/.exec(note)?.[1] ?? "";
-      const detectionNote = note.slice(assetId.length + 6).trim();
+      const structured = r.structuredContent;
+      const assetId = structured && typeof structured === "object" && "assetId" in structured && typeof structured.assetId === "string" ? structured.assetId : "";
+      if (!assetId) {
+        return { content: [{ type: "text", text: "摄像头未返回帧" }], details: r, isError: true };
+      }
       onUpdate?.({ content: [{ type: "text", text: "已获取摄像头帧" }], details: {} });
-      const read = assetId ? await deps.bridge.assetRead(assetId) : null;
-      const content: Array<{ type: "text"; text: string } | { type: "image"; data: string; mimeType: string }> = [];
-      if (detectionNote) content.push({ type: "text", text: detectionNote });
-      if (read) content.push({ type: "image", data: read.data, mimeType: read.mimeType });
-      if (!read) content.push({ type: "text", text: "（摄像头图像数据不可用）" });
+      const read = await deps.bridge.assetRead(assetId);
+      const content: Array<{ type: "text"; text: string } | { type: "image"; data: string; mimeType: string }> = read
+        ? [{ type: "image", data: read.data, mimeType: read.mimeType }]
+        : [{ type: "text", text: "（摄像头图像数据不可用）" }];
       return {
         content,
         details: { assetId },

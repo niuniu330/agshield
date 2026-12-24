@@ -3,7 +3,7 @@
  * 工具定义住这里；数据操作过桥（kb.search / memory.recall / mcp.call / asset.read）；
  * 投影在 agent 侧（ADR-0010）。
  */
-import { createOpenAiCompletionsStreamFn, createFauxStreamFn, smokeFauxScript, type AgentEvent, type Model, type StreamFn } from "@agri/harness";
+import { agentLoop, createOpenAiCompletionsStreamFn, type AgentEvent, type AgentMessage, type Model, type StreamFn } from "@agri/harness";
 import {
   assembleSystemPrompt,
   buildToolset,
@@ -14,6 +14,7 @@ import {
   type ConversationRow,
   type KbSearchResult,
   type McpToolDecl,
+  type Projection,
   type RowDelta,
   type SessionInit,
 } from "@agri/domain";
@@ -27,7 +28,7 @@ export interface SessionEvents {
 export interface Bridge {
   kbSearch(p: { library: "shared" | "pack" | "user-archive"; query: string; limit?: number; sessionId: string }): Promise<KbSearchResult[]>;
   memoryRecall(sessionId: string, memoryId: string): Promise<{ title: string; brief: string; body: unknown; createdAt: number } | null>;
-  mcpCall(sessionId: string, serverId: string, tool: string, args: Record<string, unknown>): Promise<{ content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>; isError: boolean }>;
+  mcpCall(sessionId: string, serverId: string, tool: string, args: Record<string, unknown>): Promise<{ content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>; isError: boolean; structuredContent?: unknown }>;
   assetRead(sessionId: string, assetId: string): Promise<{ data: string; mimeType: string; width?: number; height?: number } | null>;
 }
 
@@ -41,36 +42,32 @@ interface Prompt {
 const FLUSH_MS = 40;
 
 export class SessionRuntime {
-  private messages: import("@agri/harness").AgentMessage[] = [];
-  private projection = createProjection();
+  private messages: AgentMessage[] = [];
+  private projection: Projection;
+  /** 历史行重建消息只做一次（open 时）；后续回合把 run.newMessages 追加进 messages。 */
+  private messagesReady: Promise<void>;
   private abort: AbortController | null = null;
-  private pendingDeltas: RowDelta[] = [];
   private flushTimer: ReturnType<typeof setTimeout> | null = null;
   private running = false;
   private steerQueue: string[] = [];
-  private streamFn: StreamFn = createOpenAiCompletionsStreamFn();
-  private lastRowId = 0;
+  private streamFn: StreamFn;
 
   constructor(
     public readonly init: SessionInit,
     private bridge: Bridge,
     private events: SessionEvents,
+    opts: { streamFn?: StreamFn } = {},
   ) {
-    // 冒烟/演示模式（AGRI_FAUX_STREAM=1）：假 provider，零网络（ADR-0018）
-    if (process.env.AGRI_FAUX_STREAM === "1") {
-      this.streamFn = createFauxStreamFn(smokeFauxScript());
-    }
-    // 行 id 续接持久化历史（rowId 会话内单调、永不复用）
-    for (const row of init.history as ConversationRow[]) {
-      if (row.rowId > this.lastRowId) this.lastRowId = row.rowId;
-    }
-    this.projection = createProjection();
+    this.streamFn = opts.streamFn ?? createOpenAiCompletionsStreamFn();
+    const history = init.history;
+    // 投影以持久化历史行 seed：rowId 从历史最大行续接（ADR-0022 单调、永不复用）
+    this.projection = createProjection(history);
     // 历史行重建消息（投影不再重放历史 —— 行本身就是存下来的投影结果）
-    void this.rebuildMessages();
+    this.messagesReady = this.rebuildMessages(history);
   }
 
-  private async rebuildMessages(): Promise<void> {
-    this.messages = await rowsToMessages(this.init.history as ConversationRow[], async (assetId) => {
+  private async rebuildMessages(history: ConversationRow[]): Promise<void> {
+    this.messages = await rowsToMessages(history, async (assetId) => {
       const img = await this.bridge.assetRead(this.init.sessionId, assetId).catch(() => null);
       return img ? { data: img.data, mimeType: img.mimeType } : null;
     });
@@ -117,47 +114,46 @@ export class SessionRuntime {
       return;
     }
     this.running = true;
-    await this.rebuildMessages();
-    this.events.sendStatus(this.init.sessionId, "streaming");
-
-    // 投影边界：userInput + imageAsset 行
-    const assetMetaList = (p.assetMeta ?? []).map((m) => ({
-      assetId: String(m.assetId),
-      mimeType: String(m.mimeType ?? "image/jpeg"),
-      width: m.width as number | undefined,
-      height: m.height as number | undefined,
-      sizeBytes: m.sizeBytes as number | undefined,
-      source: "upload" as const,
-    }));
-    this.projection.beginPrompt({
-      turnId: p.turnId,
-      text: p.text,
-      assetIds: p.assetIds,
-      assetMeta: assetMetaList,
-      at: Date.now(),
-    });
-    this.flushSoon();
-
-    // 组用户消息：文本 + 图（经桥取 1568px 版本）
-    const content: Array<{ type: "text"; text: string } | { type: "image"; data: string; mimeType: string }> = [];
-    const text = p.text;
-    content.push({ type: "text", text: text || "（请看图）" });
-    for (const assetId of p.assetIds) {
-      const img = await this.bridge.assetRead(this.init.sessionId, assetId).catch(() => null);
-      if (img) content.push({ type: "image", data: img.data, mimeType: img.mimeType });
-    }
-
-    const { agentLoop } = await import("@agri/harness");
-    const model = this.model();
-    const controller = new AbortController();
-    this.abort = controller;
-    const steerFactory = () => {
-      const queued = [...this.steerQueue];
-      this.steerQueue = [];
-      return queued.map((t) => ({ role: "user" as const, content: [{ type: "text" as const, text: t }], timestamp: Date.now() }));
-    };
-
     try {
+      await this.messagesReady;
+      this.events.sendStatus(this.init.sessionId, "streaming");
+
+      // 投影边界：userInput + imageAsset 行
+      const assetMetaList = (p.assetMeta ?? []).map((m) => ({
+        assetId: String(m.assetId),
+        mimeType: String(m.mimeType ?? "image/jpeg"),
+        width: m.width as number | undefined,
+        height: m.height as number | undefined,
+        sizeBytes: m.sizeBytes as number | undefined,
+        source: "upload" as const,
+      }));
+      this.projection.beginPrompt({
+        turnId: p.turnId,
+        text: p.text,
+        assetIds: p.assetIds,
+        assetMeta: assetMetaList,
+        at: Date.now(),
+      });
+      this.flushSoon();
+
+      // 组用户消息：文本 + 图（经桥取 1568px 版本）
+      const content: Array<{ type: "text"; text: string } | { type: "image"; data: string; mimeType: string }> = [];
+      const text = p.text;
+      content.push({ type: "text", text: text || "（请看图）" });
+      for (const assetId of p.assetIds) {
+        const img = await this.bridge.assetRead(this.init.sessionId, assetId).catch(() => null);
+        if (img) content.push({ type: "image", data: img.data, mimeType: img.mimeType });
+      }
+
+      const model = this.model();
+      const controller = new AbortController();
+      this.abort = controller;
+      const steerFactory = () => {
+        const queued = [...this.steerQueue];
+        this.steerQueue = [];
+        return queued.map((t) => ({ role: "user" as const, content: [{ type: "text" as const, text: t }], timestamp: Date.now() }));
+      };
+
       const { stream, result } = agentLoop(
         [{ role: "user", content, timestamp: Date.now() }],
         {
@@ -177,14 +173,10 @@ export class SessionRuntime {
         this.onLoopEvent(ev, p.turnId, model);
       }
       const run = await result;
-      if (run.stopReason === "aborted") {
-        this.events.sendStatus(this.init.sessionId, "idle");
-      } else if (run.stopReason === "error") {
-        // 错误已经在行里（assistantText error），状态回 idle
-        this.events.sendStatus(this.init.sessionId, "idle");
-      } else {
-        this.events.sendStatus(this.init.sessionId, "idle");
-      }
+      // 回合流追加：下一回合的 LLM 上下文包含本轮 prompt / 工具结果 / 回答
+      this.messages.push(...run.newMessages);
+      // 错误已在行里（assistantText error / interrupted）；状态回 idle
+      this.events.sendStatus(this.init.sessionId, "idle");
     } catch (err) {
       this.events.sendStatus(this.init.sessionId, "error", err instanceof Error ? err.message : String(err));
     } finally {
@@ -211,7 +203,7 @@ export class SessionRuntime {
     this.abort?.abort(new Error("用户取消"));
   }
 
-  /** 恢复会话时把持久化行推回 UI（snapshot 由 main 直接给；这里只为 rowId 计数）。 */
+  /** 当前完整行（open 时 seed 的持久化历史 + 本次打开后的增量）。 */
   rowsSnapshot(): ConversationRow[] {
     return this.projection.snapshot();
   }

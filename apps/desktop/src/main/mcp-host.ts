@@ -8,7 +8,7 @@ import { existsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import * as assets from "./assets.js";
 import type { AppDirs } from "./paths.js";
-import type { McpServerSetting } from "@agri/domain";
+import { sensorFieldsSchema, type McpServerSetting } from "@agri/domain";
 
 export interface McpToolEntry {
   serverId: string;
@@ -115,8 +115,12 @@ export class McpHost {
     return out;
   }
 
-  /** agent 的 mcp.call 桥实现（camera.get_current_frame 在这里增强：帧→资产）。 */
-  async call(serverId: string, tool: string, args: Record<string, unknown>): Promise<{ content: McpContentPart[]; isError: boolean }> {
+  /** agent 的 mcp.call 桥实现（camera.get_current_frame 在这里增强：帧 → 资产，结果放 structuredContent）。 */
+  async call(
+    serverId: string,
+    tool: string,
+    args: Record<string, unknown>,
+  ): Promise<{ content: McpContentPart[]; isError: boolean; structuredContent?: unknown }> {
     const client = this.clients.get(serverId);
     if (!client) return { content: [{ type: "text", text: `MCP 服务器 ${serverId} 不存在` }], isError: true };
     if (client.status() !== "ready") {
@@ -129,15 +133,30 @@ export class McpHost {
     return result;
   }
 
-  private enhanceCameraFrame(result: { content: McpContentPart[]; isError: boolean }): { content: McpContentPart[]; isError: boolean } {
+  private enhanceCameraFrame(result: { content: McpContentPart[]; isError: boolean }): {
+    content: McpContentPart[];
+    isError: boolean;
+    structuredContent?: unknown;
+  } {
     const img = result.content.find((c) => c.type === "image" && c.data);
     if (!img?.data) return result;
     const bytes = Buffer.from(img.data, "base64");
     const stored = assets.storeAsset(bytes, img.mimeType ?? "image/jpeg", "camera");
     return {
-      content: [{ type: "text", text: `asset:${stored.id}` }],
+      content: [{ type: "text", text: "已抓取摄像头帧" }],
       isError: false,
+      structuredContent: { assetId: stored.id, capturedAt: Date.now() },
     };
+  }
+
+  /** 右栏抓帧入口（handler 消费结构化 assetId，不再解析字符串约定）。 */
+  async cameraFrame(): Promise<{ assetId: string; mimeType: string } | { error: string }> {
+    const r = await this.call("camera", "get_current_frame", {});
+    if (r.isError) return { error: r.content.find((c) => c.type === "text")?.text ?? "摄像头未返回帧" };
+    const structured = r.structuredContent;
+    const assetId = structured && typeof structured === "object" && "assetId" in structured && typeof structured.assetId === "string" ? structured.assetId : "";
+    if (!assetId) return { error: "摄像头未返回帧" };
+    return { assetId, mimeType: "image/jpeg" };
   }
 
   /** 右栏实时看板直接读传感器（不进会话，ADR-0010 两条通路）。 */
@@ -147,9 +166,18 @@ export class McpHost {
     try {
       const r = await client.call("get_current_reading", {});
       const text = r.content.find((c) => c.type === "text")?.text ?? "{}";
-      const parsed = JSON.parse(text) as Record<string, number>;
-      const { capturedAt: _c, ...fields } = parsed;
-      return { fields, capturedAt: parsed.capturedAt ?? Date.now(), status: "ready" };
+      let raw: unknown = r.structuredContent;
+      if (!raw) {
+        try {
+          raw = JSON.parse(text) as unknown;
+        } catch {
+          raw = null;
+        }
+      }
+      const parsed = sensorFieldsSchema.safeParse(raw);
+      if (!parsed.success) return { error: "传感器返回格式无法解析" };
+      const capturedAt = raw && typeof raw === "object" && "capturedAt" in raw && typeof raw.capturedAt === "number" ? raw.capturedAt : Date.now();
+      return { fields: parsed.data, capturedAt, status: "ready" };
     } catch (err) {
       return { error: err instanceof Error ? err.message : String(err) };
     }

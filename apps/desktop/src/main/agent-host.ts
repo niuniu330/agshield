@@ -9,30 +9,24 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createInterface } from "node:readline";
 import { appendFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { z } from "zod";
 import { envelopeSchema } from "@agri/domain";
 import {
   a2mBridgeCommands,
   a2mEvents,
   PROTOCOL_VERSION,
-  type SessionInit,
   type KbSearchResult,
-  type RowDelta,
+  type M2rEventMessage,
+  type SessionInit,
 } from "@agri/domain";
-import type { Db } from "./db.js";
 import type { McpHost } from "./mcp-host.js";
 import type { OfficialKb } from "./kb/official.js";
 import type { UserArchive } from "./kb/user.js";
+import type { SessionStore } from "./session-store.js";
 import * as assets from "./assets.js";
 
 export interface AgentHostCallbacks {
   /** 转发给渲染层的事件。 */
-  sendToRenderer(evt: Record<string, unknown>): void;
-  persistRows(sessionId: string, deltas: RowDelta[]): void;
-  persistUsage(sessionId: string, turnId: string, usage: { promptTokens: number; completionTokens: number }, model: string): void;
-  setSessionStatus(sessionId: string, status: "idle" | "streaming" | "error", errorMessage?: string): void;
-  /** 取会话上下文（桥与重启重开用）。 */
-  sessionContext(sessionId: string): { workspaceId: string | null; crop: string; model: string } | undefined;
+  sendToRenderer(evt: M2rEventMessage): void;
   /** agent 状态变化（starting/ready/restarting/failed）。 */
   onAgentStatus(status: "starting" | "ready" | "restarting" | "failed", message?: string): void;
 }
@@ -52,7 +46,7 @@ export class AgentHost {
 
   constructor(
     private agentEntryPath: string,
-    private db: Db,
+    private store: SessionStore,
     private mcp: McpHost,
     private officialKb: OfficialKb,
     private userArchive: UserArchive,
@@ -85,7 +79,7 @@ export class AgentHost {
     child.stderr?.setEncoding("utf8");
     child.stderr?.on("data", (chunk: string) => {
       // agent stderr 落日志（不丢，便于崩溃排查；票 02 fog 的日志落 logs/ 子目录）
-      appendAgentLog(this.db, chunk);
+      appendAgentLog(chunk);
     });
 
     child.on("exit", (code) => {
@@ -108,7 +102,8 @@ export class AgentHost {
       // 中断当前所有打开会话的进行中轮
       for (const sessionId of this.openSessions) {
         this.markInterrupted(sessionId);
-        this.callbacks.setSessionStatus(sessionId, "error", "agent 进程崩溃，本轮已中断");
+        this.store.setStatus(sessionId, "error");
+        this.callbacks.sendToRenderer({ type: "session.status", sessionId, status: "error", errorMessage: "agent 进程崩溃，本轮已中断" });
       }
       setTimeout(() => {
         if (!this.stopped) this.spawnChild();
@@ -130,12 +125,12 @@ export class AgentHost {
     try {
       env = JSON.parse(trimmed);
     } catch {
-      appendAgentLog(this.db, `[protocol] 非 JSON 行：${trimmed.slice(0, 200)}\n`);
+      appendAgentLog(`[protocol] 非 JSON 行：${trimmed.slice(0, 200)}\n`);
       return;
     }
     const parsed = envelopeSchema.safeParse(env);
     if (!parsed.success) {
-      appendAgentLog(this.db, `[protocol] 信封校验失败：${String(trimmed.slice(0, 200))}\n`);
+      appendAgentLog(`[protocol] 信封校验失败：${String(trimmed.slice(0, 200))}\n`);
       return;
     }
     const e = parsed.data;
@@ -181,7 +176,7 @@ export class AgentHost {
       if (!parsed.success) return;
       const { sessionId, transport } = parsed.data;
       if (transport.mode === "deltas") {
-        this.callbacks.persistRows(sessionId, transport.deltas);
+        this.store.persistRows(sessionId, transport.deltas);
         this.callbacks.sendToRenderer({ type: "rows", sessionId, transport });
       } else {
         this.callbacks.sendToRenderer({ type: "rows", sessionId, transport });
@@ -191,20 +186,19 @@ export class AgentHost {
     if (kind === "session.status") {
       const parsed = a2mEvents["session.status"].safeParse(evt);
       if (!parsed.success) return;
-      this.callbacks.setSessionStatus(parsed.data.sessionId, parsed.data.status, parsed.data.errorMessage);
+      this.store.setStatus(parsed.data.sessionId, parsed.data.status);
       this.callbacks.sendToRenderer({ type: "session.status", ...parsed.data });
       return;
     }
     if (kind === "usage") {
       const parsed = a2mEvents.usage.safeParse(evt);
       if (!parsed.success) return;
-      const ctx = this.callbacks.sessionContext(parsed.data.sessionId);
-      this.callbacks.persistUsage(parsed.data.sessionId, parsed.data.turnId, parsed.data.usage, ctx?.model ?? "?");
-      this.callbacks.sendToRenderer({ type: "usage", ...parsed.data, contextWindow: parsed.data.contextWindow });
+      this.store.persistUsage(parsed.data.sessionId, parsed.data.turnId, parsed.data.usage);
+      this.callbacks.sendToRenderer({ type: "usage", ...parsed.data });
       return;
     }
     if (kind === "log") {
-      appendAgentLog(this.db, `[${String(evt["level"] ?? "info")}] ${String(evt["message"] ?? "")}\n`);
+      appendAgentLog(`[${String(evt["level"] ?? "info")}] ${String(evt["message"] ?? "")}\n`);
       return;
     }
   }
@@ -230,20 +224,7 @@ export class AgentHost {
     }
     if (cmd === "memory.recall") {
       const p = a2mBridgeCommands["memory.recall"].parse(params);
-      const ctx = this.callbacks.sessionContext(p.sessionId);
-      const row = this.db.raw
-        .prepare("SELECT title, brief, body, created_at, workspace_id FROM memory WHERE id = ?")
-        .get(p.memoryId) as { title: string; brief: string; body: string; created_at: number; workspace_id: string | null } | undefined;
-      if (!row) {
-        this.respond(id, { ok: true, result: null });
-        return;
-      }
-      // 记忆按工作区隔离：agent 只能取当前工作区的记忆（ADR-0021）
-      if (ctx?.workspaceId && row.workspace_id !== ctx.workspaceId) {
-        this.respond(id, { ok: true, result: null });
-        return;
-      }
-      this.respond(id, { ok: true, result: { title: row.title, brief: row.brief, body: JSON.parse(row.body) as unknown, createdAt: row.created_at } });
+      this.respond(id, { ok: true, result: this.store.recallMemory(p.sessionId, p.memoryId) });
       return;
     }
     if (cmd === "mcp.call") {
@@ -281,27 +262,29 @@ export class AgentHost {
   // 会话命令
   // ---------------------------------------------------------------------------
 
-  async openSession(init: SessionInit): Promise<void> {
-    this.openSessions.add(init.sessionId);
-    // 中断残留归一化（重启/重开后不自动续跑）
-    this.markInterrupted(init.sessionId);
-    await this.send("session.open", { init });
-  }
-
-  private async reopenSession(sessionId: string): Promise<void> {
-    const init = this.buildReinit(sessionId);
-    if (!init) {
+  async openSession(sessionId: string): Promise<void> {
+    this.openSessions.add(sessionId);
+    // 先归一化中断残留再重建 init，history 才不含 running/streaming（重启/重开后不自动续跑）
+    this.markInterrupted(sessionId);
+    let init: SessionInit;
+    try {
+      init = this.store.init(sessionId);
+    } catch (err) {
       this.openSessions.delete(sessionId);
-      return;
+      throw err;
     }
     await this.send("session.open", { init });
   }
 
-  /** 重启后重建 init 由 handlers 提供（这里通过回调取回持久化上下文）。 */
-  rebuildInitProvider: ((sessionId: string) => SessionInit | null) | null = null;
-
-  private buildReinit(sessionId: string): SessionInit | null {
-    return this.rebuildInitProvider?.(sessionId) ?? null;
+  private async reopenSession(sessionId: string): Promise<void> {
+    let init: SessionInit;
+    try {
+      init = this.store.init(sessionId);
+    } catch {
+      this.openSessions.delete(sessionId);
+      return;
+    }
+    await this.send("session.open", { init });
   }
 
   async closeSession(sessionId: string): Promise<void> {
@@ -339,50 +322,15 @@ export class AgentHost {
     return this.starting ? "starting" : "restarting";
   }
 
-  /** 中断归一化：running 行 → interrupted；streaming 文本 → interrupted（票 24）。 */
+  /** 中断归一化 + 推送快照（归一化逻辑住 SessionStore）。 */
   markInterrupted(sessionId: string): void {
-    const rows = this.db.raw
-      .prepare("SELECT row_id, kind, payload FROM session_row WHERE session_id = ?")
-      .all(sessionId) as Array<{ row_id: number; kind: string; payload: string }>;
-    const update = this.db.raw.prepare("UPDATE session_row SET payload = ? WHERE session_id = ? AND row_id = ?");
-    for (const r of rows) {
-      try {
-        const payload = JSON.parse(r.payload) as Record<string, unknown>;
-        let changed = false;
-        if (r.kind === "toolCall" && payload["status"] === "running") {
-          payload["status"] = "interrupted";
-          if (!payload["output"]) payload["output"] = "（结果随进程中断丢失）";
-          changed = true;
-        } else if (r.kind === "assistantText" && payload["status"] === "streaming") {
-          payload["status"] = "interrupted";
-          changed = true;
-        } else if (r.kind === "reasoning" && payload["status"] === "streaming") {
-          payload["status"] = "done";
-          changed = true;
-        }
-        if (changed) update.run(JSON.stringify(payload), sessionId, r.row_id);
-      } catch {
-        // 坏行忽略
-      }
-    }
-    this.callbacks.sendToRenderer({ type: "rows", sessionId, transport: { mode: "snapshot", rows: loadRows(this.db, sessionId) } });
+    const rows = this.store.markInterrupted(sessionId);
+    this.callbacks.sendToRenderer({ type: "rows", sessionId, transport: { mode: "snapshot", rows } });
   }
 }
 
-/** 读会话全部行（按 row_id 序）。 */
-export function loadRows(db: Db, sessionId: string): import("@agri/domain").ConversationRow[] {
-  const rows = db.raw
-    .prepare("SELECT payload FROM session_row WHERE session_id = ? ORDER BY row_id ASC")
-    .all(sessionId) as Array<{ payload: string }>;
-  return rows.map((r) => JSON.parse(r.payload) as import("@agri/domain").ConversationRow);
-}
-
-const logSchema = z.string();
-
-function appendAgentLog(db: Db, chunk: string): void {
+function appendAgentLog(chunk: string): void {
   // v1：日志落 userData/logs/agent.log（票 03 fog 的「日志落哪个子目录」定案）
-  void db;
-  void logSchema;
   try {
     const logPath = (globalThis as { __agriLogPath?: string }).__agriLogPath;
     if (!logPath) return;

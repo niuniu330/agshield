@@ -64,6 +64,7 @@ function handle(req) {
       id: req.id,
       result: {
         content: [{ type: "text", text: JSON.stringify(reading) }],
+        structuredContent: reading,
         isError: false,
       },
     });

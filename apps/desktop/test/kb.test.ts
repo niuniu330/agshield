@@ -1,6 +1,5 @@
 /** kb 官方库替身 + 用户资料库的 FTS5 层测试（node:sqlite 在系统 Node 24 可用）。 */
 import { describe, expect, it, beforeEach, afterAll } from "vitest";
-import { DatabaseSync } from "node:sqlite";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,13 +7,13 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { initOfficialKb } from "../src/main/kb/official.js";
 import { UserArchive } from "../src/main/kb/user.js";
-import { SCHEMA_FOR_TEST } from "./helpers/schema.js";
+import { openDb, type Db } from "../src/main/db.js";
+import { resolveDirs } from "../src/main/paths.js";
 
 const tmp = mkdtempSync(join(tmpdir(), "agri-kb-test-"));
-const db = { raw: new DatabaseSync(join(tmp, "t.db")), close: () => db.raw.close() };
-db.raw.exec(SCHEMA_FOR_TEST);
-
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const dirs = resolveDirs(tmp, join(root, "assets"));
+const db: Db = openDb(dirs);
 
 let kb: ReturnType<typeof initOfficialKb>;
 let archive: UserArchive;
@@ -26,7 +25,7 @@ beforeEach(() => {
 });
 
 afterAll(() => {
-  db.raw.close();
+  db.close();
 });
 
 describe("官方知识库替身（ADR-0006/0009：接口即缝）", () => {

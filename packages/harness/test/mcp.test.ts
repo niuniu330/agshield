@@ -21,6 +21,7 @@ describe("MCP 客户端（ADR-0014：协议零扩展）", () => {
     const r = await client.call("echo_tool", { message: "你好" });
     expect(r.isError).toBe(false);
     expect(r.content[0]).toMatchObject({ type: "text", text: "echo: 你好" });
+    expect(r.structuredContent).toEqual({ echoed: "你好" });
   }, 20_000);
 
   it("不存在命令的进程进入 error 态", async () => {

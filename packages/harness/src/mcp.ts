@@ -41,6 +41,8 @@ export interface McpContentPart {
 export interface McpCallResult {
   content: McpContentPart[];
   isError: boolean;
+  /** MCP 2025-06-18 的结构化工具结果（协议原样透传）。 */
+  structuredContent?: unknown;
 }
 
 /** 认证缝（票 01：形状对齐 pi 的 AuthProvider；v1 只塞"返回常量"的实现）。 */
@@ -280,7 +282,7 @@ export function createMcpClient(
   async function call(toolName: string, args: Record<string, unknown>, timeoutMs = requestTimeoutMs): Promise<McpCallResult> {
     const result = await rpc("tools/call", { name: toolName, arguments: args }, timeoutMs);
     const content = (result?.content as McpContentPart[] | undefined) ?? [];
-    return { content, isError: result?.isError === true };
+    return { content, isError: result?.isError === true, structuredContent: result?.structuredContent };
   }
 
   async function close(): Promise<void> {

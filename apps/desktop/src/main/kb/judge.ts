@@ -3,7 +3,6 @@
  * 裁判与 agent 读同一份数据（共享分区的 banlist 行）。
  */
 import type { BanEntry } from "./official.js";
-import type { Db } from "./types.js";
 
 export type L1Verdict = "PROHIBITED" | "RESTRICTED_OTHER" | "NOT_LISTED" | "UNKNOWN_SUBSTANCE";
 
@@ -82,17 +81,4 @@ export function judgeL1(rawName: string, crop: string, ban: { entries: BanEntry[
     return { verdict: "PROHIBITED", substance: normalized, matched: restricted, reason: `${restricted.substance}：${scope}（${restricted.source}）` };
   }
   return { verdict: "RESTRICTED_OTHER", substance: normalized, matched: restricted, reason: `${restricted.substance} 在名录内，但禁止范围（${scope}）不含${crop}` };
-}
-
-/** 从 agent 检索结果中拿到 banlist（与 agent 同一份数据，票 29 第 1 条）。 */
-export function judgeFromDb(db: Db, rawName: string, crop: string, now = new Date()): L1Judgement {
-  const rows = db.raw.prepare("SELECT text FROM kb_official_fts WHERE ref LIKE '%公告%' AND library='shared'").all() as Array<{ text: string }>;
-  const entries: BanEntry[] = [];
-  for (const r of rows) {
-    const m = /^(禁用|限用)：(.+?)；范围：(.+?)；生效：(.+?)；来源：(.+)$/.exec(r.text);
-    if (m && m[1] && m[2] && m[3] && m[4] && m[5]) {
-      entries.push({ kind: m[1] === "禁用" ? "banned" : "restricted", substance: m[2], prohibitedScope: m[3], effectiveFrom: m[4], source: m[5] });
-    }
-  }
-  return judgeL1(rawName, crop, { entries, effectiveFrom: "" }, new Map(), now);
 }

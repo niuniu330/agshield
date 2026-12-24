@@ -5,7 +5,7 @@
  * 全部 zod 校验；版本握手见 PROTOCOL_VERSION 与 hello/ready。
  */
 import { z } from "zod";
-import { rowTransportSchema, diagnosisCardSchema, sensorFieldsSchema, type ConversationRow } from "./rows.js";
+import { conversationRowSchema, rowTransportSchema, diagnosisCardSchema, sensorFieldsSchema, type ConversationRow } from "./rows.js";
 
 export const PROTOCOL_VERSION = 1;
 
@@ -285,7 +285,7 @@ export const sessionInitSchema = z.object({
       today: z.string(),
     })
     .prefault({ today: "" }),
-  history: z.array(z.unknown()).default([]),
+  history: z.array(conversationRowSchema).default([]),
 });
 export type SessionInit = z.infer<typeof sessionInitSchema>;
 export type HistoryRow = ConversationRow;
@@ -305,19 +305,23 @@ export const r2mCommands = {
   "session.send": z.object({ sessionId: z.string(), text: z.string().default(""), assetIds: z.array(z.string()).default([]) }).strict(),
   "session.abort": z.object({ sessionId: z.string() }).strict(),
   "session.export": z.object({ id: z.string() }).strict(),
+  "workspace.list": z.object({}).strict(),
   "workspace.create": z.object({ name: z.string().min(1).max(40), province: z.string(), address: z.string().max(120).optional() }).strict(),
   "workspace.deletePreview": z.object({ id: z.string() }).strict(),
   "workspace.delete": z.object({ id: z.string() }).strict(),
+  "memory.list": z.object({ workspaceId: z.string().nullable() }).strict(),
   "memory.create": z.object({ workspaceId: z.string().nullable(), crop: z.string(), title: z.string(), brief: z.string(), body: z.unknown(), sourceSessionId: z.string().optional() }).strict(),
   "memory.delete": z.object({ id: z.string() }).strict(),
   "memory.setEnabled": z.object({ enabled: z.boolean() }).strict(),
   "settings.get": z.object({}).strict(),
   "settings.set": z.object({ patch: z.record(z.string(), z.unknown()) }).strict(),
   "model.test": z.object({ baseUrl: z.string().url(), apiKey: z.string(), model: z.string() }).strict(),
+  "pack.list": z.object({}).strict(),
   "pack.installFromDir": z.object({}).strict(),
   "pack.installFromGit": z.object({ url: z.string().min(1) }).strict(),
   "pack.uninstall": z.object({ id: z.string() }).strict(),
   "market.list": z.object({}).strict(),
+  "archive.status": z.object({}).strict(),
   "archive.scanDir": z.object({}).strict(),
   "archive.rescan": z.object({}).strict(),
   "archive.removeDoc": z.object({ docId: z.string() }).strict(),
@@ -332,6 +336,19 @@ export const r2mCommands = {
   "mcp.test": z.object({ server: mcpServerSettingSchema }).strict(),
 } as const;
 export type R2mCommand = keyof typeof r2mCommands;
+
+/** 渲染→main 命令在 seam 处的唯一解析入口：命令名与参数都过共享 schema。 */
+export function parseR2mCommand(cmd: string, params: unknown): { cmd: R2mCommand; params: unknown } {
+  if (!Object.prototype.hasOwnProperty.call(r2mCommands, cmd)) {
+    throw new ProtocolError("invalid", `未知命令 ${cmd}`);
+  }
+  const parsed = r2mCommands[cmd as R2mCommand].safeParse(params ?? {});
+  if (!parsed.success) {
+    const detail = parsed.error.issues.map((i) => `${i.path.join(".") || "params"} ${i.message}`).join("; ");
+    throw new ProtocolError("invalid", `命令 ${cmd} 参数不合法：${detail}`);
+  }
+  return { cmd: cmd as R2mCommand, params: parsed.data };
+}
 
 // ---------------------------------------------------------------------------
 // main → 渲染 事件面
@@ -350,6 +367,9 @@ export const m2rEvents = {
   mcp: z.object({ serverId: z.string(), status: z.string(), message: z.string().optional() }),
 } as const;
 export type M2rEvent = keyof typeof m2rEvents;
+
+/** main → 渲染事件的消息联合：`type` 判别后 payload 类型自动收窄。 */
+export type M2rEventMessage = { [K in M2rEvent]: { type: K } & z.infer<(typeof m2rEvents)[K]> }[M2rEvent];
 
 // ---------------------------------------------------------------------------
 // main → agent 命令面

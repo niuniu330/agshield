@@ -18,7 +18,7 @@ function handle(req) {
   }
   if (req.method === "tools/call") {
     const message = req.params?.arguments?.message ?? "";
-    send({ jsonrpc: "2.0", id: req.id, result: { content: [{ type: "text", text: `echo: ${message}` }], isError: false } });
+    send({ jsonrpc: "2.0", id: req.id, result: { content: [{ type: "text", text: `echo: ${message}` }], structuredContent: { echoed: message }, isError: false } });
     return;
   }
   if (req.id !== undefined) send({ jsonrpc: "2.0", id: req.id, error: { code: -32601, message: "nope" } });
