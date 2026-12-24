@@ -17,7 +17,8 @@ function frame() {
   const path = process.env.AGRI_CAMERA_FRAME ?? "";
   if (path && existsSync(path)) {
     const data = readFileSync(path).toString("base64");
-    return { type: "image", data, mimeType: "image/jpeg" };
+    const mimeType = path.toLowerCase().endsWith(".png") ? "image/png" : "image/jpeg";
+    return { type: "image", data, mimeType };
   }
   return { type: "text", text: "（虚拟摄像头未找到帧文件）" };
 }

@@ -3,8 +3,7 @@
  * 出厂两个虚拟设备进程（ADR-0014：数据假、协议路径真）；第三方服务器走设置（票 06/24）。
  */
 import { createMcpClient, type McpClient, type McpContentPart, type McpToolDeclaration, type McpServerConfig } from "@agri/harness";
-import { nativeImage } from "electron";
-import { existsSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import * as assets from "./assets.js";
 import type { AppDirs } from "./paths.js";
@@ -156,7 +155,7 @@ export class McpHost {
     const structured = r.structuredContent;
     const assetId = structured && typeof structured === "object" && "assetId" in structured && typeof structured.assetId === "string" ? structured.assetId : "";
     if (!assetId) return { error: "摄像头未返回帧" };
-    return { assetId, mimeType: "image/jpeg" };
+    return { assetId, mimeType: assets.assetMeta(assetId)?.mime ?? "image/jpeg" };
   }
 
   /** 右栏实时看板直接读传感器（不进会话，ADR-0010 两条通路）。 */
@@ -190,37 +189,11 @@ export class McpHost {
     this.clients.clear();
   }
 
-  /** 首次启动生成预置帧（纯 nativeImage 合成，无外部素材）。 */
+  /** 预置帧：首次启动/缺失时拷贝仓库自带测试图（assets/mock/camera-frame.png）。 */
   private ensureFrame(): void {
     if (existsSync(this.dirs.frame)) return;
-    const width = 640;
-    const height = 480;
-    const buf = Buffer.alloc(width * height * 4);
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const i = (y * width + x) * 4;
-        // 稻田色渐变 + 两个深色斑块（模拟植株），仅作占位
-        const g = 90 + Math.round(60 * Math.sin(x / 64) * Math.cos(y / 48));
-        const r = 40 + Math.round(30 * Math.cos(x / 90));
-        const b = 30;
-        let rr = r;
-        let gg = g;
-        let bb = b;
-        const d1 = Math.hypot(x - 210, y - 180);
-        const d2 = Math.hypot(x - 460, y - 320);
-        if (d1 < 46 || d2 < 34) {
-          rr = 60;
-          gg = 110;
-          bb = 40;
-        }
-        buf[i] = Math.max(0, Math.min(255, bb));
-        buf[i + 1] = Math.max(0, Math.min(255, gg));
-        buf[i + 2] = Math.max(0, Math.min(255, rr));
-        buf[i + 3] = 255;
-      }
-    }
-    const img = nativeImage.createFromBitmap(buf, { width, height });
-    writeFileSync(this.dirs.frame, img.toJPEG(80));
+    const bundled = path.join(this.dirs.appAssets, "mock", "camera-frame.png");
+    if (existsSync(bundled)) copyFileSync(bundled, this.dirs.frame);
   }
 }
 

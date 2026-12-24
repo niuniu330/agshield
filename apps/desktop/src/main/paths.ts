@@ -37,7 +37,7 @@ export function resolveDirs(userDataDir: string, appAssetsDir: string): AppDirs 
     exports: exportsDir,
     db: path.join(root, "agri.db"),
     settings: path.join(root, "settings.json"),
-    frame: path.join(root, "camera-frame.jpg"),
+    frame: path.join(root, "camera-frame.png"),
     appAssets: appAssetsDir,
   };
 }
