@@ -28,8 +28,7 @@ let db: Db;
 export function initAssets(d: AppDirs, database: Db): void {
   dirs = d;
   db = database;
-  for (const sub of ["00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "0a", "0b", "0c", "0d", "0e", "0f", "aa", "bb", "cc", "dd", "ee", "ff"]) {
-    const p = path.join(dirs.assets, sub);
+  for (const p of [dirs.assets, dirs.thumbs]) {
     if (!existsSync(p)) mkdirSync(p, { recursive: true });
   }
 }
@@ -61,7 +60,11 @@ function dims(bytes: Buffer, mime: string): { width?: number; height?: number } 
 export function storeAsset(bytes: Buffer, mimeType: string, purpose: string, sessionId?: string): StoredAsset {
   const id = sha256(bytes);
   const p = assetPath(id);
-  if (!existsSync(p)) writeFileSync(p, bytes);
+  if (!existsSync(p)) {
+    // 分片目录按需创建：sha256 前两位有 256 种，不能靠启动时预建固定子集
+    mkdirSync(path.dirname(p), { recursive: true });
+    writeFileSync(p, bytes);
+  }
   const { width, height } = dims(bytes, mimeType);
   let thumb: string | null = null;
   if (mimeType.startsWith("image/") && width !== undefined && height !== undefined) {
