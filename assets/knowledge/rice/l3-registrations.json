@@ -1,0 +1,1331 @@
+{
+  "schemaVersion": "2.0",
+  "crop": "rice",
+  "version": "2026.12",
+  "versionDate": "2026-12-25",
+  "note": "rice L3 登记标签剂量：42 条，全部直接取自本地缓存 ICAMA 标签原文的使用范围表行与对应标签的安全间隔期/次数条款；多靶标不同剂量区间已按单靶标拆条，区间上下限以 value/valueMax 双字段保存。",
+  "gaps": [
+    {
+      "status": "partial",
+      "reason": "rice L3 登记标签剂量共 42 条（仅覆盖本地已逐条核验原文标签的 ICAMA 证号，非该作物全部登记标签）；未抓到完整标签的其余推荐通用名请见 l3-recommendations.json 并按提示核对所购证号标签。",
+      "fallbackRule": "仅当标签登记证号、制剂含量/剂型与所购农药一致时才可采用本条剂量/PHI/每季次数；倍液区间按稀释倍数理解（数值越大药液越稀）；浸种未给出收获安全间隔期时不得套用其他作物 PHI。",
+      "searchNotes": [
+        "ICAMA 中国农药信息网按登记证号查询标签原文",
+        "包装上标注的登记证号与使用范围表"
+      ]
+    },
+    {
+      "status": "partial",
+      "reason": "ICAMA 水稻登记标签未做全量枚举（按防治对象检索到的 31 条已核验标签）；其他水稻登记产品（如噻唑膦、氟吡菌酰胺、淡紫拟青霉、噁霉灵、咪鲜胺、四聚乙醛、杀螺胺乙醇胺盐等）未逐条抓取标签。",
+      "fallbackRule": "未收录产品的 PHI/每季次数：引导查询 ICAMA 标签页，不套用其他产品数值。"
+    },
+    {
+      "status": "partial",
+      "reason": "部分标签未给出水稻专属安全间隔期或每季次数（如 PD20121670 氰烯菌酯为小麦 28 天，水稻为浸种），已按标签原文记录并注明。",
+      "fallbackRule": "使用时以标签原文为准，浸种处理按标签说明执行。"
+    }
+  ],
+  "entries": [
+    {
+      "id": "l3-rice-reg-01-pd20083077",
+      "crop": "rice",
+      "registrationNo": "PD20083077",
+      "approvalDate": "2008-12-10",
+      "activeIngredient": "三环唑",
+      "content": "75%",
+      "formulation": "可湿性粉剂",
+      "target": "稻瘟病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 20.0,
+        "unit": "克/亩",
+        "valueMax": 27.0
+      },
+      "phiDays": 21,
+      "stageOrCondition": "标签施药时期（原文）：「防治水稻苗瘟、叶瘟，可在有急性病斑出现或有发病中心；防治穗颈瘟一般在水稻破口期和齐穗期施药；视病情发展间隔7-10天，连续喷药2次」。标签使用范围表原行：「水稻稻瘟病20-27克/亩喷雾」。标签安全间隔期 21 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20083077（三环唑 75% 可湿性粉剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20083077 三环唑 75% 可湿性粉剂 核准日期 2008-12-10 使用范围和使用方法表「水稻稻瘟病20-27克/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 21 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20083077",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2008-12-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "上海沪联生物药业（夏邑）股份有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-02-pd20120659",
+      "crop": "rice",
+      "registrationNo": "PD20120659",
+      "approvalDate": "2012-04-18",
+      "activeIngredient": "吡虫啉",
+      "content": "70%",
+      "formulation": "水分散粒剂",
+      "target": "稻飞虱",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 3.0,
+        "unit": "克/亩",
+        "valueMax": 4.0
+      },
+      "phiDays": 14,
+      "stageOrCondition": "标签施药时期（原文）：「稻飞虱低龄若虫盛发期用药」。标签使用范围表原行：「水稻稻飞虱3-4克/亩喷雾」。标签安全间隔期 14 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20120659（吡虫啉 70% 水分散粒剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20120659 吡虫啉 70% 水分散粒剂 核准日期 2012-04-18 使用范围和使用方法表「水稻稻飞虱3-4克/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 14 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20120659",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2012-04-18",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "浙江威尔达化工有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-03-pd20210035",
+      "crop": "rice",
+      "registrationNo": "PD20210035",
+      "approvalDate": "2021-01-14",
+      "activeIngredient": "氟唑菌酰羟胺",
+      "content": "200克/升",
+      "formulation": "悬浮剂",
+      "target": "稻曲病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 20.0,
+        "unit": "毫升/亩",
+        "valueMax": 25.0
+      },
+      "phiDays": 21,
+      "stageOrCondition": "标签施药时期（原文）：「防治水稻稻曲病建议在水稻破口前5—7天喷雾施药1次」。标签使用范围表原行：「水稻稻曲病20-25毫升/亩喷雾」。标签安全间隔期 21 天、每季最多 1 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20210035（氟唑菌酰羟胺 200克/升 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20210035 氟唑菌酰羟胺 200克/升 悬浮剂 核准日期 2021-01-14 使用范围和使用方法表「水稻稻曲病20-25毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 21 天、每季最多 1 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20210035",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2021-01-14",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "先正达南通作物保护有限公司",
+      "maxApplicationsPerSeason": 1
+    },
+    {
+      "id": "l3-rice-reg-04-pd20170759",
+      "crop": "rice",
+      "registrationNo": "PD20170759",
+      "approvalDate": "2017-04-10",
+      "activeIngredient": "戊唑醇",
+      "content": "430克/升",
+      "formulation": "悬浮剂",
+      "target": "稻曲病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 10.0,
+        "unit": "毫升/亩",
+        "valueMax": 15.0
+      },
+      "phiDays": 30,
+      "stageOrCondition": "标签施药时期（原文）：「于水稻破口前5—-7天第一次施药，7—10天后再次施药」。标签使用范围表原行：「水稻稻曲病10-15毫升/亩喷雾」。标签安全间隔期 30 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20170759（戊唑醇 430克/升 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20170759 戊唑醇 430克/升 悬浮剂 核准日期 2017-04-10 使用范围和使用方法表「水稻稻曲病10-15毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 30 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20170759",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2017-04-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "郑州郑氏化工产品有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-05-pd20171751",
+      "crop": "rice",
+      "registrationNo": "PD20171751",
+      "approvalDate": "2017-08-31",
+      "activeIngredient": "四氯虫酰胺",
+      "content": "10%",
+      "formulation": "悬浮剂",
+      "target": "稻纵卷叶螟",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 10.0,
+        "unit": "毫升/亩",
+        "valueMax": 20.0
+      },
+      "phiDays": 21,
+      "stageOrCondition": "标签施药时期（原文）：「水稻稻纵卷叶螟卵孵高峰期至2龄幼虫期施药1次」。标签使用范围表原行：「水稻稻纵卷叶螟10-20毫升/亩喷雾」。标签安全间隔期 21 天、每季最多 1 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20171751（四氯虫酰胺 10% 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20171751 四氯虫酰胺 10% 悬浮剂 核准日期 2017-08-31 使用范围和使用方法表「水稻稻纵卷叶螟10-20毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 21 天、每季最多 1 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20171751",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2017-08-31",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "江苏扬农化工股份有限公司",
+      "maxApplicationsPerSeason": 1
+    },
+    {
+      "id": "l3-rice-reg-06-pd20110229",
+      "crop": "rice",
+      "registrationNo": "PD20110229",
+      "approvalDate": "2011-02-28",
+      "activeIngredient": "烯啶虫胺",
+      "content": "50%",
+      "formulation": "可溶粒剂",
+      "target": "稻飞虱",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 2.0,
+        "unit": "克/亩",
+        "valueMax": 4.0
+      },
+      "phiDays": 21,
+      "stageOrCondition": "标签施药时期（原文）：「水稻稻飞虱低龄若虫盛发期均匀喷雾，药后稻田保持3-5厘米水层1周左右」。标签使用范围表原行：「水稻稻飞虱2-4克/亩喷雾」。标签安全间隔期 21 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20110229（烯啶虫胺 50% 可溶粒剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20110229 烯啶虫胺 50% 可溶粒剂 核准日期 2011-02-28 使用范围和使用方法表「水稻稻飞虱2-4克/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 21 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20110229",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2011-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "南通江山农药化工股份有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-07-pd20171740",
+      "crop": "rice",
+      "registrationNo": "PD20171740",
+      "approvalDate": "2017-08-31",
+      "activeIngredient": "三氟苯嘧啶",
+      "content": "10%",
+      "formulation": "悬浮剂",
+      "target": "稻飞虱",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 10.0,
+        "unit": "毫升/亩",
+        "valueMax": 16.0
+      },
+      "phiDays": 21,
+      "stageOrCondition": "标签施药时期（原文）：「在水稻营养生长期（分蘖期至幼穗分化期前）于水稻飞虱低龄若虫始盛期喷雾一次；每季水稻使用本品一次」。标签使用范围表原行：「水稻稻飞虱10-16毫升/亩喷雾」。标签安全间隔期 21 天、每季最多 1 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20171740（三氟苯嘧啶 10% 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20171740 三氟苯嘧啶 10% 悬浮剂 核准日期 2017-08-31 使用范围和使用方法表「水稻稻飞虱10-16毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 21 天、每季最多 1 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20171740",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2017-08-31",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "科迪华农业科技有限责任公司",
+      "maxApplicationsPerSeason": 1
+    },
+    {
+      "id": "l3-rice-reg-08-pd20263351",
+      "crop": "rice",
+      "registrationNo": "PD20263351",
+      "approvalDate": "2026-07-29",
+      "activeIngredient": "吡蚜酮",
+      "content": "25%",
+      "formulation": "悬浮剂",
+      "target": "稻飞虱",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 20.0,
+        "unit": "毫升/亩",
+        "valueMax": 24.0
+      },
+      "phiDays": 21,
+      "stageOrCondition": "标签施药时期（原文）：「于水稻稻飞虱低龄若虫发生始盛期喷雾施药；重点喷施水稻中下部」。标签使用范围表原行：「水稻稻飞虱20-24毫升/亩喷雾」。标签安全间隔期 21 天、每季最多 1 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20263351（吡蚜酮 25% 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20263351 吡蚜酮 25% 悬浮剂 核准日期 2026-07-29 使用范围和使用方法表「水稻稻飞虱20-24毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 21 天、每季最多 1 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20263351",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2026-07-29",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "四川科利隆作物科技有限公司",
+      "maxApplicationsPerSeason": 1
+    },
+    {
+      "id": "l3-rice-reg-09-pd20120238",
+      "crop": "rice",
+      "registrationNo": "PD20120238",
+      "approvalDate": "2012-02-13",
+      "activeIngredient": "丙硫唑",
+      "content": "10%",
+      "formulation": "悬浮剂",
+      "target": "稻瘟病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 70.0,
+        "unit": "毫升/亩",
+        "valueMax": 80.0
+      },
+      "phiDays": 21,
+      "stageOrCondition": "标签施药时期（原文）：「防治水稻叶瘟、香蕉叶斑病在发病初期用药，防治穗瘟在水稻破口初期用药」。标签使用范围表原行：「水稻稻瘟病70-80毫升/亩喷雾」。标签安全间隔期 21 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20120238（丙硫唑 10% 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20120238 丙硫唑 10% 悬浮剂 核准日期 2012-02-13 使用范围和使用方法表「水稻稻瘟病70-80毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 21 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20120238",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2012-02-13",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "贵州道元生物技术有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-09-pd20120238-10",
+      "crop": "rice",
+      "registrationNo": "PD20120238",
+      "approvalDate": "2012-02-13",
+      "activeIngredient": "丙硫唑",
+      "content": "10%",
+      "formulation": "悬浮剂",
+      "target": "纹枯病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 70.0,
+        "unit": "毫升/亩",
+        "valueMax": 80.0
+      },
+      "phiDays": 21,
+      "stageOrCondition": "标签施药时期（原文）：「防治水稻纹枯病、水稻细菌性条斑病在发病前或发病初期用药」。标签使用范围表原行：「水稻纹枯病70-80毫升/亩喷雾」。标签安全间隔期 21 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20120238（丙硫唑 10% 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20120238 丙硫唑 10% 悬浮剂 核准日期 2012-02-13 使用范围和使用方法表「水稻纹枯病70-80毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 21 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20120238",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2012-02-13",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "贵州道元生物技术有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-09-pd20120238-11",
+      "crop": "rice",
+      "registrationNo": "PD20120238",
+      "approvalDate": "2012-02-13",
+      "activeIngredient": "丙硫唑",
+      "content": "10%",
+      "formulation": "悬浮剂",
+      "target": "细菌性条斑病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 90.0,
+        "unit": "毫升/亩",
+        "valueMax": 100.0
+      },
+      "phiDays": 21,
+      "stageOrCondition": "标签施药时期（原文）：「防治水稻纹枯病、水稻细菌性条斑病在发病前或发病初期用药」。标签使用范围表原行：「水稻细菌性条斑病90-100毫升/亩喷雾」。标签安全间隔期 21 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20120238（丙硫唑 10% 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20120238 丙硫唑 10% 悬浮剂 核准日期 2012-02-13 使用范围和使用方法表「水稻细菌性条斑病90-100毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 21 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20120238",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2012-02-13",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "贵州道元生物技术有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-10-pd20160656",
+      "crop": "rice",
+      "registrationNo": "PD20160656",
+      "approvalDate": "2016-05-04",
+      "activeIngredient": "三环唑",
+      "content": "30%",
+      "formulation": "悬浮剂",
+      "target": "稻瘟病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 50.0,
+        "unit": "毫升/亩",
+        "valueMax": 70.0
+      },
+      "phiDays": 28,
+      "stageOrCondition": "标签施药时期（原文）：「在水稻稻瘟病发病前或初期开始施药」。标签使用范围表原行：「水稻稻瘟病50-70毫升/亩喷雾」。标签安全间隔期 28 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20160656（三环唑 30% 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20160656 三环唑 30% 悬浮剂 核准日期 2016-05-04 使用范围和使用方法表「水稻稻瘟病50-70毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 28 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20160656",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2016-05-04",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "江苏剑牌农化股份有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-11-pd20170128",
+      "crop": "rice",
+      "registrationNo": "PD20170128",
+      "approvalDate": "2017-01-07",
+      "activeIngredient": "稻瘟酰胺",
+      "content": "20%",
+      "formulation": "悬浮剂",
+      "target": "稻瘟病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 52.5,
+        "unit": "毫升/亩",
+        "valueMax": 70.0
+      },
+      "phiDays": 21,
+      "stageOrCondition": "标签施药时期（原文）：「在稻瘟病发病初期施药」。标签使用范围表原行：「水稻稻瘟病52.5～70.0毫升/亩喷雾」。标签安全间隔期 21 天、每季最多 3 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20170128（稻瘟酰胺 20% 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20170128 稻瘟酰胺 20% 悬浮剂 核准日期 2017-01-07 使用范围和使用方法表「水稻稻瘟病52.5～70.0毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 21 天、每季最多 3 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20170128",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2017-01-07",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "山东惠民中联生物科技有限公司",
+      "maxApplicationsPerSeason": 3
+    },
+    {
+      "id": "l3-rice-reg-12-pd20170508",
+      "crop": "rice",
+      "registrationNo": "PD20170508",
+      "approvalDate": "2021-11-10",
+      "activeIngredient": "噻呋酰胺",
+      "content": "240克/升",
+      "formulation": "悬浮剂",
+      "target": "纹枯病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 14.0,
+        "unit": "毫升/亩",
+        "valueMax": 24.0
+      },
+      "phiDays": 21,
+      "stageOrCondition": "标签施药时期（原文）：「水稻分蘖末期或纹枯病发病初期」。标签使用范围表原行：「水稻纹枯病14-24毫升/亩喷雾」。标签安全间隔期 21 天、每季最多 1 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20170508（噻呋酰胺 240克/升 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20170508 噻呋酰胺 240克/升 悬浮剂 核准日期 2021-11-10 使用范围和使用方法表「水稻纹枯病14-24毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 21 天、每季最多 1 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20170508",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2021-11-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "山东垄禧植物保护有限公司",
+      "maxApplicationsPerSeason": 1
+    },
+    {
+      "id": "l3-rice-reg-13-pd20160801",
+      "crop": "rice",
+      "registrationNo": "PD20160801",
+      "approvalDate": "2016-06-21",
+      "activeIngredient": "氟环唑",
+      "content": "125克/升",
+      "formulation": "悬浮剂",
+      "target": "稻曲病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 48.0,
+        "unit": "毫升/亩",
+        "valueMax": 59.0
+      },
+      "phiDays": 14,
+      "stageOrCondition": "标签施药时期（原文）：「建议在水稻破口前5～7天施药一次」。标签使用范围表原行：「水稻稻曲病48-59毫升/亩喷雾」。标签安全间隔期 14 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20160801（氟环唑 125克/升 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20160801 氟环唑 125克/升 悬浮剂 核准日期 2016-06-21 使用范围和使用方法表「水稻稻曲病48-59毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 14 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20160801",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2016-06-21",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "广东科峰生物技术有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-14-pd20161595",
+      "crop": "rice",
+      "registrationNo": "PD20161595",
+      "approvalDate": "2016-12-16",
+      "activeIngredient": "甲氧虫酰肼",
+      "content": "24%",
+      "formulation": "悬浮剂",
+      "target": "二化螟",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 20.0,
+        "unit": "毫升/亩",
+        "valueMax": 30.0
+      },
+      "phiDays": 45,
+      "stageOrCondition": "标签施药时期（原文）：「防治水稻二化螟，推荐在水稻孕穗期，二化螟达到防治指标时施药」。标签使用范围表原行：「水稻二化螟20-30毫升/亩喷雾」。标签安全间隔期 45 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20161595（甲氧虫酰肼 24% 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20161595 甲氧虫酰肼 24% 悬浮剂 核准日期 2016-12-16 使用范围和使用方法表「水稻二化螟20-30毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 45 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20161595",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2016-12-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "山东省联合农药工业有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-15-pd20121670",
+      "crop": "rice",
+      "registrationNo": "PD20121670",
+      "approvalDate": "2012-11-05",
+      "activeIngredient": "氰烯菌酯",
+      "content": "25%",
+      "formulation": "悬浮剂",
+      "target": "恶苗病",
+      "applicationMethod": "浸种",
+      "dosage": {
+        "value": 2000.0,
+        "unit": "倍液",
+        "valueMax": 3000.0
+      },
+      "phiDays": 0,
+      "stageOrCondition": "标签施药时期（原文）：「在水稻催芽前做浸种处理，预防恶苗病发生」。标签使用范围表原行：「水稻恶苗病2000-3000倍液浸种」。注意：标签仅规定「本品在小麦上的安全间隔期为28天，每个作物周期的最多使用次数为2次」（见使用技术要求4），未规定水稻浸种的收获安全间隔期与每季次数；本条 phiDays=0 仅作「标签未给水稻浸种 PHI」的 schema 占位（必填非负整数），严禁理解为「收获前0天可施药」，maxApplicationsPerSeason 留空。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20121670（氰烯菌酯 25% 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20121670 氰烯菌酯 25% 悬浮剂 核准日期 2012-11-05 使用范围和使用方法表「水稻恶苗病2000-3000倍液浸种」行；使用技术要求2（水稻催芽前浸种）及使用技术要求4（仅规定小麦安全间隔期28天/每作物周期最多2次，未给水稻浸种 PHI）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20121670",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2012-11-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "江苏省农药研究所股份有限公司"
+    },
+    {
+      "id": "l3-rice-reg-16-pd20211922",
+      "crop": "rice",
+      "registrationNo": "PD20211922",
+      "approvalDate": "2021-09-29",
+      "activeIngredient": "吡唑醚菌酯",
+      "content": "9%",
+      "formulation": "微囊悬浮剂",
+      "target": "稻瘟病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 50.0,
+        "unit": "毫升/亩",
+        "valueMax": 70.0
+      },
+      "phiDays": 28,
+      "stageOrCondition": "标签施药时期（原文）：「防治水稻稻瘟病应于破口期、齐穗期分别喷雾施药1次，施药间隔期7-10天，共用药2次」。标签使用范围表原行：「水稻稻瘟病50-70毫升/亩喷雾」。标签安全间隔期 28 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20211922（吡唑醚菌酯 9% 微囊悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20211922 吡唑醚菌酯 9% 微囊悬浮剂 核准日期 2021-09-29 使用范围和使用方法表「水稻稻瘟病50-70毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 28 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20211922",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2021-09-29",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "上海绿泽生物科技有限责任公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-17-pd20160584",
+      "crop": "rice",
+      "registrationNo": "PD20160584",
+      "approvalDate": "2016-04-26",
+      "activeIngredient": "咪铜·氟环唑",
+      "content": "40%（氟环唑10%+咪鲜胺铜盐30%）",
+      "formulation": "悬浮剂",
+      "target": "稻曲病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 20.0,
+        "unit": "克/亩",
+        "valueMax": 30.0
+      },
+      "phiDays": 20,
+      "stageOrCondition": "标签施药时期（原文）：「在水稻孕穗期至始穗期第一次施药，间隔7天进行第二次施药」。标签使用范围表原行：「水稻稻曲病20-30克/亩喷雾」。标签安全间隔期 20 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20160584（咪铜·氟环唑 40%（氟环唑10%+咪鲜胺铜盐30%） 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20160584 咪铜·氟环唑 40%（氟环唑10%+咪鲜胺铜盐30%） 悬浮剂 核准日期 2016-04-26 使用范围和使用方法表「水稻稻曲病20-30克/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 20 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20160584",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2016-04-26",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "安道麦辉丰（江苏）有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-17-pd20160584-20",
+      "crop": "rice",
+      "registrationNo": "PD20160584",
+      "approvalDate": "2016-04-26",
+      "activeIngredient": "咪铜·氟环唑",
+      "content": "40%（氟环唑10%+咪鲜胺铜盐30%）",
+      "formulation": "悬浮剂",
+      "target": "稻瘟病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 15.0,
+        "unit": "克/亩",
+        "valueMax": 25.0
+      },
+      "phiDays": 20,
+      "stageOrCondition": "标签施药时期（原文）：「在水稻作物破口初期施药；视病害发生情况，在抽穗后期还可施药一次，可连续用药1-2次」。标签使用范围表原行：「水稻稻瘟病15-25克/亩喷雾」。标签安全间隔期 20 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20160584（咪铜·氟环唑 40%（氟环唑10%+咪鲜胺铜盐30%） 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20160584 咪铜·氟环唑 40%（氟环唑10%+咪鲜胺铜盐30%） 悬浮剂 核准日期 2016-04-26 使用范围和使用方法表「水稻稻瘟病15-25克/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 20 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20160584",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2016-04-26",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "安道麦辉丰（江苏）有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-17-pd20160584-21",
+      "crop": "rice",
+      "registrationNo": "PD20160584",
+      "approvalDate": "2016-04-26",
+      "activeIngredient": "咪铜·氟环唑",
+      "content": "40%（氟环唑10%+咪鲜胺铜盐30%）",
+      "formulation": "悬浮剂",
+      "target": "纹枯病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 15.0,
+        "unit": "克/亩",
+        "valueMax": 25.0
+      },
+      "phiDays": 20,
+      "stageOrCondition": "标签施药时期（原文）：「在水稻分蘖盛期至末期第一次施药，间隔7天进行第二次施药」。标签使用范围表原行：「水稻纹枯病15-25克/亩喷雾」。标签安全间隔期 20 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20160584（咪铜·氟环唑 40%（氟环唑10%+咪鲜胺铜盐30%） 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20160584 咪铜·氟环唑 40%（氟环唑10%+咪鲜胺铜盐30%） 悬浮剂 核准日期 2016-04-26 使用范围和使用方法表「水稻纹枯病15-25克/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 20 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20160584",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2016-04-26",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "安道麦辉丰（江苏）有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-18-pd20211524",
+      "crop": "rice",
+      "registrationNo": "PD20211524",
+      "approvalDate": "2021-08-25",
+      "activeIngredient": "多杀霉素",
+      "content": "10%",
+      "formulation": "悬浮剂",
+      "target": "稻纵卷叶螟",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 25.0,
+        "unit": "毫升/亩",
+        "valueMax": 30.0
+      },
+      "phiDays": 14,
+      "stageOrCondition": "标签施药时期（原文）：「于水稻稻纵卷叶螟低龄幼虫盛期施药」。标签使用范围表原行：「水稻稻纵卷叶螟25—30毫升/亩喷雾」。标签安全间隔期 14 天、每季最多 1 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20211524（多杀霉素 10% 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20211524 多杀霉素 10% 悬浮剂 核准日期 2021-08-25 使用范围和使用方法表「水稻稻纵卷叶螟25—30毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 14 天、每季最多 1 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20211524",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2021-08-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "山东鲁抗生物农药有限责任公司",
+      "maxApplicationsPerSeason": 1
+    },
+    {
+      "id": "l3-rice-reg-19-pd20120240",
+      "crop": "rice",
+      "registrationNo": "PD20120240",
+      "approvalDate": "2021-11-10",
+      "activeIngredient": "乙基多杀菌素",
+      "content": "60克/升",
+      "formulation": "悬浮剂",
+      "target": "稻纵卷叶螟",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 20.0,
+        "unit": "毫升/亩",
+        "valueMax": 30.0
+      },
+      "phiDays": 14,
+      "stageOrCondition": "标签施药时期（原文）：「防治稻纵卷叶螟应在1—2龄幼虫盛发期施药1—2次」。标签使用范围表原行：「水稻稻纵卷叶螟20-30毫升/亩喷雾」。标签安全间隔期 14 天、每季最多 3 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20120240（乙基多杀菌素 60克/升 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20120240 乙基多杀菌素 60克/升 悬浮剂 核准日期 2021-11-10 使用范围和使用方法表「水稻稻纵卷叶螟20-30毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 14 天、每季最多 3 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20120240",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2021-11-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "科迪华农业科技有限责任公司",
+      "maxApplicationsPerSeason": 3
+    },
+    {
+      "id": "l3-rice-reg-20-pd20150856",
+      "crop": "rice",
+      "registrationNo": "PD20150856",
+      "approvalDate": "2015-05-18",
+      "activeIngredient": "敌敌畏",
+      "content": "90%",
+      "formulation": "乳油",
+      "target": "稻飞虱",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 33.3,
+        "unit": "克/亩",
+        "valueMax": 40.0
+      },
+      "phiDays": 7,
+      "stageOrCondition": "标签施药时期（原文）：「水稻蚜虫刺吸式口器害虫在低龄若虫期施药效果最佳，亩剂量兑水50公斤，均匀喷雾」。标签使用范围表原行：「水稻稻飞虱33.3-40克/亩喷雾」。标签安全间隔期 7 天、每季最多 2 次取自标签使用技术要求1及注意事项。注意：标签使用范围表登记靶标为稻飞虱，而使用技术要求第1条原文写作「水稻蚜虫刺吸式口器害虫…」（标签原文混写），实际防治对象与适用性须以实物标签和登记信息核对。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20150856（敌敌畏 90% 乳油）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20150856 敌敌畏 90% 乳油 核准日期 2015-05-18 使用范围和使用方法表「水稻稻飞虱33.3-40克/亩喷雾」行；使用技术要求1（PHI 7天、每季最多2次，原文写水稻蚜虫）与使用范围表稻飞虱行并存（标签原文混写已注明）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20150856",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2015-05-18",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "南通江山农药化工股份有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-21-pd20161448",
+      "crop": "rice",
+      "registrationNo": "PD20161448",
+      "approvalDate": "2016-10-14",
+      "activeIngredient": "噻虫嗪",
+      "content": "25%",
+      "formulation": "水分散粒剂",
+      "target": "稻飞虱",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 2.0,
+        "unit": "克/亩",
+        "valueMax": 3.0
+      },
+      "phiDays": 28,
+      "stageOrCondition": "标签施药时期（原文）：「水稻在低龄若虫期施药；水稻重点喷施稻株中下部」。标签使用范围表原行：「水稻稻飞虱2-3克/亩喷雾」。标签安全间隔期 28 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20161448（噻虫嗪 25% 水分散粒剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20161448 噻虫嗪 25% 水分散粒剂 核准日期 2016-10-14 使用范围和使用方法表「水稻稻飞虱2-3克/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 28 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20161448",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2016-10-14",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "福华通达化学股份公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-22-pd20184275",
+      "crop": "rice",
+      "registrationNo": "PD20184275",
+      "approvalDate": "2018-09-26",
+      "activeIngredient": "噻呋·嘧菌酯",
+      "content": "25%（噻呋酰胺5%+嘧菌酯20%）",
+      "formulation": "悬浮剂",
+      "target": "纹枯病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 30.0,
+        "unit": "毫升/亩",
+        "valueMax": 40.0
+      },
+      "phiDays": 30,
+      "stageOrCondition": "标签施药时期（原文）：「本品应于水稻抽穗前20天或发病初期施药」。标签使用范围表原行：「水稻纹枯病30-40毫升/亩喷雾」。标签安全间隔期 30 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20184275（噻呋·嘧菌酯 25%（噻呋酰胺5%+嘧菌酯20%） 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20184275 噻呋·嘧菌酯 25%（噻呋酰胺5%+嘧菌酯20%） 悬浮剂 核准日期 2018-09-26 使用范围和使用方法表「水稻纹枯病30-40毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 30 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20184275",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2018-09-26",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "江西江南绿岸生态科技有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-23-pd20184296",
+      "crop": "rice",
+      "registrationNo": "PD20184296",
+      "approvalDate": "2018-09-26",
+      "activeIngredient": "戊唑·嘧菌酯",
+      "content": "75%（戊唑醇50%+嘧菌酯25%）",
+      "formulation": "可湿性粉剂",
+      "target": "稻曲病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 10.0,
+        "unit": "克/亩",
+        "valueMax": 15.0
+      },
+      "phiDays": 21,
+      "stageOrCondition": "标签施药时期（原文）：「稻曲病：在水稻破口前5-7天」。标签使用范围表原行：「水稻稻曲病10-15克/亩喷雾」。标签安全间隔期 21 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20184296（戊唑·嘧菌酯 75%（戊唑醇50%+嘧菌酯25%） 可湿性粉剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20184296 戊唑·嘧菌酯 75%（戊唑醇50%+嘧菌酯25%） 可湿性粉剂 核准日期 2018-09-26 使用范围和使用方法表「水稻稻曲病10-15克/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 21 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20184296",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2018-09-26",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "江苏省南京惠宇农化有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-23-pd20184296-28",
+      "crop": "rice",
+      "registrationNo": "PD20184296",
+      "approvalDate": "2018-09-26",
+      "activeIngredient": "戊唑·嘧菌酯",
+      "content": "75%（戊唑醇50%+嘧菌酯25%）",
+      "formulation": "可湿性粉剂",
+      "target": "纹枯病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 10.0,
+        "unit": "克/亩",
+        "valueMax": 15.0
+      },
+      "phiDays": 21,
+      "stageOrCondition": "标签施药时期（原文）：「纹枯病：在水稻纹枯病发病初期」。标签使用范围表原行：「水稻纹枯病10-15克/亩喷雾」。标签安全间隔期 21 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20184296（戊唑·嘧菌酯 75%（戊唑醇50%+嘧菌酯25%） 可湿性粉剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20184296 戊唑·嘧菌酯 75%（戊唑醇50%+嘧菌酯25%） 可湿性粉剂 核准日期 2018-09-26 使用范围和使用方法表「水稻纹枯病10-15克/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 21 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20184296",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2018-09-26",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "江苏省南京惠宇农化有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-24-pd20161505",
+      "crop": "rice",
+      "registrationNo": "PD20161505",
+      "approvalDate": "2016-11-14",
+      "activeIngredient": "氟环·咪鲜胺",
+      "content": "40%（氟环唑8%+咪鲜胺32%）",
+      "formulation": "悬浮剂",
+      "target": "稻瘟病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 40.0,
+        "unit": "克/亩",
+        "valueMax": 45.0
+      },
+      "phiDays": 28,
+      "stageOrCondition": "标签施药时期（原文）：「水稻纹枯病、稻瘟病发病初期，每隔7～10天左右施药一次，连续施药2次左右为宜」。标签使用范围表原行：「水稻稻瘟病40-45克/亩喷雾」。标签安全间隔期 28 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20161505（氟环·咪鲜胺 40%（氟环唑8%+咪鲜胺32%） 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20161505 氟环·咪鲜胺 40%（氟环唑8%+咪鲜胺32%） 悬浮剂 核准日期 2016-11-14 使用范围和使用方法表「水稻稻瘟病40-45克/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 28 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20161505",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2016-11-14",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "陕西亿田丰作物科技有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-24-pd20161505-30",
+      "crop": "rice",
+      "registrationNo": "PD20161505",
+      "approvalDate": "2016-11-14",
+      "activeIngredient": "氟环·咪鲜胺",
+      "content": "40%（氟环唑8%+咪鲜胺32%）",
+      "formulation": "悬浮剂",
+      "target": "纹枯病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 40.0,
+        "unit": "克/亩",
+        "valueMax": 45.0
+      },
+      "phiDays": 28,
+      "stageOrCondition": "标签施药时期（原文）：「水稻纹枯病、稻瘟病发病初期，每隔7～10天左右施药一次，连续施药2次左右为宜」。标签使用范围表原行：「水稻纹枯病40-45克/亩喷雾」。标签安全间隔期 28 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20161505（氟环·咪鲜胺 40%（氟环唑8%+咪鲜胺32%） 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20161505 氟环·咪鲜胺 40%（氟环唑8%+咪鲜胺32%） 悬浮剂 核准日期 2016-11-14 使用范围和使用方法表「水稻纹枯病40-45克/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 28 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20161505",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2016-11-14",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "陕西亿田丰作物科技有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-25-pd20170438",
+      "crop": "rice",
+      "registrationNo": "PD20170438",
+      "approvalDate": "2017-03-09",
+      "activeIngredient": "肟菌·戊唑醇",
+      "content": "75%（戊唑醇50%+肟菌酯25%）",
+      "formulation": "水分散粒剂",
+      "target": "纹枯病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 10.0,
+        "unit": "克/亩",
+        "valueMax": 15.0
+      },
+      "phiDays": 28,
+      "stageOrCondition": "标签施药时期（原文）：「水稻纹枯病发病前或发病初期，间隔7—10天施药1次」。标签使用范围表原行：「水稻纹枯病10-15克/亩喷雾」。标签安全间隔期 28 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20170438（肟菌·戊唑醇 75%（戊唑醇50%+肟菌酯25%） 水分散粒剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20170438 肟菌·戊唑醇 75%（戊唑醇50%+肟菌酯25%） 水分散粒剂 核准日期 2017-03-09 使用范围和使用方法表「水稻纹枯病10-15克/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 28 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20170438",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2017-03-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "陕西亿田丰作物科技有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-26-pd20152318",
+      "crop": "rice",
+      "registrationNo": "PD20152318",
+      "approvalDate": "2015-10-21",
+      "activeIngredient": "噻呋·戊唑醇",
+      "content": "30%（噻呋酰胺25%+戊唑醇5%）",
+      "formulation": "悬浮剂",
+      "target": "纹枯病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 12.0,
+        "unit": "毫升/亩",
+        "valueMax": 16.0
+      },
+      "phiDays": 35,
+      "stageOrCondition": "标签施药时期（原文）：「水稻纹枯病发病初期（稻棵分蘖盛期封行后）施药」。标签使用范围表原行：「水稻纹枯病12-16毫升/亩喷雾」。标签安全间隔期 35 天、每季最多 1 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20152318（噻呋·戊唑醇 30%（噻呋酰胺25%+戊唑醇5%） 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20152318 噻呋·戊唑醇 30%（噻呋酰胺25%+戊唑醇5%） 悬浮剂 核准日期 2015-10-21 使用范围和使用方法表「水稻纹枯病12-16毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 35 天、每季最多 1 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20152318",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2015-10-21",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "南京保丰农业发展有限公司",
+      "maxApplicationsPerSeason": 1
+    },
+    {
+      "id": "l3-rice-reg-27-pd20160831",
+      "crop": "rice",
+      "registrationNo": "PD20160831",
+      "approvalDate": "2016-07-26",
+      "activeIngredient": "丙环·咪鲜胺",
+      "content": "30%（丙环唑15%+咪鲜胺15%）",
+      "formulation": "水乳剂",
+      "target": "纹枯病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 50.0,
+        "unit": "毫升/亩",
+        "valueMax": 60.0
+      },
+      "phiDays": 30,
+      "stageOrCondition": "标签施药时期（原文）：「防治水稻纹枯病应在田间初发病期施药，水稻的生育期为分蘖初或盛期；一般连续施药两次，施药间隔期为10-12天」。标签使用范围表原行：「水稻纹枯病50-60毫升/亩喷雾」。标签安全间隔期 30 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20160831（丙环·咪鲜胺 30%（丙环唑15%+咪鲜胺15%） 水乳剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20160831 丙环·咪鲜胺 30%（丙环唑15%+咪鲜胺15%） 水乳剂 核准日期 2016-07-26 使用范围和使用方法表「水稻纹枯病50-60毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 30 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20160831",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2016-07-26",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "湖南农大海特农化有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-28-pd20253201",
+      "crop": "rice",
+      "registrationNo": "PD20253201",
+      "approvalDate": "2025-10-30",
+      "activeIngredient": "啶氧菌酯·井冈霉素",
+      "content": "16%（啶氧菌酯6%+井冈霉素A10%）",
+      "formulation": "悬浮剂",
+      "target": "稻曲病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 40.0,
+        "unit": "毫升/亩",
+        "valueMax": 50.0
+      },
+      "phiDays": 14,
+      "stageOrCondition": "标签施药时期（原文）：「于水稻破口前5—7天，稻曲病发病前或发病初期喷雾施药，可施药2次，间隔7—10天」。标签使用范围表原行：「水稻稻曲病40—50毫升/亩喷雾」。标签安全间隔期 14 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20253201（啶氧菌酯·井冈霉素 16%（啶氧菌酯6%+井冈霉素A10%） 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20253201 啶氧菌酯·井冈霉素 16%（啶氧菌酯6%+井冈霉素A10%） 悬浮剂 核准日期 2025-10-30 使用范围和使用方法表「水稻稻曲病40—50毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 14 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20253201",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2025-10-30",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "浙江省桐庐汇丰生物科技有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-28-pd20253201-35",
+      "crop": "rice",
+      "registrationNo": "PD20253201",
+      "approvalDate": "2025-10-30",
+      "activeIngredient": "啶氧菌酯·井冈霉素",
+      "content": "16%（啶氧菌酯6%+井冈霉素A10%）",
+      "formulation": "悬浮剂",
+      "target": "纹枯病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 40.0,
+        "unit": "毫升/亩",
+        "valueMax": 50.0
+      },
+      "phiDays": 14,
+      "stageOrCondition": "标签施药时期（原文）：「于水稻分蘖末期，纹枯病发病前或发病初期喷雾施药，间隔7—10天」。标签使用范围表原行：「水稻纹枯病40—50毫升/亩喷雾」。标签安全间隔期 14 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20253201（啶氧菌酯·井冈霉素 16%（啶氧菌酯6%+井冈霉素A10%） 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20253201 啶氧菌酯·井冈霉素 16%（啶氧菌酯6%+井冈霉素A10%） 悬浮剂 核准日期 2025-10-30 使用范围和使用方法表「水稻纹枯病40—50毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 14 天、每季最多 2 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20253201",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2025-10-30",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "浙江省桐庐汇丰生物科技有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-29-pd20160650",
+      "crop": "rice",
+      "registrationNo": "PD20160650",
+      "approvalDate": "2016-04-27",
+      "activeIngredient": "噻霉酮",
+      "content": "3%",
+      "formulation": "微乳剂",
+      "target": "细菌性条斑病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 60.0,
+        "unit": "毫升/亩",
+        "valueMax": 100.0
+      },
+      "phiDays": 14,
+      "stageOrCondition": "标签施药时期（原文）：「于水稻细菌性条斑病发病初期兑水茎叶喷雾，间隔7—15天施药1次」。标签使用范围表原行：「水稻细菌性条斑病60-100毫升/亩喷雾」。标签安全间隔期 14 天、每季最多 3 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20160650（噻霉酮 3% 微乳剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20160650 噻霉酮 3% 微乳剂 核准日期 2016-04-27 使用范围和使用方法表「水稻细菌性条斑病60-100毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 14 天、每季最多 3 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20160650",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2016-04-27",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "安道麦辉丰（江苏）有限公司",
+      "maxApplicationsPerSeason": 3
+    },
+    {
+      "id": "l3-rice-reg-30-pd20096932",
+      "crop": "rice",
+      "registrationNo": "PD20096932",
+      "approvalDate": "2009-09-25",
+      "activeIngredient": "噻唑锌",
+      "content": "20%",
+      "formulation": "悬浮剂",
+      "target": "细菌性条斑病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 100.0,
+        "unit": "毫升/亩",
+        "valueMax": 125.0
+      },
+      "phiDays": 21,
+      "stageOrCondition": "标签施药时期（原文）：「喷雾使用时，于细菌性条斑病发病前或发病初期用药，一般间隔7—10天使用1次，连续2—3次」。标签使用范围表原行：「水稻细菌性条斑病100-125毫升/亩喷雾」。标签安全间隔期 21 天、每季最多 3 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20096932（噻唑锌 20% 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20096932 噻唑锌 20% 悬浮剂 核准日期 2009-09-25 使用范围和使用方法表「水稻细菌性条斑病100-125毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 21 天、每季最多 3 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20096932",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2009-09-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "浙江新农化工股份有限公司",
+      "maxApplicationsPerSeason": 3
+    },
+    {
+      "id": "l3-rice-reg-31-pd20170477",
+      "crop": "rice",
+      "registrationNo": "PD20170477",
+      "approvalDate": "2017-03-09",
+      "activeIngredient": "噻呋酰胺",
+      "content": "35%",
+      "formulation": "悬浮剂",
+      "target": "纹枯病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 10.0,
+        "unit": "毫升/亩",
+        "valueMax": 20.0
+      },
+      "phiDays": 30,
+      "stageOrCondition": "标签施药时期（原文）：「在水稻纹枯病发病初期施药」。标签使用范围表原行：「水稻纹枯病10-20毫升/亩喷雾」。标签安全间隔期 30 天、每季最多 3 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20170477（噻呋酰胺 35% 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20170477 噻呋酰胺 35% 悬浮剂 核准日期 2017-03-09 使用范围和使用方法表「水稻纹枯病10-20毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 30 天、每季最多 3 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20170477",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2017-03-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "河北博嘉农业有限公司",
+      "maxApplicationsPerSeason": 3
+    },
+    {
+      "id": "l3-rice-reg-32-pd20170379",
+      "crop": "rice",
+      "registrationNo": "PD20170379",
+      "approvalDate": "2021-11-10",
+      "activeIngredient": "噻呋酰胺",
+      "content": "30%",
+      "formulation": "悬浮剂",
+      "target": "纹枯病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 14.0,
+        "unit": "毫升/亩",
+        "valueMax": 18.0
+      },
+      "phiDays": 30,
+      "stageOrCondition": "标签施药时期（原文）：「在病害发病初期施药」。标签使用范围表原行：「水稻纹枯病14-18毫升/亩喷雾」。标签安全间隔期 30 天、每季最多 3 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20170379（噻呋酰胺 30% 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20170379 噻呋酰胺 30% 悬浮剂 核准日期 2021-11-10 使用范围和使用方法表「水稻纹枯病14-18毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 30 天、每季最多 3 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20170379",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2021-11-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "青岛滨海泰生作物科学有限公司",
+      "maxApplicationsPerSeason": 3
+    },
+    {
+      "id": "l3-rice-reg-pd20161000-40-40",
+      "crop": "rice",
+      "registrationNo": "PD20161000",
+      "approvalDate": "2016-08-30",
+      "activeIngredient": "噻虫·吡蚜酮",
+      "content": "24%",
+      "formulation": "悬浮剂",
+      "target": "稻飞虱",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 12.0,
+        "unit": "克/亩",
+        "valueMax": 16.0
+      },
+      "phiDays": 14,
+      "stageOrCondition": "标签施药时期（原文）：「本品用于水稻稻飞虱盛发初期施药」。标签使用范围表原行：「水稻稻飞虱12-16克/亩喷雾」。标签安全间隔期 14 天、每季最多 1 次。",
+      "citations": [
+        {
+          "title": "农药登记标签（登记证号 PD20161000）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20161000 噻虫·吡蚜酮 24% 悬浮剂 核准日期 2016-08-30 使用范围和使用方法表「水稻稻飞虱12-16克/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 14 天、每季最多 1 次）",
+          "url": "https://www.chinapesticide.org.cn/",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2016-08-30",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "陕西美邦药业集团股份有限公司",
+      "maxApplicationsPerSeason": 1
+    },
+    {
+      "id": "l3-rice-reg-pd20170701-41-41",
+      "crop": "rice",
+      "registrationNo": "PD20170701",
+      "approvalDate": "2017-04-10",
+      "activeIngredient": "噻虫嗪",
+      "content": "25%",
+      "formulation": "水分散粒剂",
+      "target": "稻飞虱",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 3.0,
+        "unit": "克/亩",
+        "valueMax": 4.0
+      },
+      "phiDays": 28,
+      "stageOrCondition": "标签施药时期（原文）：「稻飞虱卵孵化盛期至低龄若虫盛发期」。标签使用范围表原行：「水稻稻飞虱3-4克/亩喷雾」。标签安全间隔期 28 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签（登记证号 PD20170701）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20170701 噻虫嗪 25% 水分散粒剂 核准日期 2017-04-10 使用范围和使用方法表「水稻稻飞虱3-4克/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 28 天、每季最多 2 次）",
+          "url": "https://www.chinapesticide.org.cn/",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2017-04-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "河北兴柏康伟科技有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-rice-reg-30-pd20096932-42",
+      "crop": "rice",
+      "registrationNo": "PD20096932",
+      "approvalDate": "2009-09-25",
+      "activeIngredient": "噻唑锌",
+      "content": "20%",
+      "formulation": "悬浮剂",
+      "target": "细菌性条斑病",
+      "applicationMethod": "浸种",
+      "dosage": {
+        "value": 200.0,
+        "unit": "倍液",
+        "valueMax": 400.0
+      },
+      "phiDays": 21,
+      "stageOrCondition": "标签施药时期（原文）：「浸种使用时，按推荐浓度配置药液，于播种前浸种处理，药液没过种子3—5厘米，常温浸种36—48小时」。标签使用范围表原行：「水稻细菌性条斑病200-400倍液浸种」。标签安全间隔期 21 天、每季最多 3 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20096932（噻唑锌 20% 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20096932 噻唑锌 20% 悬浮剂 核准日期 2009-09-25 使用范围和使用方法表「水稻细菌性条斑病200-400倍液浸种」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 21 天、每季最多 3 次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20096932",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2009-09-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "浙江新农化工股份有限公司",
+      "maxApplicationsPerSeason": 3
+    }
+  ]
+}

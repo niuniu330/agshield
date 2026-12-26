@@ -1,0 +1,1121 @@
+{
+  "schemaVersion": "2.0",
+  "crop": "rice",
+  "version": "2026.12",
+  "versionDate": "2026-12-25",
+  "note": "L5 降级输出 10 个场景：超出覆盖面对象（黏虫/稻潜叶蝇/负泥虫/稻苞虫/稻粉虱/跗线螨/鳃蚯蚓/台湾稻螟/紫鞘病/锯齿叶矮缩病等）、历史淘汰药剂、模糊症状、病毒病综合征、无剂量底本实体、超出 DB32 覆盖范围、PHI/次数冲突、抗药性停用药剂、版本冲突阈值、桶混咨询。每场景含三级后果、候选、归因、留证、降级规则。",
+  "gaps": [
+    {
+      "status": "partial",
+      "reason": "L5 三级后果分级与送检流程的官方文本未取得（G11）；当前分级按田间损失严重度与处置紧迫度设定，送检路径按通用农产品质量安全流程表述。",
+      "fallbackRule": "实际处置以当地农业农村部门与植保站意见为准；不把本分级当作法定标准。",
+      "searchNotes": [
+        "农业农村部农产品质量安全监管司",
+        "省级植保站"
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "id": "l5-out-of-scope-pests",
+      "scenario": "田间出现疑似「黏虫 / 稻潜叶蝇 / 负泥虫 / 稻苞虫 / 稻粉虱 / 跗线螨 / 鳃蚯蚓 / 台湾稻螟 / 紫鞘病 / 锯齿叶矮缩病」等本包未建实体卡的对象",
+      "consequenceTiers": [
+        {
+          "level": 1,
+          "consequence": "零星发生，不造成明显减产",
+          "action": "记录发生时间、地点、虫态与密度，不推荐用药；持续观察。"
+        },
+        {
+          "level": 2,
+          "consequence": "局部成片、叶片或穗部明显受害",
+          "action": "拍摄病虫照片并按「超出覆盖面」处置：联系当地植保站确认对象，送检或请专家鉴定；不给出药剂与剂量。"
+        },
+        {
+          "level": 3,
+          "consequence": "大面积暴发或疑似新发病虫",
+          "action": "立即上报县级植保机构、采样送检；在官方鉴定前不施药、不按相似对象套用药剂。"
+        }
+      ],
+      "candidates": [
+        {
+          "entityId": "rice-armyworm",
+          "description": "稻螟蛉（已建卡）与稻苞虫/黏虫等咀嚼式口器害虫易混",
+          "matchPoints": [
+            "叶缘缺刻取食",
+            "幼虫体绿色"
+          ],
+          "mismatchPoints": [
+            "稻螟蛉低龄受惊坠落假死、拱桥状行走；稻苞虫结苞取食、黏虫具迁飞性与群集暴食"
+          ]
+        },
+        {
+          "entityId": "rice-whorl-maggot",
+          "description": "稻秆潜蝇（已建卡）与稻潜叶蝇同属潜叶类易混",
+          "matchPoints": [
+            "心叶/叶面出现细长白斑",
+            "幼虫蛆状"
+          ],
+          "mismatchPoints": [
+            "稻秆潜蝇在心叶内潜食致展开梳状裂条；稻潜叶蝇在水稻秧苗叶片上蛀食成白色长条斑，属不同种"
+          ]
+        },
+        {
+          "entityId": "rice-gall-dwarf",
+          "description": "瘤矮病（已建卡）与锯齿叶矮缩病等病毒病易混",
+          "matchPoints": [
+            "植株矮缩",
+            "叶色异常"
+          ],
+          "mismatchPoints": [
+            "瘤矮病叶背有淡黄绿色近球形小瘤状突起；锯齿叶矮缩病无该特征且叶缘呈锯齿状缺刻"
+          ]
+        },
+        {
+          "description": "稻粉虱 / 跗线螨 / 鳃蚯蚓 / 台湾稻螟 / 紫鞘病",
+          "matchPoints": [
+            "在稻区病虫情报中仅作为名单提及，无部级防治条目"
+          ],
+          "mismatchPoints": [
+            "本包不建实体卡，仅按 L5 超出覆盖面话术处理，不映射到相似实体"
+          ]
+        }
+      ],
+      "postHocAttribution": [
+        "核对发生期、稻区与官方病虫情报中该类对象的提及记录（S01/S02b/S29/S34/S43）。",
+        "记录是否为仅见于「密切关注」名单的对象（部级方案中列入关注名单但无防治条目）。",
+        "保留虫体/病叶样本，送当地植保站鉴定。"
+      ],
+      "evidenceChecklist": [
+        "田间症状/虫态高清照片（含叶片正反面与叶鞘）",
+        "发生面积、密度、生育期记录",
+        "本地最近一期病虫情报",
+        "送检记录或植保机构答复"
+      ],
+      "degradationRules": [
+        {
+          "layer": "L5",
+          "when": "对象不在 36 个标准实体内",
+          "rule": "统一按『超出覆盖面』输出：给出稻区/年份/来源线索，不给药剂与剂量；引导送检确认。"
+        },
+        {
+          "layer": "L2",
+          "when": "无法与已建卡实体区分",
+          "rule": "降级为 L5 候选列表，标注 matchPoints/mismatchPoints，不强行判定。"
+        },
+        {
+          "layer": "L0",
+          "when": "口语名称无可映射的标准实体",
+          "rule": "返回 L5 并提示查询本地植保站；不将相似实体当确定答案。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(一) 防控重点（关注名单）（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2024年水稻重大病虫害防控技术方案",
+          "ref": "2024年水稻重大病虫害防控技术方案 四 防控重点（关注名单）（发布日期 2024-03-08）",
+          "url": "https://www.moa.gov.cn/gk/nszd_1/nszd_2/202403/t20240308_6450966.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2024-03-08",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "永福县2026年农作物病虫情报（第十八期）",
+          "ref": "永福县2026年农作物病虫情报（第十八期） 永福县病虫情报（第十八期）（发布日期 2026-09-01）",
+          "url": "http://nynct.gxzf.gov.cn/xwdt/gxlb/gl/t28135584.shtml",
+          "publisher": "广西壮族自治区农业农村厅（永福县）",
+          "publishedAt": "2026-09-01",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        },
+        {
+          "title": "农作物病虫情报第五期（2026年上半年主要农作物病虫草鼠害发生趋势分析）",
+          "ref": "农作物病虫情报第五期（2026年上半年主要农作物病虫草鼠害发生趋势分析） 来宾市 2026 年上半年病虫情报表（发布日期 2026）",
+          "url": "http://nynct.gxzf.gov.cn/xwdt/gxlb/lb/t27528682.shtml",
+          "publisher": "广西壮族自治区农业农村厅（来宾市）",
+          "publishedAt": "2026",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "l5-pesticide-history",
+      "scenario": "农户提及已淘汰/历史药剂（多菌灵、福美双、灭病威、异稻瘟净、防霉宝、苯噻硫氰、喹硫磷、乐果、菊酯类、叶蝉散、速灭威、杀螟松等）",
+      "consequenceTiers": [
+        {
+          "level": 1,
+          "consequence": "用作参考或对照",
+          "action": "说明该药剂多为已淘汰/禁限用，禁止转成任何剂量或推荐，指向 shared 红线分区。"
+        },
+        {
+          "level": 2,
+          "consequence": "正在使用或计划使用",
+          "action": "立即劝阻并查阅现行禁限用名录（shared 分区）与登记信息；改用现行登记药剂。"
+        },
+        {
+          "level": 3,
+          "consequence": "已使用并怀疑产生药害或残留超标",
+          "action": "停用并留样，按农产品质量安全监管流程抽样送检，联系当地农业农村部门。"
+        }
+      ],
+      "candidates": [
+        {
+          "entityId": "rice-blast",
+          "description": "稻瘟病",
+          "matchPoints": [
+            "历史资料常以多菌灵/异稻瘟净防治稻瘟病"
+          ],
+          "mismatchPoints": [
+            "部分药剂已淘汰或禁限用，不得转入剂量；现行登记以三环唑、稻瘟酰胺、丙硫唑等为准（l3-registrations）"
+          ]
+        },
+        {
+          "entityId": "sheath-blight",
+          "description": "纹枯病",
+          "matchPoints": [
+            "历史资料可能列多菌灵、井冈霉素等"
+          ],
+          "mismatchPoints": [
+            "井冈霉素现行仍有登记；多菌灵等须按 shared 禁限用名录核对，不自行给剂量"
+          ]
+        }
+      ],
+      "postHocAttribution": [
+        "核对药名是否出现在现行禁限用名录（shared/banlist.json 或 legal-prohibitions.json）。",
+        "核对是否在现行 ICAMA 登记（l3-registrations）。"
+      ],
+      "evidenceChecklist": [
+        "药剂包装标签照片",
+        "购买凭证/施药记录",
+        "施药后田间反应照片",
+        "当地农药管理部门答复"
+      ],
+      "degradationRules": [
+        {
+          "layer": "L3",
+          "when": "药剂不在现行登记与现行标准中",
+          "rule": "不生成剂量/阈值记录；仅输出『历史药剂/已淘汰』提示并指向 shared 红线分区。"
+        },
+        {
+          "layer": "L5",
+          "when": "用户坚持按历史资料用药",
+          "rule": "输出禁止转剂量的声明与送检建议，不提供任何剂量。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "中国水稻数据中心·胡麻叶斑病 / 稻赤枯病",
+          "ref": "中国水稻数据中心·胡麻叶斑病 / 稻赤枯病 中国水稻数据中心 病害页面（历史防治方法）（发布日期 2026）",
+          "url": "https://www.ricedata.cn/shuidao/dss/consultation/Disease/rice_humaban.htm",
+          "publisher": "国家水稻产业技术体系（中国农业科学院）",
+          "publishedAt": "2026",
+          "accessedAt": "2026-12-25",
+          "authority": "L4"
+        },
+        {
+          "title": "水稻瘤矮病",
+          "ref": "水稻瘤矮病 水稻瘤矮病 历史防治条目（发布日期 2026）",
+          "url": "https://ricedata.cn/shuidao/dss/consultation/Disease/rice_liuai.htm",
+          "publisher": "国家水稻产业技术体系",
+          "publishedAt": "2026",
+          "accessedAt": "2026-12-25",
+          "authority": "L4"
+        },
+        {
+          "title": "水稻东格鲁病毒病",
+          "ref": "水稻东格鲁病毒病 水稻东格鲁病 历史防治条目（发布日期 2026）",
+          "url": "https://ricedata.cn/shuidao/dss/consultation/Disease/rice_donggelu.htm",
+          "publisher": "国家水稻产业技术体系",
+          "publishedAt": "2026",
+          "accessedAt": "2026-12-25",
+          "authority": "L4"
+        }
+      ]
+    },
+    {
+      "id": "l5-blanket-pesticide",
+      "scenario": "用户只描述一个模糊症状（如「叶子发黄」「有白点」「植株矮小」），无法锁定对象",
+      "consequenceTiers": [
+        {
+          "level": 1,
+          "consequence": "仅需方向性判断",
+          "action": "给出候选实体与本包 L2 鉴别轴，要求补充叶位、叶背、根茎、虫体、发生分布等信息。"
+        },
+        {
+          "level": 2,
+          "consequence": "需现场诊断但无法到场",
+          "action": "按 L5 列出候选、匹配点与不匹配点，并给出 3—5 项必看部位（叶背条瘤/叶鞘云纹/根色/茎秆断面/田埂卵块）。"
+        },
+        {
+          "level": 3,
+          "consequence": "已按错对象施药或大面积异常",
+          "action": "停止继续施药、保留证据与用药记录，联系当地植保站现场诊断，必要时送检。"
+        }
+      ],
+      "candidates": [
+        {
+          "entityId": "rice-blast",
+          "description": "稻瘟病",
+          "matchPoints": [
+            "叶片出现斑块",
+            "可致白穗"
+          ],
+          "mismatchPoints": [
+            "需梭形灰白斑 + 边缘褐 + 黄色晕圈 + 叶背灰绿霉层；无霉层不判"
+          ]
+        },
+        {
+          "entityId": "sheath-blight",
+          "description": "纹枯病",
+          "matchPoints": [
+            "叶片发黄",
+            "基部受害"
+          ],
+          "mismatchPoints": [
+            "需叶鞘近水面云纹斑 + 白色菌丝/褐色菌核"
+          ]
+        },
+        {
+          "entityId": "brown-spot",
+          "description": "胡麻叶斑病",
+          "matchPoints": [
+            "叶片褐色小斑"
+          ],
+          "mismatchPoints": [
+            "需同心轮纹 + 无灰绿霉层；常与缺钾田相关"
+          ]
+        },
+        {
+          "entityId": "rice-planthopper",
+          "description": "稻飞虱",
+          "matchPoints": [
+            "叶片发黄",
+            "下部先黄"
+          ],
+          "mismatchPoints": [
+            "需基部群集褐色虫体 + 冒穿枯死倒伏"
+          ]
+        },
+        {
+          "entityId": "rice-stripe-disease",
+          "description": "条纹叶枯病",
+          "matchPoints": [
+            "植株矮小",
+            "僵苗"
+          ],
+          "mismatchPoints": [
+            "需心叶黄白条纹 + 扭曲下垂假枯心 + 灰飞虱带毒虫量"
+          ]
+        }
+      ],
+      "postHocAttribution": [
+        "按 L1 排除层先排生理性与非病害（缺素、冷害、药害、沤根、生理性青枯）。",
+        "按 L2 对逐个比较典型特征，只输出「最可能」而不下唯一结论。"
+      ],
+      "evidenceChecklist": [
+        "叶片正反面照片",
+        "叶鞘/茎基部照片",
+        "根部照片（白根/黑根）",
+        "虫体照片（若有）",
+        "发生分布与田块水肥史"
+      ],
+      "degradationRules": [
+        {
+          "layer": "L2",
+          "when": "关键鉴别特征缺失",
+          "rule": "降级到 L5 候选列表，标注 matchPoints/mismatchPoints，提示补看部位。"
+        },
+        {
+          "layer": "L1",
+          "when": "出现全田成片、无霉层、与施肥/天气相关",
+          "rule": "优先按 L1 生理性/非病害排除，不输出病害实体。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二) 主要病虫防控条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "中国水稻数据中心·胡麻叶斑病 / 稻赤枯病",
+          "ref": "中国水稻数据中心·胡麻叶斑病 / 稻赤枯病 病害索引条目（发布日期 2026）",
+          "url": "https://www.ricedata.cn/shuidao/dss/consultation/Disease/rice_humaban.htm",
+          "publisher": "国家水稻产业技术体系（中国农业科学院）",
+          "publishedAt": "2026",
+          "accessedAt": "2026-12-25",
+          "authority": "L4"
+        },
+        {
+          "title": "浦城县开展水稻田间诊断，指导农户科学施肥用药",
+          "ref": "浦城县开展水稻田间诊断，指导农户科学施肥用药 田间诊断条目（发布日期 2024-08-02）",
+          "url": "https://nynct.fujian.gov.cn/ztzl/dltsxd/gzdt/202408/t20240807_6498289.htm",
+          "publisher": "福建省农业农村厅",
+          "publishedAt": "2024-08-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "l5-virus-syndrome",
+      "scenario": "田间见植株矮缩、叶色异常（黄化/条纹）等病毒病综合征，无法确定是南矮、黑条矮缩、条纹叶枯、普通矮缩、瘤矮还是橙叶病",
+      "consequenceTiers": [
+        {
+          "level": 1,
+          "consequence": "零星病株",
+          "action": "拔除病株、防治介体，按病毒病绿色防控指引处置，不扩大用药。"
+        },
+        {
+          "level": 2,
+          "consequence": "点片发生、介体虫量高",
+          "action": "按 L2 鉴别轴查叶背条瘤颜色与形状、心叶条纹、田间介体，分别对应不同实体；防治介体（灰飞虱/白背飞虱/叶蝉）。"
+        },
+        {
+          "level": 3,
+          "consequence": "大面积矮缩或成片绝收",
+          "action": "上报植保站、采样送检（ELISA/PCR 检测），按当地防控方案统一处置，避免盲目施药。"
+        }
+      ],
+      "candidates": [
+        {
+          "entityId": "srbsdv",
+          "description": "南方水稻黑条矮缩病",
+          "matchPoints": [
+            "植株严重矮缩",
+            "叶色浓绿",
+            "不抽穗/穗包颈"
+          ],
+          "mismatchPoints": [
+            "需叶背白色蜡白色条瘤 + 白背飞虱介体"
+          ]
+        },
+        {
+          "entityId": "rice-black-strip-short",
+          "description": "黑条矮缩病",
+          "matchPoints": [
+            "矮缩",
+            "灰飞虱介体"
+          ],
+          "mismatchPoints": [
+            "与条纹叶枯病同条防控；无叶背白色条瘤"
+          ]
+        },
+        {
+          "entityId": "rice-stripe-disease",
+          "description": "条纹叶枯病",
+          "matchPoints": [
+            "心叶黄白条纹",
+            "灰飞虱介体"
+          ],
+          "mismatchPoints": [
+            "须见心叶黄白条纹扭曲下垂假枯心"
+          ]
+        },
+        {
+          "entityId": "rice-gall-dwarf",
+          "description": "水稻瘤矮病",
+          "matchPoints": [
+            "叶背瘤状突起",
+            "叶色深绿"
+          ],
+          "mismatchPoints": [
+            "需淡黄绿色近球形小瘤 + 新叶叶缘灰白缺刻 + 叶蝉介体"
+          ]
+        },
+        {
+          "entityId": "rice-green-dwarf",
+          "description": "水稻普通矮缩病",
+          "matchPoints": [
+            "矮缩",
+            "叶蝉介体"
+          ],
+          "mismatchPoints": [
+            "无叶背条瘤；田间见黑尾叶蝉/绿叶蝉"
+          ]
+        },
+        {
+          "entityId": "rice-orange-leaf",
+          "description": "水稻橙叶病",
+          "matchPoints": [
+            "叶色橙黄",
+            "电光叶蝉介体"
+          ],
+          "mismatchPoints": [
+            "叶片整体橙黄，不是心叶黄白条纹"
+          ]
+        }
+      ],
+      "postHocAttribution": [
+        "查叶背条瘤：白色蜡白色条瘤=南矮；淡黄绿近球形小瘤=瘤矮；无条瘤=其他病毒病。",
+        "查介体：白背飞虱=南矮；灰飞虱=条纹叶枯/黑条矮缩；叶蝉=普通矮缩/瘤矮/橙叶。",
+        "查心叶与叶色：心叶黄白条纹=条纹叶枯；全叶橙黄=橙叶病；心叶无异常仅矮缩=普通矮缩/黑条矮缩。"
+      ],
+      "evidenceChecklist": [
+        "叶背条瘤特写照片",
+        "心叶与叶片症状照片",
+        "田间介体与虫量调查记录",
+        "病株样本（送检）"
+      ],
+      "degradationRules": [
+        {
+          "layer": "L2",
+          "when": "叶背条瘤与介体不明",
+          "rule": "降级 L5 病毒病综合征候选列表，输出鉴别轴与必查部位。"
+        },
+        {
+          "layer": "L5",
+          "when": "需确诊病毒种类",
+          "rule": "引导送检（血清学/PCR），不以田间症状下唯一结论。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(二) 病毒病条目（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "水稻瘤矮病",
+          "ref": "水稻瘤矮病 水稻瘤矮病条目（发布日期 2026）",
+          "url": "https://ricedata.cn/shuidao/dss/consultation/Disease/rice_liuai.htm",
+          "publisher": "国家水稻产业技术体系",
+          "publishedAt": "2026",
+          "accessedAt": "2026-12-25",
+          "authority": "L4"
+        },
+        {
+          "title": "都安县农作物病虫情报2026年第22期（水稻橙叶病）",
+          "ref": "都安县农作物病虫情报2026年第22期（水稻橙叶病） 都安县病虫情报 水稻橙叶病（发布日期 2026）",
+          "url": "http://www.duan.gov.cn/ggfw/snfw/zhfz/t28237702.shtml",
+          "publisher": "广西河池市都安瑶族自治县人民政府",
+          "publishedAt": "2026",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        },
+        {
+          "title": "水稻秧苗期病虫害发生趋势及防治技术意见",
+          "ref": "水稻秧苗期病虫害发生趋势及防治技术意见 水稻秧苗期病虫害技术意见（发布日期 2025-06-06）",
+          "url": "https://snw.yancheng.gov.cn/art/2025/6/6/art_899_4328543.html",
+          "publisher": "盐城市农业农村局",
+          "publishedAt": "2025-06-06",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        },
+        {
+          "title": "黑尾叶蝉和水稻普通矮缩病测报调查规范",
+          "ref": "黑尾叶蝉和水稻普通矮缩病测报调查规范 黑尾叶蝉 测报调查规范（发布日期 2016-05-18）",
+          "url": "http://nynct.gxzf.gov.cn/gxzb/jsfw_85099/gfgc/t5496661.shtml",
+          "publisher": "广西壮族自治区农业农村厅",
+          "publishedAt": "2016-05-18",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "l5-no-dose-entity",
+      "scenario": "用户询问本包未取得现行官方剂量底本的实体用药剂量（如稻瘿蚊、大螟、稻水象甲、普通矮缩病、瘤矮病等）",
+      "consequenceTiers": [
+        {
+          "level": 1,
+          "consequence": "一般咨询",
+          "action": "说明该实体无现行官方剂量底本，输出官方措施（农业防治、理化诱控、介体防治）与登记信息查询路径，不给剂量。"
+        },
+        {
+          "level": 2,
+          "consequence": "急需防治",
+          "action": "引导查询 ICAMA 登记标签（l3-registrations）与当地植保站方案，按登记标签用量使用并遵守安全间隔期。"
+        },
+        {
+          "level": 3,
+          "consequence": "大面积严重发生",
+          "action": "联系当地植保站获取应急防控方案，不自行加量或混配。"
+        }
+      ],
+      "candidates": [
+        {
+          "entityId": "rice-gall-midge",
+          "description": "稻瘿蚊",
+          "matchPoints": [
+            "无现行官方剂量底本（doseAvailable=false）"
+          ],
+          "mismatchPoints": [
+            "官方措施以农业防治（避开适期、健身栽培）与理化诱控为主"
+          ]
+        },
+        {
+          "entityId": "rice-pink-stem-borer",
+          "description": "大螟",
+          "matchPoints": [
+            "无专治条目，官方给性诱/杀虫灯等理化诱控"
+          ],
+          "mismatchPoints": [
+            "不得借用二化螟剂量直接外推"
+          ]
+        },
+        {
+          "entityId": "rice-water-weevil",
+          "description": "稻水象甲",
+          "matchPoints": [
+            "外来入侵种，无现行官方剂量底本"
+          ],
+          "mismatchPoints": [
+            "须以检疫与农业防治为主，用药按登记标签"
+          ]
+        },
+        {
+          "entityId": "rice-green-dwarf",
+          "description": "水稻普通矮缩病",
+          "matchPoints": [
+            "无现行剂量底本"
+          ],
+          "mismatchPoints": [
+            "以介体叶蝉防治与抗性品种为主"
+          ]
+        }
+      ],
+      "postHocAttribution": [
+        "核对该实体是否在 l3-doses 中有记录；无记录即走本 L5 场景。",
+        "核对 l3-registrations 中是否有该对象登记标签；有则按标签用量。"
+      ],
+      "evidenceChecklist": [
+        "确认防治对象",
+        "查询 ICAMA 登记标签截图",
+        "当地植保站方案或答复"
+      ],
+      "degradationRules": [
+        {
+          "layer": "L3",
+          "when": "无官方剂量底本",
+          "rule": "l3-doses 不生成记录，写入 gaps；L5 输出替代措施与登记查询路径。"
+        },
+        {
+          "layer": "L5",
+          "when": "用户要求具体剂量",
+          "rule": "不给剂量，说明缺失原因与获取路径（ICAMA 登记标签/当地植保站）。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二) 防控措施条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2024年水稻重大病虫害防控技术方案",
+          "ref": "2024年水稻重大病虫害防控技术方案 四 防控措施条目（发布日期 2024-03-08）",
+          "url": "https://www.moa.gov.cn/gk/nszd_1/nszd_2/202403/t20240308_6450966.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2024-03-08",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录 B 无对应行（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "中国第二批外来入侵物种名单（稻水象甲 Lissorhoptrus oryzophilus）",
+          "ref": "中国第二批外来入侵物种名单（稻水象甲 Lissorhoptrus oryzophilus） 外来入侵物种名单（稻水象甲）（发布日期 2010-01）",
+          "url": "https://www.mee.gov.cn/gkml/hbb/bwj/201001/W020100126352898828162.pdf",
+          "publisher": "环境保护部（现生态环境部）",
+          "publishedAt": "2010-01",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l5-db32-scope",
+      "scenario": "用户所在稻区或防治对象超出 DB32/T 4715—2024 附录 B 表 B.1 覆盖范围（如华南稻区、其他作物或非表列药剂）",
+      "consequenceTiers": [
+        {
+          "level": 1,
+          "consequence": "仅参考省级标准",
+          "action": "说明 DB32 为江苏省地方标准，不直接外推到其他省份；使用前核对本地植保方案与登记标签。"
+        },
+        {
+          "level": 2,
+          "consequence": "需本地化剂量",
+          "action": "以 ICAMA 登记标签用量与本地植保站方案为准，遵守安全间隔期与每季次数。"
+        },
+        {
+          "level": 3,
+          "consequence": "跨区大面积统一防治",
+          "action": "由省级植保机构发布统一方案后执行，不按外省标准自行调整。"
+        }
+      ],
+      "candidates": [
+        {
+          "entityId": "rice-blast",
+          "description": "稻瘟病",
+          "matchPoints": [
+            "DB32 表 B.1 有稻瘟病行"
+          ],
+          "mismatchPoints": [
+            "剂量与用药时期为江苏口径，其他省份需核对本地标准"
+          ]
+        },
+        {
+          "entityId": "sheath-blight",
+          "description": "纹枯病",
+          "matchPoints": [
+            "DB32 表 B.1 有纹枯病行"
+          ],
+          "mismatchPoints": [
+            "DB32 表 1 阈值按江苏口径（拔节期前/后病穴率）"
+          ]
+        }
+      ],
+      "postHocAttribution": [
+        "核对用户稻区是否属于江苏省内；不属于则说明标准适用范围。",
+        "核对药剂是否在用户当地有登记标签。"
+      ],
+      "evidenceChecklist": [
+        "用户所在省份/稻区",
+        "当地植保站方案",
+        "ICAMA 登记标签"
+      ],
+      "degradationRules": [
+        {
+          "layer": "L3",
+          "when": "超出 DB32 适用范围",
+          "rule": "剂量条目注明 source 为江苏地方标准，仅作参考；不输出为保证性推荐。"
+        },
+        {
+          "layer": "L5",
+          "when": "用户要求非江苏稻区剂量",
+          "rule": "输出本地化提示与 ICAMA 查询路径。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 DB32/T 4715—2024 范围与附录 B（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二) 防控条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l5-label-phr-conflict",
+      "scenario": "用户用药记录与安全间隔期/每季次数不符，或所用产品与登记标签不一致（例如同有效成分不同含量/剂型）",
+      "consequenceTiers": [
+        {
+          "level": 1,
+          "consequence": "记录不清但未超量",
+          "action": "按 l3-registrations 对应登记标签核对安全间隔期与每季次数，补记施药档案。"
+        },
+        {
+          "level": 2,
+          "consequence": "超量/超次数使用",
+          "action": "停止继续使用、记录施药日期与剂量，按安全间隔期采收；向当地农业农村部门咨询。"
+        },
+        {
+          "level": 3,
+          "consequence": "检测超标或临近收获期用药",
+          "action": "留样送检（农产品质量安全检测），按监管流程处置，不得抢收上市。"
+        }
+      ],
+      "candidates": [
+        {
+          "entityId": "rice-blast",
+          "description": "稻瘟病",
+          "matchPoints": [
+            "三环唑 30% 悬浮剂 50—70 毫升/亩、安全间隔期 28 天、每季最多 2 次（PD20160656）"
+          ],
+          "mismatchPoints": [
+            "同有效成分不同含量/剂型（如 75% 可湿性粉剂 PHI 21 天、每季 2 次，PD20083077）不得混用数值"
+          ]
+        },
+        {
+          "entityId": "sheath-blight",
+          "description": "纹枯病",
+          "matchPoints": [
+            "噻呋酰胺 240 克/升 悬浮剂 14—24 毫升/亩、PHI 21 天、每季 1 次（PD20170508）"
+          ],
+          "mismatchPoints": [
+            "35% 噻呋酰胺悬浮剂 PHI 30 天、每季 3 次（PD20170477）数值不同"
+          ]
+        }
+      ],
+      "postHocAttribution": [
+        "核对登记证号、剂型、含量与 l3-registrations 记录是否一致。",
+        "核对施药日期至计划收获日的间隔是否满足 PHI。"
+      ],
+      "evidenceChecklist": [
+        "农药包装照片（含登记证号）",
+        "施药记录（日期、剂量、面积）",
+        "计划收获日期"
+      ],
+      "degradationRules": [
+        {
+          "layer": "L3",
+          "when": "产品与登记标签不符",
+          "rule": "不套用其他含量/剂型的 PHI 与次数，提示核对标签。"
+        },
+        {
+          "layer": "L5",
+          "when": "已违反安全间隔期",
+          "rule": "明确提示风险并给出送检/咨询路径。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "农药登记标签 PD20083077（三环唑 75% 可湿性粉剂）",
+          "ref": "农药登记标签 PD20083077（三环唑 75% 可湿性粉剂） PD20083077 注意事项 1（安全间隔期 21 天、每季 2 次）（发布日期 2008-12-10）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20083077",
+          "publisher": "农业农村部农药检定所 ICAMA",
+          "publishedAt": "2008-12-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "农药登记标签 PD20083077（三环唑 75% 可湿性粉剂）",
+          "ref": "农药登记标签 PD20083077（三环唑 75% 可湿性粉剂） PD20160656 使用技术要求 3（安全间隔期 28 天、每季 2 次）（发布日期 2008-12-10）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20083077",
+          "publisher": "农业农村部农药检定所 ICAMA",
+          "publishedAt": "2008-12-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l5-resistance-stop",
+      "scenario": "用户计划使用 2025 抗药性报告判定为「停止/暂停使用」的药剂（吡虫啉、噻虫嗪、噻嗪酮、吡蚜酮；氯虫苯甲酰胺等）",
+      "consequenceTiers": [
+        {
+          "level": 1,
+          "consequence": "首次咨询",
+          "action": "说明 2025 年抗药性监测结论（停用/暂停使用），推荐轮换不同作用机理药剂。"
+        },
+        {
+          "level": 2,
+          "consequence": "已使用上述药剂",
+          "action": "记录使用情况并观察防效；按抗性治理建议轮换药剂，不重复使用同一作用机理。"
+        },
+        {
+          "level": 3,
+          "consequence": "防效明显下降或虫害暴发",
+          "action": "联合当地植保站开展虫量调查与抗性监测，按应急防控方案统一处置。"
+        }
+      ],
+      "candidates": [
+        {
+          "entityId": "rice-planthopper",
+          "description": "稻飞虱",
+          "matchPoints": [
+            "褐飞虱对吡虫啉、噻虫嗪、噻嗪酮、吡蚜酮在华南、长江中下游、西南稻区均为高水平抗性，各稻区停止使用"
+          ],
+          "mismatchPoints": [
+            "白背飞虱特效药剂不同：每季水稻使用毒死蜱、噻虫嗪不超过 1 次，轮换烯啶虫胺、氟啶虫胺腈、三氟苯嘧啶"
+          ]
+        },
+        {
+          "entityId": "rice-leaf-folder",
+          "description": "稻纵卷叶螟",
+          "matchPoints": [
+            "氯虫苯甲酰胺在华南、长江中下游高水平抗性，暂停使用"
+          ],
+          "mismatchPoints": [
+            "阿维菌素/甲氨基阿维菌素苯甲酸盐每季限用 1 次"
+          ]
+        },
+        {
+          "entityId": "striped-rice-borer",
+          "description": "二化螟",
+          "matchPoints": [
+            "氯虫苯甲酰胺、阿维菌素、甲氨基阿维菌素苯甲酸盐在双季稻区暂停使用"
+          ],
+          "mismatchPoints": [
+            "轮换乙基多杀菌素、茚虫威；中等抗性及以下地区每季限用 1 次"
+          ]
+        }
+      ],
+      "postHocAttribution": [
+        "核对药剂有效成分与 2025 抗药性报告中的停用/暂停使用名单。",
+        "核对稻区（华南/长江中下游/西南）与抗性结论。"
+      ],
+      "evidenceChecklist": [
+        "药剂包装照片",
+        "稻田虫量调查记录",
+        "当地抗药性监测与防控方案"
+      ],
+      "degradationRules": [
+        {
+          "layer": "L3",
+          "when": "使用者要求推荐已停用药剂",
+          "rule": "不输出推荐；仅输出抗性结论与轮换建议（l3-resistance）。"
+        },
+        {
+          "layer": "L5",
+          "when": "抗性结论与用户稻区不一致",
+          "rule": "提示核对本地抗药性监测与当地植保方案。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 一(二) 褐飞虱对策建议（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 三(二) 稻纵卷叶螟对策建议（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 四(二) 二化螟对策建议（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l5-forecast-conflict",
+      "scenario": "不同年份或不同稻区官方阈值/用药规定不一致（如 2025 与 2026 年方案阈值不同、菊酯类禁用条目在 2026 版删除）",
+      "consequenceTiers": [
+        {
+          "level": 1,
+          "consequence": "一般咨询",
+          "action": "并列展示各版本原文（年份+地区），以最新且最严格口径为准，并记录版本差异。"
+        },
+        {
+          "level": 2,
+          "consequence": "执行防治决策",
+          "action": "采用用户所在稻区当年度方案的阈值与用药规定；跨区时不外推其他省份口径。"
+        },
+        {
+          "level": 3,
+          "consequence": "争议或后果追责",
+          "action": "保留方案原文与执行记录，向发布方案的植保机构核实。"
+        }
+      ],
+      "candidates": [
+        {
+          "entityId": "rice-stripe-disease",
+          "description": "条纹叶枯病",
+          "matchPoints": [
+            "2025 版方案列 1000/3000 头/亩带毒虫量"
+          ],
+          "mismatchPoints": [
+            "2026 版未列该阈值，须按最新方案与江苏 DB32 表 1（带毒灰飞虱百穴虫量 15 头）核对"
+          ]
+        },
+        {
+          "entityId": "rice-black-strip-short",
+          "description": "黑条矮缩病",
+          "matchPoints": [
+            "2025 版列一代成虫 6700 头/亩、二代若虫 10000 头/亩"
+          ],
+          "mismatchPoints": [
+            "2026 版未列该阈值；须核对当年方案"
+          ]
+        },
+        {
+          "entityId": "rice-planthopper",
+          "description": "稻飞虱",
+          "matchPoints": [
+            "2026 版：分蘖期 1000 头、穗期 1000—1500 头"
+          ],
+          "mismatchPoints": [
+            "2025 版：分蘖至孕穗期 1000 头、穗期 1500 头"
+          ]
+        },
+        {
+          "entityId": "rice-blast",
+          "description": "稻瘟病",
+          "matchPoints": [
+            "2026 版删除「稻田禁用拟除虫菊酯类」条目"
+          ],
+          "mismatchPoints": [
+            "2024/2025 版与湖南 2023 版仍有该条，版本冲突待核（G12）"
+          ]
+        }
+      ],
+      "postHocAttribution": [
+        "核对用户所在稻区与防治年度。",
+        "核对所引用方案的发布年份。"
+      ],
+      "evidenceChecklist": [
+        "方案原文截图（含年份与文件名）",
+        "当地植保站最新方案"
+      ],
+      "degradationRules": [
+        {
+          "layer": "L3",
+          "when": "多版本阈值并存",
+          "rule": "每条阈值必须带 version 字段与来源，不合并不同年份数值。"
+        },
+        {
+          "layer": "L5",
+          "when": "版本冲突无法裁决",
+          "rule": "并列展示并注明冲突，以当年度官方方案为准。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二) 2026 年阈值条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(二) 2025 年阈值条目（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 表1 主要病虫防治指标（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "2023年湖南省水稻重大病虫害防控技术方案",
+          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 2023 年湖南阈值条目（发布日期 2023-05-05）",
+          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
+          "publisher": "湖南省植保（常德市农业农村局转载）",
+          "publishedAt": "2023-05-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "l5-tank-mix-gap",
+      "scenario": "用户询问某两种药剂能否桶混或混配使用",
+      "consequenceTiers": [
+        {
+          "level": 1,
+          "consequence": "一般咨询",
+          "action": "本包不提供桶混兼容性肯定性记录（官方文本未给出），须按各产品标签「不可混用」提示与当地植保站意见操作。"
+        },
+        {
+          "level": 2,
+          "consequence": "已混配并出现异常",
+          "action": "停止使用、留样，记录混配组合与反应现象，咨询当地农业农村部门。"
+        },
+        {
+          "level": 3,
+          "consequence": "大面积药害或防效失败",
+          "action": "保存证据与用药记录，按药害处理并请植保站鉴定。"
+        }
+      ],
+      "candidates": [
+        {
+          "description": "任意组合",
+          "matchPoints": [
+            "l3-tank-mix 为空表并有 gaps 说明"
+          ],
+          "mismatchPoints": [
+            "不得以「可混用」作为输出；须查询各标签的混用注意事项"
+          ]
+        }
+      ],
+      "postHocAttribution": [
+        "核对两种药剂的登记标签是否有混用禁忌说明。",
+        "核对是否属于同作用机理或同一农药类别（抗性治理角度）。"
+      ],
+      "evidenceChecklist": [
+        "两种药剂标签照片",
+        "混配记录",
+        "田间反应照片"
+      ],
+      "degradationRules": [
+        {
+          "layer": "L3",
+          "when": "无官方桶混依据",
+          "rule": "l3-tank-mix 不生成肯定性组合记录；写入 gaps 与降级规则。"
+        },
+        {
+          "layer": "L5",
+          "when": "用户要求桶混结论",
+          "rule": "输出「无官方依据」与标签查询路径。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(三) 科学用药注意事项（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "农药登记标签 PD20083077（三环唑 75% 可湿性粉剂）",
+          "ref": "农药登记标签 PD20083077（三环唑 75% 可湿性粉剂） 注意事项 3（不可混用提示）（发布日期 2008-12-10）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20083077",
+          "publisher": "农业农村部农药检定所 ICAMA",
+          "publishedAt": "2008-12-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    }
+  ]
+}

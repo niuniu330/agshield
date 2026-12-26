@@ -1,0 +1,342 @@
+{
+ "schemaVersion": "2.0",
+ "version": "2026.12.25",
+ "versionDate": "2026-12-25",
+ "note": "药剂作用机理分组映射（通用名 → IRAC/FRAC 组号）。IRAC MoA Classification v11.5（February 2026，官方 PDF：https://irac-online.org/documents/moa-classification/ ；入口 https://irac-online.org/mode-of-action/ ）；FRAC Code List© 2026（Fungicide Resistance Action Committee，最后更新 May 2026，官方入口 https://www.frac.info/ ）。逐条对照官方列表的通用名（Appendix 5 / FRAC 表）取组号与类名；未列入官方列表的药剂不建条目，统一写入 gaps。轮换用药按组号交替（同一组不连续使用）；本表为自行整理映射，可分发，以 IRAC/FRAC 官方最新版为准。复配剂按组分归一并分别查各组分；本表只收单剂通用名。",
+ "gaps": [
+  {
+   "status": "not-available",
+   "reason": "官方未收录或无对应英文通用名可核的药剂：四氯虫酰胺（IRAC v11.5 Appendix 5 未列 tetrachlorantraniliprole，不得写 IRAC 28）；农用抗生素/生物类 中生菌素、宁南霉素、申嗪霉素（FRAC 2026 表未收录，search=0）；噻菌铜（thiodiazole-copper 在 FRAC 2026 未检索到，不得写 FRAC M）；喹啉铜（FRAC 有 copper 组 M01 但未在表见喹啉铜具体盐）；噻霉酮（FRAC 2026 未收录）；乙蒜素、蛇床子素、苦参碱、印楝素、球孢白僵菌/金龟子绿僵菌（IRAC/FRAC 只列具体菌株或 UN/UNF，schema group 正则不支持无数字的 UN/UNF/BM 组号，本表不建伪精确项）；枯草芽孢杆菌（FRAC 2026 列 Bacillus spp. 属 BM02，schema 不支持无数字 BM 组号，本表不收录）。",
+   "fallbackRule": "这些药剂不给出机理组号；问机理/轮换依据时说明「IRAC v11.5 / FRAC 2026 未收录或未核实」，按登记标签或作物方案中的轮换要求 + 不同作用机理常识谨慎作答并标注不确定。",
+   "searchNotes": [
+    "IRAC 官网 mode-of-action 页与 Appendix 5；FRAC 官网 Code List 最新版；以登记标签「作用机理/抗性管理」栏核对"
+   ]
+  },
+  {
+   "status": "partial",
+   "reason": "杀虫单（monosultap）/杀虫双（bisultap）等沙蚕毒素类似物在 IRAC v11.5 英文表仅列 Bensultap、Cartap hydrochloride、Thiocyclam、Thiosultap-sodium；中文通用名「杀虫单」按沙蚕毒素类归 IRAC 14 系中文通名归类，IRAC 表未单列 monosultap。",
+   "fallbackRule": "杀虫单按 IRAC 14（沙蚕毒素类）理解，但注释其非 IRAC 英文表直接列出的通用名；杀虫双与杀虫单为不同有效成分，不得互换/互作别名。"
+  },
+  {
+   "status": "partial",
+   "reason": "球孢白僵菌、金龟子绿僵菌、印楝素：IRAC v11.5 分别列 Beauveria bassiana strains、Metarhizium brunneum strain F52（UNF，真菌类未知机理）与 Azadirachtin（UN，机理未知）；schema group 正则要求「字母+数字」，UN/UNF 无数字组号不合法，本表不建条目（仅在此 gap 说明）；不得写成 IRAC 11A 等数字组。",
+   "fallbackRule": "只按 UNF/UN（未知或未确定机理）口头说明，不给出合法组号，不作为与化学药剂轮换的精细机理依据。"
+  },
+  {
+   "status": "partial",
+   "reason": "部分 FRAC 组内变体（FRAC 7 SDHI、FRAC 3 DMI、FRAC 11 QoI 等）存在交互抗性：同组不连续使用；FRAC 清单明确其抗性治理要求（QoI 11、SDHI 7 高风险，DMI 3 中风险）。本表只收组号不展开抗性风险等级。",
+   "fallbackRule": "轮换建议基于组号不同；同一组号内换药不算轮换。具体抗性风险与停用/轮换以作物 L3 抗性表和官方方案为准。"
+  },
+  {
+   "status": "partial",
+   "reason": "FRAC PDF 直链未取得（只知官方入口 frac.info 与 PDF 文件本身），IRAC 招贴画 PDF 直链未记录；引用时 URL 指向官方入口页。",
+   "fallbackRule": "引用机理分组时以 IRAC/FRAC 官方版本（IRAC v11.5 Feb 2026 / FRAC 2026）为准，注明官方入口。"
+  }
+ ],
+ "entries": [
+  {
+   "generic": "氯虫苯甲酰胺",
+   "group": "IRAC 28",
+   "family": "双酰胺类·鱼尼丁受体调节剂（Ryanodine receptor modulators）"
+  },
+  {
+   "generic": "溴氰虫酰胺",
+   "group": "IRAC 28",
+   "family": "双酰胺类·鱼尼丁受体调节剂"
+  },
+  {
+   "generic": "四唑虫酰胺",
+   "group": "IRAC 28",
+   "family": "双酰胺类·鱼尼丁受体调节剂（Tetraniliprole）"
+  },
+  {
+   "generic": "阿维菌素",
+   "group": "IRAC 6",
+   "family": "阿维菌素/米尔贝霉素类·谷氨酸门控氯离子通道变构调节剂"
+  },
+  {
+   "generic": "甲氨基阿维菌素苯甲酸盐",
+   "group": "IRAC 6",
+   "family": "阿维菌素/米尔贝霉素类·谷氨酸门控氯离子通道变构调节剂",
+   "aliases": [
+    "甲维盐"
+   ]
+  },
+  {
+   "generic": "乙基多杀菌素",
+   "group": "IRAC 5",
+   "family": "多杀菌素类·烟碱乙酰胆碱受体变构调节剂（Site I）"
+  },
+  {
+   "generic": "多杀霉素",
+   "group": "IRAC 5",
+   "family": "多杀菌素类·烟碱乙酰胆碱受体变构调节剂（Site I）"
+  },
+  {
+   "generic": "吡虫啉",
+   "group": "IRAC 4A",
+   "family": "新烟碱类·烟碱乙酰胆碱受体竞争性调节剂"
+  },
+  {
+   "generic": "噻虫嗪",
+   "group": "IRAC 4A",
+   "family": "新烟碱类·烟碱乙酰胆碱受体竞争性调节剂"
+  },
+  {
+   "generic": "烯啶虫胺",
+   "group": "IRAC 4A",
+   "family": "新烟碱类·烟碱乙酰胆碱受体竞争性调节剂"
+  },
+  {
+   "generic": "呋虫胺",
+   "group": "IRAC 4A",
+   "family": "新烟碱类·烟碱乙酰胆碱受体竞争性调节剂"
+  },
+  {
+   "generic": "啶虫脒",
+   "group": "IRAC 4A",
+   "family": "新烟碱类·烟碱乙酰胆碱受体竞争性调节剂"
+  },
+  {
+   "generic": "噻虫胺",
+   "group": "IRAC 4A",
+   "family": "新烟碱类·烟碱乙酰胆碱受体竞争性调节剂"
+  },
+  {
+   "generic": "氟啶虫胺腈",
+   "group": "IRAC 4C",
+   "family": "亚砜亚胺类·烟碱乙酰胆碱受体竞争性调节剂"
+  },
+  {
+   "generic": "三氟苯嘧啶",
+   "group": "IRAC 4E",
+   "family": "介离子类·烟碱乙酰胆碱受体竞争性调节剂"
+  },
+  {
+   "generic": "吡蚜酮",
+   "group": "IRAC 9B",
+   "family": "吡啶偶氮甲碱类·弦音器TRPV通道调节剂"
+  },
+  {
+   "generic": "茚虫威",
+   "group": "IRAC 22A",
+   "family": "噁二嗪类·电压门控钠通道阻滞剂"
+  },
+  {
+   "generic": "氰氟虫腙",
+   "group": "IRAC 22B",
+   "family": "缩氨基脲类·电压门控钠通道阻滞剂"
+  },
+  {
+   "generic": "噻嗪酮",
+   "group": "IRAC 16",
+   "family": "几丁质生物合成抑制剂（1型）",
+   "aliases": [
+    "扑虱灵"
+   ]
+  },
+  {
+   "generic": "杀虫单",
+   "group": "IRAC 14",
+   "family": "沙蚕毒素类似物·烟碱乙酰胆碱受体通道阻滞剂"
+  },
+  {
+   "generic": "苏云金杆菌",
+   "group": "IRAC 11A",
+   "family": "微生物类·昆虫中肠膜破坏剂（Bt 亚种及杀虫蛋白）",
+   "aliases": [
+    "Bt"
+   ]
+  },
+  {
+   "generic": "高效氯氟氰菊酯",
+   "group": "IRAC 3A",
+   "family": "拟除虫菊酯类·钠通道调节剂"
+  },
+  {
+   "generic": "溴氰菊酯",
+   "group": "IRAC 3A",
+   "family": "拟除虫菊酯类·钠通道调节剂"
+  },
+  {
+   "generic": "联苯菊酯",
+   "group": "IRAC 3A",
+   "family": "拟除虫菊酯类·钠通道调节剂"
+  },
+  {
+   "generic": "高效氯氰菊酯",
+   "group": "IRAC 3A",
+   "family": "拟除虫菊酯类·钠通道调节剂"
+  },
+  {
+   "generic": "氯氰菊酯",
+   "group": "IRAC 3A",
+   "family": "拟除虫菊酯类·钠通道调节剂"
+  },
+  {
+   "generic": "甲氧虫酰肼",
+   "group": "IRAC 18",
+   "family": "双酰肼类·蜕皮激素受体激动剂"
+  },
+  {
+   "generic": "虱螨脲",
+   "group": "IRAC 15",
+   "family": "苯甲酰脲类·几丁质生物合成抑制剂（CHS1）"
+  },
+  {
+   "generic": "唑螨酯",
+   "group": "IRAC 21A",
+   "family": "METI 杀螨剂类·线粒体复合体 I 电子传递抑制剂"
+  },
+  {
+   "generic": "三环唑",
+   "group": "FRAC 16.1",
+   "family": "黑色素生物合成抑制剂·还原酶（MBI-R，I1）"
+  },
+  {
+   "generic": "稻瘟灵",
+   "group": "FRAC 6",
+   "family": "硫代磷酸酯/二噻戊烷类·磷脂生物合成甲基转移酶（F2）"
+  },
+  {
+   "generic": "春雷霉素",
+   "group": "FRAC 24",
+   "family": "蛋白质合成抑制剂·核糖体起始步骤（D3，己吡喃糖基抗生素）"
+  },
+  {
+   "generic": "嘧菌酯",
+   "group": "FRAC 11",
+   "family": "甲氧基丙烯酸酯类·QoI（线粒体复合体 III Qo 位抑制剂，C3）"
+  },
+  {
+   "generic": "吡唑醚菌酯",
+   "group": "FRAC 11",
+   "family": "甲氧基丙烯酸酯类·QoI（线粒体复合体 III Qo 位抑制剂，C3）"
+  },
+  {
+   "generic": "肟菌酯",
+   "group": "FRAC 11",
+   "family": "甲氧基丙烯酸酯类·QoI（线粒体复合体 III Qo 位抑制剂，C3）"
+  },
+  {
+   "generic": "醚菌酯",
+   "group": "FRAC 11",
+   "family": "甲氧基丙烯酸酯类·QoI（线粒体复合体 III Qo 位抑制剂，C3）"
+  },
+  {
+   "generic": "戊唑醇",
+   "group": "FRAC 3",
+   "family": "三唑类 DMI（甾醇脱甲基抑制剂，C14-脱甲基酶 G1）"
+  },
+  {
+   "generic": "己唑醇",
+   "group": "FRAC 3",
+   "family": "三唑类 DMI（甾醇脱甲基抑制剂，G1）"
+  },
+  {
+   "generic": "丙环唑",
+   "group": "FRAC 3",
+   "family": "三唑类 DMI（甾醇脱甲基抑制剂，G1）"
+  },
+  {
+   "generic": "苯醚甲环唑",
+   "group": "FRAC 3",
+   "family": "三唑类 DMI（甾醇脱甲基抑制剂，G1）"
+  },
+  {
+   "generic": "氟环唑",
+   "group": "FRAC 3",
+   "family": "三唑类 DMI（甾醇脱甲基抑制剂，G1）"
+  },
+  {
+   "generic": "叶菌唑",
+   "group": "FRAC 3",
+   "family": "三唑类 DMI（甾醇脱甲基抑制剂，G1）"
+  },
+  {
+   "generic": "丙硫菌唑",
+   "group": "FRAC 3",
+   "family": "三唑硫酮类 DMI（甾醇脱甲基抑制剂，G1）"
+  },
+  {
+   "generic": "氟硅唑",
+   "group": "FRAC 3",
+   "family": "三唑类 DMI（甾醇脱甲基抑制剂，G1）"
+  },
+  {
+   "generic": "三唑酮",
+   "group": "FRAC 3",
+   "family": "三唑类 DMI（甾醇脱甲基抑制剂，G1）"
+  },
+  {
+   "generic": "咪鲜胺",
+   "group": "FRAC 3",
+   "family": "咪唑类 DMI（甾醇脱甲基抑制剂，G1）"
+  },
+  {
+   "generic": "噻呋酰胺",
+   "group": "FRAC 7",
+   "family": "噻唑甲酰胺类 SDHI（琥珀酸脱氢酶抑制剂，C2）"
+  },
+  {
+   "generic": "氟唑菌酰羟胺",
+   "group": "FRAC 7",
+   "family": "吡唑甲酰胺类 SDHI（琥珀酸脱氢酶抑制剂，C2）"
+  },
+  {
+   "generic": "氟唑环菌胺",
+   "group": "FRAC 7",
+   "family": "吡唑甲酰胺类 SDHI（琥珀酸脱氢酶抑制剂，C2）"
+  },
+  {
+   "generic": "三氟吡啶胺",
+   "group": "FRAC 7",
+   "family": "吡啶甲酰胺类 SDHI（琥珀酸脱氢酶抑制剂，C2，Cyclobutrifluram）"
+  },
+  {
+   "generic": "咯菌腈",
+   "group": "FRAC 12",
+   "family": "苯吡咯类·渗透信号转导中 MAP/组氨酸激酶（os-2, HOG1）抑制剂（E2）"
+  },
+  {
+   "generic": "氰烯菌酯",
+   "group": "FRAC 47",
+   "family": "氨基氰基丙烯酸酯类·肌球蛋白-5 抑制（B6）"
+  },
+  {
+   "generic": "噻唑锌",
+   "group": "FRAC M3",
+   "family": "多作用位点·二硫代氨基甲酸酯类及相关（M3）"
+  },
+  {
+   "generic": "氟啶胺",
+   "group": "FRAC 29",
+   "family": "2,6-二硝基苯胺类·氧化磷酸化解偶联剂（C5）"
+  },
+  {
+   "generic": "多菌灵",
+   "group": "FRAC 1",
+   "family": "苯并咪唑类·β-微管蛋白聚合抑制（B1，MBC）"
+  },
+  {
+   "generic": "甲基硫菌灵",
+   "group": "FRAC 1",
+   "family": "硫菌灵类·β-微管蛋白聚合抑制（B1，MBC）"
+  },
+  {
+   "generic": "井冈霉素",
+   "group": "FRAC U18",
+   "family": "葡萄糖吡喃糖基抗生素·作用机理未知（推测海藻糖酶抑制，前 H3，已重分类为 U18）"
+  },
+  {
+   "generic": "多抗霉素",
+   "group": "FRAC 19",
+   "family": "肽基嘧啶核苷类·几丁质合成酶抑制（H4）"
+  },
+  {
+   "generic": "代森锰锌",
+   "group": "FRAC M3",
+   "family": "多作用位点·二硫代氨基甲酸酯类及相关（M3）"
+  }
+ ]
+}

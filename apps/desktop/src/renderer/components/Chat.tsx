@@ -161,7 +161,7 @@ function DiagnosisCardView({ card }: { card: DiagnosisCard }): React.ReactNode {
     <div className="card">
       <div className="card-head">
         <h4>{card.entity}</h4>
-        <span className={`badge ${card.refused ? "warn" : ""}`}>{card.refused ? "已拒答" : `置信度 ${card.confidence}`}</span>
+        <span className={`badge ${card.refused ? "warn" : ""}`}>{card.refused ? "降级输出" : `置信度 ${card.confidence}`}</span>
         <span className="kind">诊断结论</span>
       </div>
       <dl className="kv">
@@ -252,7 +252,7 @@ function PreventionBlockView({ block }: { block: NonNullable<DiagnosisCard["prev
           </dd>
         </dl>
       ) : (
-        <p className="snote">无合法依据给出具体防治方案（缺依据），已拒答。</p>
+        <p className="snote">无合法依据给出具体防治方案（缺依据），已说明缺少的依据。</p>
       )}
     </div>
   );

@@ -1,8 +1,16 @@
 /** 设备工具消费结构化结果（C4）：不解析 asset:<id> 字符串约定，不重复 JSON.parse。 */
 import { describe, expect, it } from "vitest";
-import { makeGetCameraSnapshotTool, makeGetSensorDataTool, makeReportDiagnosisTool, type AgentBridge, type ToolDeps } from "../src/tools.js";
+import type { KbSearchParams, KbSearchResult } from "../src/protocol.js";
+import {
+  makeArchiveSearchTool,
+  makeGetCameraSnapshotTool,
+  makeGetSensorDataTool,
+  makeReportDiagnosisTool,
+  type AgentBridge,
+  type ToolDeps,
+} from "../src/tools.js";
 
-function deps(overrides: Partial<AgentBridge> = {}): ToolDeps {
+function deps(overrides: Partial<AgentBridge> = {}, extra: Partial<ToolDeps> = {}): ToolDeps {
   const bridge: AgentBridge = {
     kbSearch: async () => [],
     memoryRecall: async () => null,
@@ -16,10 +24,142 @@ function deps(overrides: Partial<AgentBridge> = {}): ToolDeps {
     webSearch: { enabled: false, mode: "default" },
     mcpTools: [],
     memoryAvailable: false,
+    ...extra,
   };
 }
 
 const fields = { airTempC: 26.8, airHumidityPct: 72.5, leafWetnessPct: 18.3, lightUmol: 842, soilTempC: 24.1, soilHumidityPct: 58 };
+
+describe("archive_search 多作物检索契约", () => {
+  it("crop / layer / 结构化键全链路透传到 bridge，结果保留 ref/versionDate/crop/layer", async () => {
+    const calls: KbSearchParams[] = [];
+    const hit: KbSearchResult = {
+      id: "l3:rice:doses:1",
+      title: "剂量：三环唑",
+      snippet: "防治稻瘟病",
+      library: "pack",
+      ref: "GB/T 8321.1 表1",
+      versionDate: "2026-12-25",
+      crop: "rice",
+      layer: "L3",
+    };
+    const tool = makeArchiveSearchTool(
+      deps({
+        kbSearch: async (p) => {
+          calls.push(p);
+          return [hit];
+        },
+      }),
+    );
+    const r = await tool.execute(
+      "c1",
+      {
+        library: "pack",
+        query: "三环唑",
+        crop: "rice",
+        layer: "L3",
+        entityId: "rice-blast",
+        activeIngredient: "三环唑",
+        registrationNumber: "PD20101234",
+        foodCategory: "稻谷",
+        limit: 6,
+      },
+      undefined,
+    );
+    expect(r.isError).not.toBe(true);
+    expect(calls).toEqual([
+      {
+        library: "pack",
+        query: "三环唑",
+        limit: 6,
+        crop: "rice",
+        layer: "L3",
+        entityId: "rice-blast",
+        activeIngredient: "三环唑",
+        registrationNumber: "PD20101234",
+        foodCategory: "稻谷",
+      },
+    ]);
+    const text = r.content[0]?.type === "text" ? r.content[0].text : "";
+    expect(text).toContain("GB/T 8321.1 表1");
+    expect(text).toContain("分区 rice");
+    expect(text).toContain("层 L3");
+    expect(text).toContain("数据版本 2026-12-25");
+    expect(r.structuredContent).toEqual([hit]);
+  });
+
+  it("纯结构化键（无 query）可检索；JSON schema 只要求 library 且暴露 crop/layer 枚举", async () => {
+    const calls: KbSearchParams[] = [];
+    const tool = makeArchiveSearchTool(
+      deps({
+        kbSearch: async (p) => {
+          calls.push(p);
+          return [];
+        },
+      }),
+    );
+    const params = tool.parameters as {
+      required?: string[];
+      properties?: Record<string, { enum?: string[] }>;
+    };
+    expect(params.required).toEqual(["library"]);
+    expect(params.properties?.crop?.enum).toEqual(["rice", "wheat", "maize"]);
+    expect(params.properties?.layer?.enum).toEqual(["shared", "entities", "L0", "L1", "L2", "L3", "L4", "L5"]);
+    expect(params.properties?.entityId).toBeDefined();
+    expect(params.properties?.activeIngredient).toBeDefined();
+    expect(params.properties?.registrationNumber).toBeDefined();
+    expect(params.properties?.foodCategory).toBeDefined();
+
+    const r = await tool.execute("c2", { library: "shared", entityId: "rice-blast" }, undefined);
+    expect(r.isError).not.toBe(true);
+    expect(calls).toEqual([{ library: "shared", query: "", entityId: "rice-blast" }]);
+  });
+
+  it("严格 schema 拒绝未知键 / 非法 crop / 无检索条件，不调用 bridge", async () => {
+    const calls: KbSearchParams[] = [];
+    const tool = makeArchiveSearchTool(
+      deps({
+        kbSearch: async (p) => {
+          calls.push(p);
+          return [];
+        },
+      }),
+    );
+    const bad1 = await tool.execute("c3", { library: "pack", query: "x", unknownKey: 1 }, undefined);
+    const bad2 = await tool.execute("c4", { library: "pack", query: "x", crop: "barley" }, undefined);
+    const bad3 = await tool.execute("c5", { library: "pack" }, undefined);
+    expect(bad1.isError).toBe(true);
+    expect(bad2.isError).toBe(true);
+    expect(bad3.isError).toBe(true);
+    expect(calls).toEqual([]);
+  });
+
+  it("第三方包（libraries 仅 user-archive）拒绝官方库；user-archive 必须给 query", async () => {
+    const calls: KbSearchParams[] = [];
+    const tool = makeArchiveSearchTool(
+      deps(
+        {
+          kbSearch: async (p) => {
+            calls.push(p);
+            return [];
+          },
+        },
+        { libraries: ["user-archive"] },
+      ),
+    );
+    const denied = await tool.execute("c6", { library: "pack", query: "稻瘟病" }, undefined);
+    expect(denied.isError).toBe(true);
+    expect(calls).toEqual([]);
+
+    const userOnlyKey = await tool.execute("c7", { library: "user-archive", entityId: "rice-blast" }, undefined);
+    expect(userOnlyKey.isError).toBe(true);
+    expect(calls).toEqual([]);
+
+    const ok = await tool.execute("c8", { library: "user-archive", query: "本地笔记" }, undefined);
+    expect(ok.isError).not.toBe(true);
+    expect(calls).toEqual([{ library: "user-archive", query: "本地笔记" }]);
+  });
+});
 
 describe("设备工具消费结构化结果", () => {
   it("get_sensor_data 优先读 structuredContent", async () => {

@@ -850,7 +850,7 @@ function SearchPage(): React.ReactNode {
     <div>
       <h1>联网搜索</h1>
       <h2>当前出口</h2>
-      <p className="sdesc">知识库不足以支撑判断时，agent 会联网补充检索。开箱即用、无需配置。</p>
+      <p className="sdesc">动态、当地、长尾、突发信息（天气、区域病虫情报、长尾病虫害）的主渠道；开箱即用、无需配置。</p>
       <div className="scard">
         <Row
           label="免费公共出口"
@@ -1300,7 +1300,7 @@ function AboutPage(): React.ReactNode {
         <Row label="内置技能包" hint="水稻 v1.0.0（23 个病虫害实体 + 水稻分区指针；YOLO 为 v2 可选扩展，v1 不含本地检测）" />
         <Row label="数据与隐私" hint="会话与图像保存在本机；仅推理时发送上下文至所配置的模型服务商。" />
       </div>
-      <p className="snote">诊断结论由模型生成，仅供参考。用药请以农药标签登记与当地植保部门指导为准；超出知识范围时明确拒答并说明缺少的依据。</p>
+      <p className="snote">诊断结论由模型生成，仅供参考。用药请以农药标签登记与当地植保部门指导为准；超出知识范围时降级输出并说明缺少的依据。</p>
     </div>
   );
 }

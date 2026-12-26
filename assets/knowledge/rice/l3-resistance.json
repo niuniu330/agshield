@@ -1,0 +1,997 @@
+{
+  "schemaVersion": "2.0",
+  "crop": "rice",
+  "version": "2026.12",
+  "versionDate": "2026-12-25",
+  "note": "L3 抗药性 42 条：来源为 2025 年水稻有害生物抗药性监测报告（全国农技中心，rice 42 行统一解析产物）；覆盖褐飞虱/白背飞虱（稻飞虱）、稻纵卷叶螟、二化螟、稻瘟病、水稻恶苗病。evidenceValue 为抗性倍数或抗性菌株占比（区间取下限，evidenceNote 注明原文区间）。",
+  "gaps": [
+    {
+      "status": "not-applicable",
+      "reason": "报告第七节稻田杂草（稗草、千金子）抗药性未纳入本表（作物杂草非本包 36 实体范围）。",
+      "fallbackRule": "用户询问除草剂抗性时，指向报告第七节原文，不转换为实体抗性记录。"
+    },
+    {
+      "status": "partial",
+      "reason": "部分药剂（三氟苯嘧啶、烯啶虫胺等）报告只给「敏感/低水平」定性描述，无量化抗性倍数；已写入 evidenceNote。",
+      "fallbackRule": "输出时按原文定性描述，不编造倍数。"
+    }
+  ],
+  "entries": [
+    {
+      "id": "l3-rice-resistance-01-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "吡虫啉",
+      "region": "华南稻区",
+      "monitorYear": 2025,
+      "conclusion": "停用",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 褐飞虱 吡虫啉 监测结果与对策建议（2025 年，华南稻区）（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 4000,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数（原文「＞4000倍」；本条记录取下界数值 4000 倍，按 ≥ 该值理解）"
+    },
+    {
+      "id": "l3-rice-resistance-02-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "噻虫嗪",
+      "region": "华南稻区",
+      "monitorYear": 2025,
+      "conclusion": "停用",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 褐飞虱 噻虫嗪 监测结果与对策建议（2025 年，华南稻区）（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 4000,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数（原文「＞4000倍」；本条记录取下界数值 4000 倍，按 ≥ 该值理解）"
+    },
+    {
+      "id": "l3-rice-resistance-03-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "呋虫胺",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 褐飞虱 呋虫胺 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 58,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「58—189倍」；本条记录区间下限 58 倍，上界 189 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-04-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "烯啶虫胺",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "停用",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 褐飞虱 烯啶虫胺 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 6,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「6—32倍」；本条记录区间下限 6 倍，上界 32 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-05-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "噻嗪酮",
+      "region": "华南稻区",
+      "monitorYear": 2025,
+      "conclusion": "停用",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 褐飞虱 噻嗪酮 监测结果与对策建议（2025 年，华南稻区）（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 4000,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数（原文「＞4000倍」；本条记录取下界数值 4000 倍，按 ≥ 该值理解）"
+    },
+    {
+      "id": "l3-rice-resistance-06-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "吡蚜酮",
+      "region": "华南稻区",
+      "monitorYear": 2025,
+      "conclusion": "停用",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 褐飞虱 吡蚜酮 监测结果与对策建议（2025 年，华南稻区）（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 4000,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数（原文「＞4000倍」；本条记录取下界数值 4000 倍，按 ≥ 该值理解）"
+    },
+    {
+      "id": "l3-rice-resistance-07-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "毒死蜱",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "停用",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 褐飞虱 毒死蜱 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 15,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「15—45倍」；本条记录区间下限 15 倍，上界 45 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-08-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "氟啶虫胺腈",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 褐飞虱 氟啶虫胺腈 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 3,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「3—18倍」；本条记录区间下限 3 倍，上界 18 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-09-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "三氟苯嘧啶",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 褐飞虱 三氟苯嘧啶 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceNote": "报告未给出量化抗性倍数；结论依据原文「交替轮换使用三氟苯嘧啶、氟啶虫胺腈等药剂。」"
+    },
+    {
+      "id": "l3-rice-resistance-10-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "氟啶虫胺腈",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 褐飞虱 氟啶虫胺腈 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 3,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「3—18倍」；本条记录区间下限 3 倍，上界 18 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-11-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "吡蚜酮",
+      "region": "华南稻区",
+      "monitorYear": 2025,
+      "conclusion": "停用",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 褐飞虱 吡蚜酮 监测结果与对策建议（2025 年，华南稻区）（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 4000,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数（原文「＞4000倍」；本条记录取下界数值 4000 倍，按 ≥ 该值理解）"
+    },
+    {
+      "id": "l3-rice-resistance-12-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "吡虫啉",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "停用",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 白背飞虱 吡虫啉 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 6,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「6—14倍」；本条记录区间下限 6 倍，上界 14 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-13-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "噻虫嗪",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 白背飞虱 噻虫嗪 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 6,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「6—14倍」；本条记录区间下限 6 倍，上界 14 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-14-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "呋虫胺",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "停用",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 白背飞虱 呋虫胺 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 2,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「2—8倍」；本条记录区间下限 2 倍，上界 8 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-15-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "烯啶虫胺",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 白背飞虱 烯啶虫胺 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceNote": "报告未给出量化抗性倍数；结论依据原文「交替轮换使用烯啶虫胺、氟啶虫胺腈、三氟苯嘧啶等药剂。」"
+    },
+    {
+      "id": "l3-rice-resistance-16-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "噻嗪酮",
+      "region": "华南稻区",
+      "monitorYear": 2025,
+      "conclusion": "停用",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 白背飞虱 噻嗪酮 监测结果与对策建议（2025 年，华南稻区）（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 38,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「38—145倍」；本条记录区间下限 38 倍，上界 145 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-17-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "吡蚜酮",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "停用",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 白背飞虱 吡蚜酮 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 20,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「20—79倍」；本条记录区间下限 20 倍，上界 79 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-18-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "毒死蜱",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 白背飞虱 毒死蜱 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 20,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「20—79倍」；本条记录区间下限 20 倍，上界 79 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-19-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "氟啶虫胺腈",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 白背飞虱 氟啶虫胺腈 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 2,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「2—13倍」；本条记录区间下限 2 倍，上界 13 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-20-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "三氟苯嘧啶",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 白背飞虱 三氟苯嘧啶 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceNote": "报告未给出量化抗性倍数；结论依据原文「交替轮换使用烯啶虫胺、氟啶虫胺腈、三氟苯嘧啶等药剂。」"
+    },
+    {
+      "id": "l3-rice-resistance-21-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "氟啶虫胺腈",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 白背飞虱 氟啶虫胺腈 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 2,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「2—13倍」；本条记录区间下限 2 倍，上界 13 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-22-rice-planthopper",
+      "entityId": "rice-planthopper",
+      "pesticide": "吡蚜酮",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "停用",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 白背飞虱 吡蚜酮 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 20,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「20—79倍」；本条记录区间下限 20 倍，上界 79 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-23-rice-leaf-folder",
+      "entityId": "rice-leaf-folder",
+      "pesticide": "氯虫苯甲酰胺",
+      "region": "华南稻区",
+      "monitorYear": 2025,
+      "conclusion": "停用",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 稻纵卷叶螟 氯虫苯甲酰胺 监测结果与对策建议（2025 年，华南稻区）（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 185,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「185—296倍」；本条记录区间下限 185 倍，上界 296 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-24-rice-leaf-folder",
+      "entityId": "rice-leaf-folder",
+      "pesticide": "阿维菌素",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 稻纵卷叶螟 阿维菌素 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 33,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「33—60倍」；本条记录区间下限 33 倍，上界 60 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-25-rice-leaf-folder",
+      "entityId": "rice-leaf-folder",
+      "pesticide": "甲氨基阿维菌素苯甲酸盐",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 稻纵卷叶螟 甲氨基阿维菌素苯甲酸盐 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 33,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「33—60倍」；本条记录区间下限 33 倍，上界 60 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-26-rice-leaf-folder",
+      "entityId": "rice-leaf-folder",
+      "pesticide": "乙基多杀菌素",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 稻纵卷叶螟 乙基多杀菌素 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 7,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「7—18倍」；本条记录区间下限 7 倍，上界 18 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-27-rice-leaf-folder",
+      "entityId": "rice-leaf-folder",
+      "pesticide": "多杀霉素",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 稻纵卷叶螟 多杀霉素 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 2,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「2—6倍」；本条记录区间下限 2 倍，上界 6 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-28-rice-leaf-folder",
+      "entityId": "rice-leaf-folder",
+      "pesticide": "茚虫威",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 稻纵卷叶螟 茚虫威 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 2,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「2—11倍」；本条记录区间下限 2 倍，上界 11 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-29-striped-rice-borer",
+      "entityId": "striped-rice-borer",
+      "pesticide": "氯虫苯甲酰胺",
+      "region": "长江中下游双季稻区",
+      "monitorYear": 2025,
+      "conclusion": "停用",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 二化螟 氯虫苯甲酰胺 监测结果与对策建议（2025 年，长江中下游双季稻区）（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 166,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「166—1200倍」；本条记录区间下限 166 倍，上界 1200 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-30-striped-rice-borer",
+      "entityId": "striped-rice-borer",
+      "pesticide": "阿维菌素",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "停用",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 二化螟 阿维菌素 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 10,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「10—378倍」；本条记录区间下限 10 倍，上界 378 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-31-striped-rice-borer",
+      "entityId": "striped-rice-borer",
+      "pesticide": "甲氨基阿维菌素苯甲酸盐",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "停用",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 二化螟 甲氨基阿维菌素苯甲酸盐 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 10,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「10—128倍」；本条记录区间下限 10 倍，上界 128 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-32-striped-rice-borer",
+      "entityId": "striped-rice-borer",
+      "pesticide": "乙基多杀菌素",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 二化螟 乙基多杀菌素 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 8,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「8—50倍」；本条记录区间下限 8 倍，上界 50 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-33-striped-rice-borer",
+      "entityId": "striped-rice-borer",
+      "pesticide": "茚虫威",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 二化螟 茚虫威 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 1,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「1—10倍」；本条记录区间下限 1 倍，上界 10 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-34-striped-rice-borer",
+      "entityId": "striped-rice-borer",
+      "pesticide": "三唑磷",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 二化螟 三唑磷 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 24,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数区间（原文「24—267倍」；本条记录区间下限 24 倍，上界 267 倍）"
+    },
+    {
+      "id": "l3-rice-resistance-35-rice-blast",
+      "entityId": "rice-blast",
+      "pesticide": "吡唑醚菌酯",
+      "region": "东北稻区",
+      "monitorYear": 2025,
+      "conclusion": "监测",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 稻瘟病 吡唑醚菌酯 监测结果与对策建议（2025 年，东北稻区）（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceNote": "报告未给出量化抗性倍数；结论依据原文「（二）对策建议 甲氧基丙烯酸酯类杀菌剂吡唑醚菌酯和嘧菌酯，作用位点单一，病菌易产生抗药性，抗性产生风险较高。」"
+    },
+    {
+      "id": "l3-rice-resistance-36-rice-blast",
+      "entityId": "rice-blast",
+      "pesticide": "嘧菌酯",
+      "region": "东北稻区",
+      "monitorYear": 2025,
+      "conclusion": "监测",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 稻瘟病 嘧菌酯 监测结果与对策建议（2025 年，东北稻区）（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceNote": "报告未给出量化抗性倍数；结论依据原文「（二）对策建议 甲氧基丙烯酸酯类杀菌剂吡唑醚菌酯和嘧菌酯，作用位点单一，病菌易产生抗药性，抗性产生风险较高。」"
+    },
+    {
+      "id": "l3-rice-resistance-37-rice-blast",
+      "entityId": "rice-blast",
+      "pesticide": "三环唑",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 稻瘟病 三环唑 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceNote": "报告未给出量化抗性倍数；结论依据原文「目前稻瘟病菌已对甲氧基丙烯酸酯类药剂有零星的抗性产生，各地区在防治时应轮换使用稻瘟灵、三环唑等不同作用机理的药剂。」"
+    },
+    {
+      "id": "l3-rice-resistance-38-rice-blast",
+      "entityId": "rice-blast",
+      "pesticide": "稻瘟灵",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 稻瘟病 稻瘟灵 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceNote": "报告未给出量化抗性倍数；结论依据原文「目前稻瘟病菌已对甲氧基丙烯酸酯类药剂有零星的抗性产生，各地区在防治时应轮换使用稻瘟灵、三环唑等不同作用机理的药剂。」"
+    },
+    {
+      "id": "l3-rice-resistance-39-bakanae",
+      "entityId": "bakanae",
+      "pesticide": "氰烯菌酯",
+      "region": "东北稻区",
+      "monitorYear": 2025,
+      "conclusion": "监测",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 水稻恶苗病 氰烯菌酯 监测结果与对策建议（2025 年，东北稻区）（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 40.9,
+        "unit": "%"
+      },
+      "evidenceNote": "抗性菌株占比（原文「40.9%—54.3%」；本条记录数值 40.9%，上界 54.3%）"
+    },
+    {
+      "id": "l3-rice-resistance-40-bakanae",
+      "entityId": "bakanae",
+      "pesticide": "咯菌腈",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "监测",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 水稻恶苗病 咯菌腈 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 26.6,
+        "unit": "%"
+      },
+      "evidenceNote": "抗性菌株占比（原文「26.6%—54.3%」；本条记录数值 26.6%，上界 54.3%）"
+    },
+    {
+      "id": "l3-rice-resistance-41-bakanae",
+      "entityId": "bakanae",
+      "pesticide": "氟唑菌酰羟胺",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "监测",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 水稻恶苗病 氟唑菌酰羟胺 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceValue": {
+        "value": 35.1,
+        "unit": "%"
+      },
+      "evidenceNote": "抗性菌株占比（原文「35.1%」；本条记录数值 35.1%）"
+    },
+    {
+      "id": "l3-rice-resistance-42-bakanae",
+      "entityId": "bakanae",
+      "pesticide": "丙硫菌唑",
+      "region": "全国（报告未按区域细分该药剂）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 水稻恶苗病 丙硫菌唑 监测结果与对策建议（2025 年，全国（报告未按区域细分该药剂））（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "evidenceNote": "报告未给出量化抗性倍数；结论依据原文「在辽宁、黑龙江、安徽等部分高抗地区，每季水稻使用氟唑菌酰羟胺、氰烯菌酯或咯菌腈不超过1次，并轮换使用丙硫菌唑等药剂。」"
+    }
+  ]
+}

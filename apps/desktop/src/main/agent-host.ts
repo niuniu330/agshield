@@ -13,9 +13,16 @@ import { envelopeSchema } from "@agri/domain";
 import {
   a2mBridgeCommands,
   a2mEvents,
+  KB_CROPS,
+  kbSearchParamsSchema,
+  kbSearchResultSchema,
   PROTOCOL_VERSION,
+  type KbCrop,
+  type KbLayer,
+  type KbSearchParams,
   type KbSearchResult,
   type M2rEventMessage,
+  type PackInfo,
   type SessionInit,
 } from "@agri/domain";
 import type { McpHost } from "./mcp-host.js";
@@ -33,6 +40,112 @@ export interface AgentHostCallbacks {
 
 const BACKOFF_MS = [1000, 2000, 4000, 8000, 16000, 30000];
 
+/**
+ * 官方库检索请求形状：与 apps/desktop/src/main/kb/official.ts 的 OfficialKbSearchParams 对齐
+ * （结构上同构：library/query/limit/crop/layer/entityId/activeIngredient/registrationNumber/foodCategory）。
+ * 不直接 import loader 的类型，避免 bridge 契约反向依赖具体加载器实现。
+ */
+export interface OfficialKbSearchRequest {
+  library: "shared" | "pack";
+  query: string;
+  limit?: number;
+  /** pack 查询必填：来自当前会话作物包，忽略 agent 传入的 crop。 */
+  crop?: KbCrop;
+  layer?: KbLayer;
+  entityId?: string;
+  activeIngredient?: string;
+  registrationNumber?: string;
+  foodCategory?: string;
+}
+
+const CROP_BY_NAME: Record<string, KbCrop> = {
+  rice: "rice",
+  "水稻": "rice",
+  wheat: "wheat",
+  "小麦": "wheat",
+  maize: "maize",
+  "玉米": "maize",
+};
+
+/** 从当前会话作物包解析官方库作物分区：优先 knowledgePointer，其次按 crop 名称/代码映射。 */
+export function resolvePackCrop(pack: Pick<PackInfo, "crop" | "knowledgePointer">): KbCrop | null {
+  const pointer = pack.knowledgePointer;
+  if (typeof pointer === "string" && (KB_CROPS as readonly string[]).includes(pointer)) return pointer as KbCrop;
+  const raw = pack.crop.trim();
+  return CROP_BY_NAME[raw] ?? CROP_BY_NAME[raw.toLowerCase()] ?? null;
+}
+
+/**
+ * 官方库检索路由（agent-host 桥与测试共用的纯函数）：
+ * - 每次调用再过一遍 kbSearchParamsSchema（strict）：桥入口已校验，这里保证任何调用点都剥不掉/混不进未知键；
+ * - 第三方包只能 user-archive；
+ * - pack 查询强制使用当前会话作物包限定的 crop，忽略 agent 传入的 crop（不能跨作物）；
+ * - shared 跨作物，不传 crop；
+ * - layer 与结构化键原样透传。
+ */
+export function buildOfficialKbSearchRequest(
+  p: KbSearchParams,
+  pack: Pick<PackInfo, "official" | "crop" | "knowledgePointer">,
+): OfficialKbSearchRequest {
+  const parsed = kbSearchParamsSchema.parse(p);
+  if (parsed.library === "user-archive") throw new Error("user-archive 不走官方知识库");
+  if (!pack.official) throw new Error("第三方技能包只能检索本地知识库（user-archive）");
+  const base: OfficialKbSearchRequest = {
+    library: parsed.library,
+    query: parsed.query,
+    ...(parsed.limit !== undefined ? { limit: parsed.limit } : {}),
+    ...(parsed.layer ? { layer: parsed.layer } : {}),
+    ...(parsed.entityId ? { entityId: parsed.entityId } : {}),
+    ...(parsed.activeIngredient ? { activeIngredient: parsed.activeIngredient } : {}),
+    ...(parsed.registrationNumber ? { registrationNumber: parsed.registrationNumber } : {}),
+    ...(parsed.foodCategory ? { foodCategory: parsed.foodCategory } : {}),
+  };
+  if (parsed.library === "shared") return base;
+  const crop = resolvePackCrop(pack);
+  if (!crop) throw new Error(`当前会话技能包未绑定官方作物分区（crop=${pack.crop}）`);
+  return { ...base, crop };
+}
+
+/** 防御性过滤：loader 若返回了其他作物分区的结果，pack 查询只保留当前会话作物（无 crop 字段的结果保留）。 */
+export function filterPackResultsByCrop(results: KbSearchResult[], crop: KbCrop): KbSearchResult[] {
+  return results.filter((r) => !r.crop || r.crop === crop);
+}
+
+/**
+ * 执行一次 kb.search（桥接与测试共用的纯函数，I/O 由调用方注入）：
+ * - user-archive：只查本地资料库，忽略 crop/layer/结构化键；无 query 时返回空集合（不伪造命中）；
+ * - shared/pack：必须提供当前会话 pack（否则报错）；pack 由 buildOfficialKbSearchRequest 强制限定作物；
+ * - 官方结果逐条过 kbSearchResultSchema（保留 ref/versionDate/crop/layer），pack 再做作物兜底过滤。
+ */
+export function executeKbSearch(
+  p: KbSearchParams & { sessionId?: string },
+  pack: Pick<PackInfo, "official" | "crop" | "knowledgePointer"> | null,
+  officialKb: Pick<OfficialKb, "search">,
+  userArchive: Pick<UserArchive, "search">,
+): KbSearchResult[] {
+  // 桥入口的 a2mBridgeCommands["kb.search"] 已连带 sessionId 一起严格校验；这里剥掉 sessionId 后再过共用 schema，
+  // 未知键仍会被 strict 拒绝。
+  const { sessionId: _sessionId, ...searchParams } = p;
+  const parsed = kbSearchParamsSchema.parse(searchParams);
+  if (parsed.library === "user-archive") {
+    return userArchive.search(parsed.query.trim(), parsed.limit ?? 5).map((r) => ({
+      id: r.id,
+      title: r.title,
+      snippet: r.snippet,
+      library: "user-archive" as const,
+      ref: `${r.ref}（本地文件）`,
+    }));
+  }
+  if (!pack) throw new Error("会话未打开或不存在（无法确定当前作物技能包）");
+  const request = buildOfficialKbSearchRequest(parsed, pack);
+  const raw = officialKb.search(request);
+  const valid = raw.flatMap((r) => {
+    const checked = kbSearchResultSchema.safeParse(r);
+    return checked.success ? [checked.data] : [];
+  });
+  return request.library === "pack" && request.crop ? filterPackResultsByCrop(valid, request.crop) : valid;
+}
+
 export class AgentHost {
   private child: ChildProcessWithoutNullStreams | null = null;
   private pendingBridges = new Map<number, (v: unknown) => void>();
@@ -42,6 +155,7 @@ export class AgentHost {
   private stopped = false;
   private failTimes: number[] = [];
   private openSessions = new Set<string>();
+  private sessionPacks = new Map<string, PackInfo>();
   private nextReqId = 100000; // 桥请求 id 空间与命令 id 分开
 
   constructor(
@@ -203,22 +317,25 @@ export class AgentHost {
     }
   }
 
+  private packForSession(sessionId: string): PackInfo | null {
+    const cached = this.sessionPacks.get(sessionId);
+    if (cached) return cached;
+    try {
+      const init = this.store.init(sessionId);
+      this.sessionPacks.set(sessionId, init.cropPack);
+      return init.cropPack;
+    } catch {
+      return null;
+    }
+  }
+
   /** agent → main 桥（四个数据操作，票 03 §3）。 */
   private async handleBridge(id: number, cmd: string, params: unknown): Promise<void> {
     if (cmd === "kb.search") {
       const p = a2mBridgeCommands["kb.search"].parse(params);
-      let results: KbSearchResult[] = [];
-      if (p.library === "user-archive") {
-        results = this.userArchive.search(p.query, p.limit ?? 5).map((r) => ({
-          id: r.id,
-          title: r.title,
-          snippet: r.snippet,
-          library: "user-archive",
-          ref: `${r.ref}（本地文件）`,
-        }));
-      } else {
-        results = this.officialKb.search({ library: p.library, query: p.query, limit: p.limit ?? 5 });
-      }
+      const pack = p.library === "user-archive" ? null : this.packForSession(p.sessionId);
+      if (p.library !== "user-archive" && !pack) throw new Error(`会话未打开或不存在：${p.sessionId}`);
+      const results = executeKbSearch(p, pack, this.officialKb, this.userArchive);
       this.respond(id, { ok: true, result: results });
       return;
     }
@@ -271,8 +388,10 @@ export class AgentHost {
       init = this.store.init(sessionId);
     } catch (err) {
       this.openSessions.delete(sessionId);
+      this.sessionPacks.delete(sessionId);
       throw err;
     }
+    this.sessionPacks.set(sessionId, init.cropPack);
     await this.send("session.open", { init });
   }
 
@@ -282,13 +401,16 @@ export class AgentHost {
       init = this.store.init(sessionId);
     } catch {
       this.openSessions.delete(sessionId);
+      this.sessionPacks.delete(sessionId);
       return;
     }
+    this.sessionPacks.set(sessionId, init.cropPack);
     await this.send("session.open", { init });
   }
 
   async closeSession(sessionId: string): Promise<void> {
     this.openSessions.delete(sessionId);
+    this.sessionPacks.delete(sessionId);
     await this.send("session.close", { sessionId });
   }
 

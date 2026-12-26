@@ -4,6 +4,7 @@
 import { dialog, shell } from "electron";
 import {
   PROVINCES,
+  r2mCommands,
   type ArchiveStatus,
   type ArchiveScanResult,
   type AppInfo,
@@ -12,6 +13,7 @@ import {
   type SettingsDoc,
   type Workspace,
   type McpServerSetting,
+  type KbMeta,
 } from "@agri/domain";
 import type { Db } from "./db.js";
 import { newId } from "./db.js";
@@ -281,14 +283,33 @@ export function createHandlers(ctx: MainContext) {
         return await ctx.mcp.cameraFrame();
       }
       case "kb.entities": {
-        return ctx.officialKb.entities().map((e) => ({
+        // 再过命令 schema：省略 params/crop 时按 rice（迁移期兼容旧调用），不跨作物混返回。
+        const crop = r2mCommands["kb.entities"].parse(params ?? {}).crop ?? "rice";
+        return ctx.officialKb.entities(crop).map((e) => ({
           id: e.id,
           name: e.name,
           aliases: e.aliases,
           type: e.type,
           partition: "pack" as const,
+          crop: e.crop,
           docCount: 1,
+          symptoms: e.symptoms,
+          conditions: e.conditions,
+          differentials: e.differentials,
+          citations: e.citations,
+          gaps: e.gaps,
         }));
+      }
+      case "kb.meta": {
+        const crop = r2mCommands["kb.meta"].parse(params ?? {}).crop ?? "rice";
+        const ban = ctx.officialKb.banlist();
+        return {
+          banlistCount: ban.entries.length,
+          banlistEffectiveFrom: ban.effectiveFrom,
+          banlistSource: ban.source,
+          seedVersion: ctx.officialKb.seedVersion(),
+          crop,
+        } satisfies KbMeta;
       }
 
       // ------------------------------------------------------------------

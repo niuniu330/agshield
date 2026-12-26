@@ -1,0 +1,848 @@
+{
+  "schemaVersion": "2.0",
+  "crop": "wheat",
+  "version": "2026.12",
+  "versionDate": "2026-12-25",
+  "note": "L4 生育期 8 条：播种期 → 出苗—越冬期 → 返青—拔节期（含起身）→ 抽穗—扬花期 → 灌浆期 → 蜡熟—收获期 → 区域差异（五麦区）→ 灾后时序。不内置当年/当季发生面积与趋势情报；阶段名称与 stage 全局唯一、order 唯一。",
+  "gaps": [
+    {
+      "status": "partial",
+      "reason": "倒春寒/干热风/渍害的定量温湿度与持续时间阈值未取得（仅定性表述）。",
+      "fallbackRule": "L4 只给阶段窗口与定性农管建议，不写未核实温湿度阈值；需要时走 web_search 当年预报。",
+      "searchNotes": [
+        "2026 年冬小麦春季管理技术意见全文（S20 snippet）",
+        "省植保站渍害/干热风专题"
+      ]
+    },
+    {
+      "status": "partial",
+      "reason": "部分原文阈值单位为「头/百穗」「头/33cm行长」「头/尺行」「头/10复网」「小时」「比例」，schema THRESHOLD_UNITS 未收录；本层 controlWindows.note 保留原文并提示，数值表见 research/wheat-pending-schema.json。",
+      "fallbackRule": "执行时按原文单位与阈值提示，不换算；能入 l3-thresholds 的合规单值以该表为准。"
+    }
+  ],
+  "entries": [
+    {
+      "id": "l4-sowing",
+      "stage": "播种期",
+      "order": 0,
+      "anchors": [
+        "适期晚播；播前深翻 20–30cm（每 2–3 年 1 次）；播后镇压；种子包衣/拌种"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "黄淮海小麦玉米两熟区",
+          "note": "以茎基腐病、纹枯病、根腐病、孢囊线虫、地下害虫、苗期蚜虫拌种/包衣为主；深翻灭茬+种子处理+返青期喷淋（S04）。"
+        },
+        {
+          "region": "西北/西南麦区",
+          "note": "条锈菌源冬繁区/越夏区优先选抗病品种与播种期用药；播前土壤处理地下害虫（S03）。"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "wheat-crown-rot",
+          "target": "小麦茎基腐病",
+          "startStage": "播种期",
+          "endStage": "越冬期",
+          "note": "冬小麦播种后至越冬前是病菌侵染关键期；选用咯菌腈·噻虫胺等已登记种子处理药剂（S04/S05/S06）。"
+        },
+        {
+          "targetEntityId": "wheat-sharp-eyespot",
+          "target": "小麦纹枯病",
+          "startStage": "播种期",
+          "endStage": "播种期",
+          "note": "选用含戊唑醇、苯醚甲环唑、咯菌腈等成分的种子处理药剂拌种/包衣（S03/S41）。"
+        },
+        {
+          "targetEntityId": "wheat-take-all",
+          "target": "小麦全蚀病",
+          "startStage": "播种期",
+          "endStage": "播种期",
+          "note": "全蚀病发生区采用硅噻菌胺、嘧菌酯、苯醚甲环唑种子包衣或拌种（S03/S26）。"
+        },
+        {
+          "targetEntityId": "wheat-common-root-rot",
+          "target": "小麦根腐病",
+          "startStage": "播种期",
+          "endStage": "播种期",
+          "note": "选用咯菌腈、苯醚甲环唑拌种/包衣；播后镇压（S03/S05）。"
+        },
+        {
+          "targetEntityId": "wheat-cyst-nematode",
+          "target": "小麦孢囊线虫病",
+          "startStage": "播种期",
+          "endStage": "播种期",
+          "note": "可用阿维菌素种子处理；播种后和秋苗期两次镇压（S03/S50）。"
+        },
+        {
+          "targetEntityId": "wheat-soil-pests",
+          "target": "小麦地下害虫",
+          "startStage": "播种期",
+          "endStage": "播种期",
+          "note": "播前土壤处理/拌种/包衣/毒土（S03/S41；老药禁用红线见 S39）。"
+        },
+        {
+          "targetEntityId": "wheat-aphid",
+          "target": "小麦蚜虫",
+          "startStage": "播种期",
+          "endStage": "播种期",
+          "note": "苗期蚜虫与黄矮病发生区选用噻虫嗪、噻虫胺、呋虫胺、吡虫啉拌种/包衣（S05/S06；已产生中高水平抗性地区严格限制吡虫啉）。"
+        },
+        {
+          "target": "小麦黑穗病（散黑穗/腥黑穗）",
+          "startStage": "播种期",
+          "endStage": "播种期",
+          "note": "种子包衣/拌种为主，选用戊唑醇、苯醚甲环唑、咯菌腈/三唑类（S03/S06/S32）。"
+        }
+      ],
+      "disasterTimeline": [],
+      "recoverability": [],
+      "citations": [
+        {
+          "title": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号）",
+          "ref": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号） L4 生育期与窗口依据",
+          "publisher": "农业农村部办公厅",
+          "publishedAt": "2023-09-21",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/nybgb/2023/202310/202311/t20231101_6439584.htm"
+        },
+        {
+          "title": "2026年小麦秋播药剂拌种及秋冬季病虫防控技术指导意见",
+          "ref": "2026年小麦秋播药剂拌种及秋冬季病虫防控技术指导意见 L4 生育期与窗口依据",
+          "publisher": "全国农技中心（转载：武汉市农业农村局）",
+          "publishedAt": "2026-10-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.wuhan.gov.cn/xwzx_25/xxlb/202610/t20261009_2858055.html"
+        },
+        {
+          "title": "2025年小麦秋播药剂拌种及秋冬季病虫害防控技术指导意见（农技植保〔2025〕69号）",
+          "ref": "2025年小麦秋播药剂拌种及秋冬季病虫害防控技术指导意见（农技植保〔2025〕69号） L4 生育期与窗口依据",
+          "publisher": "全国农技中心（转载：平顶山市农业农村局）",
+          "publishedAt": "2025-10-11",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.pds.gov.cn/contents/47376/722089.html"
+        },
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 L4 生育期与窗口依据",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        },
+        {
+          "title": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治",
+          "ref": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治 L4 生育期与窗口依据（2025-09-22 发布）",
+          "publisher": "郑州市动植物防疫检疫中心 / 郑州市农业农村局",
+          "publishedAt": "2025-09-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://zzny.zhengzhou.gov.cn/dwybyf/9628419.jhtml"
+        },
+        {
+          "title": "小麦田间管理技术（生育期划分）",
+          "ref": "小麦田间管理技术（生育期划分） L4 生育期与窗口依据（2022-11-08 发布）",
+          "publisher": "济源产城融合示范区农业农村局",
+          "publishedAt": "2022-11-08",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nmj.jiyuan.gov.cn/xmjs/t870578.html"
+        },
+        {
+          "title": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌",
+          "ref": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌 L4 生育期与窗口依据（2023-08-17 发布）",
+          "publisher": "盐城市农业农村局",
+          "publishedAt": "2023-08-17",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://snw.yancheng.gov.cn/art/2023/8/17/art_901_4043995.html"
+        },
+        {
+          "title": "DB63/T 1295—2014《小麦孢囊线虫病综合控制技术规程》",
+          "ref": "DB63/T 1295—2014《小麦孢囊线虫病综合控制技术规程》 L4 生育期与窗口依据（2014-06-09 发布）",
+          "publisher": "青海省质量技术监督局",
+          "publishedAt": "2014-06-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'",
+          "url": "https://dbba.sacinfo.org.cn/portal/download/815c29780a8aa04e1f5221e4a6d8dfb6"
+        },
+        {
+          "title": "小麦腥黑穗病",
+          "ref": "小麦腥黑穗病 L4 生育期与窗口依据（2021-02-09 发布）",
+          "publisher": "沈阳市农业农村局（来源：中国农业信息网）",
+          "publishedAt": "2021-02-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyncj.shenyang.gov.cn/ztzl/njfw/202201/t20220119_2535297.html"
+        }
+      ]
+    },
+    {
+      "id": "l4-autumn-seedling",
+      "stage": "出苗—越冬期",
+      "order": 1,
+      "anchors": [
+        "三叶期/分蘖期/越冬期（S47 定义）；秋苗条锈病带药侦查「发现一点、防治一片」；孢囊线虫/地下害虫/苗蚜/麦蜘蛛监测",
+        "冬前茎基腐菌侵染关键期"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "西南/汉水流域/西北冬繁区",
+          "note": "秋苗条锈病冬繁区监测；发现单片病叶以 2m、发病中心 20m 直径喷药封锁（S03/S01）。"
+        },
+        {
+          "region": "华北及东北",
+          "note": "冬前监测麦蜘蛛、麦蚜、地下害虫、白粉病、纹枯病、全蚀病；早播早出苗田块重点监测叶锈病（S03）。"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "wheat-stripe-rust",
+          "target": "小麦条锈病",
+          "startStage": "出苗—越冬期",
+          "endStage": "越冬期",
+          "note": "秋苗期带药侦查、打点保面：单片病叶 2m、发病中心 20m 直径封锁（S03/S01）。"
+        },
+        {
+          "targetEntityId": "wheat-spider-mite",
+          "target": "麦蜘蛛",
+          "startStage": "出苗—越冬期",
+          "endStage": "越冬期",
+          "note": "重点监测；当平均 33cm 行长螨量 200 头或每株 6 头时防治（S03；单位见 pending-schema）。"
+        },
+        {
+          "targetEntityId": "wheat-aphid",
+          "target": "小麦蚜虫",
+          "startStage": "出苗—越冬期",
+          "endStage": "越冬期",
+          "note": "苗期蚜虫与黄矮病传播；拌种或挑治（S05/S06）。"
+        }
+      ],
+      "disasterTimeline": [],
+      "recoverability": [],
+      "citations": [
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "2026年小麦春季重大病虫害防控技术方案 L4 生育期与窗口依据",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        },
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 L4 生育期与窗口依据",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        },
+        {
+          "title": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号）",
+          "ref": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号） L4 生育期与窗口依据",
+          "publisher": "农业农村部办公厅",
+          "publishedAt": "2023-09-21",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/nybgb/2023/202310/202311/t20231101_6439584.htm"
+        },
+        {
+          "title": "2026年小麦秋播药剂拌种及秋冬季病虫防控技术指导意见",
+          "ref": "2026年小麦秋播药剂拌种及秋冬季病虫防控技术指导意见 L4 生育期与窗口依据",
+          "publisher": "全国农技中心（转载：武汉市农业农村局）",
+          "publishedAt": "2026-10-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.wuhan.gov.cn/xwzx_25/xxlb/202610/t20261009_2858055.html"
+        },
+        {
+          "title": "2025年小麦秋播药剂拌种及秋冬季病虫害防控技术指导意见（农技植保〔2025〕69号）",
+          "ref": "2025年小麦秋播药剂拌种及秋冬季病虫害防控技术指导意见（农技植保〔2025〕69号） L4 生育期与窗口依据",
+          "publisher": "全国农技中心（转载：平顶山市农业农村局）",
+          "publishedAt": "2025-10-11",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.pds.gov.cn/contents/47376/722089.html"
+        },
+        {
+          "title": "小麦田间管理技术（生育期划分）",
+          "ref": "小麦田间管理技术（生育期划分） L4 生育期与窗口依据（2022-11-08 发布）",
+          "publisher": "济源产城融合示范区农业农村局",
+          "publishedAt": "2022-11-08",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nmj.jiyuan.gov.cn/xmjs/t870578.html"
+        }
+      ]
+    },
+    {
+      "id": "l4-greenup-jointing",
+      "stage": "返青—拔节期（含起身）",
+      "order": 2,
+      "anchors": [
+        "返青期/起身期/拔节期（S47 定义）；条锈 0.5–1%、纹枯 10%、茎基腐 5%、麦蜘蛛 200/33cm 或 6/株、蚜虫 200/百株",
+        "茎基部病害喷淋加大水量",
+        "条锈病点片封锁（2m/10m/20m/50m 直径）"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "黄淮海/华北",
+          "note": "以茎基腐病、纹枯病、条锈病、蚜虫、麦蜘蛛为主；黄花叶病在黄淮南部注意预防（S01/S03）。"
+        },
+        {
+          "region": "长江中下游",
+          "note": "以纹枯病、白粉病、条锈病、麦蜘蛛为主；田间纹枯病病株率 10%、白粉病病叶率 10%（S03）。"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "wheat-stripe-rust",
+          "target": "小麦条锈病",
+          "startStage": "返青—拔节期",
+          "endStage": "返青—拔节期",
+          "note": "田间平均病叶率 0.5%–1% 时组织开展应急防控（S01 三(一)；1% 上限已按区间拆条）。"
+        },
+        {
+          "targetEntityId": "wheat-crown-rot",
+          "target": "小麦茎基腐病",
+          "startStage": "返青—拔节期",
+          "endStage": "返青—拔节期",
+          "note": "病株率达 5% 田块，选用丙硫菌唑、丙硫菌唑·戊唑醇、戊唑·噻霉酮、粉唑醇等，喷淋茎基部加大水量（S01 三(一)）。"
+        },
+        {
+          "targetEntityId": "wheat-sharp-eyespot",
+          "target": "小麦纹枯病",
+          "startStage": "返青—拔节期",
+          "endStage": "返青—拔节期",
+          "note": "病株率达 10% 田块，选用噻呋酰胺、戊唑醇、丙环唑、烯唑醇、肟菌·戊唑醇或井冈霉素、多抗霉素（S01 三(一)）。"
+        },
+        {
+          "targetEntityId": "wheat-spider-mite",
+          "target": "麦蜘蛛",
+          "startStage": "返青—拔节期",
+          "endStage": "返青—拔节期",
+          "note": "原文：平均每 33 厘米行长螨量达 200 头或每株 6 头以上时防治（S01 三(一)；33cm 行长单位为原文，见 pending-schema；6 头/株已入表）。"
+        },
+        {
+          "targetEntityId": "wheat-aphid",
+          "target": "小麦蚜虫",
+          "startStage": "返青—拔节期",
+          "endStage": "返青—拔节期",
+          "note": "百株蚜量达到 200 头时防治（S01 三(一)）。"
+        },
+        {
+          "targetEntityId": "wheat-leaf-rust",
+          "target": "小麦叶锈病",
+          "startStage": "返青—拔节期",
+          "endStage": "返青—拔节期",
+          "note": "华北中南部麦区平均病叶率 0.5%–1% 时应急防治（S03 三(五)3）。"
+        }
+      ],
+      "disasterTimeline": [],
+      "recoverability": [],
+      "citations": [
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "2026年小麦春季重大病虫害防控技术方案 L4 生育期与窗口依据",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+          "ref": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案） L4 生育期与窗口依据",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        },
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 L4 生育期与窗口依据",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        },
+        {
+          "title": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号）",
+          "ref": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号） L4 生育期与窗口依据",
+          "publisher": "农业农村部办公厅",
+          "publishedAt": "2023-09-21",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/nybgb/2023/202310/202311/t20231101_6439584.htm"
+        },
+        {
+          "title": "小麦田间管理技术（生育期划分）",
+          "ref": "小麦田间管理技术（生育期划分） L4 生育期与窗口依据（2022-11-08 发布）",
+          "publisher": "济源产城融合示范区农业农村局",
+          "publishedAt": "2022-11-08",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nmj.jiyuan.gov.cn/xmjs/t870578.html"
+        }
+      ]
+    },
+    {
+      "id": "l4-heading-flowering",
+      "stage": "抽穗—扬花期",
+      "order": 3,
+      "anchors": [
+        "抽穗期/开花期（S47 定义）；赤霉「齐穗至扬花初期 / 见花打药（扬花 5–10%）」；白粉 10%、锈病 0.5–1%、吸浆虫 20/10复网、穗蚜 500/百穗"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "长江中下游/黄淮南部",
+          "note": "赤霉病常年流行区首次化学用药抓住齐穗至扬花初期；生物药剂可提早至抽穗初期（S01/S03/S07）。"
+        },
+        {
+          "region": "华北/西北",
+          "note": "赤霉病偶发区主动预防；抽穗期吸浆虫成虫防控；白粉病、锈病达标防治（S02/S03）。"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "wheat-head-blight",
+          "target": "小麦赤霉病",
+          "startStage": "抽穗—扬花期",
+          "endStage": "抽穗—扬花期",
+          "note": "齐穗至扬花初期首次用药（见花打药）；施药后 4—6 小时遇雨补治（S01；6 小时口径见 S03/S08）；抽穗扬花期遇连阴雨隔 5—7 天轮换用药 1 次；多年连阴雨见阈值（≥2/3 天）。"
+        },
+        {
+          "targetEntityId": "wheat-powdery-mildew",
+          "target": "小麦白粉病",
+          "startStage": "抽穗—扬花期",
+          "endStage": "抽穗—扬花期",
+          "note": "当白粉病田间病叶率达 10% 时防治（S01 三(二)）。"
+        },
+        {
+          "targetEntityId": "wheat-stripe-rust",
+          "target": "小麦条锈病",
+          "startStage": "抽穗—扬花期",
+          "endStage": "抽穗—扬花期",
+          "note": "锈病田间病叶率达 0.5%–1% 时防治（S01 三(二)）。"
+        },
+        {
+          "targetEntityId": "wheat-blossom-midge",
+          "target": "小麦吸浆虫",
+          "startStage": "抽穗—扬花期",
+          "endStage": "抽穗—扬花期",
+          "note": "原文：在抽穗初期田间每 10 复网 20 头以上成虫时防治（S01 三(二)；2025 同 20 头，2023-24 为 10 头；单位「头/10复网」见 pending-schema）。"
+        },
+        {
+          "targetEntityId": "wheat-aphid",
+          "target": "小麦蚜虫",
+          "startStage": "抽穗—扬花期",
+          "endStage": "抽穗—扬花期",
+          "note": "原文：田间百穗蚜量达 500 头以上时防治（S01 三(二)；2025 为灌浆期 800 头/百穗；单位「头/百穗」见 pending-schema）。"
+        },
+        {
+          "targetEntityId": "wheat-leaf-rust",
+          "target": "小麦叶锈病",
+          "startStage": "抽穗—扬花期",
+          "endStage": "抽穗—扬花期",
+          "note": "华北及东北当叶锈病病叶率在 1—2% 之间时及时挑治（S03 三(五)4）。"
+        }
+      ],
+      "disasterTimeline": [],
+      "recoverability": [],
+      "citations": [
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "2026年小麦春季重大病虫害防控技术方案 L4 生育期与窗口依据",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+          "ref": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案） L4 生育期与窗口依据",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        },
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 L4 生育期与窗口依据",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        },
+        {
+          "title": "小麦「一喷三防」技术指导意见",
+          "ref": "小麦「一喷三防」技术指导意见 L4 生育期与窗口依据（2026-04-27 发布）",
+          "publisher": "全国农技中心（转载：武汉市农业农村局）",
+          "publishedAt": "2026-04-27",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.wuhan.gov.cn/bmfucx/njykt/202604/t20260427_2757949.html"
+        },
+        {
+          "title": "全国农技中心关于加强小麦中后期重大病虫害防控工作的通知",
+          "ref": "全国农技中心关于加强小麦中后期重大病虫害防控工作的通知 L4 生育期与窗口依据（2026-04-28 发布）",
+          "publisher": "全国农技中心 / 中国农业农村信息网",
+          "publishedAt": "2026-04-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.agri.cn/sc/zxjc/zwbch/202604/t20260428_8832031.htm"
+        },
+        {
+          "title": "小麦赤霉病的发生与防治",
+          "ref": "小麦赤霉病的发生与防治 L4 生育期与窗口依据（2020-03-20 发布）",
+          "publisher": "中国农业科学院植物保护研究所（张昊、陈云）",
+          "publishedAt": "2020-03-20",
+          "accessedAt": "2026-12-25",
+          "authority": "L4",
+          "url": "https://ipp.caas.cn/kpzs/229566.htm"
+        },
+        {
+          "title": "小麦田间管理技术（生育期划分）",
+          "ref": "小麦田间管理技术（生育期划分） L4 生育期与窗口依据（2022-11-08 发布）",
+          "publisher": "济源产城融合示范区农业农村局",
+          "publishedAt": "2022-11-08",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nmj.jiyuan.gov.cn/xmjs/t870578.html"
+        }
+      ]
+    },
+    {
+      "id": "l4-grain-filling",
+      "stage": "灌浆期",
+      "order": 4,
+      "anchors": [
+        "乳熟期（S47 定义）；穗蚜 800/百穗、白粉/叶锈、干热风早衰（一喷三防）"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "黄淮海/华北及东北",
+          "note": "重点防控麦穗蚜、白粉病、叶锈病与后期干热风、早衰；一喷三防（S01/S02/S03）。"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "wheat-aphid",
+          "target": "小麦蚜虫",
+          "startStage": "灌浆期",
+          "endStage": "灌浆期",
+          "note": "原文：当田间百穗蚜量达 800 头以上时防治（S02 四(三)；S03 亦 800 头；单位「头/百穗」见 pending-schema）。"
+        },
+        {
+          "targetEntityId": "wheat-powdery-mildew",
+          "target": "小麦白粉病",
+          "startStage": "灌浆期",
+          "endStage": "灌浆期",
+          "note": "当白粉病病叶率达 10% 时防治（S01/S03）。"
+        },
+        {
+          "targetEntityId": "wheat-leaf-rust",
+          "target": "小麦叶锈病",
+          "startStage": "灌浆期",
+          "endStage": "灌浆期",
+          "note": "当叶锈病病叶率达 3—5% 时统一防治（S03 三(五)5）。"
+        },
+        {
+          "target": "干热风/早衰（L1）",
+          "startStage": "灌浆期",
+          "endStage": "灌浆期",
+          "note": "喷施芸苔素内酯、二氢卟吩铁、磷酸二氢钾等，结合一喷三防（S01 三(三)/S02 五(一)）。"
+        }
+      ],
+      "disasterTimeline": [],
+      "recoverability": [],
+      "citations": [
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "2026年小麦春季重大病虫害防控技术方案 L4 生育期与窗口依据",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+          "ref": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案） L4 生育期与窗口依据",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        },
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 L4 生育期与窗口依据",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        },
+        {
+          "title": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号）",
+          "ref": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号） L4 生育期与窗口依据",
+          "publisher": "农业农村部办公厅",
+          "publishedAt": "2023-09-21",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/nybgb/2023/202310/202311/t20231101_6439584.htm"
+        },
+        {
+          "title": "小麦田间管理技术（生育期划分）",
+          "ref": "小麦田间管理技术（生育期划分） L4 生育期与窗口依据（2022-11-08 发布）",
+          "publisher": "济源产城融合示范区农业农村局",
+          "publishedAt": "2022-11-08",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nmj.jiyuan.gov.cn/xmjs/t870578.html"
+        }
+      ]
+    },
+    {
+      "id": "l4-ripening-harvest",
+      "stage": "蜡熟—成熟—收获期",
+      "order": 5,
+      "anchors": [
+        "蜡熟期/完熟期/收获期（S47 定义）；及时收获干燥入仓防毒素；收获前 15 天停用农药提示"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "长江中下游/江淮",
+          "note": "赤霉病常发区适时收获、干燥入仓，防赤霉菌再次繁殖产毒（S23c）。"
+        }
+      ],
+      "controlWindows": [],
+      "disasterTimeline": [
+        {
+          "event": "赤霉毒素污染",
+          "timing": "收获后至入仓前",
+          "note": "及时收获、干燥入仓，避免湿粮堆捂导致赤霉菌继续繁殖产毒（S23c）；毒素限量属 GB 2761，不在本库。"
+        },
+        {
+          "event": "农药残留",
+          "timing": "收获前",
+          "note": "2023—2024 年度方案原文：注意农药安全间隔期，一般在收获前 15 天停止使用农药（S03）；具体以登记标签 PHI 为准（如氟唑菌酰羟胺 14 天、戊唑醇 28 天；S15/S15b）。"
+        }
+      ],
+      "recoverability": [],
+      "citations": [
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 L4 生育期与窗口依据",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        },
+        {
+          "title": "小麦赤霉病的发生与防治",
+          "ref": "小麦赤霉病的发生与防治 L4 生育期与窗口依据（2020-03-20 发布）",
+          "publisher": "中国农业科学院植物保护研究所（张昊、陈云）",
+          "publishedAt": "2020-03-20",
+          "accessedAt": "2026-12-25",
+          "authority": "L4",
+          "url": "https://ipp.caas.cn/kpzs/229566.htm"
+        },
+        {
+          "title": "小麦田间管理技术（生育期划分）",
+          "ref": "小麦田间管理技术（生育期划分） L4 生育期与窗口依据（2022-11-08 发布）",
+          "publisher": "济源产城融合示范区农业农村局",
+          "publishedAt": "2022-11-08",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nmj.jiyuan.gov.cn/xmjs/t870578.html"
+        },
+        {
+          "title": "农药登记标签 PD20210035（氟唑菌酰羟胺 200 克/升 悬浮剂）",
+          "ref": "农药标签 PD20210035（氟唑菌酰羟胺 200 克/升 悬浮剂） L4 生育期与窗口依据（2021-01-14 发布）",
+          "publisher": "农业农村部农药检定所 ICAMA",
+          "publishedAt": "2021-01-14",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20210035"
+        },
+        {
+          "title": "农药登记标签 PD20170759（戊唑醇 430 克/升 悬浮剂）",
+          "ref": "农药标签 PD20170759（戊唑醇 430 克/升 悬浮剂） L4 生育期与窗口依据（2017-04-10 发布）",
+          "publisher": "ICAMA",
+          "publishedAt": "2017-04-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20170759"
+        }
+      ]
+    },
+    {
+      "id": "l4-regions",
+      "stage": "区域差异（五麦区）",
+      "order": 6,
+      "anchors": [
+        "2026 方案：华北/黄淮/长江中下游/西北/西南 重点对象（S01）；2023-24 方案：黄淮海/长江中下游/西南/西北/华北及东北（S03）"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "华北麦区",
+          "note": "以茎基腐病、纹枯病、白粉病和蚜虫为主，兼顾锈病、赤霉病、麦蜘蛛、吸浆虫（S01）。"
+        },
+        {
+          "region": "黄淮麦区",
+          "note": "以赤霉病、茎基腐病、条锈病、纹枯病、蚜虫、麦蜘蛛为主，兼顾白粉病、叶锈病、根腐病；黄淮南部注意预防黄花叶病毒病（S01）。"
+        },
+        {
+          "region": "长江中下游麦区",
+          "note": "以赤霉病、纹枯病、蚜虫为主，兼顾锈病、白粉病、麦蜘蛛（S01）。"
+        },
+        {
+          "region": "西北麦区",
+          "note": "以条锈病、茎基腐病、赤霉病、蚜虫为主，兼顾白粉病、麦蜘蛛；新疆麦区春季注意防控雪霉叶枯病（S01）。"
+        },
+        {
+          "region": "西南麦区",
+          "note": "以条锈病、赤霉病、蚜虫为主，兼顾白粉病、麦蜘蛛（S01）。"
+        }
+      ],
+      "controlWindows": [],
+      "disasterTimeline": [],
+      "recoverability": [],
+      "citations": [
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "2026年小麦春季重大病虫害防控技术方案 L4 生育期与窗口依据",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+          "ref": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案） L4 生育期与窗口依据",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        },
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 L4 生育期与窗口依据",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        },
+        {
+          "title": "2026年小麦秋播药剂拌种及秋冬季病虫防控技术指导意见",
+          "ref": "2026年小麦秋播药剂拌种及秋冬季病虫防控技术指导意见 L4 生育期与窗口依据",
+          "publisher": "全国农技中心（转载：武汉市农业农村局）",
+          "publishedAt": "2026-10-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.wuhan.gov.cn/xwzx_25/xxlb/202610/t20261009_2858055.html"
+        }
+      ]
+    },
+    {
+      "id": "l4-disaster",
+      "stage": "灾后时序",
+      "order": 7,
+      "anchors": [
+        "赤霉 4–6h 或 6h 遇雨补治、连阴雨隔 5–7 天轮换、常年流行区 2–3 次准备；渍涝/低温冻害加调节剂缓解"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "长江中下游/黄淮南部",
+          "note": "赤霉病常年流行区做好防治 2—3 次准备；首次用药抓住齐穗至扬花初期（S08/S01）。"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "wheat-head-blight",
+          "target": "小麦赤霉病",
+          "startStage": "抽穗—扬花期",
+          "endStage": "抽穗—扬花期",
+          "note": "施药后 4—6 小时遇雨及时补治（S01）；2023-24/2026 通知为 6 小时内遇雨补防（S03/S08）；连阴雨隔 5—7 天再轮换防治 1 次；原「小时」单位见 pending-schema。"
+        }
+      ],
+      "disasterTimeline": [
+        {
+          "event": "施药后遇雨",
+          "timing": "施药后 4—6 小时（2026 S01）/ 6 小时（S03/S08）",
+          "note": "遇雨应及时补治；如抽穗扬花期遇连阴雨需隔 5—7 天再轮换用药防治 1 次（S01）。"
+        },
+        {
+          "event": "渍涝/低温冻害",
+          "timing": "灾后及时",
+          "note": "及时清沟理墒；对低温冻害、渍涝等逆境可添加植物生长调节剂缓解（S05）。"
+        }
+      ],
+      "recoverability": [
+        {
+          "criterion": "赤霉病齐穗至扬花初期已用药",
+          "note": "病害流行风险高时需防治 2—3 次准备（S08）；雨停后及时补治（S01/S03/S08）。"
+        },
+        {
+          "criterion": "渍涝/低温冻害",
+          "note": "清沟理墒+调节剂缓解；当前无官方量化恢复判据（gap）。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "2026年小麦春季重大病虫害防控技术方案 L4 生育期与窗口依据",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        },
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 L4 生育期与窗口依据",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        },
+        {
+          "title": "2026年小麦秋播药剂拌种及秋冬季病虫防控技术指导意见",
+          "ref": "2026年小麦秋播药剂拌种及秋冬季病虫防控技术指导意见 L4 生育期与窗口依据",
+          "publisher": "全国农技中心（转载：武汉市农业农村局）",
+          "publishedAt": "2026-10-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.wuhan.gov.cn/xwzx_25/xxlb/202610/t20261009_2858055.html"
+        },
+        {
+          "title": "全国农技中心关于加强小麦中后期重大病虫害防控工作的通知",
+          "ref": "全国农技中心关于加强小麦中后期重大病虫害防控工作的通知 L4 生育期与窗口依据（2026-04-28 发布）",
+          "publisher": "全国农技中心 / 中国农业农村信息网",
+          "publishedAt": "2026-04-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.agri.cn/sc/zxjc/zwbch/202604/t20260428_8832031.htm"
+        }
+      ]
+    }
+  ]
+}

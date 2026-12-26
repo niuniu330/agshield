@@ -1,0 +1,592 @@
+{
+  "schemaVersion": "2.0",
+  "crop": "wheat",
+  "version": "2026.12",
+  "versionDate": "2026-12-25",
+  "note": "L3 抗性 21 条：2025 年小麦和油菜有害生物抗药性监测报告（natesc 正文 S09，15 条：赤霉病 5 + 麦蚜 10）+ 2024 年粮食作物有害生物抗药性监测报告（S10 部级原发，6 条）。仅纳入报告明确监测/治理对象（赤霉病、麦蚜）；麦田杂草行（甲基二磺隆/啶磺草胺/唑啉草酯等）不建病虫害实体，未入本表。证据值为范围或下界时，取原文值/最低或最高并在 evidenceNote 注明口径。",
+  "gaps": [
+    {
+      "status": "partial",
+      "reason": "2025 年报告麦田杂草抗性（节节麦、雀麦、多花黑麦草、菵草）无对应病虫害实体；schema resistanceSchema 要求 entityId 为已建实体，故未入表。",
+      "fallbackRule": "杂草抗性仅在 L5/共享除草剂区作提示，不写入 l3-resistance 的 entityId；需要时按 S09 原文查询。",
+      "searchNotes": [
+        "S09 一(三) 麦田杂草；S10 二(三) 麦田杂草"
+      ]
+    },
+    {
+      "status": "partial",
+      "reason": "2025 年抗性报告 S09 原发详情页 URL 未记录（natesc JSON 正文已取，314 页/转载 S19 同文）；报告摘要有「麦长管蚜/禾谷缢管蚜」种级细分数值未逐条入库（仅作合并记录）。",
+      "fallbackRule": "引用 S09 时写报告年度+章节，不写未核实 URL；种级细分按原文合并值提示，避免重复计数。",
+      "searchNotes": [
+        "全国农技中心 2026-03-16 通知",
+        "natesc JSON NewsId 7af763c6-f605-44a1-8c4b-582d03ab6c87"
+      ]
+    },
+    {
+      "status": "not-available",
+      "reason": "条锈病、叶锈病、秆锈病、白粉病、纹枯病、茎基腐病、全蚀病、根腐病、黑穗病、黄花叶病、黄矮病、孢囊线虫病、麦蜘蛛、吸浆虫、粘虫、地下害虫等无抗药性监测数据（2024/2025 报告未监测这些对象）。",
+      "fallbackRule": "回答时明确「暂无该对象抗药性监测」，不得写「无抗性」；按轮换用药原则提示。",
+      "searchNotes": [
+        "全国农技中心年度抗药性监测报告目录"
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "id": "l3-wheat-res-25-hb-carbendazim-dry",
+      "entityId": "wheat-head-blight",
+      "pesticide": "多菌灵",
+      "region": "河北、山东、河南（旱旱轮作麦区）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "evidenceValue": {
+        "value": 1.3,
+        "unit": "%"
+      },
+      "evidenceNote": "抗性菌株占比（%）；原文河北/山东/河南分别为 1.3%、2.1%、2.1%（以中等至高水平抗性为主），本记录取最低值 1.3% 并保留分省原文。",
+      "citations": [
+        {
+          "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+          "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 一(一)1 监测结果：旱旱轮作麦区 多菌灵 抗性菌株占比 1.3%、2.1%、2.1%",
+          "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+          "publishedAt": "2026-03-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-25-hb-carbendazim-wet",
+      "entityId": "wheat-head-blight",
+      "pesticide": "多菌灵",
+      "region": "江苏、浙江、安徽（水旱轮作麦区）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "evidenceValue": {
+        "value": 17.3,
+        "unit": "%"
+      },
+      "evidenceNote": "抗性菌株占比（%）；原文江苏/浙江/安徽分别为 17.3%、11.7%、8.7%（以中等至高水平抗性为主），本记录取最高值 17.3% 并保留分省原文。",
+      "citations": [
+        {
+          "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+          "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 一(一)1 监测结果：水旱轮作麦区 多菌灵 抗性菌株占比 17.3%、11.7%、8.7%",
+          "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+          "publishedAt": "2026-03-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-25-hb-tebuconazole-dry",
+      "entityId": "wheat-head-blight",
+      "pesticide": "戊唑醇",
+      "region": "河北、山东、河南（旱旱轮作麦区）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "evidenceValue": {
+        "value": 17.2,
+        "unit": "%"
+      },
+      "evidenceNote": "抗性菌株占比（%）；原文 17.2%、7.0%、15.0%（以低水平抗性为主），取最高值 17.2%；建议避免单剂、与氰烯菌酯等混配。",
+      "citations": [
+        {
+          "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+          "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 一(一)1 监测结果：旱旱轮作麦区 戊唑醇 抗性菌株占比 17.2%、7.0%、15.0%",
+          "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+          "publishedAt": "2026-03-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-25-hb-tebuconazole-wet",
+      "entityId": "wheat-head-blight",
+      "pesticide": "戊唑醇",
+      "region": "江苏、浙江、安徽（水旱轮作麦区）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "evidenceValue": {
+        "value": 34.7,
+        "unit": "%"
+      },
+      "evidenceNote": "抗性菌株占比（%）；原文 2.1%、10.1%、34.7%（低至中等水平），取最高值 34.7%。",
+      "citations": [
+        {
+          "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+          "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 一(一)1 监测结果：水旱轮作麦区 戊唑醇 抗性菌株占比 2.1%、10.1%、34.7%",
+          "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+          "publishedAt": "2026-03-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-25-hb-pydiflumetofen",
+      "entityId": "wheat-head-blight",
+      "pesticide": "氟唑菌酰羟胺",
+      "region": "江苏、浙江（水旱轮作麦区）",
+      "monitorYear": 2025,
+      "conclusion": "监测",
+      "evidenceNote": "抗性菌株数（株）：原文主要为敏感状态，但在江苏洪泽、宿豫、盱眙、通州、丹阳，浙江长兴等地监测到 10 株高水平抗性菌株；建议扬花初期仅使用一次。",
+      "citations": [
+        {
+          "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+          "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 一(一)1 监测结果：氟唑菌酰羟胺主要为敏感，监测到10株高水平抗性菌株",
+          "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+          "publishedAt": "2026-03-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-25-hb-pyraclostrobin",
+      "entityId": "wheat-head-blight",
+      "pesticide": "吡唑醚菌酯",
+      "region": "全国（赤霉病常发重发区）",
+      "monitorYear": 2025,
+      "conclusion": "监测",
+      "evidenceNote": "报告对策建议（未给监测数值）：扬花初期第一次用药建议选用吡唑醚菌酯、嘧菌酯、肟菌酯等抑制孢子萌发的线粒体呼吸抑制剂类杀菌剂，降低侵染概率。",
+      "citations": [
+        {
+          "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+          "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 一(一)2 对策建议：扬花初期第一次用药选用吡唑醚菌酯、嘧菌酯、肟菌酯等",
+          "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+          "publishedAt": "2026-03-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-25-hb-azoxystrobin",
+      "entityId": "wheat-head-blight",
+      "pesticide": "嘧菌酯",
+      "region": "全国（赤霉病常发重发区）",
+      "monitorYear": 2025,
+      "conclusion": "监测",
+      "evidenceNote": "报告对策建议（未给监测数值）：扬花初期第一次用药可选用嘧菌酯等线粒体呼吸抑制剂类杀菌剂。",
+      "citations": [
+        {
+          "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+          "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 一(一)2 对策建议：扬花初期第一次用药选用吡唑醚菌酯、嘧菌酯、肟菌酯等",
+          "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+          "publishedAt": "2026-03-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-25-hb-phenamacril",
+      "entityId": "wheat-head-blight",
+      "pesticide": "氰烯菌酯",
+      "region": "全国",
+      "monitorYear": 2025,
+      "conclusion": "监测",
+      "evidenceNote": "报告对策建议（未给监测数值）：鉴于赤霉病菌对戊唑醇已产生抗性，避免单独使用戊唑醇单剂，应与氰烯菌酯等不同作用机理药剂混配使用。",
+      "citations": [
+        {
+          "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+          "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 一(一)2 对策建议：避免戊唑醇单剂，与氰烯菌酯等混配使用",
+          "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+          "publishedAt": "2026-03-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-25-hb-prothioconazole",
+      "entityId": "wheat-head-blight",
+      "pesticide": "丙硫菌唑",
+      "region": "全国",
+      "monitorYear": 2025,
+      "conclusion": "监测",
+      "evidenceNote": "报告对策建议（未给监测数值）：扬花盛期第二次用药使用叶菌唑、丙硫菌唑、戊唑醇、氟环唑等抑制菌丝生长的甾醇生物合成抑制剂类杀菌剂。",
+      "citations": [
+        {
+          "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+          "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 一(一)2 对策建议：扬花盛期第二次用药使用叶菌唑、丙硫菌唑等",
+          "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+          "publishedAt": "2026-03-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-25-aphid-imidacloprid-dry",
+      "entityId": "wheat-aphid",
+      "pesticide": "吡虫啉",
+      "region": "北京、河北、山西、山东、河南、陕西（旱旱轮作麦区，禾谷缢管蚜/麦长管蚜）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "evidenceValue": {
+        "value": 130,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数；原文「抗性倍数均大于130倍」（禾谷缢管蚜），麦长管蚜均大于134倍；本记录取 ≥130 倍口径。拌种严格限制使用吡虫啉。",
+      "citations": [
+        {
+          "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+          "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 一(二) 麦蚜：旱旱轮作麦区 吡虫啉 抗性倍数 >130 倍（禾谷缢管蚜）/ >134 倍（麦长管蚜）",
+          "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+          "publishedAt": "2026-03-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-25-aphid-imidacloprid-wet",
+      "entityId": "wheat-aphid",
+      "pesticide": "吡虫啉",
+      "region": "江苏、浙江、安徽、湖北、四川（水旱轮作麦区，禾谷缢管蚜/麦长管蚜）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "evidenceValue": {
+        "value": 200,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数；原文禾谷缢管蚜 123–2300 倍，麦长管蚜 >200 倍（杭州/合肥/武汉）；取 ≥200 倍口径。",
+      "citations": [
+        {
+          "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+          "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 一(二) 麦蚜：水旱轮作麦区 吡虫啉 123–2300 倍 / >200 倍",
+          "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+          "publishedAt": "2026-03-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-25-aphid-flonicamid",
+      "entityId": "wheat-aphid",
+      "pesticide": "氟啶虫胺腈",
+      "region": "全国（旱旱/水旱轮作麦区）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "evidenceValue": {
+        "value": 15,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数范围 15—58 倍（旱旱轮作，取范围下限15）及 11–45 倍/5.6–82 倍（水旱轮作）；轮换用药。",
+      "citations": [
+        {
+          "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+          "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 一(二) 麦蚜：氟啶虫胺腈 15—58 倍（旱旱）/ 11–45 倍（水旱）",
+          "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+          "publishedAt": "2026-03-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-25-aphid-beta-cypermethrin",
+      "entityId": "wheat-aphid",
+      "pesticide": "高效氯氰菊酯",
+      "region": "全国（旱旱/水旱轮作麦区）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "evidenceValue": {
+        "value": 11,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数范围 11—18 倍（旱旱中等）及 18—77 倍、36—45/152 倍（水旱）等，取原文最低范围 11 并保留区段。",
+      "citations": [
+        {
+          "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+          "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 一(二) 麦蚜：高效氯氰菊酯 11—18 倍 / 18—77 倍 / 152 倍",
+          "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+          "publishedAt": "2026-03-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-25-aphid-pirimicarb",
+      "entityId": "wheat-aphid",
+      "pesticide": "抗蚜威",
+      "region": "全国（旱旱/水旱轮作麦区）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "evidenceNote": "敏感性差异大：麦长管蚜河北雄安/山西运城/河南固始及浙江杭州/湖北武汉高水平抗性（>8000 倍），禾谷缢管蚜多处于敏感状态；轮换用药。",
+      "citations": [
+        {
+          "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+          "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 一(二) 麦蚜：抗蚜威 >8000 倍（部分种群）/ 敏感状态",
+          "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+          "publishedAt": "2026-03-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-25-aphid-acetamiprid",
+      "entityId": "wheat-aphid",
+      "pesticide": "啶虫脒",
+      "region": "全国（旱旱/水旱轮作麦区）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "evidenceNote": "麦长管蚜敏感至低水平抗性（0.6—6.0 倍），禾谷缢管蚜敏感；茎叶喷雾轮换用药。",
+      "citations": [
+        {
+          "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+          "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 一(二) 麦蚜：啶虫脒 0.6—6.0 倍（敏感至低水平）",
+          "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+          "publishedAt": "2026-03-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-25-aphid-clothianidin",
+      "entityId": "wheat-aphid",
+      "pesticide": "噻虫胺",
+      "region": "全国",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "evidenceNote": "报告对策建议：已产生中、高水平抗性的地区小麦拌种严格限制吡虫啉，轮换使用噻虫胺、辛硫磷等。",
+      "citations": [
+        {
+          "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+          "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 一(二)3 对策建议：轮换使用噻虫胺、辛硫磷等",
+          "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+          "publishedAt": "2026-03-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-25-aphid-pymetrozine",
+      "entityId": "wheat-aphid",
+      "pesticide": "吡蚜酮",
+      "region": "全国",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "evidenceNote": "报告对策建议：茎叶喷雾防治麦蚜采取分区施药、轮换用药，交替使用啶虫脒、吡蚜酮、氟啶虫酰胺、双丙环虫酯等。",
+      "citations": [
+        {
+          "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+          "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 一(二)3 对策建议：轮换使用吡蚜酮等",
+          "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+          "publishedAt": "2026-03-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-25-aphid-flonicamide",
+      "entityId": "wheat-aphid",
+      "pesticide": "氟啶虫酰胺",
+      "region": "全国",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "evidenceNote": "报告对策建议：茎叶喷雾轮换使用氟啶虫酰胺等不同作用机理药剂。",
+      "citations": [
+        {
+          "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+          "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 一(二)3 对策建议：轮换使用氟啶虫酰胺等",
+          "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+          "publishedAt": "2026-03-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-25-aphid-phoxim",
+      "entityId": "wheat-aphid",
+      "pesticide": "辛硫磷",
+      "region": "全国",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "evidenceNote": "报告对策建议（未给监测数值）：已产生中、高水平抗性的地区小麦拌种严格限制吡虫啉，轮换使用噻虫胺、辛硫磷等药剂。",
+      "citations": [
+        {
+          "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+          "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 一(二)3 对策建议：轮换使用噻虫胺、辛硫磷等",
+          "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+          "publishedAt": "2026-03-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-24-hb-carbendazim",
+      "entityId": "wheat-head-blight",
+      "pesticide": "多菌灵",
+      "region": "全国（江苏/安徽/河南等）",
+      "monitorYear": 2024,
+      "conclusion": "停用",
+      "evidenceValue": {
+        "value": 7.1,
+        "unit": "%"
+      },
+      "evidenceNote": "抗性菌株占比（%）：全国 7.1%（高水平为主 76%），江苏10%、安徽5.4%、河南2.6%；建议继续暂停使用多菌灵及其复配药剂。",
+      "citations": [
+        {
+          "title": "全国农技中心印发2024年粮食作物有害生物抗药性监测报告",
+          "ref": "全国农技中心印发2024年粮食作物有害生物抗药性监测报告 二(二)1 赤霉病 监测结果：多菌灵抗性 7.1%；2 对策建议 暂停使用",
+          "publisher": "全国农技中心 / 农业农村部",
+          "publishedAt": "2025-03-20",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202503/t20250320_6472087.htm"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-24-hb-tebuconazole",
+      "entityId": "wheat-head-blight",
+      "pesticide": "戊唑醇",
+      "region": "全国（河南/安徽/江苏等）",
+      "monitorYear": 2024,
+      "conclusion": "轮换",
+      "evidenceValue": {
+        "value": 2.2,
+        "unit": "%"
+      },
+      "evidenceNote": "抗性菌株占比（%）：全国 2.2%（低65%/中35%），河南5.8%、安徽1.8%、江苏1.5%；避免单剂，与氰烯菌酯/丙硫菌唑等混配。",
+      "citations": [
+        {
+          "title": "全国农技中心印发2024年粮食作物有害生物抗药性监测报告",
+          "ref": "全国农技中心印发2024年粮食作物有害生物抗药性监测报告 二(二)1 赤霉病 监测结果：戊唑醇抗性 2.2%；2 对策建议 避免单剂",
+          "publisher": "全国农技中心 / 农业农村部",
+          "publishedAt": "2025-03-20",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202503/t20250320_6472087.htm"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-24-hb-fludioxonil",
+      "entityId": "wheat-head-blight",
+      "pesticide": "咯菌腈",
+      "region": "全国",
+      "monitorYear": 2024,
+      "conclusion": "监测",
+      "evidenceValue": {
+        "value": 0.5,
+        "unit": "%"
+      },
+      "evidenceNote": "抗性菌株占比 0.5%，但抗性菌株对渗透胁迫敏感、致病力下降、田间适合度低，风险不高。",
+      "citations": [
+        {
+          "title": "全国农技中心印发2024年粮食作物有害生物抗药性监测报告",
+          "ref": "全国农技中心印发2024年粮食作物有害生物抗药性监测报告 二(二)1 赤霉病 监测结果：咯菌腈抗性 0.5%",
+          "publisher": "全国农技中心 / 农业农村部",
+          "publishedAt": "2025-03-20",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202503/t20250320_6472087.htm"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-24-aphid-imidacloprid",
+      "entityId": "wheat-aphid",
+      "pesticide": "吡虫啉",
+      "region": "全国（麦长管蚜/禾谷缢管蚜）",
+      "monitorYear": 2024,
+      "conclusion": "轮换",
+      "evidenceValue": {
+        "value": 67,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数：麦长管蚜中等水平（67倍）；禾谷缢管蚜中等至高水平 25—840 倍；拌种严格限制吡虫啉。",
+      "citations": [
+        {
+          "title": "全国农技中心印发2024年粮食作物有害生物抗药性监测报告",
+          "ref": "全国农技中心印发2024年粮食作物有害生物抗药性监测报告 二(一)1 麦蚜 监测结果：吡虫啉 67 倍 / 25—840 倍",
+          "publisher": "全国农技中心 / 农业农村部",
+          "publishedAt": "2025-03-20",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202503/t20250320_6472087.htm"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-24-aphid-flonicamid",
+      "entityId": "wheat-aphid",
+      "pesticide": "氟啶虫胺腈",
+      "region": "全国（麦长管蚜/禾谷缢管蚜）",
+      "monitorYear": 2024,
+      "conclusion": "轮换",
+      "evidenceValue": {
+        "value": 31,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数：麦长管蚜 31—128 倍（中至高）；禾谷缢管蚜 12—181 倍；轮换用药。",
+      "citations": [
+        {
+          "title": "全国农技中心印发2024年粮食作物有害生物抗药性监测报告",
+          "ref": "全国农技中心印发2024年粮食作物有害生物抗药性监测报告 二(一)1 麦蚜 监测结果：氟啶虫胺腈 31—128 倍 / 12—181 倍",
+          "publisher": "全国农技中心 / 农业农村部",
+          "publishedAt": "2025-03-20",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202503/t20250320_6472087.htm"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-res-24-aphid-pirimicarb",
+      "entityId": "wheat-aphid",
+      "pesticide": "抗蚜威",
+      "region": "全国（麦长管蚜）",
+      "monitorYear": 2024,
+      "conclusion": "轮换",
+      "evidenceValue": {
+        "value": 1667,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数：麦长管蚜敏感至高 1.1—1667 倍；禾谷缢管蚜敏感至低 1.4—6.6 倍；轮换用药。",
+      "citations": [
+        {
+          "title": "全国农技中心印发2024年粮食作物有害生物抗药性监测报告",
+          "ref": "全国农技中心印发2024年粮食作物有害生物抗药性监测报告 二(一)1 麦蚜 监测结果：抗蚜威 1.1—1667 倍",
+          "publisher": "全国农技中心 / 农业农村部",
+          "publishedAt": "2025-03-20",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202503/t20250320_6472087.htm"
+        }
+      ]
+    }
+  ]
+}

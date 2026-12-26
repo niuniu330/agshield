@@ -10,16 +10,43 @@ import { parseSkillMarkdown } from "@agri/harness";
 import type { InstalledPack, PackInfo, PackSkill } from "@agri/domain";
 import type { AppDirs } from "./paths.js";
 
+/** 官方知识库作物分区：knowledgePointer 的合法值（shared 由 library=shared 选择，不是作物包指针）。 */
+export const KNOWLEDGE_POINTERS = ["rice", "wheat", "maize"] as const;
+export type KnowledgePointer = (typeof KNOWLEDGE_POINTERS)[number];
+
+/**
+ * 主进程内部包记录：domain protocol 的 InstalledPack 不增加字段，这里附带已校验的知识库指针。
+ * 官方包指向对应作物分区；第三方包恒为 null（只允许检索 user-archive）。
+ * 读取路径总会填充该字段；声明为可选以保持与仅实现 InstalledPack 的既有调用/替身结构兼容。
+ */
+export interface RuntimePack extends InstalledPack {
+  knowledgePointer?: KnowledgePointer | null;
+}
+
 export interface PackStore {
-  list(): InstalledPack[];
-  builtin(): InstalledPack | null;
-  byId(id: string): InstalledPack | null;
-  installFromDir(src: string): { ok: boolean; message: string; pack?: InstalledPack };
-  installFromGit(url: string): Promise<{ ok: boolean; message: string; pack?: InstalledPack }>;
+  list(): RuntimePack[];
+  builtins(): RuntimePack[];
+  byId(id: string): RuntimePack | null;
+  installFromDir(src: string): { ok: boolean; message: string; pack?: RuntimePack };
+  installFromGit(url: string): Promise<{ ok: boolean; message: string; pack?: RuntimePack }>;
   uninstall(id: string): { ok: boolean; message: string };
 }
 
-function readPackDir(packRoot: string, builtin: boolean): InstalledPack | null {
+/**
+ * 校验 pack.json 的 knowledgePointer：
+ * - 官方包：必填且必须为 rice/wheat/maize 之一；
+ * - 第三方包：可缺省（只查本地库）；若填写则同样必须是合法分区名，但不授予官方库指针（返回 null）。
+ * 返回 undefined 表示结构非法，整包不加载/安装失败。
+ */
+function parseKnowledgePointer(raw: unknown, official: boolean): KnowledgePointer | null | undefined {
+  if (raw === undefined || raw === null || raw === "") {
+    return official ? undefined : null;
+  }
+  if (typeof raw !== "string" || !(KNOWLEDGE_POINTERS as readonly string[]).includes(raw)) return undefined;
+  return official ? (raw as KnowledgePointer) : null;
+}
+
+function readPackDir(packRoot: string, builtin: boolean): RuntimePack | null {
   const packJsonPath = path.join(packRoot, "pack.json");
   if (!existsSync(packJsonPath)) return null;
   let meta: Record<string, unknown>;
@@ -28,6 +55,9 @@ function readPackDir(packRoot: string, builtin: boolean): InstalledPack | null {
   } catch {
     return null;
   }
+  const official = Boolean(meta.official);
+  const knowledgePointer = parseKnowledgePointer(meta.knowledgePointer, official);
+  if (knowledgePointer === undefined) return null;
   // skills/*/SKILL.md + references/*.md
   const skills: PackSkill[] = [];
   const skillsDir = path.join(packRoot, "skills");
@@ -49,9 +79,8 @@ function readPackDir(packRoot: string, builtin: boolean): InstalledPack | null {
       skills.push({ name: parsed.name || name, description: parsed.description, body: parsed.body, references });
     }
   }
-  const official = Boolean(meta.official);
   const scriptsIgnored = existsSync(path.join(packRoot, "scripts"));
-  const pack: InstalledPack = {
+  const pack: RuntimePack = {
     id: String(meta.id ?? path.basename(packRoot)),
     name: String(meta.name ?? ""),
     crop: String(meta.crop ?? ""),
@@ -65,15 +94,78 @@ function readPackDir(packRoot: string, builtin: boolean): InstalledPack | null {
     builtin,
     installedAt: statSync(packRoot).mtimeMs,
     scriptsIgnored,
+    knowledgePointer,
   };
   return pack;
 }
 
-export function createPackStore(dirs: AppDirs, builtinPackDir: string): PackStore {
-  const load = (id: string): InstalledPack | null => {
-    if (id === "builtin-rice" || id.startsWith("builtin:")) {
-      return readPackDir(builtinPackDir, true);
+/**
+ * 解析内置包配置：支持「内置包目录集合」或「根目录扫描」。
+ * - 目录本身含 pack.json → 视为一个内置包目录；
+ * - 否则作为根目录，扫描其直接子目录中带 pack.json 的目录（按名称排序）；
+ * - 不存在的目录保留为候选（readPackDir 返回 null），资产未齐时不影响启动。
+ */
+function resolveBuiltinPackDirs(spec: string | readonly string[]): string[] {
+  const inputs = typeof spec === "string" ? [spec] : [...spec];
+  const out: string[] = [];
+  const seen = new Set<string>();
+  const add = (dir: string): void => {
+    const key = path.resolve(dir);
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(dir);
+  };
+  for (const input of inputs) {
+    if (!existsSync(input)) {
+      add(input);
+      continue;
     }
+    if (!statSync(input).isDirectory()) continue;
+    if (existsSync(path.join(input, "pack.json"))) {
+      add(input);
+      continue;
+    }
+    for (const name of readdirSync(input).sort()) {
+      const child = path.join(input, name);
+      if (!statSync(child).isDirectory()) continue;
+      if (existsSync(path.join(child, "pack.json"))) add(child);
+    }
+  }
+  return out;
+}
+
+export function createPackStore(dirs: AppDirs, builtinPackSpec: string | readonly string[]): PackStore {
+  const builtinPacks = (): RuntimePack[] => {
+    const out: RuntimePack[] = [];
+    const seen = new Set<string>();
+    for (const dir of resolveBuiltinPackDirs(builtinPackSpec)) {
+      const p = readPackDir(dir, true);
+      if (!p || seen.has(p.id)) continue;
+      seen.add(p.id);
+      out.push(p);
+    }
+    return out;
+  };
+
+  /** 内置身份按配置目录中的 pack.json id 判定（含结构校验失败的内置包，防止第三方占用其 id）。 */
+  const builtinIds = (): Set<string> => {
+    const ids = new Set<string>();
+    for (const dir of resolveBuiltinPackDirs(builtinPackSpec)) {
+      if (!existsSync(path.join(dir, "pack.json"))) continue;
+      try {
+        const raw = JSON.parse(readFileSync(path.join(dir, "pack.json"), "utf8")) as { id?: unknown };
+        const id = typeof raw.id === "string" && raw.id ? raw.id : path.basename(dir);
+        ids.add(id);
+      } catch {
+        // 坏 JSON 的内置目录不占用 id
+      }
+    }
+    return ids;
+  };
+
+  const load = (id: string): RuntimePack | null => {
+    const builtinPack = builtinPacks().find((p) => p.id === id);
+    if (builtinPack) return builtinPack;
     const root = path.join(dirs.packs, id);
     if (!existsSync(root)) return null;
     return readPackDir(root, false);
@@ -81,19 +173,25 @@ export function createPackStore(dirs: AppDirs, builtinPackDir: string): PackStor
 
   return {
     list() {
-      const out: InstalledPack[] = [];
-      const builtin = readPackDir(builtinPackDir, true);
-      if (builtin) out.push(builtin);
+      const out: RuntimePack[] = [];
+      const seen = new Set<string>();
+      for (const p of builtinPacks()) {
+        if (seen.has(p.id)) continue;
+        seen.add(p.id);
+        out.push(p);
+      }
       if (existsSync(dirs.packs)) {
-        for (const name of readdirSync(dirs.packs)) {
+        for (const name of readdirSync(dirs.packs).sort()) {
           const p = readPackDir(path.join(dirs.packs, name), false);
-          if (p) out.push(p);
+          if (!p || seen.has(p.id)) continue;
+          seen.add(p.id);
+          out.push(p);
         }
       }
       return out;
     },
-    builtin() {
-      return readPackDir(builtinPackDir, true);
+    builtins() {
+      return builtinPacks();
     },
     byId(id) {
       return load(id);
@@ -108,8 +206,8 @@ export function createPackStore(dirs: AppDirs, builtinPackDir: string): PackStor
       } catch {
         return { ok: false, message: "pack.json 解析失败" };
       }
-      const id = meta.id ?? path.basename(src);
-      if (id === "builtin-rice") return { ok: false, message: "与内置包冲突的 id" };
+      const id = String(meta.id ?? path.basename(src));
+      if (builtinIds().has(id)) return { ok: false, message: "与内置包冲突的 id" };
       const dest = path.join(dirs.packs, id);
       if (existsSync(dest)) return { ok: false, message: "同名包已存在，先卸载再安装" };
       try {
@@ -146,7 +244,7 @@ export function createPackStore(dirs: AppDirs, builtinPackDir: string): PackStor
       });
     },
     uninstall(id) {
-      if (id === "builtin-rice") return { ok: false, message: "内置包不可卸载" };
+      if (builtinIds().has(id)) return { ok: false, message: "内置包不可卸载" };
       const root = path.join(dirs.packs, id);
       if (!existsSync(root)) return { ok: false, message: "包不存在" };
       rmSync(root, { recursive: true, force: true });
@@ -156,10 +254,14 @@ export function createPackStore(dirs: AppDirs, builtinPackDir: string): PackStor
 }
 
 export function toPackInfo(p: InstalledPack): PackInfo {
+  const pointer = (p as RuntimePack).knowledgePointer;
   return {
     id: p.id,
     name: p.name,
     crop: p.crop,
+    // 已校验的知识库指针随 pack 信息透出（官方包指向作物分区；第三方包恒为 null）。
+    // 仅当显式存在时输出，避免把外部构造的 InstalledPack 伪造成 "已校验"。
+    ...(pointer !== undefined ? { knowledgePointer: pointer } : {}),
     version: p.version,
     official: p.official,
     license: p.license,

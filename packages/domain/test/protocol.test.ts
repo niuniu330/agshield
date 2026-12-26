@@ -1,6 +1,19 @@
 /** 协议 schema（票 04）与行 schema 的往返校验。 */
 import { describe, expect, it } from "vitest";
-import { envelopeSchema, sessionInitSchema, settingsSchema, packInfoSchema, parseR2mCommand, PROVINCES } from "../src/protocol.js";
+import {
+  a2mBridgeCommands,
+  envelopeSchema,
+  installedPackSchema,
+  kbEntitySchema,
+  kbMetaSchema,
+  kbSearchParamsSchema,
+  kbSearchResultSchema,
+  sessionInitSchema,
+  settingsSchema,
+  packInfoSchema,
+  parseR2mCommand,
+  PROVINCES,
+} from "../src/protocol.js";
 import { conversationRowSchema } from "../src/rows.js";
 
 describe("envelope（票 04 信封）", () => {
@@ -67,6 +80,118 @@ describe("settings / pack（票 08/21）", () => {
   });
   it("省份枚举 34 项（ADR-0020）", () => {
     expect(PROVINCES.length).toBe(34);
+  });
+});
+
+describe("kb.search 严格 schema（多作物检索参数透传）", () => {
+  it("kb.search 透传 crop / layer / 结构化键，默认 query 为空串", () => {
+    const parsed = a2mBridgeCommands["kb.search"].parse({
+      sessionId: "s1",
+      library: "pack",
+      query: "锈病",
+      crop: "wheat",
+      layer: "L3",
+      entityId: "wheat-rust",
+      activeIngredient: "三唑酮",
+      registrationNumber: "PD20101234",
+      foodCategory: "小麦",
+      limit: 8,
+    });
+    expect(parsed).toEqual({
+      sessionId: "s1",
+      library: "pack",
+      query: "锈病",
+      crop: "wheat",
+      layer: "L3",
+      entityId: "wheat-rust",
+      activeIngredient: "三唑酮",
+      registrationNumber: "PD20101234",
+      foodCategory: "小麦",
+      limit: 8,
+    });
+    const noQuery = a2mBridgeCommands["kb.search"].parse({ sessionId: "s1", library: "shared", layer: "shared", entityId: "rice-blast" });
+    expect(noQuery.query).toBe("");
+  });
+
+  it("kbSearchParamsSchema 接受纯结构化键、拒绝未知键/非法枚举/无检索条件", () => {
+    expect(kbSearchParamsSchema.parse({ library: "pack", entityId: "rice-blast" }).query).toBe("");
+    expect(kbSearchParamsSchema.safeParse({ library: "pack", query: "x", extra: 1 }).success).toBe(false);
+    expect(kbSearchParamsSchema.safeParse({ library: "pack", query: "x", crop: "barley" }).success).toBe(false);
+    expect(kbSearchParamsSchema.safeParse({ library: "pack", query: "x", layer: "L9" }).success).toBe(false);
+    expect(kbSearchParamsSchema.safeParse({ library: "pack", query: "   " }).success).toBe(false);
+    expect(kbSearchParamsSchema.safeParse({ library: "pack", query: "" }).success).toBe(false);
+    expect(a2mBridgeCommands["kb.search"].safeParse({ sessionId: "s1", library: "pack", query: "" }).success).toBe(false);
+  });
+
+  it("kb.layer 枚举覆盖 shared/entities/L0–L5（与 schema.ts LAYERS 对齐），结果保留 ref/versionDate/crop/layer", () => {
+    for (const layer of ["shared", "entities", "L0", "L1", "L2", "L3", "L4", "L5"]) {
+      expect(kbSearchParamsSchema.safeParse({ library: "pack", query: "x", layer }).success).toBe(true);
+    }
+    const hit = kbSearchResultSchema.parse({
+      id: "l3:rice:doses:1",
+      title: "剂量：三环唑",
+      snippet: "…",
+      library: "pack",
+      ref: "GB/T 8321.1 表1",
+      versionDate: "2026-12-25",
+      crop: "rice",
+      layer: "L3",
+    });
+    expect(hit).toMatchObject({ ref: "GB/T 8321.1 表1", versionDate: "2026-12-25", crop: "rice", layer: "L3" });
+  });
+});
+
+describe("kb.entities / kb.meta 的 crop 参数与实体形状（strict schema）", () => {
+  it("kb.entities 省略 crop 合法（默认 rice），三作物分别通过，非法枚举/多余键/非 strict 被拒", () => {
+    expect(parseR2mCommand("kb.entities", {}).params).toEqual({});
+    expect(parseR2mCommand("kb.entities", undefined).params).toEqual({});
+    for (const crop of ["rice", "wheat", "maize"]) {
+      expect(parseR2mCommand("kb.entities", { crop }).params).toEqual({ crop });
+    }
+    expect(() => parseR2mCommand("kb.entities", { crop: "barley" })).toThrow();
+    expect(() => parseR2mCommand("kb.entities", { crop: "wheat", extra: 1 })).toThrow();
+    expect(() => parseR2mCommand("kb.entities", { crop: 1 })).toThrow();
+  });
+  it("kb.meta 同样接受可选 crop 且拒绝未知键", () => {
+    expect(parseR2mCommand("kb.meta", {}).params).toEqual({});
+    expect(parseR2mCommand("kb.meta", { crop: "maize" }).params).toEqual({ crop: "maize" });
+    expect(() => parseR2mCommand("kb.meta", { crop: "potato" })).toThrow();
+    expect(() => parseR2mCommand("kb.meta", { crop: "rice", extra: true })).toThrow();
+  });
+  it("kbEntitySchema 透出 crop、症状/条件/鉴别/出处/缺口；旧负载缺字段默认 rice 与空值", () => {
+    const e = kbEntitySchema.parse({
+      id: "wheat-stripe-rust",
+      name: "小麦条锈病",
+      aliases: ["条锈"],
+      type: "disease",
+      crop: "wheat",
+      symptoms: "叶片条状锈斑",
+      conditions: "低温高湿",
+      differentials: "与叶锈/秆锈区分",
+      citations: [{ title: "NY/T 标准", ref: "§1" }],
+      gaps: ["缺少田块级阈值"],
+    });
+    expect(e).toMatchObject({ crop: "wheat", type: "disease", aliases: ["条锈"], gaps: ["缺少田块级阈值"] });
+    const legacy = kbEntitySchema.parse({ id: "rice-blast", name: "稻瘟病" });
+    expect(legacy).toMatchObject({ crop: "rice", type: "other", partition: "pack", symptoms: "", citations: [], gaps: [] });
+    expect(kbEntitySchema.safeParse({ id: "x", name: "x", crop: "potato" }).success).toBe(false);
+  });
+  it("kbMetaSchema 保留 shared 名录信息，crop 缺省为 rice", () => {
+    const meta = kbMetaSchema.parse({ banlistCount: 80, banlistEffectiveFrom: "2024-01-01", banlistSource: "公告", seedVersion: "abc" });
+    expect(meta.crop).toBe("rice");
+    expect(kbMetaSchema.parse({ banlistCount: 80, banlistEffectiveFrom: "2024-01-01", banlistSource: "公告", seedVersion: "abc", crop: "maize" }).crop).toBe("maize");
+    expect(kbMetaSchema.safeParse({ banlistCount: 80, banlistEffectiveFrom: "2024-01-01", banlistSource: "公告", seedVersion: "abc", crop: "potato" }).success).toBe(false);
+  });
+  it("packInfoSchema / installedPackSchema 透出 knowledgePointer：三值合法，第三方为 null 或缺省，非法值拒绝", () => {
+    const base = { id: "p", name: "p", crop: "水稻", version: "1.0.0", official: true };
+    for (const pointer of ["rice", "wheat", "maize"]) {
+      expect(packInfoSchema.parse({ ...base, knowledgePointer: pointer }).knowledgePointer).toBe(pointer);
+    }
+    expect(packInfoSchema.parse({ ...base, official: false, libraries: ["user-archive"], knowledgePointer: null }).knowledgePointer).toBeNull();
+    expect(packInfoSchema.parse(base).knowledgePointer).toBeUndefined();
+    expect(installedPackSchema.parse({ ...base, knowledgePointer: "maize", installedAt: 1 }).knowledgePointer).toBe("maize");
+    expect(packInfoSchema.safeParse({ ...base, knowledgePointer: "potato" }).success).toBe(false);
+    expect(packInfoSchema.safeParse({ ...base, knowledgePointer: "shared" }).success).toBe(false);
   });
 });
 

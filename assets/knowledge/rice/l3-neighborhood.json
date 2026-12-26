@@ -1,0 +1,377 @@
+{
+  "schemaVersion": "2.0",
+  "crop": "rice",
+  "version": "2026.12",
+  "versionDate": "2026-12-25",
+  "note": "L3 邻域约束 14 条：种养区/养蚕区慎用与田水不排入鱼塘、稻虾省级模式红线（warning，legalBasis=provincial，不升格为法定禁用）、稻渔通则、三环唑对鱼类有毒（标签注意事项）、养蜂区食饵诱捕器慎用、扬花期新烟碱类、破口抽穗期三唑类、分蘖期避免甲维盐/阿维菌素、拟除虫菊酯类版本冲突、飞防高度与作业参数、稻田慎用有机磷、高抗稻区停止使用高抗性药剂。禁限用法定内容指向 shared 分区，不在作物包复制。",
+  "gaps": [
+    {
+      "status": "partial",
+      "reason": "「稻田禁用含拟除虫菊酯类成分农药」在 2024/2025 部级方案与湖南 2023 方案有、2026 部级方案已删，现行效力待确认（G12）；本条按 warning 级并列记录。",
+      "fallbackRule": "涉及法定禁限用时指向 shared/legal-prohibitions.json 与现行禁限用名录；作物包不判定法定禁用。"
+    },
+    {
+      "status": "partial",
+      "reason": "种养区、养蚕区、鱼塘等邻域约束的法定依据不在本包内（需引用 shared 红线分区与部级公告原文）。",
+      "fallbackRule": "输出邻域约束时注明为技术方案提示（warning），非法定禁用；法定禁限用查 shared。"
+    }
+  ],
+  "entries": [
+    {
+      "id": "l3-rice-nb-01",
+      "scene": "稻鸭、稻虾、稻鱼、稻蟹等种养区及种桑养蚕区及其邻近区域",
+      "risk": "药剂对养殖与养蚕造成影响；施药后田水排入养殖区造成毒害",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "种养区和种桑养蚕区及其邻近区域应慎重选用药剂；施药后的田水不可直接排入鱼塘等养殖区，避免对养殖造成影响。",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(三) 注意事项（种养区慎重选药、田水不排入鱼塘）（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 五(三) 注意事项（种养区慎重选药）（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l3-rice-nb-02",
+      "scene": "稻虾（施药后田水去向）",
+      "risk": "施药后的田水直接排入鱼塘等养殖区造成养殖损失",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "施药后的田水不可直接排入鱼塘等养殖区；稻田综合种养区先查省级技术文件与登记标签的适用性。",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(三) 注意事项（田水不可直接排入鱼塘）（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "「稻虾」绿色优质高效种养模式",
+          "ref": "「稻虾」绿色优质高效种养模式 「稻虾」绿色优质高效种养模式（省级技术文件）（发布日期 2021-05-07）",
+          "url": "http://nyt.hubei.gov.cn/bmdt/mtksn/202105/t20210507_3521795.shtml",
+          "publisher": "湖北省农业农村厅",
+          "publishedAt": "2021-05-07",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "l3-rice-nb-03",
+      "scene": "稻虾（省级模式用药红线）",
+      "risk": "禁用有机磷、菊酯类高毒高残留杀虫剂、氰氟草酯等除草剂",
+      "constraintLevel": "warning",
+      "legalBasis": "provincial",
+      "guidance": "省级技术文件措辞，不得升格为法定禁用；稻虾田按当地种养技术文件与登记标签选药。",
+      "citations": [
+        {
+          "title": "「稻虾」绿色优质高效种养模式",
+          "ref": "「稻虾」绿色优质高效种养模式 「稻虾」绿色优质高效种养模式（禁用有机磷/菊酯类/氰氟草酯等除草剂）（发布日期 2021-05-07）",
+          "url": "http://nyt.hubei.gov.cn/bmdt/mtksn/202105/t20210507_3521795.shtml",
+          "publisher": "湖北省农业农村厅",
+          "publishedAt": "2021-05-07",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        },
+        {
+          "title": "稻-虾-鳝生态综合种养技术问答",
+          "ref": "稻-虾-鳝生态综合种养技术问答 稻-虾-鳝生态综合种养技术问答（发布日期 2025-04-15）",
+          "url": "http://nyt.hubei.gov.cn/bmdt/ztzl/zxzt/zcwd/202504/t20250415_5616622.shtml",
+          "publisher": "湖北省农业农村厅",
+          "publishedAt": "2025-04-15",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "l3-rice-nb-04",
+      "scene": "稻渔综合种养（农艺与用药要求）",
+      "risk": "种养模式下用药与农艺要求不匹配",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "按 SC/T 1135.1—2017 稻渔综合种养技术规范 通则 执行沟坑比、水质与用药要求；用药前查当地水产技术推广部门意见。",
+      "citations": [
+        {
+          "title": "SC/T 1135.1—2017 稻渔综合种养技术规范 第1部分：通则",
+          "ref": "SC/T 1135.1—2017 稻渔综合种养技术规范 第1部分：通则 SC/T 1135.1—2017 稻渔综合种养技术规范 第1部分：通则（发布日期 2017-09-30）",
+          "url": "http://www.nftec.agri.cn/xzzx/201804/W020180403603749602943.pdf",
+          "publisher": "农业农村部（全国水产技术推广总站发布）",
+          "publishedAt": "2017-09-30",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "农业农村部关于稳步推进稻渔综合种养产业高质量发展的通知",
+          "ref": "农业农村部关于稳步推进稻渔综合种养产业高质量发展的通知 农业农村部关于稳步推进稻渔综合种养产业高质量发展的通知（发布日期 2025-07-21）",
+          "url": "http://www.moa.gov.cn/govpublic/YYJ/202507/t20250721_6475834.htm",
+          "publisher": "农业农村部",
+          "publishedAt": "2025-07-21",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l3-rice-nb-05",
+      "scene": "鱼塘/水源（三环唑标签）",
+      "risk": "三环唑对鱼类有毒；施药后禁止在河塘等水源及鱼塘中清洗药械",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "三环唑 75% 可湿性粉剂标签注意事项第 4 条：对鱼类有毒，施药时避免对水源、鱼塘的影响，施药后禁止在河塘等水源及鱼塘中清洗药械。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20083077（三环唑 75% 可湿性粉剂）",
+          "ref": "农药登记标签 PD20083077（三环唑 75% 可湿性粉剂） PD20083077 注意事项第4条（对鱼类有毒、禁止清洗药械）（发布日期 2008-12-10）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20083077",
+          "publisher": "农业农村部农药检定所 ICAMA",
+          "publishedAt": "2008-12-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l3-rice-nb-06",
+      "scene": "养蜂区（食饵诱捕器）",
+      "risk": "食饵诱捕器在养蜂区慎用，避免伤蜂",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "DB32/T 4715—2024 5.4.1.3：食饵诱捕器在养蜂区慎用。",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 5.4.1.3 食饵诱捕器（养蜂区慎用）（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        }
+      ]
+    },
+    {
+      "id": "l3-rice-nb-07",
+      "scene": "扬花期授粉昆虫",
+      "risk": "扬花期使用新烟碱类杀虫剂影响授粉昆虫",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "扬花期慎用新烟碱类杀虫剂（吡虫啉、烯啶虫胺、噻虫嗪等），减少对授粉昆虫的影响。",
+      "citations": [
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 五(四) 注意事项（扬花期慎用新烟碱类）（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l3-rice-nb-08",
+      "scene": "破口抽穗期",
+      "risk": "破口抽穗期使用三唑类杀菌剂风险",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "破口抽穗期慎用三唑类杀菌剂。",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(四) 注意事项（破口抽穗期慎用三唑类）（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 五(四) 注意事项（破口抽穗期慎用三唑类）（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l3-rice-nb-09",
+      "scene": "分蘖期（减少诱发稻飞虱增殖风险）",
+      "risk": "分蘖期使用甲氨基阿维菌素苯甲酸盐、阿维菌素可能诱发稻飞虱增殖",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "水稻分蘖期尽量避免使用甲氨基阿维菌素苯甲酸盐、阿维菌素，减少诱发稻飞虱增殖风险。",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(四) 注意事项（分蘖期避免甲维盐/阿维菌素）（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 五(四) 注意事项（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l3-rice-nb-10",
+      "scene": "稻田农药类别（拟除虫菊酯类）",
+      "risk": "稻田使用含拟除虫菊酯类成分农药的版本冲突",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "2024/2025 部级方案与湖南 2023 方案均有「稻田禁用含拟除虫菊酯类成分农药」表述；2026 部级方案注意事项已删除该条，两版并列记录，按当地当年度方案执行。",
+      "citations": [
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 五(四) 注意事项（稻田禁用含拟除虫菊酯类）（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2023年湖南省水稻重大病虫害防控技术方案",
+          "ref": "2023年湖南省水稻重大病虫害防控技术方案 五(四) 注意事项（稻田禁用含拟除虫菊酯类）（发布日期 2023-05-05）",
+          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
+          "publisher": "湖南省植保（常德市农业农村局转载）",
+          "publishedAt": "2023-05-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        },
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(三) 注意事项（2026 版未列该条）（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l3-rice-nb-11",
+      "scene": "植保无人飞机飞防（细菌性病害流行期）",
+      "risk": "飞行高度过低造成叶面摩擦伤口导致病菌侵染",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "白叶枯病等细菌性病害流行期，适当提高植保无人飞机飞行高度，减少叶面摩擦出现伤口导致病菌侵染。",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二) 注意事项（细菌性病害流行期提高飞行高度）（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 五(二) 注意事项（提高飞行高度）（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l3-rice-nb-12",
+      "scene": "飞防作业参数",
+      "risk": "药液量不足、施药时间不当或遇雨导致药效下降",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "每亩药液量 2 L 以上；施药时间上午 9 点前或下午 4 点后；施药后遇雨及时补治。",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术要点",
+          "ref": "2026年水稻重大病虫害防控技术要点 四(六) 飞防作业参数条目（发布日期 2026-05-26）",
+          "url": "https://nyncj.wuhan.gov.cn/bmfucx/njykt/202605/t20260526_2769378.html",
+          "publisher": "武汉市农业技术推广中心（武汉市农业农村局）",
+          "publishedAt": "2026-05-26",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "l3-rice-nb-13",
+      "scene": "稻田慎用有机磷类农药（2025 版）",
+      "risk": "有机磷类农药对稻田生态与安全风险",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "2025 年部级方案五(四)：稻田慎用有机磷类农药；2026 版未列该条，按当年度方案执行。",
+      "citations": [
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 五(四) 注意事项（稻田慎用有机磷类农药）（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l3-rice-nb-14",
+      "scene": "抗药性高抗稻区停止使用高抗性药剂",
+      "risk": "使用已产生高抗性的药剂防效低、加速抗性发展",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "在二化螟、稻飞虱、稻纵卷叶螟等产生抗性的稻区，停止使用氯虫苯甲酰胺、阿维菌素、吡虫啉等高抗性药剂，合理交替轮换使用农药（2026 部级方案四(五)）。",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(五) 注意事项（停止使用高抗性药剂）（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 一(二) 褐飞虱对策建议（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    }
+  ]
+}

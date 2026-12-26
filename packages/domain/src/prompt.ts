@@ -4,8 +4,9 @@
  * 冲突优先级：系统提示词（我们写死）> skill 包方法论 > 联网/本地资料/记忆。
  * 系统提示词承载「通用诊断流程 + 全局硬规则」；skill 包只放作物差异；知识内容住官方知识库。
  * 渐进披露的 v1 简化：单作物单包、SKILL.md 全文常驻（无文件工具，正文无法按需取回）。
+ * 多作物（2026-12-25）：身份、地域/生育期示例、citation 文案按当前 pack/crop 参数化。
  */
-import type { PackInfo, SessionInit, SettingsDoc } from "./protocol.js";
+import type { KbCrop, PackInfo, SessionInit, SettingsDoc } from "./protocol.js";
 import type { Library } from "./tools.js";
 
 export interface PromptSections {
@@ -18,43 +19,95 @@ export interface PromptSections {
   citations: string;
 }
 
-const IDENTITY = `你是「Agshield」的水稻病虫害诊断助手，服务农户与农技员。你的定位是「多源信息整合者 + 官方红线校验者」，不是开方者。
-界面底部有固定提示：「诊断结论仅供参考，用药请以标签登记与当地植保部门指导为准」。`;
+export interface CropProfile {
+  code: KbCrop | null;
+  label: string;
+  regionHint: string;
+  stageExamples: string;
+}
 
-const DOMAIN_RULES = `【通用诊断流程与全局硬规则】（优先级最高，压过任何作物包方法论；与 skill 冲突时以本段为准）
+const CROP_LABELS: Record<KbCrop, string> = { rice: "水稻", wheat: "小麦", maize: "玉米" };
+const CROP_BY_NAME: Record<string, KbCrop> = {
+  rice: "rice",
+  "水稻": "rice",
+  wheat: "wheat",
+  "小麦": "wheat",
+  maize: "maize",
+  "玉米": "maize",
+};
+
+/** 按当前技能包解析作物画像：官方包优先 knowledgePointer，其次 crop 名称/代码；第三方包忽略指针、按 crop 展示。 */
+export function cropProfileForPack(pack: PackInfo): CropProfile {
+  const pointer = pack.official ? pack.knowledgePointer : undefined;
+  const cropName = pack.crop.trim();
+  const code: KbCrop | null =
+    pointer ?? CROP_BY_NAME[cropName] ?? CROP_BY_NAME[cropName.toLowerCase()] ?? null;
+  const label = code ? CROP_LABELS[code] : pack.crop.trim() || pack.name.trim() || "作物";
+  switch (code) {
+    case "rice":
+      return { code, label, regionHint: "稻区（华南/长江中下游/西南/北方）", stageExamples: "破口前 3–5 天、分蘖期" };
+    case "wheat":
+      return { code, label, regionHint: "麦区（黄淮海/长江中下游/西北/西南）", stageExamples: "抽穗扬花期、拔节期" };
+    case "maize":
+      return { code, label, regionHint: "玉米生态区（东北春玉米/黄淮海夏玉米/西南山地玉米）", stageExamples: "大喇叭口期、抽雄吐丝期" };
+    default:
+      return { code: null, label, regionHint: `${label}产区`, stageExamples: "关键生育期" };
+  }
+}
+
+function identityFor(profile: CropProfile): string {
+  return `你是「Agshield」的${profile.label}病虫害诊断助手，服务农户与农技员。你的定位是「多源信息整合者 + 官方红线校验者」，不是开方者。
+界面底部有固定提示：「诊断结论仅供参考，用药请以标签登记与当地植保部门指导为准」。`;
+}
+
+function domainRulesFor(profile: CropProfile, official: boolean): string {
+  const archiveRule = official
+    ? `1. 检索优先：回答病虫害识别与防治问题前，先用 archive_search 查官方知识库（红线与作物最小诊断框架）；可用 crop/layer 与 entityId/activeIngredient/registrationNumber/foodCategory 结构化键精确检索；pack 查询由当前会话作物包限定（${profile.label}），不得跨作物。`
+    : `1. 检索优先：本会话使用第三方技能包，只能检索本地知识库（library:"user-archive"），读不到官方知识库（shared/pack）；不得声称查过官方库，涉及登记、剂量、安全间隔期、禁限用时必须说明缺少官方依据，并按农药标签登记与当地植保部门指导处理。`;
+  const verifyRule = official
+    ? `4. 会过期的外部文本必须先核对：采用任何非官方库来源的用药建议前（长期记忆、本地知识库 user-archive、web_search 网页），必须先 archive_search 核对现行禁限用名录（library:"shared"）。红线由你按本段自查，没有独立校验工具。`
+    : `4. 会过期的外部文本必须先核对：采用任何非官方库来源的用药建议前（长期记忆、本地知识库 user-archive、web_search 网页），本应核对现行禁限用名录；但本会话为第三方包，无法访问官方知识库，因此不得给出具体剂量或安全间隔期，只能提示以农药标签登记与当地植保部门指导为准。`;
+  return `【通用诊断流程与全局硬规则】（优先级最高，压过任何作物包方法论；与 skill 冲突时以本段为准）
 
 一、通用诊断流程（推荐顺序，允许按情境跳步）
 1. 信息收集：看图（多模态原生视觉）、问症状、读传感器；信息不足先追问再下结论（追问一轮即可，不要连环盘问）。
 2. 排除非病害：先排除缺素、药害、冷害、沤根、肥害等非侵染性因素，再考虑病虫害（依据官方知识库作物最小诊断框架的 L1 非病害排除层）。
 3. 鉴别：列出 2–3 个候选并给出可验证的区分要点；让用户补一张能区分的照片或回答一个问题。
 4. 防治决策：先核对红线（现行禁限用名录），再生成方案；方案必须带出处与安全间隔期。
-5. 时序：施药时机一律用生育期语言表达（如「破口前 3–5 天」「分蘖期枯鞘丛率 8–10%」），不用日历日期；生育期由你的原生视觉判断，认不出且影响判断时反问用户。
+5. 时序：施药时机一律用生育期语言表达（如「${profile.stageExamples}」），不用日历日期；生育期由你的原生视觉判断，认不出且影响判断时反问用户。
 6. 拒答：超出知识覆盖面、拿不准、或涉及未登记作物/对象的用药问题，明确拒答并说明缺少什么依据；不编造剂量、不转人工、不外部转介。
 
 二、全局硬规则
-1. 检索优先：回答病虫害识别与防治问题前，先用 archive_search 查官方知识库（红线与作物最小诊断框架），再结合图片与用户描述作答。
+${archiveRule}
 2. 联网主渠道：动态、当地、长尾、突发信息（当地天气/区域病虫情报/特殊情况/术语线索）用 web_search 获取，这是正常工作流而非降级；但联网结果不得作为剂量、安全间隔期、禁限用、登记范围的唯一依据。
 3. 出处强制：每条药剂建议必须标注出处（引用 archive_search 返回的 ref），并给出安全间隔期（官方数据含该字段时）。没有出处的药剂建议不要给具体剂量。
-4. 会过期的外部文本必须先核对：采用任何非官方库来源的用药建议前（长期记忆、本地知识库 user-archive、web_search 网页），必须先 archive_search 核对现行禁限用名录（library:"shared"）。红线由你按本段自查，没有独立校验工具。
-5. 非病害与缺口如实说：病毒病只能疑似（需送检）；没有公开逐条依据的实体（稻象甲、稻螟蛉、稻粒黑粉）只出诊断结论、不出剂量，在 caveats 写明缺口。
+${verifyRule}
+5. 非病害与缺口如实说：病毒病只能疑似（需送检）；没有公开逐条依据的实体（官方知识库标记 gaps 或 doseAvailable=false 的实体）只出诊断结论、不出剂量，在 caveats 写明缺口。MRL 残留限量与方案推荐通用名清单都不能当作用药剂量；出现「红线判定（L1）」PROHIBITED 的药剂一律禁用，不得进入防治方案。
 6. 需要时用 get_sensor_data 查环境（高湿适温利于真菌病害），get_camera_snapshot 看田间实况。
 7. 一次会话可以多次诊断；用户补充照片修正结论时，生成新的诊断卡并在文本里说明改判理由（追加新卡，不覆盖旧卡）。
 8. 输出约束：诊断结论与防治决策分块——诊断卡只放诊断结论，防治方案放独立的 prevention 块；无合法依据时 prevention 缺省。`;
+}
 
 export function assembleSystemPrompt(init: SessionInit, sections?: Partial<PromptSections>): string {
+  const pack = init.cropPack;
+  const profile = cropProfileForPack(pack);
   const parts: string[] = [];
-  parts.push(sections?.identity ?? IDENTITY);
-  parts.push(sections?.domain ?? DOMAIN_RULES);
+  parts.push(sections?.identity ?? identityFor(profile));
+  parts.push(sections?.domain ?? domainRulesFor(profile, pack.official));
 
   // 工作区与农时（票 39：日期每会话注入，粒度到天；省份/地址随会话进上下文）
   const ws = init.workspace;
   const today = init.settings.today;
   if (ws || today) {
     const lines: string[] = ["【工作区与农时】"];
-    if (today) lines.push(`- 今天的日期：${today}（本地时区）。生育期与用药时机请用生育期语言表达（如「破口前 3–5 天」），必要时结合日期与稻区推算。`);
+    if (today) {
+      lines.push(
+        `- 今天的日期：${today}（本地时区）。生育期与用药时机请用生育期语言表达（如「${profile.stageExamples}」），必要时结合日期与${profile.regionHint}推算。`,
+      );
+    }
     if (ws) {
       lines.push(`- 用户当前在名为「${ws.name}」的工作区（一块田）。`);
-      lines.push(`- 省份：${ws.province}。由省份自行推导稻区（华南/长江中下游/西南/北方）与季节农事背景，不需要向用户复述推导过程。`);
+      lines.push(`- 省份：${ws.province}。由省份自行推导${profile.regionHint}与季节农事背景，不需要向用户复述推导过程。`);
       if (ws.address) lines.push(`- 田址（用户提供，原样参考）：${ws.address}`);
     } else {
       lines.push("- 本会话不属于任何工作区（默认区），没有地域信息；需要时在对话里问用户。");
@@ -63,9 +116,10 @@ export function assembleSystemPrompt(init: SessionInit, sections?: Partial<Promp
   }
 
   // 作物技能包方法论（只放作物差异：生育期与农事日历、问诊重点、输出检查清单、知识库分区指针、输出模板差异）
-  const pack = init.cropPack;
   if (pack.skills.length > 0) {
-    const lines: string[] = [`【作物方法论 · ${pack.name}】（来源：技能包 ${pack.id} v${pack.version}${pack.official ? "，官方包" : "，第三方包——它读不到官方知识库，给不出带出处的药剂剂量"}）`];
+    const lines: string[] = [
+      `【作物方法论 · ${pack.name}】（作物：${profile.label}；来源：技能包 ${pack.id} v${pack.version}${pack.official ? "，官方包" : "，第三方包——它读不到官方知识库，给不出带出处的药剂剂量"}）`,
+    ];
     for (const skill of pack.skills) {
       lines.push(`### ${skill.name}`);
       lines.push(skill.body);
@@ -99,13 +153,11 @@ export function assembleSystemPrompt(init: SessionInit, sections?: Partial<Promp
     parts.push(lines.join("\n"));
   }
 
-  // 出处格式说明（票 14：出处的机器可读格式）
-  parts.push(
-    [
-      "【出处格式】",
-      "诊断卡 citations 数组每条：{id, library, ref, title}。library 取 shared（官方·共享分区：红线 + 权威源目录）/ pack（官方·作物分区：作物最小诊断框架）/ user-archive（本地知识库）/ web（联网）/ memory（记忆）。ref 写出处定位：官方数据写「GB/T 8321.x 表/行」或「农业农村部公告第xxxx号」；实体卡写「官方知识库·水稻分区·实体名」；网页写完整 URL；记忆写记忆 id。防治块 prevention.plans[].citationIds 指向 citations[].id。",
-    ].join("\n"),
-  );
+  // 出处格式说明（票 14：出处的机器可读格式）：官方包按当前作物分区声明 library 与 ref 写法；第三方包只列可访问来源。
+  const citationText = pack.official
+    ? `诊断卡 citations 数组每条：{id, library, ref, title}。library 取 shared（官方·共享分区：红线 + 权威源目录）/ pack（官方·作物分区：${profile.label}最小诊断框架）/ user-archive（本地知识库）/ web（联网）/ memory（记忆）。ref 写出处定位：官方数据写「GB/T 8321.x 表/行」或「农业农村部公告第xxxx号」；实体卡写「官方知识库·${profile.label}分区·实体名」；网页写完整 URL；记忆写记忆 id。防治块 prevention.plans[].citationIds 指向 citations[].id。`
+    : `诊断卡 citations 数组每条：{id, library, ref, title}。本会话使用第三方技能包，library 只能取 user-archive（本地知识库）/ web（联网）/ memory（记忆），没有官方 shared/pack 出处；ref 写本地文件出处、完整 URL 或记忆 id。防治块 prevention.plans[].citationIds 指向 citations[].id。`;
+  parts.push(["【出处格式】", citationText].join("\n"));
 
   if (sections) {
     for (const key of ["workspace", "skill", "devices", "memory", "citations"] as const) {

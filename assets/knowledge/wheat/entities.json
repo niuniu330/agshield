@@ -1,0 +1,4504 @@
+{
+  "schemaVersion": "2.0",
+  "crop": "wheat",
+  "version": "2026.12",
+  "versionDate": "2026-12-25",
+  "note": "小麦官方知识库实体卡 19 条（14 病 + 5 虫）：id/name/aliases/type/pathogenOrTaxon/symptoms/conditions/atomicFeatures(present-absent)/negativeExamples/citations/fieldCitations/gaps/doseAvailable。依据 research/wheat-sources.md §1–§2 与 wheat-source-map.json；病原学名未在官方中文全文核实者写 null 并在 gaps 说明，不引百科。 doseAvailable 已按当前 l3-doses（targetEntityIds/靶标名）与 l3-registrations（dosage+靶标名）实算回写；运行时加载器始终以实算值为准。",
+  "gaps": [
+    {
+      "status": "partial",
+      "reason": "6 个实体病原/分类拉丁学名未在国内官方中文全文核实（叶锈病、秆锈病、白粉病、纹枯病、根腐病、散黑穗病；麦蜘蛛/地下害虫属种学名亦缺），按 R5 写 null + gaps，不凭通用知识补。",
+      "fallbackRule": "回答时只给中文名/属级参照，并提示需查全国农技中心测报规范或农科院植保所专题。",
+      "searchNotes": [
+        "全国农技中心病虫害测报技术规范",
+        "农科院植保所科普专题",
+        "DB37/T 3395-2018、DB13/T 5371.5-2021、DB13/T 5888—2024"
+      ]
+    },
+    {
+      "status": "partial",
+      "reason": "叶锈病、秆锈病、散黑穗病独立症状/发生条件官方全文有限（仅 [S34] 一句 + 局部摘要）；黄花叶病/黄矮病部分株系与地方标准全文未取得。",
+      "fallbackRule": "症状与条件只写已核验要点，不补未核实温度/湿度数值；L2 用可观察判据并注明 unknown 需镜检/送检。",
+      "searchNotes": [
+        "省植保站锈病专页",
+        "全国农技中心麦类病害测报规范"
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "id": "wheat-stripe-rust",
+      "name": "小麦条锈病",
+      "aliases": [
+        "条锈病",
+        "小麦条锈病",
+        "黄疸病",
+        "黄疸"
+      ],
+      "type": "disease",
+      "pathogenOrTaxon": "真菌；Puccinia striiformis f. sp. tritici（一类农作物病虫害名录 公告第654号）",
+      "symptoms": "主要危害叶片，也可危害叶鞘、茎秆及穗部；苗期染病，幼苗叶片产生多层轮状排列的鲜黄色夏孢子堆；成株叶片初发病时夏孢子堆小长条状、鲜黄色、椭圆形，与叶脉平行排列成行呈虚线状，后期表皮破裂出现锈色粉状物；近成熟时叶鞘上出现圆形至卵圆形黑褐色夏孢子堆，后期病部产生黑色冬孢子堆；严重发生年可上升到穗部危害籽粒。",
+      "conditions": "典型远距离传播流行性病害；夏孢子随高空气流远距离传播；我国凉爽高海拔地区越夏，11 月前后随风吹到冬繁区危害秋苗，冬季以菌丝体潜伏在新鲜麦叶中越冬；早春越冬菌源复苏显症并与远程传入菌源叠加，4 月中旬流行始盛期、5 月上旬发病高峰；发病轻重与秋冬/春季雨水多少、越夏越冬菌源量、感病品种面积相关。",
+      "atomicFeatures": [
+        {
+          "term": "夏孢子堆长条状、与叶脉平行排列成行（虚线状/针脚状）",
+          "polarity": "present",
+          "note": "条锈成行——核心识别"
+        },
+        {
+          "term": "夏孢子堆鲜黄色",
+          "polarity": "present"
+        },
+        {
+          "term": "苗期产生多层轮状排列鲜黄色夏孢子堆",
+          "polarity": "present"
+        },
+        {
+          "term": "后期形成黑色冬孢子堆",
+          "polarity": "present"
+        },
+        {
+          "term": "夏孢子堆呈圆形、不规则散生（叶锈特征）",
+          "polarity": "absent",
+          "note": "这是叶锈病"
+        },
+        {
+          "term": "夏孢子堆大、主要生在茎秆/叶鞘且表皮大片开裂外翻（秆锈特征）",
+          "polarity": "absent",
+          "note": "这是秆锈病"
+        }
+      ],
+      "negativeExamples": [
+        {
+          "name": "小麦叶锈病",
+          "reason": "叶锈孢子堆分散/密集在叶片，呈红褐色，比秆锈小、比条锈大，不规则散生不排成行。"
+        },
+        {
+          "name": "小麦秆锈病",
+          "reason": "秆锈孢子零散生于茎秆和叶片，橘红色、孢子堆较大。"
+        },
+        {
+          "name": "小麦白粉病",
+          "reason": "白粉病为白色粉状霉层+黑色小点（闭囊壳），不是隆起疱斑。"
+        },
+        {
+          "name": "l1-herbicide-injury",
+          "reason": "除草剂药害叶片褪绿黄化畸形、无隆起夏孢子堆、无锈色粉末。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号",
+          "ref": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号 正文",
+          "publisher": "农业农村部",
+          "publishedAt": "2023-03-07",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "http://www.moa.gov.cn/govpublic/ZZYGLS/202303/P020230314351559144694.docx"
+        },
+        {
+          "title": "小麦条锈病发生防治技术明白纸",
+          "ref": "小麦条锈病发生防治技术明白纸 正文（2022-04-19 发布）",
+          "publisher": "淄博市农业农村局",
+          "publishedAt": "2022-04-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ny.zibo.gov.cn/art/2022/4/19/art_980_2279447.html"
+        },
+        {
+          "title": "小麦条锈病赤霉病 咋识别 咋防控",
+          "ref": "小麦条锈病赤霉病 咋识别 咋防控 正文（2020-03-31 发布）",
+          "publisher": "河南省植物保护植物检疫站（河南日报农村版）",
+          "publishedAt": "2020-03-31",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nynct.henan.gov.cn/2020/03-31/1311156.html"
+        },
+        {
+          "title": "小麦 15 种常见病害及防治方法",
+          "ref": "小麦 15 种常见病害及防治方法 正文（2021-07-22 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2021-07-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+          "ref": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案） 正文",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        }
+      ],
+      "fieldCitations": {
+        "aliases": [
+          {
+            "title": "小麦条锈病发生防治技术明白纸",
+            "ref": "小麦条锈病发生防治技术明白纸 别名/标题（2022-04-19 发布）",
+            "publisher": "淄博市农业农村局",
+            "publishedAt": "2022-04-19",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ny.zibo.gov.cn/art/2022/4/19/art_980_2279447.html"
+          },
+          {
+            "title": "小麦条锈病赤霉病 咋识别 咋防控",
+            "ref": "小麦条锈病赤霉病 咋识别 咋防控 别名/标题（2020-03-31 发布）",
+            "publisher": "河南省植物保护植物检疫站（河南日报农村版）",
+            "publishedAt": "2020-03-31",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nynct.henan.gov.cn/2020/03-31/1311156.html"
+          }
+        ],
+        "symptoms": [
+          {
+            "title": "小麦条锈病发生防治技术明白纸",
+            "ref": "小麦条锈病发生防治技术明白纸 症状（2022-04-19 发布）",
+            "publisher": "淄博市农业农村局",
+            "publishedAt": "2022-04-19",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ny.zibo.gov.cn/art/2022/4/19/art_980_2279447.html"
+          },
+          {
+            "title": "小麦条锈病赤霉病 咋识别 咋防控",
+            "ref": "小麦条锈病赤霉病 咋识别 咋防控 症状（2020-03-31 发布）",
+            "publisher": "河南省植物保护植物检疫站（河南日报农村版）",
+            "publishedAt": "2020-03-31",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nynct.henan.gov.cn/2020/03-31/1311156.html"
+          },
+          {
+            "title": "小麦主要病虫害的识别与综合防控技术（一）",
+            "ref": "小麦主要病虫害的识别与综合防控技术（一） 症状（2026-11-30 发布）",
+            "publisher": "平凉市植物保护中心 / 平凉市农业农村局",
+            "publishedAt": "2026-11-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nync.pingliang.gov.cn/xwdt/syjs/art/2026/art_5e1be91728f438519953d8fa89f29b9b.html"
+          }
+        ],
+        "conditions": [
+          {
+            "title": "小麦条锈病发生防治技术明白纸",
+            "ref": "小麦条锈病发生防治技术明白纸 发生条件（2022-04-19 发布）",
+            "publisher": "淄博市农业农村局",
+            "publishedAt": "2022-04-19",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ny.zibo.gov.cn/art/2022/4/19/art_980_2279447.html"
+          },
+          {
+            "title": "小麦条锈病赤霉病 咋识别 咋防控",
+            "ref": "小麦条锈病赤霉病 咋识别 咋防控 发生条件（2020-03-31 发布）",
+            "publisher": "河南省植物保护植物检疫站（河南日报农村版）",
+            "publishedAt": "2020-03-31",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nynct.henan.gov.cn/2020/03-31/1311156.html"
+          },
+          {
+            "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+            "ref": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案） 发生条件",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2025-02-28",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+          }
+        ],
+        "atomicFeatures": [
+          {
+            "title": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号",
+            "ref": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号 识别特征",
+            "publisher": "农业农村部",
+            "publishedAt": "2023-03-07",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "http://www.moa.gov.cn/govpublic/ZZYGLS/202303/P020230314351559144694.docx"
+          },
+          {
+            "title": "小麦条锈病发生防治技术明白纸",
+            "ref": "小麦条锈病发生防治技术明白纸 识别特征（2022-04-19 发布）",
+            "publisher": "淄博市农业农村局",
+            "publishedAt": "2022-04-19",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ny.zibo.gov.cn/art/2022/4/19/art_980_2279447.html"
+          },
+          {
+            "title": "小麦条锈病赤霉病 咋识别 咋防控",
+            "ref": "小麦条锈病赤霉病 咋识别 咋防控 识别特征（2020-03-31 发布）",
+            "publisher": "河南省植物保护植物检疫站（河南日报农村版）",
+            "publishedAt": "2020-03-31",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nynct.henan.gov.cn/2020/03-31/1311156.html"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 识别特征（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+            "ref": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案） 识别特征",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2025-02-28",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+          }
+        ],
+        "negativeExamples": [
+          {
+            "title": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号",
+            "ref": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号 鉴别要点",
+            "publisher": "农业农村部",
+            "publishedAt": "2023-03-07",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "http://www.moa.gov.cn/govpublic/ZZYGLS/202303/P020230314351559144694.docx"
+          },
+          {
+            "title": "小麦条锈病发生防治技术明白纸",
+            "ref": "小麦条锈病发生防治技术明白纸 鉴别要点（2022-04-19 发布）",
+            "publisher": "淄博市农业农村局",
+            "publishedAt": "2022-04-19",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ny.zibo.gov.cn/art/2022/4/19/art_980_2279447.html"
+          },
+          {
+            "title": "小麦条锈病赤霉病 咋识别 咋防控",
+            "ref": "小麦条锈病赤霉病 咋识别 咋防控 鉴别要点（2020-03-31 发布）",
+            "publisher": "河南省植物保护植物检疫站（河南日报农村版）",
+            "publishedAt": "2020-03-31",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nynct.henan.gov.cn/2020/03-31/1311156.html"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 鉴别要点（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+            "ref": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案） 鉴别要点",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2025-02-28",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+          }
+        ],
+        "pathogenOrTaxon": [
+          {
+            "title": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号",
+            "ref": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号 病原/分类",
+            "publisher": "农业农村部",
+            "publishedAt": "2023-03-07",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "http://www.moa.gov.cn/govpublic/ZZYGLS/202303/P020230314351559144694.docx"
+          },
+          {
+            "title": "小麦条锈病发生防治技术明白纸",
+            "ref": "小麦条锈病发生防治技术明白纸 病原/分类（2022-04-19 发布）",
+            "publisher": "淄博市农业农村局",
+            "publishedAt": "2022-04-19",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ny.zibo.gov.cn/art/2022/4/19/art_980_2279447.html"
+          }
+        ]
+      },
+      "gaps": [
+        "越夏/冬繁区为方案点名的定性区域名，无生态区坐标级官方定义。"
+      ],
+      "doseAvailable": false
+    },
+    {
+      "id": "wheat-leaf-rust",
+      "name": "小麦叶锈病",
+      "aliases": [
+        "叶锈病",
+        "小麦叶锈病",
+        "黄疸病（泛称）"
+      ],
+      "type": "disease",
+      "pathogenOrTaxon": null,
+      "symptoms": "「叶锈乱」：孢子堆分散或密集在小麦叶片上，呈红褐色，颜色比秆锈病淡，孢子堆比秆锈病小，对温度要求介于秆锈和条锈之间。",
+      "conditions": "冬季早播早出苗田块重点监测叶锈病；华北中南部、江淮麦区返青拔节期平均病叶率 0.5–1% 时应急防治，灌浆期 3–5% 统一防治（2023—2024 年度全程方案）。",
+      "atomicFeatures": [
+        {
+          "term": "夏孢子堆分散/散生于叶片、不规则排列",
+          "polarity": "present",
+          "note": "叶锈乱（口诀）"
+        },
+        {
+          "term": "孢子堆颜色红褐色、比秆锈淡、比秆锈小",
+          "polarity": "present"
+        },
+        {
+          "term": "夏孢子堆沿叶脉排成虚线状（条锈特征）",
+          "polarity": "absent"
+        },
+        {
+          "term": "孢子堆大且主要生于茎秆/叶鞘并表皮下大片外翻（秆锈特征）",
+          "polarity": "absent"
+        }
+      ],
+      "negativeExamples": [
+        {
+          "name": "小麦条锈病",
+          "reason": "成行排列虚线状、鲜黄色于叶脉平行。"
+        },
+        {
+          "name": "小麦秆锈病",
+          "reason": "孢子零散生于茎秆和叶片、橘红色、堆较大。"
+        },
+        {
+          "name": "小麦白粉病",
+          "reason": "白粉状霉层。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "小麦 15 种常见病害及防治方法",
+          "ref": "小麦 15 种常见病害及防治方法 正文（2021-07-22 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2021-07-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+        },
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 正文",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        },
+        {
+          "title": "滑县农户注意，该查治小麦叶锈病啦！（滑县小铺镇人大代表联络站转载/滑县植保站来源摘要）",
+          "ref": "滑县农户注意，该查治小麦叶锈病啦！（滑县小铺镇人大代表联络站转载/滑县植保站来源摘要） 正文（2022-05-12 发布）",
+          "publisher": "滑县小铺乡选工委（转载）",
+          "publishedAt": "2022-05-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://wsllz.henanrd.gov.cn/zgrd/news-detail/575349"
+        }
+      ],
+      "fieldCitations": {
+        "aliases": [
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 别名/标题（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "小麦条锈病赤霉病 咋识别 咋防控",
+            "ref": "小麦条锈病赤霉病 咋识别 咋防控 别名/标题（2020-03-31 发布）",
+            "publisher": "河南省植物保护植物检疫站（河南日报农村版）",
+            "publishedAt": "2020-03-31",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nynct.henan.gov.cn/2020/03-31/1311156.html"
+          }
+        ],
+        "symptoms": [
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 症状（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "滑县农户注意，该查治小麦叶锈病啦！（滑县小铺镇人大代表联络站转载/滑县植保站来源摘要）",
+            "ref": "滑县农户注意，该查治小麦叶锈病啦！（滑县小铺镇人大代表联络站转载/滑县植保站来源摘要） 症状（2022-05-12 发布）",
+            "publisher": "滑县小铺乡选工委（转载）",
+            "publishedAt": "2022-05-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://wsllz.henanrd.gov.cn/zgrd/news-detail/575349"
+          }
+        ],
+        "conditions": [
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 发生条件",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          }
+        ],
+        "atomicFeatures": [
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 识别特征（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 识别特征",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          },
+          {
+            "title": "滑县农户注意，该查治小麦叶锈病啦！（滑县小铺镇人大代表联络站转载/滑县植保站来源摘要）",
+            "ref": "滑县农户注意，该查治小麦叶锈病啦！（滑县小铺镇人大代表联络站转载/滑县植保站来源摘要） 识别特征（2022-05-12 发布）",
+            "publisher": "滑县小铺乡选工委（转载）",
+            "publishedAt": "2022-05-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://wsllz.henanrd.gov.cn/zgrd/news-detail/575349"
+          }
+        ],
+        "negativeExamples": [
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 鉴别要点（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 鉴别要点",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          },
+          {
+            "title": "滑县农户注意，该查治小麦叶锈病啦！（滑县小铺镇人大代表联络站转载/滑县植保站来源摘要）",
+            "ref": "滑县农户注意，该查治小麦叶锈病啦！（滑县小铺镇人大代表联络站转载/滑县植保站来源摘要） 鉴别要点（2022-05-12 发布）",
+            "publisher": "滑县小铺乡选工委（转载）",
+            "publishedAt": "2022-05-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://wsllz.henanrd.gov.cn/zgrd/news-detail/575349"
+          }
+        ]
+      },
+      "gaps": [
+        "病原拉丁学名未在国内官方中文全文核实（gap）。",
+        "缺少独立症状/发生条件官方全文（仅 [S34] 一句 + 华北及东北叶锈病叶率阈值）。"
+      ],
+      "doseAvailable": false
+    },
+    {
+      "id": "wheat-stem-rust",
+      "name": "小麦秆锈病",
+      "aliases": [
+        "秆锈病",
+        "黑锈病"
+      ],
+      "type": "disease",
+      "pathogenOrTaxon": null,
+      "symptoms": "「秆锈是个大红斑」：孢子零散生于小麦的茎秆和叶片上，呈橘红色，孢子堆较大，最适宜温度 20℃。",
+      "conditions": "最适温度 20℃；三种锈病之一，五麦区锈病统称；缺独立发生条件稿。",
+      "atomicFeatures": [
+        {
+          "term": "孢子堆零散生于茎秆和叶片、橘红色、孢子堆较大",
+          "polarity": "present",
+          "note": "秆锈是个大红斑"
+        },
+        {
+          "term": "孢子堆沿叶脉成行（条锈）",
+          "polarity": "absent"
+        },
+        {
+          "term": "孢子堆散生于叶面且细小（叶锈）",
+          "polarity": "absent"
+        }
+      ],
+      "negativeExamples": [
+        {
+          "name": "小麦条锈病",
+          "reason": "成行排列虚线状、鲜黄色小长条。"
+        },
+        {
+          "name": "小麦叶锈病",
+          "reason": "叶片散生、红褐色、孢子堆较小。"
+        },
+        {
+          "name": "小麦白粉病",
+          "reason": "白色粉状霉层。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "小麦 15 种常见病害及防治方法",
+          "ref": "小麦 15 种常见病害及防治方法 正文（2021-07-22 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2021-07-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+        },
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 正文",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        }
+      ],
+      "fieldCitations": {
+        "aliases": [
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 别名/标题（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          }
+        ],
+        "symptoms": [
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 症状（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          }
+        ],
+        "conditions": [
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 发生条件",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 发生条件",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          }
+        ],
+        "atomicFeatures": [
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 识别特征（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 识别特征",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          }
+        ],
+        "negativeExamples": [
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 鉴别要点（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 鉴别要点",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          }
+        ]
+      },
+      "gaps": [
+        "病原拉丁学名未在官方中文全文核实（gap）。",
+        "无独立症状/条件/阈值/登记证（ICAMA 按条锈病检索 16 条，无「秆锈病」独立对象）。"
+      ],
+      "doseAvailable": false
+    },
+    {
+      "id": "wheat-head-blight",
+      "name": "小麦赤霉病",
+      "aliases": [
+        "小麦赤霉病",
+        "赤霉病",
+        "麦穗枯",
+        "烂麦头",
+        "红麦头",
+        "红头瘴"
+      ],
+      "type": "disease",
+      "pathogenOrTaxon": "真菌；Fusarium graminearum（一类名录 公告第654号）；我国优势种为禾谷镰刀菌 F. graminearum 和亚洲镰刀菌 F. asiaticum",
+      "symptoms": "从幼苗到抽穗都可受害，主要引起苗枯（苗腐）、茎基腐、秆腐和穗腐，其中为害最严重的是穗腐。苗腐：芽变褐、根冠腐烂、病苗黄瘦或死亡。穗腐：扬花时初在颖片上产生水浸状浅褐色斑，扩大至整个小穗、小穗枯黄；湿度大时病斑处产生粉红色胶状霉层；后期产生密集黑色小颗粒（子囊壳），触摸有凸起感；籽粒干瘪并伴白色至粉红色霉层。茎基腐：麦株基部组织变褐腐烂至全株枯死。秆腐：多发生在穗下第 1、第 2 节，潮湿时可见粉红色霉层。",
+      "conditions": "典型温湿气候型重大流行性病害；病菌腐生能力强，以菌丝、分生孢子和/或子囊壳在麦秸、玉米秆、稻桩等残体上越夏越冬；子囊孢子借气流、风雨传播，溅落麦穗萌发侵染小穗；在菌量充足条件下，小麦抽穗扬花期遇 2 天以上连阴雨就可能暴发成灾；抽穗后至扬花末期最易受侵染；秸秆还田致菌源积累、高产密植/田间郁闭/结露/雾霾增加湿度；迟熟、颖壳较厚、不耐肥品种发病较重。",
+      "atomicFeatures": [
+        {
+          "term": "小穗颖片出现水浸状浅褐色斑→整个小穗枯黄",
+          "polarity": "present",
+          "note": "穗腐典型"
+        },
+        {
+          "term": "潮湿时病斑处粉红色胶状霉层",
+          "polarity": "present"
+        },
+        {
+          "term": "后期病部产生密集黑色小颗粒（子囊壳），触摸有凸起感",
+          "polarity": "present"
+        },
+        {
+          "term": "籽粒干瘪并伴白色至粉红色霉层",
+          "polarity": "present"
+        },
+        {
+          "term": "秆腐位于穗下第1、第2节、叶鞘水渍状褪绿→红褐色不规则斑",
+          "polarity": "present"
+        },
+        {
+          "term": "白色粉状霉层+黑色小点圆斑（白粉病）",
+          "polarity": "absent"
+        },
+        {
+          "term": "叶鞘云纹状病斑、贴地茎基部灰白边缘褐（纹枯病）",
+          "polarity": "absent"
+        },
+        {
+          "term": "茎基部节间暗褐色无云纹、呈「酱油杆」状",
+          "polarity": "absent",
+          "note": "这是茎基腐病"
+        }
+      ],
+      "negativeExamples": [
+        {
+          "name": "小麦白粉病",
+          "reason": "白色粉状霉层、逐渐转灰白/浅褐、上生黑色小点，不形成粉红色胶状霉层。"
+        },
+        {
+          "name": "小麦纹枯病",
+          "reason": "叶鞘近地表黄褐色椭圆形/梭形→云纹状病斑、绕茎枯死；无穗部粉红霉层。"
+        },
+        {
+          "name": "小麦茎基腐病",
+          "reason": "茎基部暗褐色无云纹、节间「酱油杆」、湿时粉红或白霉层，无小穗枯黄型穗腐。"
+        },
+        {
+          "name": "小麦腥黑穗病",
+          "reason": "全穗籽粒变菌瘿（黑粉包、有鱼腥味），非小穗枯黄+粉红霉层。"
+        },
+        {
+          "name": "l1-herbicide-injury",
+          "reason": "药害黄化畸形、无霉层、无小穗枯黄。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号",
+          "ref": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号 正文",
+          "publisher": "农业农村部",
+          "publishedAt": "2023-03-07",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "http://www.moa.gov.cn/govpublic/ZZYGLS/202303/P020230314351559144694.docx"
+        },
+        {
+          "title": "小麦赤霉病有哪些症状？如何进行科学防治？（知识问答）",
+          "ref": "小麦赤霉病有哪些症状？如何进行科学防治？（知识问答） 正文（2024-04-02 发布）",
+          "publisher": "盐城市人民政府（市农业农村局）",
+          "publishedAt": "2024-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://www.yancheng.gov.cn/art/2024/4/2/art_34252_17470.html"
+        },
+        {
+          "title": "一类农作物病虫害科普宣传系列（二）小麦赤霉病",
+          "ref": "一类农作物病虫害科普宣传系列（二）小麦赤霉病 正文（2024-04-02 发布）",
+          "publisher": "盐城市农业农村局",
+          "publishedAt": "2024-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://snw.yancheng.gov.cn/art/2024/4/2/art_901_4172780.html"
+        },
+        {
+          "title": "小麦赤霉病的发生与防治",
+          "ref": "小麦赤霉病的发生与防治 正文（2020-03-20 发布）",
+          "publisher": "中国农业科学院植物保护研究所（张昊、陈云）",
+          "publishedAt": "2020-03-20",
+          "accessedAt": "2026-12-25",
+          "authority": "L4",
+          "url": "https://ipp.caas.cn/kpzs/229566.htm"
+        },
+        {
+          "title": "小麦条锈病赤霉病 咋识别 咋防控",
+          "ref": "小麦条锈病赤霉病 咋识别 咋防控 正文（2020-03-31 发布）",
+          "publisher": "河南省植物保护植物检疫站（河南日报农村版）",
+          "publishedAt": "2020-03-31",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nynct.henan.gov.cn/2020/03-31/1311156.html"
+        },
+        {
+          "title": "全国农技中心关于加强小麦中后期重大病虫害防控工作的通知",
+          "ref": "全国农技中心关于加强小麦中后期重大病虫害防控工作的通知 正文（2026-04-28 发布）",
+          "publisher": "全国农技中心 / 中国农业农村信息网",
+          "publishedAt": "2026-04-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.agri.cn/sc/zxjc/zwbch/202604/t20260428_8832031.htm"
+        }
+      ],
+      "fieldCitations": {
+        "aliases": [
+          {
+            "title": "小麦赤霉病的发生与防治",
+            "ref": "小麦赤霉病的发生与防治 别名/标题（2020-03-20 发布）",
+            "publisher": "中国农业科学院植物保护研究所（张昊、陈云）",
+            "publishedAt": "2020-03-20",
+            "accessedAt": "2026-12-25",
+            "authority": "L4",
+            "url": "https://ipp.caas.cn/kpzs/229566.htm"
+          },
+          {
+            "title": "小麦条锈病赤霉病 咋识别 咋防控",
+            "ref": "小麦条锈病赤霉病 咋识别 咋防控 别名/标题（2020-03-31 发布）",
+            "publisher": "河南省植物保护植物检疫站（河南日报农村版）",
+            "publishedAt": "2020-03-31",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nynct.henan.gov.cn/2020/03-31/1311156.html"
+          }
+        ],
+        "symptoms": [
+          {
+            "title": "小麦赤霉病有哪些症状？如何进行科学防治？（知识问答）",
+            "ref": "小麦赤霉病有哪些症状？如何进行科学防治？（知识问答） 症状（2024-04-02 发布）",
+            "publisher": "盐城市人民政府（市农业农村局）",
+            "publishedAt": "2024-04-02",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://www.yancheng.gov.cn/art/2024/4/2/art_34252_17470.html"
+          },
+          {
+            "title": "一类农作物病虫害科普宣传系列（二）小麦赤霉病",
+            "ref": "一类农作物病虫害科普宣传系列（二）小麦赤霉病 症状（2024-04-02 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2024-04-02",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2024/4/2/art_901_4172780.html"
+          },
+          {
+            "title": "小麦赤霉病的发生与防治",
+            "ref": "小麦赤霉病的发生与防治 症状（2020-03-20 发布）",
+            "publisher": "中国农业科学院植物保护研究所（张昊、陈云）",
+            "publishedAt": "2020-03-20",
+            "accessedAt": "2026-12-25",
+            "authority": "L4",
+            "url": "https://ipp.caas.cn/kpzs/229566.htm"
+          }
+        ],
+        "conditions": [
+          {
+            "title": "小麦赤霉病的发生与防治",
+            "ref": "小麦赤霉病的发生与防治 发生条件（2020-03-20 发布）",
+            "publisher": "中国农业科学院植物保护研究所（张昊、陈云）",
+            "publishedAt": "2020-03-20",
+            "accessedAt": "2026-12-25",
+            "authority": "L4",
+            "url": "https://ipp.caas.cn/kpzs/229566.htm"
+          },
+          {
+            "title": "小麦赤霉病有哪些症状？如何进行科学防治？（知识问答）",
+            "ref": "小麦赤霉病有哪些症状？如何进行科学防治？（知识问答） 发生条件（2024-04-02 发布）",
+            "publisher": "盐城市人民政府（市农业农村局）",
+            "publishedAt": "2024-04-02",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://www.yancheng.gov.cn/art/2024/4/2/art_34252_17470.html"
+          },
+          {
+            "title": "小麦条锈病赤霉病 咋识别 咋防控",
+            "ref": "小麦条锈病赤霉病 咋识别 咋防控 发生条件（2020-03-31 发布）",
+            "publisher": "河南省植物保护植物检疫站（河南日报农村版）",
+            "publishedAt": "2020-03-31",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nynct.henan.gov.cn/2020/03-31/1311156.html"
+          }
+        ],
+        "atomicFeatures": [
+          {
+            "title": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号",
+            "ref": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号 识别特征",
+            "publisher": "农业农村部",
+            "publishedAt": "2023-03-07",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "http://www.moa.gov.cn/govpublic/ZZYGLS/202303/P020230314351559144694.docx"
+          },
+          {
+            "title": "小麦赤霉病有哪些症状？如何进行科学防治？（知识问答）",
+            "ref": "小麦赤霉病有哪些症状？如何进行科学防治？（知识问答） 识别特征（2024-04-02 发布）",
+            "publisher": "盐城市人民政府（市农业农村局）",
+            "publishedAt": "2024-04-02",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://www.yancheng.gov.cn/art/2024/4/2/art_34252_17470.html"
+          },
+          {
+            "title": "一类农作物病虫害科普宣传系列（二）小麦赤霉病",
+            "ref": "一类农作物病虫害科普宣传系列（二）小麦赤霉病 识别特征（2024-04-02 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2024-04-02",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2024/4/2/art_901_4172780.html"
+          },
+          {
+            "title": "小麦赤霉病的发生与防治",
+            "ref": "小麦赤霉病的发生与防治 识别特征（2020-03-20 发布）",
+            "publisher": "中国农业科学院植物保护研究所（张昊、陈云）",
+            "publishedAt": "2020-03-20",
+            "accessedAt": "2026-12-25",
+            "authority": "L4",
+            "url": "https://ipp.caas.cn/kpzs/229566.htm"
+          },
+          {
+            "title": "小麦条锈病赤霉病 咋识别 咋防控",
+            "ref": "小麦条锈病赤霉病 咋识别 咋防控 识别特征（2020-03-31 发布）",
+            "publisher": "河南省植物保护植物检疫站（河南日报农村版）",
+            "publishedAt": "2020-03-31",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nynct.henan.gov.cn/2020/03-31/1311156.html"
+          },
+          {
+            "title": "全国农技中心关于加强小麦中后期重大病虫害防控工作的通知",
+            "ref": "全国农技中心关于加强小麦中后期重大病虫害防控工作的通知 识别特征（2026-04-28 发布）",
+            "publisher": "全国农技中心 / 中国农业农村信息网",
+            "publishedAt": "2026-04-28",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.agri.cn/sc/zxjc/zwbch/202604/t20260428_8832031.htm"
+          }
+        ],
+        "negativeExamples": [
+          {
+            "title": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号",
+            "ref": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号 鉴别要点",
+            "publisher": "农业农村部",
+            "publishedAt": "2023-03-07",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "http://www.moa.gov.cn/govpublic/ZZYGLS/202303/P020230314351559144694.docx"
+          },
+          {
+            "title": "小麦赤霉病有哪些症状？如何进行科学防治？（知识问答）",
+            "ref": "小麦赤霉病有哪些症状？如何进行科学防治？（知识问答） 鉴别要点（2024-04-02 发布）",
+            "publisher": "盐城市人民政府（市农业农村局）",
+            "publishedAt": "2024-04-02",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://www.yancheng.gov.cn/art/2024/4/2/art_34252_17470.html"
+          },
+          {
+            "title": "一类农作物病虫害科普宣传系列（二）小麦赤霉病",
+            "ref": "一类农作物病虫害科普宣传系列（二）小麦赤霉病 鉴别要点（2024-04-02 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2024-04-02",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2024/4/2/art_901_4172780.html"
+          },
+          {
+            "title": "小麦赤霉病的发生与防治",
+            "ref": "小麦赤霉病的发生与防治 鉴别要点（2020-03-20 发布）",
+            "publisher": "中国农业科学院植物保护研究所（张昊、陈云）",
+            "publishedAt": "2020-03-20",
+            "accessedAt": "2026-12-25",
+            "authority": "L4",
+            "url": "https://ipp.caas.cn/kpzs/229566.htm"
+          },
+          {
+            "title": "小麦条锈病赤霉病 咋识别 咋防控",
+            "ref": "小麦条锈病赤霉病 咋识别 咋防控 鉴别要点（2020-03-31 发布）",
+            "publisher": "河南省植物保护植物检疫站（河南日报农村版）",
+            "publishedAt": "2020-03-31",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nynct.henan.gov.cn/2020/03-31/1311156.html"
+          },
+          {
+            "title": "全国农技中心关于加强小麦中后期重大病虫害防控工作的通知",
+            "ref": "全国农技中心关于加强小麦中后期重大病虫害防控工作的通知 鉴别要点（2026-04-28 发布）",
+            "publisher": "全国农技中心 / 中国农业农村信息网",
+            "publishedAt": "2026-04-28",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.agri.cn/sc/zxjc/zwbch/202604/t20260428_8832031.htm"
+          }
+        ],
+        "pathogenOrTaxon": [
+          {
+            "title": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号",
+            "ref": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号 病原/分类",
+            "publisher": "农业农村部",
+            "publishedAt": "2023-03-07",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "http://www.moa.gov.cn/govpublic/ZZYGLS/202303/P020230314351559144694.docx"
+          },
+          {
+            "title": "小麦赤霉病的发生与防治",
+            "ref": "小麦赤霉病的发生与防治 病原/分类（2020-03-20 发布）",
+            "publisher": "中国农业科学院植物保护研究所（张昊、陈云）",
+            "publishedAt": "2020-03-20",
+            "accessedAt": "2026-12-25",
+            "authority": "L4",
+            "url": "https://ipp.caas.cn/kpzs/229566.htm"
+          }
+        ]
+      },
+      "gaps": [
+        "毒素限量不在本库（属 GB 2761）；病原优势种全国分布比例为定性描述，无定量比例。"
+      ],
+      "doseAvailable": true
+    },
+    {
+      "id": "wheat-powdery-mildew",
+      "name": "小麦白粉病",
+      "aliases": [
+        "白粉病",
+        "小麦白粉病"
+      ],
+      "type": "disease",
+      "pathogenOrTaxon": null,
+      "symptoms": "苗期至成株期均可发生；主要危害叶片，严重时也可为害叶鞘、茎秆和穗部；病部初产生黄色小点，后逐渐扩大为圆形或椭圆形病斑，表面生一层白粉状霉层（分生孢子），霉层以后逐渐变为灰白色、最后浅褐色，其上生许多黑色小点（闭囊壳）；病斑多时可愈合连片导致叶片发黄枯死；茎叶鞘受害易倒伏；重病株矮缩不抽穗。",
+      "conditions": "病菌对湿度温度适应范围广，分生孢子靠气流远距离传播；适宜温度 10–18℃，18℃ 左右 RH 80%–97% 易发生；阴雨天多、湿度大、光照不足为主要流行条件；早播、群体过大、偏施氮肥加重；小麦抗白粉病基因抗性丧失致品种普遍不抗病。",
+      "atomicFeatures": [
+        {
+          "term": "病部表面白色粉状霉层（分生孢子）",
+          "polarity": "present",
+          "note": "核心"
+        },
+        {
+          "term": "后期霉层变灰白/浅褐、其上生黑色小颗粒（闭囊壳）",
+          "polarity": "present"
+        },
+        {
+          "term": "病斑圆形/椭圆形、初为黄色小点",
+          "polarity": "present"
+        },
+        {
+          "term": "粉红色胶状霉层（赤霉病）",
+          "polarity": "absent"
+        },
+        {
+          "term": "隆起锈色夏孢子堆（锈病）",
+          "polarity": "absent"
+        }
+      ],
+      "negativeExamples": [
+        {
+          "name": "小麦锈病（条/叶/秆）",
+          "reason": "隆起疱斑 + 锈色粉，不形成白粉层。"
+        },
+        {
+          "name": "小麦赤霉病",
+          "reason": "穗部水浸状褐斑+粉红胶霉层+黑色小颗粒，白粉病以叶面白粉层为主。"
+        },
+        {
+          "name": "l1-herbicide-injury",
+          "reason": "药害褪绿畸形无粉状霉层。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "小麦白粉病",
+          "ref": "小麦白粉病 正文（2021-02-08 发布）",
+          "publisher": "沈阳市农业农村局（来源：中国农业信息网）",
+          "publishedAt": "2021-02-08",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyncj.shenyang.gov.cn/ztzl/njfw/202201/t20220119_2534860.html"
+        },
+        {
+          "title": "小麦 15 种常见病害及防治方法",
+          "ref": "小麦 15 种常见病害及防治方法 正文（2021-07-22 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2021-07-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+        },
+        {
+          "title": "小麦主要病虫害的识别与综合防控技术（一）",
+          "ref": "小麦主要病虫害的识别与综合防控技术（一） 正文（2026-11-30 发布）",
+          "publisher": "平凉市植物保护中心 / 平凉市农业农村局",
+          "publishedAt": "2026-11-30",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nync.pingliang.gov.cn/xwdt/syjs/art/2026/art_5e1be91728f438519953d8fa89f29b9b.html"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+          "ref": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案） 正文",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        },
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 正文",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        }
+      ],
+      "fieldCitations": {
+        "aliases": [
+          {
+            "title": "小麦白粉病",
+            "ref": "小麦白粉病 别名/标题（2021-02-08 发布）",
+            "publisher": "沈阳市农业农村局（来源：中国农业信息网）",
+            "publishedAt": "2021-02-08",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.shenyang.gov.cn/ztzl/njfw/202201/t20220119_2534860.html"
+          }
+        ],
+        "symptoms": [
+          {
+            "title": "小麦白粉病",
+            "ref": "小麦白粉病 症状（2021-02-08 发布）",
+            "publisher": "沈阳市农业农村局（来源：中国农业信息网）",
+            "publishedAt": "2021-02-08",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.shenyang.gov.cn/ztzl/njfw/202201/t20220119_2534860.html"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 症状（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "小麦主要病虫害的识别与综合防控技术（一）",
+            "ref": "小麦主要病虫害的识别与综合防控技术（一） 症状（2026-11-30 发布）",
+            "publisher": "平凉市植物保护中心 / 平凉市农业农村局",
+            "publishedAt": "2026-11-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nync.pingliang.gov.cn/xwdt/syjs/art/2026/art_5e1be91728f438519953d8fa89f29b9b.html"
+          }
+        ],
+        "conditions": [
+          {
+            "title": "小麦白粉病",
+            "ref": "小麦白粉病 发生条件（2021-02-08 发布）",
+            "publisher": "沈阳市农业农村局（来源：中国农业信息网）",
+            "publishedAt": "2021-02-08",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.shenyang.gov.cn/ztzl/njfw/202201/t20220119_2534860.html"
+          },
+          {
+            "title": "小麦主要病虫害的识别与综合防控技术（一）",
+            "ref": "小麦主要病虫害的识别与综合防控技术（一） 发生条件（2026-11-30 发布）",
+            "publisher": "平凉市植物保护中心 / 平凉市农业农村局",
+            "publishedAt": "2026-11-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nync.pingliang.gov.cn/xwdt/syjs/art/2026/art_5e1be91728f438519953d8fa89f29b9b.html"
+          }
+        ],
+        "atomicFeatures": [
+          {
+            "title": "小麦白粉病",
+            "ref": "小麦白粉病 识别特征（2021-02-08 发布）",
+            "publisher": "沈阳市农业农村局（来源：中国农业信息网）",
+            "publishedAt": "2021-02-08",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.shenyang.gov.cn/ztzl/njfw/202201/t20220119_2534860.html"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 识别特征（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "小麦主要病虫害的识别与综合防控技术（一）",
+            "ref": "小麦主要病虫害的识别与综合防控技术（一） 识别特征（2026-11-30 发布）",
+            "publisher": "平凉市植物保护中心 / 平凉市农业农村局",
+            "publishedAt": "2026-11-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nync.pingliang.gov.cn/xwdt/syjs/art/2026/art_5e1be91728f438519953d8fa89f29b9b.html"
+          },
+          {
+            "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+            "ref": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案） 识别特征",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2025-02-28",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 识别特征",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          }
+        ],
+        "negativeExamples": [
+          {
+            "title": "小麦白粉病",
+            "ref": "小麦白粉病 鉴别要点（2021-02-08 发布）",
+            "publisher": "沈阳市农业农村局（来源：中国农业信息网）",
+            "publishedAt": "2021-02-08",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.shenyang.gov.cn/ztzl/njfw/202201/t20220119_2534860.html"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 鉴别要点（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "小麦主要病虫害的识别与综合防控技术（一）",
+            "ref": "小麦主要病虫害的识别与综合防控技术（一） 鉴别要点（2026-11-30 发布）",
+            "publisher": "平凉市植物保护中心 / 平凉市农业农村局",
+            "publishedAt": "2026-11-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nync.pingliang.gov.cn/xwdt/syjs/art/2026/art_5e1be91728f438519953d8fa89f29b9b.html"
+          },
+          {
+            "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+            "ref": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案） 鉴别要点",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2025-02-28",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 鉴别要点",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          }
+        ]
+      },
+      "gaps": [
+        "病原拉丁学名未在已核中文官方页出现（gap）。",
+        "[S31] 原文温度单位 OCR 乱码（cc/occ），仅引「适宜 10–18℃、18℃ 左右 RH 80%–97%」并注原文。"
+      ],
+      "doseAvailable": true
+    },
+    {
+      "id": "wheat-sharp-eyespot",
+      "name": "小麦纹枯病",
+      "aliases": [
+        "纹枯病",
+        "小麦纹枯病",
+        "花秆烂茎",
+        "云纹病"
+      ],
+      "type": "disease",
+      "pathogenOrTaxon": null,
+      "symptoms": "从幼苗期到拔节期均能发病，主要危害茎秆和叶片（叶鞘与茎基）；叶鞘感病先形成黄褐色近圆形病斑，病斑绕茎一周会引起整株枯死和枯白穗，病斑部位常长出灰白色菌丝体；返青拔节后下部叶鞘产生中部灰白色、边缘浅褐色云纹状病斑，多个融合成云纹状「花秆」；潮湿时叶鞘内侧及茎秆有菌丝；致烂芽、病苗死苗、倒伏、枯孕穗、枯白穗。",
+      "conditions": "传染性很强的土传真菌性病害；病菌菌核或菌丝在病残体或土壤内越夏越冬，为初次侵染源；冬前和拔节孕穗期是田间两次传病高峰；播种过密、氮肥过量、田间郁闭利于发生。",
+      "atomicFeatures": [
+        {
+          "term": "叶鞘/茎基部病斑中央灰白、边缘浅褐色、云纹状",
+          "polarity": "present",
+          "note": "与茎基腐核心鉴别"
+        },
+        {
+          "term": "近地表叶鞘黄褐色椭圆形/梭形病斑、绕茎一周整株枯死",
+          "polarity": "present"
+        },
+        {
+          "term": "病斑部位灰白色菌丝体",
+          "polarity": "present"
+        },
+        {
+          "term": "茎基部节间暗褐色、无云纹、呈「酱油杆」状",
+          "polarity": "absent",
+          "note": "这是茎基腐病"
+        },
+        {
+          "term": "根及茎基部变黑、「黑脚」「黑膏药」",
+          "polarity": "absent",
+          "note": "这是全蚀病"
+        }
+      ],
+      "negativeExamples": [
+        {
+          "name": "小麦茎基腐病",
+          "reason": "茎基部暗褐色无云纹、节间「酱油杆」、湿时粉红/白霉层。"
+        },
+        {
+          "name": "小麦全蚀病",
+          "reason": "根部变黑、茎基1–2节褐至灰黑「黑脚」、叶鞘内侧黑褐色菌丝层「黑膏药」、易拔起。"
+        },
+        {
+          "name": "小麦赤霉病（茎基腐型）",
+          "reason": "粉红胶霉层+黑色小颗粒、常伴穗腐。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "小麦纹枯病识别特征",
+          "ref": "小麦纹枯病识别特征 正文（2024-03-27 发布）",
+          "publisher": "北京市农业农村局（李敏）",
+          "publishedAt": "2024-03-27",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/436397753/index.html"
+        },
+        {
+          "title": "小麦纹枯病和茎基腐病的识别与防治",
+          "ref": "小麦纹枯病和茎基腐病的识别与防治 正文（2026-04-01 发布）",
+          "publisher": "北京市农业农村局（北京市植保站）",
+          "publishedAt": "2026-04-01",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/743964342/index.html"
+        },
+        {
+          "title": "小麦 15 种常见病害及防治方法",
+          "ref": "小麦 15 种常见病害及防治方法 正文（2021-07-22 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2021-07-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+          "ref": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案） 正文",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        },
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "2026年小麦春季重大病虫害防控技术方案 正文",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        }
+      ],
+      "fieldCitations": {
+        "aliases": [
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 别名/标题（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          }
+        ],
+        "symptoms": [
+          {
+            "title": "小麦纹枯病识别特征",
+            "ref": "小麦纹枯病识别特征 症状（2024-03-27 发布）",
+            "publisher": "北京市农业农村局（李敏）",
+            "publishedAt": "2024-03-27",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/436397753/index.html"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 症状（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "小麦纹枯病和茎基腐病的识别与防治",
+            "ref": "小麦纹枯病和茎基腐病的识别与防治 症状（2026-04-01 发布）",
+            "publisher": "北京市农业农村局（北京市植保站）",
+            "publishedAt": "2026-04-01",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/743964342/index.html"
+          }
+        ],
+        "conditions": [
+          {
+            "title": "小麦纹枯病识别特征",
+            "ref": "小麦纹枯病识别特征 发生条件（2024-03-27 发布）",
+            "publisher": "北京市农业农村局（李敏）",
+            "publishedAt": "2024-03-27",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/436397753/index.html"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 发生条件",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "小麦纹枯病和茎基腐病的识别与防治",
+            "ref": "小麦纹枯病和茎基腐病的识别与防治 发生条件（2026-04-01 发布）",
+            "publisher": "北京市农业农村局（北京市植保站）",
+            "publishedAt": "2026-04-01",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/743964342/index.html"
+          }
+        ],
+        "atomicFeatures": [
+          {
+            "title": "小麦纹枯病识别特征",
+            "ref": "小麦纹枯病识别特征 识别特征（2024-03-27 发布）",
+            "publisher": "北京市农业农村局（李敏）",
+            "publishedAt": "2024-03-27",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/436397753/index.html"
+          },
+          {
+            "title": "小麦纹枯病和茎基腐病的识别与防治",
+            "ref": "小麦纹枯病和茎基腐病的识别与防治 识别特征（2026-04-01 发布）",
+            "publisher": "北京市农业农村局（北京市植保站）",
+            "publishedAt": "2026-04-01",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/743964342/index.html"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 识别特征（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+            "ref": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案） 识别特征",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2025-02-28",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+          },
+          {
+            "title": "2026年小麦春季重大病虫害防控技术方案",
+            "ref": "2026年小麦春季重大病虫害防控技术方案 识别特征",
+            "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+            "publishedAt": "2026-03-19",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+          }
+        ],
+        "negativeExamples": [
+          {
+            "title": "小麦纹枯病识别特征",
+            "ref": "小麦纹枯病识别特征 鉴别要点（2024-03-27 发布）",
+            "publisher": "北京市农业农村局（李敏）",
+            "publishedAt": "2024-03-27",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/436397753/index.html"
+          },
+          {
+            "title": "小麦纹枯病和茎基腐病的识别与防治",
+            "ref": "小麦纹枯病和茎基腐病的识别与防治 鉴别要点（2026-04-01 发布）",
+            "publisher": "北京市农业农村局（北京市植保站）",
+            "publishedAt": "2026-04-01",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/743964342/index.html"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 鉴别要点（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+            "ref": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案） 鉴别要点",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2025-02-28",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+          },
+          {
+            "title": "2026年小麦春季重大病虫害防控技术方案",
+            "ref": "2026年小麦春季重大病虫害防控技术方案 鉴别要点",
+            "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+            "publishedAt": "2026-03-19",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+          }
+        ]
+      },
+      "gaps": [
+        "病原拉丁学名未在官方中文页给出（gap）。"
+      ],
+      "doseAvailable": false
+    },
+    {
+      "id": "wheat-crown-rot",
+      "name": "小麦茎基腐病",
+      "aliases": [
+        "茎基腐病",
+        "小麦茎基腐病",
+        "茎基腐",
+        "酱油杆"
+      ],
+      "type": "disease",
+      "pathogenOrTaxon": "真菌；由假禾谷镰孢菌、禾谷镰孢菌等侵染小麦茎基部引发",
+      "symptoms": "全生育期均可危害。播种出苗期：种子带菌导致萌发前烂种，苗期茎基部叶鞘变褐、严重时麦苗发黄死亡。拔节期：返青拔节后叶鞘及 1–4 个茎节变褐，严重时植株枯死不能抽穗；潮湿条件下发病茎节处可见粉红色或白色霉层，后期枯死植株茎基部叶鞘上可产生小黑点。成熟期：抽穗后发病严重植株产生枯白穗，籽粒瘪瘦甚至无籽；受害部位颜色渐变为暗褐色，病斑无明显云纹状特征，茎基部节间呈「酱油杆」状。",
+      "conditions": "土传真菌性病害；病原菌一般从根部和根茎结合部侵入，随生长扩展至茎基部，田间通过浇水、中耕传播；受秸秆粗放还田、菌源累积影响近年范围扩大危害加重；冬小麦播种后至越冬前是病菌侵染关键时期；播种过密、土地低洼排水不畅、通风透光不良、氮肥过多田块发病严重；黄淮海小麦玉米两熟区主发。",
+      "atomicFeatures": [
+        {
+          "term": "茎基部叶鞘及 1–4 个茎节变褐、严重时不能抽穗",
+          "polarity": "present"
+        },
+        {
+          "term": "茎基部节间暗褐色、无云纹、呈「酱油杆」状",
+          "polarity": "present",
+          "note": "与纹枯病核心鉴别"
+        },
+        {
+          "term": "潮湿时茎节/节间粉红色或白色霉层",
+          "polarity": "present"
+        },
+        {
+          "term": "后期茎基部叶鞘小黑点",
+          "polarity": "present"
+        },
+        {
+          "term": "抽穗后枯白穗、籽粒瘪瘦",
+          "polarity": "present"
+        },
+        {
+          "term": "病斑云纹状、中央灰白边缘浅褐（纹枯病）",
+          "polarity": "absent"
+        },
+        {
+          "term": "根及茎基部变黑、「黑膏药」（全蚀病）",
+          "polarity": "absent"
+        }
+      ],
+      "negativeExamples": [
+        {
+          "name": "小麦纹枯病",
+          "reason": "病斑云纹状、中央灰白边缘浅褐。"
+        },
+        {
+          "name": "小麦全蚀病",
+          "reason": "根/茎基变黑、叶鞘内侧黑褐色菌丝层「黑膏药」、子囊壳。"
+        },
+        {
+          "name": "小麦根腐病",
+          "reason": "苗期根腐/成株叶斑、穗腐、黑胚；叶上梭形小褐斑两面生灰黑霉。"
+        },
+        {
+          "name": "小麦赤霉病",
+          "reason": "穗腐为主、颖片水浸状褐斑+粉红胶层。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号）",
+          "ref": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号） 正文",
+          "publisher": "农业农村部办公厅",
+          "publishedAt": "2023-09-21",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/nybgb/2023/202310/202311/t20231101_6439584.htm"
+        },
+        {
+          "title": "小麦茎基腐病识别特征",
+          "ref": "小麦茎基腐病识别特征 正文（2024-03-25 发布）",
+          "publisher": "北京市农业农村局（李敏）",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/436397711/index.html"
+        },
+        {
+          "title": "小麦纹枯病和茎基腐病的识别与防治",
+          "ref": "小麦纹枯病和茎基腐病的识别与防治 正文（2026-04-01 发布）",
+          "publisher": "北京市农业农村局（北京市植保站）",
+          "publishedAt": "2026-04-01",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/743964342/index.html"
+        },
+        {
+          "title": "小麦茎基腐病、纹枯病、根腐病等土传病害发生与防治预报",
+          "ref": "小麦茎基腐病、纹枯病、根腐病等土传病害发生与防治预报 正文（2024-02-27 发布）",
+          "publisher": "嘉祥县人民政府",
+          "publishedAt": "2024-02-27",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "http://jiaxiang.gov.cn/art/2024/2/27/art_26816_2761236.html"
+        },
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "2026年小麦春季重大病虫害防控技术方案 正文",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        }
+      ],
+      "fieldCitations": {
+        "aliases": [
+          {
+            "title": "小麦纹枯病和茎基腐病的识别与防治",
+            "ref": "小麦纹枯病和茎基腐病的识别与防治 别名/标题（2026-04-01 发布）",
+            "publisher": "北京市农业农村局（北京市植保站）",
+            "publishedAt": "2026-04-01",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/743964342/index.html"
+          }
+        ],
+        "symptoms": [
+          {
+            "title": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号）",
+            "ref": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号） 症状",
+            "publisher": "农业农村部办公厅",
+            "publishedAt": "2023-09-21",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/nybgb/2023/202310/202311/t20231101_6439584.htm"
+          },
+          {
+            "title": "小麦茎基腐病识别特征",
+            "ref": "小麦茎基腐病识别特征 症状（2024-03-25 发布）",
+            "publisher": "北京市农业农村局（李敏）",
+            "publishedAt": "2024-03-25",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/436397711/index.html"
+          },
+          {
+            "title": "小麦纹枯病和茎基腐病的识别与防治",
+            "ref": "小麦纹枯病和茎基腐病的识别与防治 症状（2026-04-01 发布）",
+            "publisher": "北京市农业农村局（北京市植保站）",
+            "publishedAt": "2026-04-01",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/743964342/index.html"
+          }
+        ],
+        "conditions": [
+          {
+            "title": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号）",
+            "ref": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号） 发生条件",
+            "publisher": "农业农村部办公厅",
+            "publishedAt": "2023-09-21",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/nybgb/2023/202310/202311/t20231101_6439584.htm"
+          },
+          {
+            "title": "小麦茎基腐病识别特征",
+            "ref": "小麦茎基腐病识别特征 发生条件（2024-03-25 发布）",
+            "publisher": "北京市农业农村局（李敏）",
+            "publishedAt": "2024-03-25",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/436397711/index.html"
+          },
+          {
+            "title": "小麦茎基腐病、纹枯病、根腐病等土传病害发生与防治预报",
+            "ref": "小麦茎基腐病、纹枯病、根腐病等土传病害发生与防治预报 发生条件（2024-02-27 发布）",
+            "publisher": "嘉祥县人民政府",
+            "publishedAt": "2024-02-27",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "http://jiaxiang.gov.cn/art/2024/2/27/art_26816_2761236.html"
+          }
+        ],
+        "atomicFeatures": [
+          {
+            "title": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号）",
+            "ref": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号） 识别特征",
+            "publisher": "农业农村部办公厅",
+            "publishedAt": "2023-09-21",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/nybgb/2023/202310/202311/t20231101_6439584.htm"
+          },
+          {
+            "title": "小麦茎基腐病识别特征",
+            "ref": "小麦茎基腐病识别特征 识别特征（2024-03-25 发布）",
+            "publisher": "北京市农业农村局（李敏）",
+            "publishedAt": "2024-03-25",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/436397711/index.html"
+          },
+          {
+            "title": "小麦纹枯病和茎基腐病的识别与防治",
+            "ref": "小麦纹枯病和茎基腐病的识别与防治 识别特征（2026-04-01 发布）",
+            "publisher": "北京市农业农村局（北京市植保站）",
+            "publishedAt": "2026-04-01",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/743964342/index.html"
+          },
+          {
+            "title": "小麦茎基腐病、纹枯病、根腐病等土传病害发生与防治预报",
+            "ref": "小麦茎基腐病、纹枯病、根腐病等土传病害发生与防治预报 识别特征（2024-02-27 发布）",
+            "publisher": "嘉祥县人民政府",
+            "publishedAt": "2024-02-27",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "http://jiaxiang.gov.cn/art/2024/2/27/art_26816_2761236.html"
+          },
+          {
+            "title": "2026年小麦春季重大病虫害防控技术方案",
+            "ref": "2026年小麦春季重大病虫害防控技术方案 识别特征",
+            "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+            "publishedAt": "2026-03-19",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+          }
+        ],
+        "negativeExamples": [
+          {
+            "title": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号）",
+            "ref": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号） 鉴别要点",
+            "publisher": "农业农村部办公厅",
+            "publishedAt": "2023-09-21",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/nybgb/2023/202310/202311/t20231101_6439584.htm"
+          },
+          {
+            "title": "小麦茎基腐病识别特征",
+            "ref": "小麦茎基腐病识别特征 鉴别要点（2024-03-25 发布）",
+            "publisher": "北京市农业农村局（李敏）",
+            "publishedAt": "2024-03-25",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/436397711/index.html"
+          },
+          {
+            "title": "小麦纹枯病和茎基腐病的识别与防治",
+            "ref": "小麦纹枯病和茎基腐病的识别与防治 鉴别要点（2026-04-01 发布）",
+            "publisher": "北京市农业农村局（北京市植保站）",
+            "publishedAt": "2026-04-01",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/743964342/index.html"
+          },
+          {
+            "title": "小麦茎基腐病、纹枯病、根腐病等土传病害发生与防治预报",
+            "ref": "小麦茎基腐病、纹枯病、根腐病等土传病害发生与防治预报 鉴别要点（2024-02-27 发布）",
+            "publisher": "嘉祥县人民政府",
+            "publishedAt": "2024-02-27",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "http://jiaxiang.gov.cn/art/2024/2/27/art_26816_2761236.html"
+          },
+          {
+            "title": "2026年小麦春季重大病虫害防控技术方案",
+            "ref": "2026年小麦春季重大病虫害防控技术方案 鉴别要点",
+            "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+            "publishedAt": "2026-03-19",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+          }
+        ],
+        "pathogenOrTaxon": [
+          {
+            "title": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号）",
+            "ref": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号） 病原/分类",
+            "publisher": "农业农村部办公厅",
+            "publishedAt": "2023-09-21",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/nybgb/2023/202310/202311/t20231101_6439584.htm"
+          }
+        ]
+      },
+      "gaps": [
+        "病原种级全国组成与比例未定量；[S04] 2023 应急推荐用药名单有效期至 2025-04-30 已过期。"
+      ],
+      "doseAvailable": true
+    },
+    {
+      "id": "wheat-take-all",
+      "name": "小麦全蚀病",
+      "aliases": [
+        "全蚀病",
+        "小麦全蚀病",
+        "黑脚",
+        "小麦黑脚病",
+        "禾草全蚀病"
+      ],
+      "type": "disease",
+      "pathogenOrTaxon": "真菌；Gaeumannomyces graminis var. tritici（原文 OCR 连写须还原空格）；子囊菌门顶囊壳属",
+      "symptoms": "主要危害根部和茎基部第 1、2 节，苗期至成株期均可受害。幼苗期初生根和根茎变黑褐色，次生根大量褐色病斑，严重时根系死亡死苗；存活病苗叶色变浅、基部叶片黄化、植株矮小、病株易自根茎部处拔断。潮湿时茎基部 1–2 节褐色至灰黑色（黑脚）。返青至拔节期返青迟缓、黄叶增多；抽穗后根系腐烂、早枯形成白穗。发病初期变色根表面有褐色粗糙匍匐菌丝（低倍镜易观察）；后期潮湿时茎基部表面及叶鞘内侧布满紧密交织黑褐色菌丝层（黑膏药）——匍匐菌丝和黑膏药是诊断全蚀病的主要依据；高湿时茎基部叶鞘内侧菌丝层上产生黑色突起子囊壳。",
+      "conditions": "土壤寄居菌；以菌丝遗留在土壤病残体或混有未腐熟粪肥及种子中越冬越夏；连作田逐年加重，至高峰后自然衰退（土壤拮抗菌）；主要通过混杂在种子间的病残体远距离传播，病根茬休眠菌丝为下茬初侵染源；冬麦萌发不久病菌即可侵害种根，翌春返青菌丝向上扩展至分蘖节和茎基部，拔节至抽穗侵染第 1–2 节。",
+      "atomicFeatures": [
+        {
+          "term": "根部、茎基部变黑褐色，病株易自根茎部拔断",
+          "polarity": "present"
+        },
+        {
+          "term": "茎基部1–2节褐色至灰黑色「黑脚」",
+          "polarity": "present"
+        },
+        {
+          "term": "叶鞘内侧黑褐色菌丝层「黑膏药」",
+          "polarity": "present",
+          "note": "诊断全蚀病主要依据"
+        },
+        {
+          "term": "变色根表面褐色粗糙匍匐菌丝（低倍镜可见）",
+          "polarity": "present"
+        },
+        {
+          "term": "病根变黑、成簇/点片早枯白穗、易拔起",
+          "polarity": "present"
+        },
+        {
+          "term": "叶鞘云纹状病斑、灰白菌丝（纹枯病）",
+          "polarity": "absent"
+        },
+        {
+          "term": "茎基暗褐色无云纹「酱油杆」、粉红/白霉层（茎基腐病）",
+          "polarity": "absent"
+        }
+      ],
+      "negativeExamples": [
+        {
+          "name": "小麦纹枯病",
+          "reason": "云纹状病斑、灰白菌丝，不形成黑膏药。"
+        },
+        {
+          "name": "小麦茎基腐病",
+          "reason": "暗褐色、无云纹、粉红/白色霉层。"
+        },
+        {
+          "name": "小麦根腐病",
+          "reason": "叶上梭形小褐斑两面灰黑霉、根腐/穗腐/黑胚，无黑膏药。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌",
+          "ref": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌 正文（2023-08-17 发布）",
+          "publisher": "盐城市农业农村局",
+          "publishedAt": "2023-08-17",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://snw.yancheng.gov.cn/art/2023/8/17/art_901_4043995.html"
+        },
+        {
+          "title": "小麦 15 种常见病害及防治方法",
+          "ref": "小麦 15 种常见病害及防治方法 正文（2021-07-22 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2021-07-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+        },
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 正文",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        }
+      ],
+      "fieldCitations": {
+        "aliases": [
+          {
+            "title": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌",
+            "ref": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌 别名/标题（2023-08-17 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2023-08-17",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2023/8/17/art_901_4043995.html"
+          }
+        ],
+        "symptoms": [
+          {
+            "title": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌",
+            "ref": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌 症状（2023-08-17 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2023-08-17",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2023/8/17/art_901_4043995.html"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 症状（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          }
+        ],
+        "conditions": [
+          {
+            "title": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌",
+            "ref": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌 发生条件（2023-08-17 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2023-08-17",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2023/8/17/art_901_4043995.html"
+          }
+        ],
+        "atomicFeatures": [
+          {
+            "title": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌",
+            "ref": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌 识别特征（2023-08-17 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2023-08-17",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2023/8/17/art_901_4043995.html"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 识别特征（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 识别特征",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          }
+        ],
+        "negativeExamples": [
+          {
+            "title": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌",
+            "ref": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌 鉴别要点（2023-08-17 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2023-08-17",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2023/8/17/art_901_4043995.html"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 鉴别要点（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 鉴别要点",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          }
+        ],
+        "pathogenOrTaxon": [
+          {
+            "title": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌",
+            "ref": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌 病原/分类（2023-08-17 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2023-08-17",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2023/8/17/art_901_4043995.html"
+          }
+        ]
+      },
+      "gaps": [
+        "不在现行全国农业植物检疫性有害生物名单（[S12] 公告第822号），仅在 [S26] 作外来入侵科普，不得写检疫性。",
+        "田间分布与发生条件仅 [S26]。"
+      ],
+      "doseAvailable": false
+    },
+    {
+      "id": "wheat-common-root-rot",
+      "name": "小麦根腐病",
+      "aliases": [
+        "根腐病",
+        "小麦根腐病",
+        "根腐叶斑病",
+        "黑胚病"
+      ],
+      "type": "disease",
+      "pathogenOrTaxon": null,
+      "symptoms": "全生育期均可发病：苗期引起根腐，成株期引起叶斑、穗腐或黑胚。幼苗染后在芽鞘上产生黄褐色至褐黑色梭形斑，边缘清晰、中间稍褪色，扩展后引起种根基部、分蘖节和茎基部褐变，病组织坏死、上生黑色霉状物，最后根系朽腐、麦苗平铺地上，下部叶片变黄逐渐黄枯而亡。成株期叶片出现梭形小褐斑，后扩展为长椭圆形或不规则形浅褐色斑，病斑两面均生灰黑色霉，融合成大斑后枯死；叶鞘染病产生边缘不明显的云状斑块；小穗发病出现褐斑和白穗。",
+      "conditions": "全生育期均可发病；苗期根腐、成株叶斑/穗腐/黑胚；[S41] 把根腐病列入麦播期/秋苗期重点对象，与纹枯病、茎基腐病同属根茎部病害（秸秆还田利于积累）；[S05][S06]：秋播拌种 + 播后镇压；[S03] 称根腐病在主产区呈加重扩散趋势。",
+      "atomicFeatures": [
+        {
+          "term": "芽鞘黄褐色至褐黑色梭形斑、边缘清晰、中间稍褪色",
+          "polarity": "present",
+          "note": "苗期"
+        },
+        {
+          "term": "根系朽腐、麦苗平铺地上；病组织上生黑色霉状物",
+          "polarity": "present"
+        },
+        {
+          "term": "成株叶上梭形小褐斑→长椭圆形浅褐斑、病斑两面均生灰黑色霉",
+          "polarity": "present"
+        },
+        {
+          "term": "小穗褐斑和白穗、籽粒黑胚",
+          "polarity": "present"
+        },
+        {
+          "term": "茎基部暗褐色「酱油杆」无叶斑（茎基腐病）",
+          "polarity": "absent"
+        },
+        {
+          "term": "叶鞘云纹状病斑（纹枯病）",
+          "polarity": "absent"
+        }
+      ],
+      "negativeExamples": [
+        {
+          "name": "小麦茎基腐病",
+          "reason": "茎基部/节间暗褐色「酱油杆」，无叶面梭形褐斑与黑胚。"
+        },
+        {
+          "name": "小麦纹枯病",
+          "reason": "云纹状病斑、不出现全叶枯死霉层。"
+        },
+        {
+          "name": "小麦全蚀病",
+          "reason": "根变黑、黑膏药、易拔断。"
+        },
+        {
+          "name": "小麦赤霉病",
+          "reason": "穗腐粉红胶层+黑色小颗粒。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "小麦 15 种常见病害及防治方法",
+          "ref": "小麦 15 种常见病害及防治方法 正文（2021-07-22 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2021-07-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+        },
+        {
+          "title": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治",
+          "ref": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治 正文（2025-09-22 发布）",
+          "publisher": "郑州市动植物防疫检疫中心 / 郑州市农业农村局",
+          "publishedAt": "2025-09-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://zzny.zhengzhou.gov.cn/dwybyf/9628419.jhtml"
+        },
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 正文",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        }
+      ],
+      "fieldCitations": {
+        "aliases": [
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 别名/标题（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          }
+        ],
+        "symptoms": [
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 症状（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          }
+        ],
+        "conditions": [
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 发生条件",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治",
+            "ref": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治 发生条件（2025-09-22 发布）",
+            "publisher": "郑州市动植物防疫检疫中心 / 郑州市农业农村局",
+            "publishedAt": "2025-09-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://zzny.zhengzhou.gov.cn/dwybyf/9628419.jhtml"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 发生条件",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          }
+        ],
+        "atomicFeatures": [
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 识别特征（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治",
+            "ref": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治 识别特征（2025-09-22 发布）",
+            "publisher": "郑州市动植物防疫检疫中心 / 郑州市农业农村局",
+            "publishedAt": "2025-09-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://zzny.zhengzhou.gov.cn/dwybyf/9628419.jhtml"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 识别特征",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          }
+        ],
+        "negativeExamples": [
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 鉴别要点（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治",
+            "ref": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治 鉴别要点（2025-09-22 发布）",
+            "publisher": "郑州市动植物防疫检疫中心 / 郑州市农业农村局",
+            "publishedAt": "2025-09-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://zzny.zhengzhou.gov.cn/dwybyf/9628419.jhtml"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 鉴别要点",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          }
+        ]
+      },
+      "gaps": [
+        "病原属种未在官方中文全文给出（复合病原；DB37/T 3395-2018 等标准全文未取得）。",
+        "发生条件无官方温湿度数值。"
+      ],
+      "doseAvailable": false
+    },
+    {
+      "id": "wheat-loose-smut",
+      "name": "小麦散黑穗病",
+      "aliases": [
+        "散黑穗病",
+        "小麦散黑穗病",
+        "黑穗病（泛称）"
+      ],
+      "type": "disease",
+      "pathogenOrTaxon": "真菌；担子菌纲黑粉菌目（属种学名未在官方中文全文核实）",
+      "symptoms": "主要在穗部发病；病穗比健穗抽穗早；初抽出时病穗外包一层浅灰色（灰色）薄膜，后薄膜破裂消失，露出黑色粉末（厚垣孢子），黑粉吹散后只残留裸露穗轴；种传病害。",
+      "conditions": "种传病害（种子带菌）；调查根据上年病菌侵入情况、扬花期降水情况、田间空气湿度预测发生程度；防治关键期 = 播前种子/土壤处理（平均病穗率 1% 即需处理，昌都口径）。",
+      "atomicFeatures": [
+        {
+          "term": "病穗比健穗抽穗早",
+          "polarity": "present"
+        },
+        {
+          "term": "病穗外初包浅灰色薄膜→破裂散出黑粉→只残留裸露穗轴",
+          "polarity": "present"
+        },
+        {
+          "term": "整粒变菌瘿、较健粒短胖、有鱼腥味（腥黑穗病）",
+          "polarity": "absent"
+        },
+        {
+          "term": "仅小穗枯黄+粉红胶霉层（赤霉病）",
+          "polarity": "absent"
+        }
+      ],
+      "negativeExamples": [
+        {
+          "name": "小麦腥黑穗病",
+          "reason": "籽粒变菌瘿（短胖、暗绿→灰白→黑粉，具鱼腥味），不是整穗散黑粉留穗轴。"
+        },
+        {
+          "name": "小麦赤霉病",
+          "reason": "穗腐枯黄+粉红胶层。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "昌都市麦类作物常见病虫草害测报方法与防治技术——麦类作物黑穗病",
+          "ref": "昌都市麦类作物常见病虫草害测报方法与防治技术——麦类作物黑穗病 正文（2023-01-13 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2023-01-13",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202302/53785ca199c846aa82c2bbc1835c7ad4.shtml"
+        },
+        {
+          "title": "小麦 15 种常见病害及防治方法",
+          "ref": "小麦 15 种常见病害及防治方法 正文（2021-07-22 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2021-07-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+        },
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 正文",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        }
+      ],
+      "fieldCitations": {
+        "aliases": [
+          {
+            "title": "昌都市麦类作物常见病虫草害测报方法与防治技术——麦类作物黑穗病",
+            "ref": "昌都市麦类作物常见病虫草害测报方法与防治技术——麦类作物黑穗病 别名/标题（2023-01-13 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2023-01-13",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202302/53785ca199c846aa82c2bbc1835c7ad4.shtml"
+          }
+        ],
+        "symptoms": [
+          {
+            "title": "昌都市麦类作物常见病虫草害测报方法与防治技术——麦类作物黑穗病",
+            "ref": "昌都市麦类作物常见病虫草害测报方法与防治技术——麦类作物黑穗病 症状（2023-01-13 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2023-01-13",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202302/53785ca199c846aa82c2bbc1835c7ad4.shtml"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 症状（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          }
+        ],
+        "conditions": [
+          {
+            "title": "昌都市麦类作物常见病虫草害测报方法与防治技术——麦类作物黑穗病",
+            "ref": "昌都市麦类作物常见病虫草害测报方法与防治技术——麦类作物黑穗病 发生条件（2023-01-13 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2023-01-13",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202302/53785ca199c846aa82c2bbc1835c7ad4.shtml"
+          }
+        ],
+        "atomicFeatures": [
+          {
+            "title": "昌都市麦类作物常见病虫草害测报方法与防治技术——麦类作物黑穗病",
+            "ref": "昌都市麦类作物常见病虫草害测报方法与防治技术——麦类作物黑穗病 识别特征（2023-01-13 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2023-01-13",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202302/53785ca199c846aa82c2bbc1835c7ad4.shtml"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 识别特征（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 识别特征",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          }
+        ],
+        "negativeExamples": [
+          {
+            "title": "昌都市麦类作物常见病虫草害测报方法与防治技术——麦类作物黑穗病",
+            "ref": "昌都市麦类作物常见病虫草害测报方法与防治技术——麦类作物黑穗病 鉴别要点（2023-01-13 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2023-01-13",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202302/53785ca199c846aa82c2bbc1835c7ad4.shtml"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 鉴别要点（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 鉴别要点",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          }
+        ],
+        "pathogenOrTaxon": [
+          {
+            "title": "昌都市麦类作物常见病虫草害测报方法与防治技术——麦类作物黑穗病",
+            "ref": "昌都市麦类作物常见病虫草害测报方法与防治技术——麦类作物黑穗病 病原/分类（2023-01-13 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2023-01-13",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202302/53785ca199c846aa82c2bbc1835c7ad4.shtml"
+          }
+        ]
+      },
+      "gaps": [
+        "病原拉丁学名未在官方中文全文核实（gap）。",
+        "独立发生条件仅定性描述；昌都病穗率 1% 为地市口径。"
+      ],
+      "doseAvailable": false
+    },
+    {
+      "id": "wheat-common-bunt",
+      "name": "小麦腥黑穗病",
+      "aliases": [
+        "腥黑穗病",
+        "小麦腥黑穗病",
+        "腥黑粉病",
+        "腥乌麦",
+        "黑麦",
+        "黑疸"
+      ],
+      "type": "disease",
+      "pathogenOrTaxon": "真菌；Tilletia caries（小麦网腥黑粉菌）、Tilletia foetida（小麦光腥黑粉菌）；Tilletia controversa（小麦矮腥黑粉菌，进境检疫名单）",
+      "symptoms": "病症主要现在穗部；一般病株较矮、分蘖较多、病穗稍短且直、颜色较深，初灰绿后灰黄，颖壳麦芒外张，露出部分病粒（菌瘿）；抽穗前症状不明显，抽穗后至成熟期明显；病株全部籽粒变菌瘿、菌瘿较健粒短胖，初暗绿色后灰白色，内部充满黑色粉末，最后破裂散出黑粉并有鱼腥味。",
+      "conditions": "病菌以厚垣孢子附种子外表或混入粪肥、土壤中越冬越夏；种子发芽时厚垣孢子萌发→先菌丝→担孢子 H 状结合→侵染线从芽鞘侵入并到达生长点，随小麦发育至孕穗期侵入子房形成菌瘿；萌发适温 16–20℃，侵入麦苗温度 5–20℃、最适 9–12℃；播种偏深不利出苗、增加侵染机会。",
+      "atomicFeatures": [
+        {
+          "term": "病株较矮、分蘖较多、病穗稍短且直、颜色较深",
+          "polarity": "present"
+        },
+        {
+          "term": "颖壳麦芒外张、露出部分病粒（菌瘿）",
+          "polarity": "present"
+        },
+        {
+          "term": "籽粒变菌瘿（短胖、暗绿→灰白→黑粉）、有鱼腥味",
+          "polarity": "present"
+        },
+        {
+          "term": "整穗散黑粉、只留裸露穗轴（散黑穗病）",
+          "polarity": "absent"
+        },
+        {
+          "term": "小穗枯黄+粉红胶霉层（赤霉病）",
+          "polarity": "absent"
+        }
+      ],
+      "negativeExamples": [
+        {
+          "name": "小麦散黑穗病",
+          "reason": "病穗早抽、外被灰薄膜→黑粉吹散仅留穗轴，无鱼腥味菌瘿。"
+        },
+        {
+          "name": "小麦赤霉病",
+          "reason": "颖片水浸状褐斑+粉红胶霉层+黑颗粒。"
+        },
+        {
+          "name": "小麦全蚀病",
+          "reason": "黑脚/白穗，非穗部菌瘿。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "小麦腥黑穗病",
+          "ref": "小麦腥黑穗病 正文（2021-02-09 发布）",
+          "publisher": "沈阳市农业农村局（来源：中国农业信息网）",
+          "publishedAt": "2021-02-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyncj.shenyang.gov.cn/ztzl/njfw/202201/t20220119_2535297.html"
+        },
+        {
+          "title": "小麦 15 种常见病害及防治方法",
+          "ref": "小麦 15 种常见病害及防治方法 正文（2021-07-22 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2021-07-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+        },
+        {
+          "title": "中华人民共和国进境植物检疫性有害生物名录",
+          "ref": "中华人民共和国进境植物检疫性有害生物名录 正文（2024-11-28 发布）",
+          "publisher": "农业农村部/海关总署等",
+          "publishedAt": "2024-11-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "fieldCitations": {
+        "aliases": [
+          {
+            "title": "小麦腥黑穗病",
+            "ref": "小麦腥黑穗病 别名/标题（2021-02-09 发布）",
+            "publisher": "沈阳市农业农村局（来源：中国农业信息网）",
+            "publishedAt": "2021-02-09",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.shenyang.gov.cn/ztzl/njfw/202201/t20220119_2535297.html"
+          }
+        ],
+        "symptoms": [
+          {
+            "title": "小麦腥黑穗病",
+            "ref": "小麦腥黑穗病 症状（2021-02-09 发布）",
+            "publisher": "沈阳市农业农村局（来源：中国农业信息网）",
+            "publishedAt": "2021-02-09",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.shenyang.gov.cn/ztzl/njfw/202201/t20220119_2535297.html"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 症状（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          }
+        ],
+        "conditions": [
+          {
+            "title": "小麦腥黑穗病",
+            "ref": "小麦腥黑穗病 发生条件（2021-02-09 发布）",
+            "publisher": "沈阳市农业农村局（来源：中国农业信息网）",
+            "publishedAt": "2021-02-09",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.shenyang.gov.cn/ztzl/njfw/202201/t20220119_2535297.html"
+          }
+        ],
+        "atomicFeatures": [
+          {
+            "title": "小麦腥黑穗病",
+            "ref": "小麦腥黑穗病 识别特征（2021-02-09 发布）",
+            "publisher": "沈阳市农业农村局（来源：中国农业信息网）",
+            "publishedAt": "2021-02-09",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.shenyang.gov.cn/ztzl/njfw/202201/t20220119_2535297.html"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 识别特征（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "中华人民共和国进境植物检疫性有害生物名录",
+            "ref": "中华人民共和国进境植物检疫性有害生物名录 识别特征（2024-11-28 发布）",
+            "publisher": "农业农村部/海关总署等",
+            "publishedAt": "2024-11-28",
+            "accessedAt": "2026-12-25",
+            "authority": "L2"
+          }
+        ],
+        "negativeExamples": [
+          {
+            "title": "小麦腥黑穗病",
+            "ref": "小麦腥黑穗病 鉴别要点（2021-02-09 发布）",
+            "publisher": "沈阳市农业农村局（来源：中国农业信息网）",
+            "publishedAt": "2021-02-09",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.shenyang.gov.cn/ztzl/njfw/202201/t20220119_2535297.html"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 鉴别要点（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "中华人民共和国进境植物检疫性有害生物名录",
+            "ref": "中华人民共和国进境植物检疫性有害生物名录 鉴别要点（2024-11-28 发布）",
+            "publisher": "农业农村部/海关总署等",
+            "publishedAt": "2024-11-28",
+            "accessedAt": "2026-12-25",
+            "authority": "L2"
+          }
+        ],
+        "pathogenOrTaxon": [
+          {
+            "title": "小麦腥黑穗病",
+            "ref": "小麦腥黑穗病 病原/分类（2021-02-09 发布）",
+            "publisher": "沈阳市农业农村局（来源：中国农业信息网）",
+            "publishedAt": "2021-02-09",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyncj.shenyang.gov.cn/ztzl/njfw/202201/t20220119_2535297.html"
+          },
+          {
+            "title": "中华人民共和国进境植物检疫性有害生物名录",
+            "ref": "中华人民共和国进境植物检疫性有害生物名录 病原/分类（2024-11-28 发布）",
+            "publisher": "农业农村部/海关总署等",
+            "publishedAt": "2024-11-28",
+            "accessedAt": "2026-12-25",
+            "authority": "L2"
+          }
+        ]
+      },
+      "gaps": [
+        "发生条件原文「湿润土壤持水量 40% 以下」表述可疑，引用须注原文。",
+        "矮腥黑粉菌 T. controversa、印度腥黑穗 T. indica 在进境检疫性有害生物名录，不在国内农业检疫名单。"
+      ],
+      "doseAvailable": false
+    },
+    {
+      "id": "wheat-yellow-mosaic",
+      "name": "小麦黄花叶病",
+      "aliases": [
+        "黄花叶病",
+        "小麦黄花叶病",
+        "黄花叶病毒病",
+        "小麦黄花叶病毒病",
+        "土传花叶病"
+      ],
+      "type": "disease",
+      "pathogenOrTaxon": "病毒；小麦黄花叶病毒（WYMV）；主要通过在土壤中的禾谷多黏菌（游动孢子）传播；系统侵染病害",
+      "symptoms": "显症初期小麦心叶皱缩、扭曲，上部功能叶出现褪绿条纹，随后发展为黄色花叶状，严重时叶片黄化干枯；病株较健株矮小、分蘖减少、根系发育不良；田间一般点片发生。",
+      "conditions": "秋末冬初小麦播种出苗后侵染，翌年春季气温回升后显症；一般 2 月下旬至 3 月上旬返青期症状逐渐明显；随着气温回升、小麦拔节后症状隐蔽消失。病原喜低温：播种后遇持续低温（日平均气温 10℃ 以下且持续较长）利于增殖扩展；田间湿度大（相对湿度长期高于 80%）利于禾谷多黏菌存活繁殖；连续阴雨/光照不足、土壤质地黏重排水不良、连作、播种过早、偏施氮肥均加重。",
+      "atomicFeatures": [
+        {
+          "term": "心叶皱缩、扭曲，上部功能叶褪绿条纹→黄色花叶状",
+          "polarity": "present"
+        },
+        {
+          "term": "病株矮小、分蘖减少、根系发育不良",
+          "polarity": "present"
+        },
+        {
+          "term": "点片发生、春季返青显症、拔节后症状隐蔽消失",
+          "polarity": "present",
+          "note": "关键时序"
+        },
+        {
+          "term": "新叶从叶尖向叶基扩展变黄、黄化占全叶 1/3–1/2、叶基仍绿（黄矮病）",
+          "polarity": "absent"
+        },
+        {
+          "term": "全田均匀黄化无斑点条纹（缺素/渍害）",
+          "polarity": "absent"
+        }
+      ],
+      "negativeExamples": [
+        {
+          "name": "小麦黄矮病",
+          "reason": "叶尖向叶基扩展黄化、黄化占 1/3–1/2、叶基仍绿，由蚜虫传毒而非土壤多黏菌。"
+        },
+        {
+          "name": "小麦条锈病",
+          "reason": "黄色隆起夏孢子堆成行，不出现皱缩心叶与褪绿条纹。"
+        },
+        {
+          "name": "l1-cold-injury",
+          "reason": "冻害为叶尖发黄、尖部扭曲卷起、少数叶片发白干枯，全田与密度/肥力相关，无点片花叶扩展。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "小麦黄花叶病毒病的发生与防治",
+          "ref": "小麦黄花叶病毒病的发生与防治 正文（2025-02-25 发布）",
+          "publisher": "南阳市农业农村局（镇平县）",
+          "publishedAt": "2025-02-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyj.nanyang.gov.cn/2025/02-25/943138.html"
+        },
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "2026年小麦春季重大病虫害防控技术方案 正文",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        },
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 正文",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        }
+      ],
+      "fieldCitations": {
+        "aliases": [
+          {
+            "title": "小麦黄花叶病毒病的发生与防治",
+            "ref": "小麦黄花叶病毒病的发生与防治 别名/标题（2025-02-25 发布）",
+            "publisher": "南阳市农业农村局（镇平县）",
+            "publishedAt": "2025-02-25",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyj.nanyang.gov.cn/2025/02-25/943138.html"
+          }
+        ],
+        "symptoms": [
+          {
+            "title": "小麦黄花叶病毒病的发生与防治",
+            "ref": "小麦黄花叶病毒病的发生与防治 症状（2025-02-25 发布）",
+            "publisher": "南阳市农业农村局（镇平县）",
+            "publishedAt": "2025-02-25",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyj.nanyang.gov.cn/2025/02-25/943138.html"
+          }
+        ],
+        "conditions": [
+          {
+            "title": "小麦黄花叶病毒病的发生与防治",
+            "ref": "小麦黄花叶病毒病的发生与防治 发生条件（2025-02-25 发布）",
+            "publisher": "南阳市农业农村局（镇平县）",
+            "publishedAt": "2025-02-25",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyj.nanyang.gov.cn/2025/02-25/943138.html"
+          }
+        ],
+        "atomicFeatures": [
+          {
+            "title": "小麦黄花叶病毒病的发生与防治",
+            "ref": "小麦黄花叶病毒病的发生与防治 识别特征（2025-02-25 发布）",
+            "publisher": "南阳市农业农村局（镇平县）",
+            "publishedAt": "2025-02-25",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyj.nanyang.gov.cn/2025/02-25/943138.html"
+          },
+          {
+            "title": "2026年小麦春季重大病虫害防控技术方案",
+            "ref": "2026年小麦春季重大病虫害防控技术方案 识别特征",
+            "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+            "publishedAt": "2026-03-19",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 识别特征",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          }
+        ],
+        "negativeExamples": [
+          {
+            "title": "小麦黄花叶病毒病的发生与防治",
+            "ref": "小麦黄花叶病毒病的发生与防治 鉴别要点（2025-02-25 发布）",
+            "publisher": "南阳市农业农村局（镇平县）",
+            "publishedAt": "2025-02-25",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyj.nanyang.gov.cn/2025/02-25/943138.html"
+          },
+          {
+            "title": "2026年小麦春季重大病虫害防控技术方案",
+            "ref": "2026年小麦春季重大病虫害防控技术方案 鉴别要点",
+            "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+            "publishedAt": "2026-03-19",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 鉴别要点",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          }
+        ],
+        "pathogenOrTaxon": [
+          {
+            "title": "小麦黄花叶病毒病的发生与防治",
+            "ref": "小麦黄花叶病毒病的发生与防治 病原/分类（2025-02-25 发布）",
+            "publisher": "南阳市农业农村局（镇平县）",
+            "publishedAt": "2025-02-25",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nyj.nanyang.gov.cn/2025/02-25/943138.html"
+          }
+        ]
+      },
+      "gaps": [
+        "WYMV 株系/变异类型未核实；抗病品种名仅 [S30] 市级资料；ICAMA「黄花叶病毒病」登记数未实测。"
+      ],
+      "doseAvailable": false
+    },
+    {
+      "id": "wheat-yellow-dwarf",
+      "name": "小麦黄矮病",
+      "aliases": [
+        "黄矮病",
+        "小麦黄矮病"
+      ],
+      "type": "disease",
+      "pathogenOrTaxon": "病毒；大麦黄矮病毒（Barley yellow dwarf virus, BYDV），只能经由蚜虫持久性传毒（DB14/T 1630-2018 条文摘要；麦长管蚜为黄矮病主要传病媒介）",
+      "symptoms": "主要表现叶片黄化、植株矮化；叶片典型症状是新叶发病从叶尖渐向叶基扩展变黄，黄化部分占全叶的 1/3–1/2，叶基仍为绿色且保持较长时间，有时出现与叶脉平行但不受叶脉限制的黄绿相间条纹；拔节后发病叶褪绿、叶尖出现鲜黄色、植株稍矮或严重矮缩、分蘖丛生。",
+      "conditions": "由蚜虫传播（麦长管蚜等）；西北麦区重点防控黄矮病，苗期蚜虫发生区拌种或包衣（噻虫嗪、噻虫胺、呋虫胺、吡虫啉）防止传毒；地下害虫、苗期蚜虫、黄矮病发生区选用拌种/包衣药剂。",
+      "atomicFeatures": [
+        {
+          "term": "叶片从叶尖向叶基扩展变黄、黄化占全叶 1/3–1/2、叶基仍绿",
+          "polarity": "present"
+        },
+        {
+          "term": "植株矮化、有效分蘖减少",
+          "polarity": "present"
+        },
+        {
+          "term": "与叶脉平行但不受叶脉限制的黄绿相间条纹",
+          "polarity": "present"
+        },
+        {
+          "term": "心叶皱缩扭曲、褪绿条纹→黄色花叶、拔节后隐蔽（黄花叶病）",
+          "polarity": "absent"
+        },
+        {
+          "term": "叶尖发黄、尖部扭曲卷起、叶片发白干枯（冻害）",
+          "polarity": "absent"
+        }
+      ],
+      "negativeExamples": [
+        {
+          "name": "小麦黄花叶病",
+          "reason": "心叶皱缩、黄色花叶、点片、拔节后消失；介体禾谷多黏菌。"
+        },
+        {
+          "name": "l1-cold-injury",
+          "reason": "冻害叶尖发黄扭曲卷起/发白干枯，与密度、肥力、低洼有关，无蚜虫与条纹。"
+        },
+        {
+          "name": "l1-herbicide-injury",
+          "reason": "药害褪绿黄化畸形，与施药时间/剂量/器械一致。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "小麦 15 种常见病害及防治方法",
+          "ref": "小麦 15 种常见病害及防治方法 正文（2021-07-22 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2021-07-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+        },
+        {
+          "title": "小麦病毒病、冻害和药害怎么区别？怎么补救？一文说透！",
+          "ref": "小麦病毒病、冻害和药害怎么区别？怎么补救？一文说透！ 正文（2023-11-25 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2023-11-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202312/98df8bd5b79644f9bb08df9d437ca5c0.shtml"
+        },
+        {
+          "title": "一类农作物病虫害科普宣传系列（三）小麦蚜虫",
+          "ref": "一类农作物病虫害科普宣传系列（三）小麦蚜虫 正文（2024-04-30 发布）",
+          "publisher": "盐城市农业农村局",
+          "publishedAt": "2024-04-30",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://snw.yancheng.gov.cn/art/2024/4/30/art_901_4183912.html"
+        },
+        {
+          "title": "DB14/T 1630-2018《冬小麦黄矮病防控技术规程》",
+          "ref": "DB14/T 1630-2018《冬小麦黄矮病防控技术规程》 正文（2018 发布）",
+          "publisher": "山西省",
+          "publishedAt": "2018",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        }
+      ],
+      "fieldCitations": {
+        "aliases": [
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 别名/标题（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          }
+        ],
+        "symptoms": [
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 症状（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "小麦病毒病、冻害和药害怎么区别？怎么补救？一文说透！",
+            "ref": "小麦病毒病、冻害和药害怎么区别？怎么补救？一文说透！ 症状（2023-11-25 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2023-11-25",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202312/98df8bd5b79644f9bb08df9d437ca5c0.shtml"
+          }
+        ],
+        "conditions": [
+          {
+            "title": "一类农作物病虫害科普宣传系列（三）小麦蚜虫",
+            "ref": "一类农作物病虫害科普宣传系列（三）小麦蚜虫 发生条件（2024-04-30 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2024-04-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2024/4/30/art_901_4183912.html"
+          },
+          {
+            "title": "DB14/T 1630-2018《冬小麦黄矮病防控技术规程》",
+            "ref": "DB14/T 1630-2018《冬小麦黄矮病防控技术规程》 发生条件",
+            "publisher": "山西省",
+            "publishedAt": "2018",
+            "accessedAt": "2026-12-25",
+            "authority": "L1'"
+          },
+          {
+            "title": "2026年小麦秋播药剂拌种及秋冬季病虫防控技术指导意见",
+            "ref": "2026年小麦秋播药剂拌种及秋冬季病虫防控技术指导意见 发生条件",
+            "publisher": "全国农技中心（转载：武汉市农业农村局）",
+            "publishedAt": "2026-10-09",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://nyncj.wuhan.gov.cn/xwzx_25/xxlb/202610/t20261009_2858055.html"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 发生条件",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          }
+        ],
+        "atomicFeatures": [
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 识别特征（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "小麦病毒病、冻害和药害怎么区别？怎么补救？一文说透！",
+            "ref": "小麦病毒病、冻害和药害怎么区别？怎么补救？一文说透！ 识别特征（2023-11-25 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2023-11-25",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202312/98df8bd5b79644f9bb08df9d437ca5c0.shtml"
+          },
+          {
+            "title": "一类农作物病虫害科普宣传系列（三）小麦蚜虫",
+            "ref": "一类农作物病虫害科普宣传系列（三）小麦蚜虫 识别特征（2024-04-30 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2024-04-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2024/4/30/art_901_4183912.html"
+          },
+          {
+            "title": "DB14/T 1630-2018《冬小麦黄矮病防控技术规程》",
+            "ref": "DB14/T 1630-2018《冬小麦黄矮病防控技术规程》 识别特征（2018 发布）",
+            "publisher": "山西省",
+            "publishedAt": "2018",
+            "accessedAt": "2026-12-25",
+            "authority": "L1'"
+          }
+        ],
+        "negativeExamples": [
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 鉴别要点（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          },
+          {
+            "title": "小麦病毒病、冻害和药害怎么区别？怎么补救？一文说透！",
+            "ref": "小麦病毒病、冻害和药害怎么区别？怎么补救？一文说透！ 鉴别要点（2023-11-25 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2023-11-25",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202312/98df8bd5b79644f9bb08df9d437ca5c0.shtml"
+          },
+          {
+            "title": "一类农作物病虫害科普宣传系列（三）小麦蚜虫",
+            "ref": "一类农作物病虫害科普宣传系列（三）小麦蚜虫 鉴别要点（2024-04-30 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2024-04-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2024/4/30/art_901_4183912.html"
+          },
+          {
+            "title": "DB14/T 1630-2018《冬小麦黄矮病防控技术规程》",
+            "ref": "DB14/T 1630-2018《冬小麦黄矮病防控技术规程》 鉴别要点（2018 发布）",
+            "publisher": "山西省",
+            "publishedAt": "2018",
+            "accessedAt": "2026-12-25",
+            "authority": "L1'"
+          }
+        ],
+        "pathogenOrTaxon": [
+          {
+            "title": "DB14/T 1630-2018《冬小麦黄矮病防控技术规程》",
+            "ref": "DB14/T 1630-2018《冬小麦黄矮病防控技术规程》 病原/分类（2018 发布）",
+            "publisher": "山西省",
+            "publishedAt": "2018",
+            "accessedAt": "2026-12-25",
+            "authority": "L1'"
+          },
+          {
+            "title": "一类农作物病虫害科普宣传系列（三）小麦蚜虫",
+            "ref": "一类农作物病虫害科普宣传系列（三）小麦蚜虫 病原/分类（2024-04-30 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2024-04-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2024/4/30/art_901_4183912.html"
+          }
+        ]
+      },
+      "gaps": [
+        "BYDV 株系（PAV/GPV 等）未核实；DB61/T 1673-2023 与 DB14/T 1630-2018 仅题录/摘要，全文未取得。"
+      ],
+      "doseAvailable": false
+    },
+    {
+      "id": "wheat-cyst-nematode",
+      "name": "小麦孢囊线虫病",
+      "aliases": [
+        "孢囊线虫病",
+        "小麦孢囊线虫病",
+        "禾谷孢囊线虫",
+        "胞囊线虫病"
+      ],
+      "type": "disease",
+      "pathogenOrTaxon": "线虫；主要由禾谷孢囊线虫（Heterodera avenae）侵染引起",
+      "symptoms": "春小麦/青稞出苗 1 个月后地上部：中下部叶片先发黄，而后由下向上发展，叶片逐渐干枯；病苗植株瘦小、褪绿黄化、长势弱、分蘖少或不分蘖，类似缺水缺肥状；后期成穗少、穗小、穗粒数少、千粒重下降。根系：分蘖期开始次生根增多、丛生、扭结成团；小麦抽穗至灌浆期，根上出现白色雌虫，柠檬形；乳熟期根部雌虫变褐色越冬孢囊。田间：病田植株高矮不齐、生长稀疏，严重出现黄绿相间斑驳，后期早衰。",
+      "conditions": "一年发生一代；初侵染源为病田土中孢囊内孵化出的二龄幼虫；麦类出苗后二龄幼虫侵入幼嫩根尖、定居取食形成巨型细胞；苗期土壤湿润时病害发生重；连作田发生重；缺肥、干旱或在砂壤土、砂土地危害重；土壤是主要传播途径；春麦较秋麦重、春麦早播较晚播重、冬麦晚播发病轻。",
+      "atomicFeatures": [
+        {
+          "term": "抽穗至灌浆期根上出现白色雌虫、柠檬形",
+          "polarity": "present",
+          "note": "最核心"
+        },
+        {
+          "term": "乳熟期根上褐色孢囊（粉粒状、老熟易脱落）",
+          "polarity": "present"
+        },
+        {
+          "term": "次生根增多、丛生、扭结成团、根系短分叉",
+          "polarity": "present"
+        },
+        {
+          "term": "中下部叶片先发黄、由下向上、分蘖少、似缺肥缺水状",
+          "polarity": "present"
+        },
+        {
+          "term": "病田植株高矮不齐、黄绿相间斑驳、后期早衰",
+          "polarity": "present"
+        },
+        {
+          "term": "根及茎基变黑、「黑膏药」（全蚀病）",
+          "polarity": "absent"
+        },
+        {
+          "term": "茎基部暗褐色「酱油杆」（茎基腐）",
+          "polarity": "absent"
+        }
+      ],
+      "negativeExamples": [
+        {
+          "name": "小麦全蚀病",
+          "reason": "根/茎基变黑、黑膏药、易拔断，无白色柠檬形雌虫。"
+        },
+        {
+          "name": "小麦根腐病",
+          "reason": "芽鞘梭形褐斑、根朽腐平铺地面、病组织生黑霉。"
+        },
+        {
+          "name": "小麦黄矮病",
+          "reason": "叶尖向叶基黄化、蚜虫传毒、无根孢囊。"
+        },
+        {
+          "name": "小麦茎基腐病",
+          "reason": "茎基部暗褐「酱油杆」、无根孢囊。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "DB63/T 1295—2014《小麦孢囊线虫病综合控制技术规程》",
+          "ref": "DB63/T 1295—2014《小麦孢囊线虫病综合控制技术规程》 正文（2014-06-09 发布）",
+          "publisher": "青海省质量技术监督局",
+          "publishedAt": "2014-06-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'",
+          "url": "https://dbba.sacinfo.org.cn/portal/download/815c29780a8aa04e1f5221e4a6d8dfb6"
+        },
+        {
+          "title": "植保讲堂——小麦孢囊线虫综合防控技术",
+          "ref": "植保讲堂——小麦孢囊线虫综合防控技术 正文（2018-01-26 发布）",
+          "publisher": "河北省农林科学院植物保护研究所",
+          "publishedAt": "2018-01-26",
+          "accessedAt": "2026-12-25",
+          "authority": "L4",
+          "url": "http://new.hebppi.com/info_show.asp?infoid=1382"
+        },
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 正文",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        },
+        {
+          "title": "小麦 15 种常见病害及防治方法",
+          "ref": "小麦 15 种常见病害及防治方法 正文（2021-07-22 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2021-07-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+        }
+      ],
+      "fieldCitations": {
+        "aliases": [
+          {
+            "title": "植保讲堂——小麦孢囊线虫综合防控技术",
+            "ref": "植保讲堂——小麦孢囊线虫综合防控技术 别名/标题（2018-01-26 发布）",
+            "publisher": "河北省农林科学院植物保护研究所",
+            "publishedAt": "2018-01-26",
+            "accessedAt": "2026-12-25",
+            "authority": "L4",
+            "url": "http://new.hebppi.com/info_show.asp?infoid=1382"
+          },
+          {
+            "title": "DB63/T 1295—2014《小麦孢囊线虫病综合控制技术规程》",
+            "ref": "DB63/T 1295—2014《小麦孢囊线虫病综合控制技术规程》 别名/标题（2014-06-09 发布）",
+            "publisher": "青海省质量技术监督局",
+            "publishedAt": "2014-06-09",
+            "accessedAt": "2026-12-25",
+            "authority": "L1'",
+            "url": "https://dbba.sacinfo.org.cn/portal/download/815c29780a8aa04e1f5221e4a6d8dfb6"
+          }
+        ],
+        "symptoms": [
+          {
+            "title": "DB63/T 1295—2014《小麦孢囊线虫病综合控制技术规程》",
+            "ref": "DB63/T 1295—2014《小麦孢囊线虫病综合控制技术规程》 症状（2014-06-09 发布）",
+            "publisher": "青海省质量技术监督局",
+            "publishedAt": "2014-06-09",
+            "accessedAt": "2026-12-25",
+            "authority": "L1'",
+            "url": "https://dbba.sacinfo.org.cn/portal/download/815c29780a8aa04e1f5221e4a6d8dfb6"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 症状（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          }
+        ],
+        "conditions": [
+          {
+            "title": "DB63/T 1295—2014《小麦孢囊线虫病综合控制技术规程》",
+            "ref": "DB63/T 1295—2014《小麦孢囊线虫病综合控制技术规程》 发生条件",
+            "publisher": "青海省质量技术监督局",
+            "publishedAt": "2014-06-09",
+            "accessedAt": "2026-12-25",
+            "authority": "L1'",
+            "url": "https://dbba.sacinfo.org.cn/portal/download/815c29780a8aa04e1f5221e4a6d8dfb6"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 发生条件",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          }
+        ],
+        "atomicFeatures": [
+          {
+            "title": "DB63/T 1295—2014《小麦孢囊线虫病综合控制技术规程》",
+            "ref": "DB63/T 1295—2014《小麦孢囊线虫病综合控制技术规程》 识别特征（2014-06-09 发布）",
+            "publisher": "青海省质量技术监督局",
+            "publishedAt": "2014-06-09",
+            "accessedAt": "2026-12-25",
+            "authority": "L1'",
+            "url": "https://dbba.sacinfo.org.cn/portal/download/815c29780a8aa04e1f5221e4a6d8dfb6"
+          },
+          {
+            "title": "植保讲堂——小麦孢囊线虫综合防控技术",
+            "ref": "植保讲堂——小麦孢囊线虫综合防控技术 识别特征（2018-01-26 发布）",
+            "publisher": "河北省农林科学院植物保护研究所",
+            "publishedAt": "2018-01-26",
+            "accessedAt": "2026-12-25",
+            "authority": "L4",
+            "url": "http://new.hebppi.com/info_show.asp?infoid=1382"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 识别特征",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 识别特征（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          }
+        ],
+        "negativeExamples": [
+          {
+            "title": "DB63/T 1295—2014《小麦孢囊线虫病综合控制技术规程》",
+            "ref": "DB63/T 1295—2014《小麦孢囊线虫病综合控制技术规程》 鉴别要点（2014-06-09 发布）",
+            "publisher": "青海省质量技术监督局",
+            "publishedAt": "2014-06-09",
+            "accessedAt": "2026-12-25",
+            "authority": "L1'",
+            "url": "https://dbba.sacinfo.org.cn/portal/download/815c29780a8aa04e1f5221e4a6d8dfb6"
+          },
+          {
+            "title": "植保讲堂——小麦孢囊线虫综合防控技术",
+            "ref": "植保讲堂——小麦孢囊线虫综合防控技术 鉴别要点（2018-01-26 发布）",
+            "publisher": "河北省农林科学院植物保护研究所",
+            "publishedAt": "2018-01-26",
+            "accessedAt": "2026-12-25",
+            "authority": "L4",
+            "url": "http://new.hebppi.com/info_show.asp?infoid=1382"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 鉴别要点",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          },
+          {
+            "title": "小麦 15 种常见病害及防治方法",
+            "ref": "小麦 15 种常见病害及防治方法 鉴别要点（2021-07-22 发布）",
+            "publisher": "昌都市农业技术推广总站",
+            "publishedAt": "2021-07-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+          }
+        ],
+        "pathogenOrTaxon": [
+          {
+            "title": "植保讲堂——小麦孢囊线虫综合防控技术",
+            "ref": "植保讲堂——小麦孢囊线虫综合防控技术 病原/分类（2018-01-26 发布）",
+            "publisher": "河北省农林科学院植物保护研究所",
+            "publishedAt": "2018-01-26",
+            "accessedAt": "2026-12-25",
+            "authority": "L4",
+            "url": "http://new.hebppi.com/info_show.asp?infoid=1382"
+          },
+          {
+            "title": "DB63/T 1295—2014《小麦孢囊线虫病综合控制技术规程》",
+            "ref": "DB63/T 1295—2014《小麦孢囊线虫病综合控制技术规程》 病原/分类（2014-06-09 发布）",
+            "publisher": "青海省质量技术监督局",
+            "publishedAt": "2014-06-09",
+            "accessedAt": "2026-12-25",
+            "authority": "L1'",
+            "url": "https://dbba.sacinfo.org.cn/portal/download/815c29780a8aa04e1f5221e4a6d8dfb6"
+          }
+        ]
+      },
+      "gaps": [
+        "[S50] 为青海春麦地方标准，冬麦区发生规律不同；[S33] 抗耐品种清单为 2018 年省农科院资料，非审定公告。",
+        "ICAMA「孢囊线虫病」登记数未实测。"
+      ],
+      "doseAvailable": false
+    },
+    {
+      "id": "wheat-aphid",
+      "name": "小麦蚜虫（麦蚜）",
+      "aliases": [
+        "麦蚜",
+        "小麦蚜虫",
+        "油汉",
+        "腻虫",
+        "禾谷缢管蚜",
+        "麦长管蚜",
+        "麦二叉蚜"
+      ],
+      "type": "insect",
+      "pathogenOrTaxon": "昆虫；麦长管蚜 Sitobion avenae (Fabricius)、禾谷缢管蚜 Rhopalosiphum padi (Linnaeus)、麦二叉蚜 Schizaphis graminum (Rondani)（一类名录 公告第654号）；同翅目蚜科",
+      "symptoms": "前期集中在叶正面或背面，后期集中在穗上刺吸汁液，致受害株生长受阻、分蘖减少、千粒重下降；分泌的蜜露还可诱发煤污病；还可传播多种病毒病；穗期受害导致麦粒不饱满，严重时麦穗干枯不结实；传播小麦黄矮病病毒引起流行。",
+      "conditions": "一年发生 20–30 代，多数地区以无翅孤雌成蚜和若蚜在麦株根际或土块缝隙越冬；春季返青后气温高于 6℃ 开始繁殖，低于 15℃ 繁殖率不高，高于 16℃ 麦苗抽穗时转移至穗部、虫口迅速上升，灌浆和乳熟期达高峰，高于 22℃ 产生大量有翅蚜迁飞越夏；麦长管蚜喜光照、较耐潮湿、特嗜穗部、主分布在上部叶片，是黄矮病主要传病媒介。",
+      "atomicFeatures": [
+        {
+          "term": "成若蚜群集叶、茎、穗刺吸汁液、分泌蜜露诱发煤污病",
+          "polarity": "present"
+        },
+        {
+          "term": "后期转移至穗部（麦长管蚜特嗜穗部、分布上部叶片）",
+          "polarity": "present"
+        },
+        {
+          "term": "麦长管蚜无翅孤雌蚜草绿至橙红、腹管长圆筒形黑色、尾片长圆锥状",
+          "polarity": "present"
+        },
+        {
+          "term": "麦二叉蚜淡绿色、背中线深绿色、前翅中脉二叉状",
+          "polarity": "present"
+        },
+        {
+          "term": "禾谷缢管蚜宽卵形、体表绿色至橙红常被薄粉、腹管黑色端部略凹缢有瓦纹",
+          "polarity": "present"
+        },
+        {
+          "term": "叶片黄白色斑点/针尖点（麦蜘蛛）",
+          "polarity": "absent"
+        },
+        {
+          "term": "叶片缺刻/光秆（粘虫）",
+          "polarity": "absent"
+        }
+      ],
+      "negativeExamples": [
+        {
+          "name": "麦蜘蛛",
+          "reason": "叶片黄白色小点或发黄干枯、无蜜露煤污、虫体为螨。"
+        },
+        {
+          "name": "小麦吸浆虫",
+          "reason": "幼虫在颖壳内吸食灌浆籽粒形成秕粒，非群集穗上刺吸。"
+        },
+        {
+          "name": "l1-herbicide-injury",
+          "reason": "药害无虫体、与施药轨迹一致。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号",
+          "ref": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号 正文",
+          "publisher": "农业农村部",
+          "publishedAt": "2023-03-07",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "http://www.moa.gov.cn/govpublic/ZZYGLS/202303/P020230314351559144694.docx"
+        },
+        {
+          "title": "一类农作物病虫害科普宣传系列（三）小麦蚜虫",
+          "ref": "一类农作物病虫害科普宣传系列（三）小麦蚜虫 正文（2024-04-30 发布）",
+          "publisher": "盐城市农业农村局",
+          "publishedAt": "2024-04-30",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://snw.yancheng.gov.cn/art/2024/4/30/art_901_4183912.html"
+        },
+        {
+          "title": "小麦主要病虫害的识别与综合防控技术（一）",
+          "ref": "小麦主要病虫害的识别与综合防控技术（一） 正文（2026-11-30 发布）",
+          "publisher": "平凉市植物保护中心 / 平凉市农业农村局",
+          "publishedAt": "2026-11-30",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nync.pingliang.gov.cn/xwdt/syjs/art/2026/art_5e1be91728f438519953d8fa89f29b9b.html"
+        },
+        {
+          "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+          "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 正文",
+          "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+          "publishedAt": "2026-03-16",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+        }
+      ],
+      "fieldCitations": {
+        "aliases": [
+          {
+            "title": "小麦主要病虫害的识别与综合防控技术（一）",
+            "ref": "小麦主要病虫害的识别与综合防控技术（一） 别名/标题（2026-11-30 发布）",
+            "publisher": "平凉市植物保护中心 / 平凉市农业农村局",
+            "publishedAt": "2026-11-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nync.pingliang.gov.cn/xwdt/syjs/art/2026/art_5e1be91728f438519953d8fa89f29b9b.html"
+          }
+        ],
+        "symptoms": [
+          {
+            "title": "一类农作物病虫害科普宣传系列（三）小麦蚜虫",
+            "ref": "一类农作物病虫害科普宣传系列（三）小麦蚜虫 症状（2024-04-30 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2024-04-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2024/4/30/art_901_4183912.html"
+          },
+          {
+            "title": "小麦主要病虫害的识别与综合防控技术（一）",
+            "ref": "小麦主要病虫害的识别与综合防控技术（一） 症状（2026-11-30 发布）",
+            "publisher": "平凉市植物保护中心 / 平凉市农业农村局",
+            "publishedAt": "2026-11-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nync.pingliang.gov.cn/xwdt/syjs/art/2026/art_5e1be91728f438519953d8fa89f29b9b.html"
+          }
+        ],
+        "conditions": [
+          {
+            "title": "一类农作物病虫害科普宣传系列（三）小麦蚜虫",
+            "ref": "一类农作物病虫害科普宣传系列（三）小麦蚜虫 发生条件（2024-04-30 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2024-04-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2024/4/30/art_901_4183912.html"
+          }
+        ],
+        "atomicFeatures": [
+          {
+            "title": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号",
+            "ref": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号 识别特征",
+            "publisher": "农业农村部",
+            "publishedAt": "2023-03-07",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "http://www.moa.gov.cn/govpublic/ZZYGLS/202303/P020230314351559144694.docx"
+          },
+          {
+            "title": "一类农作物病虫害科普宣传系列（三）小麦蚜虫",
+            "ref": "一类农作物病虫害科普宣传系列（三）小麦蚜虫 识别特征（2024-04-30 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2024-04-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2024/4/30/art_901_4183912.html"
+          },
+          {
+            "title": "小麦主要病虫害的识别与综合防控技术（一）",
+            "ref": "小麦主要病虫害的识别与综合防控技术（一） 识别特征（2026-11-30 发布）",
+            "publisher": "平凉市植物保护中心 / 平凉市农业农村局",
+            "publishedAt": "2026-11-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nync.pingliang.gov.cn/xwdt/syjs/art/2026/art_5e1be91728f438519953d8fa89f29b9b.html"
+          },
+          {
+            "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+            "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 识别特征",
+            "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+            "publishedAt": "2026-03-16",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+          }
+        ],
+        "negativeExamples": [
+          {
+            "title": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号",
+            "ref": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号 鉴别要点",
+            "publisher": "农业农村部",
+            "publishedAt": "2023-03-07",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "http://www.moa.gov.cn/govpublic/ZZYGLS/202303/P020230314351559144694.docx"
+          },
+          {
+            "title": "一类农作物病虫害科普宣传系列（三）小麦蚜虫",
+            "ref": "一类农作物病虫害科普宣传系列（三）小麦蚜虫 鉴别要点（2024-04-30 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2024-04-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2024/4/30/art_901_4183912.html"
+          },
+          {
+            "title": "小麦主要病虫害的识别与综合防控技术（一）",
+            "ref": "小麦主要病虫害的识别与综合防控技术（一） 鉴别要点（2026-11-30 发布）",
+            "publisher": "平凉市植物保护中心 / 平凉市农业农村局",
+            "publishedAt": "2026-11-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nync.pingliang.gov.cn/xwdt/syjs/art/2026/art_5e1be91728f438519953d8fa89f29b9b.html"
+          },
+          {
+            "title": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款）",
+            "ref": "2025年小麦和油菜有害生物抗药性监测报告（全国农技中心 2026-03-13 落款） 鉴别要点",
+            "publisher": "全国农技中心（natesc JSON；转载：农资与市场 `resist_wheat.txt`）",
+            "publishedAt": "2026-03-16",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7"
+          }
+        ],
+        "pathogenOrTaxon": [
+          {
+            "title": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号",
+            "ref": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号 病原/分类",
+            "publisher": "农业农村部",
+            "publishedAt": "2023-03-07",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "http://www.moa.gov.cn/govpublic/ZZYGLS/202303/P020230314351559144694.docx"
+          },
+          {
+            "title": "一类农作物病虫害科普宣传系列（三）小麦蚜虫",
+            "ref": "一类农作物病虫害科普宣传系列（三）小麦蚜虫 病原/分类（2024-04-30 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2024-04-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2024/4/30/art_901_4183912.html"
+          }
+        ]
+      },
+      "gaps": [
+        "三种蚜虫的全国发生比例/优势种区域无官方定量；抗性仅监测禾谷缢管蚜、麦长管蚜 2 种（无麦二叉蚜）。"
+      ],
+      "doseAvailable": false
+    },
+    {
+      "id": "wheat-spider-mite",
+      "name": "麦蜘蛛",
+      "aliases": [
+        "麦蜘蛛",
+        "小麦红蜘蛛",
+        "红蜘蛛",
+        "火龙",
+        "麦圆蜘蛛",
+        "麦长腿蜘蛛"
+      ],
+      "type": "insect",
+      "pathogenOrTaxon": null,
+      "symptoms": "以成虫和若虫刺吸麦叶汁液，被害麦叶布满黄白色斑点甚至发黄干枯，植株矮小、发育不良，严重时麦子不能抽穗、枯萎而死；主要刺吸叶片、叶鞘汁液，被害处产生黄白色小斑点。",
+      "conditions": "小麦田发生最早、危害较普遍、前期不易发现；麦圆蜘蛛喜阴暗潮湿，生活适温 8–15℃，适宜湿度 80% 以上，常在水浇地发生；麦长腿蜘蛛喜温暖干旱，生存适温 15–20℃，最适相对湿度 50% 以下，常在山区丘陵旱地发生；播种早、播种前后未浇水、整地粗糙地块易发生；3 月下旬气温回升进入繁殖为害盛期。",
+      "atomicFeatures": [
+        {
+          "term": "被害麦叶黄白色小斑点、严重发黄干枯、植株矮小",
+          "polarity": "present"
+        },
+        {
+          "term": "麦圆蜘蛛成虫卵圆形、体长 0.6–0.98mm、黑褐色、背横刻纹 8 条、第1对足最长、喜湿 8–15℃",
+          "polarity": "present"
+        },
+        {
+          "term": "麦长腿蜘蛛体似葫芦状、体长 0.6mm、足 4 对红或橙黄色细长、第1对足特别发达、喜干 15–20℃",
+          "polarity": "present"
+        },
+        {
+          "term": "群集叶穗刺吸、分泌蜜露煤污（麦蚜）",
+          "polarity": "absent"
+        },
+        {
+          "term": "叶片缺刻/光秆（粘虫）",
+          "polarity": "absent"
+        }
+      ],
+      "negativeExamples": [
+        {
+          "name": "小麦蚜虫",
+          "reason": "虫体为蚜、群集穗部、蜜露煤污。"
+        },
+        {
+          "name": "小麦黄矮病",
+          "reason": "叶尖向叶基黄化、条纹、无螨体与白点。"
+        },
+        {
+          "name": "l1-herbicide-injury",
+          "reason": "药害无黄白小点、与施药一致。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "渭南：提高警惕 科学防治小麦红蜘蛛",
+          "ref": "渭南：提高警惕 科学防治小麦红蜘蛛 正文（2024-11-21 发布）",
+          "publisher": "陕西省农业农村厅",
+          "publishedAt": "2024-11-21",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202411/t20241121_3451398.html"
+        },
+        {
+          "title": "2023 年病虫情报第二期（麦田红蜘蛛防治急报）",
+          "ref": "2023 年病虫情报第二期（麦田红蜘蛛防治急报） 正文",
+          "publisher": "巩义市农业农村工作委员会",
+          "publishedAt": "2023-03-29",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://public.gongyishi.gov.cn/D20X/7637640.jhtml"
+        },
+        {
+          "title": "小麦主要病虫害的识别与综合防控技术（一）",
+          "ref": "小麦主要病虫害的识别与综合防控技术（一） 正文（2026-11-30 发布）",
+          "publisher": "平凉市植物保护中心 / 平凉市农业农村局",
+          "publishedAt": "2026-11-30",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nync.pingliang.gov.cn/xwdt/syjs/art/2026/art_5e1be91728f438519953d8fa89f29b9b.html"
+        },
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "2026年小麦春季重大病虫害防控技术方案 正文",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        }
+      ],
+      "fieldCitations": {
+        "aliases": [
+          {
+            "title": "2023 年病虫情报第二期（麦田红蜘蛛防治急报）",
+            "ref": "2023 年病虫情报第二期（麦田红蜘蛛防治急报） 别名/标题",
+            "publisher": "巩义市农业农村工作委员会",
+            "publishedAt": "2023-03-29",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://public.gongyishi.gov.cn/D20X/7637640.jhtml"
+          },
+          {
+            "title": "渭南：提高警惕 科学防治小麦红蜘蛛",
+            "ref": "渭南：提高警惕 科学防治小麦红蜘蛛 别名/标题（2024-11-21 发布）",
+            "publisher": "陕西省农业农村厅",
+            "publishedAt": "2024-11-21",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202411/t20241121_3451398.html"
+          }
+        ],
+        "symptoms": [
+          {
+            "title": "2023 年病虫情报第二期（麦田红蜘蛛防治急报）",
+            "ref": "2023 年病虫情报第二期（麦田红蜘蛛防治急报） 症状",
+            "publisher": "巩义市农业农村工作委员会",
+            "publishedAt": "2023-03-29",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://public.gongyishi.gov.cn/D20X/7637640.jhtml"
+          },
+          {
+            "title": "渭南：提高警惕 科学防治小麦红蜘蛛",
+            "ref": "渭南：提高警惕 科学防治小麦红蜘蛛 症状（2024-11-21 发布）",
+            "publisher": "陕西省农业农村厅",
+            "publishedAt": "2024-11-21",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202411/t20241121_3451398.html"
+          },
+          {
+            "title": "小麦主要病虫害的识别与综合防控技术（一）",
+            "ref": "小麦主要病虫害的识别与综合防控技术（一） 症状（2026-11-30 发布）",
+            "publisher": "平凉市植物保护中心 / 平凉市农业农村局",
+            "publishedAt": "2026-11-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nync.pingliang.gov.cn/xwdt/syjs/art/2026/art_5e1be91728f438519953d8fa89f29b9b.html"
+          }
+        ],
+        "conditions": [
+          {
+            "title": "渭南：提高警惕 科学防治小麦红蜘蛛",
+            "ref": "渭南：提高警惕 科学防治小麦红蜘蛛 发生条件（2024-11-21 发布）",
+            "publisher": "陕西省农业农村厅",
+            "publishedAt": "2024-11-21",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202411/t20241121_3451398.html"
+          },
+          {
+            "title": "2023 年病虫情报第二期（麦田红蜘蛛防治急报）",
+            "ref": "2023 年病虫情报第二期（麦田红蜘蛛防治急报） 发生条件",
+            "publisher": "巩义市农业农村工作委员会",
+            "publishedAt": "2023-03-29",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://public.gongyishi.gov.cn/D20X/7637640.jhtml"
+          }
+        ],
+        "atomicFeatures": [
+          {
+            "title": "渭南：提高警惕 科学防治小麦红蜘蛛",
+            "ref": "渭南：提高警惕 科学防治小麦红蜘蛛 识别特征（2024-11-21 发布）",
+            "publisher": "陕西省农业农村厅",
+            "publishedAt": "2024-11-21",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202411/t20241121_3451398.html"
+          },
+          {
+            "title": "2023 年病虫情报第二期（麦田红蜘蛛防治急报）",
+            "ref": "2023 年病虫情报第二期（麦田红蜘蛛防治急报） 识别特征",
+            "publisher": "巩义市农业农村工作委员会",
+            "publishedAt": "2023-03-29",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://public.gongyishi.gov.cn/D20X/7637640.jhtml"
+          },
+          {
+            "title": "小麦主要病虫害的识别与综合防控技术（一）",
+            "ref": "小麦主要病虫害的识别与综合防控技术（一） 识别特征（2026-11-30 发布）",
+            "publisher": "平凉市植物保护中心 / 平凉市农业农村局",
+            "publishedAt": "2026-11-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nync.pingliang.gov.cn/xwdt/syjs/art/2026/art_5e1be91728f438519953d8fa89f29b9b.html"
+          },
+          {
+            "title": "2026年小麦春季重大病虫害防控技术方案",
+            "ref": "2026年小麦春季重大病虫害防控技术方案 识别特征",
+            "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+            "publishedAt": "2026-03-19",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+          }
+        ],
+        "negativeExamples": [
+          {
+            "title": "渭南：提高警惕 科学防治小麦红蜘蛛",
+            "ref": "渭南：提高警惕 科学防治小麦红蜘蛛 鉴别要点（2024-11-21 发布）",
+            "publisher": "陕西省农业农村厅",
+            "publishedAt": "2024-11-21",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202411/t20241121_3451398.html"
+          },
+          {
+            "title": "2023 年病虫情报第二期（麦田红蜘蛛防治急报）",
+            "ref": "2023 年病虫情报第二期（麦田红蜘蛛防治急报） 鉴别要点",
+            "publisher": "巩义市农业农村工作委员会",
+            "publishedAt": "2023-03-29",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://public.gongyishi.gov.cn/D20X/7637640.jhtml"
+          },
+          {
+            "title": "小麦主要病虫害的识别与综合防控技术（一）",
+            "ref": "小麦主要病虫害的识别与综合防控技术（一） 鉴别要点（2026-11-30 发布）",
+            "publisher": "平凉市植物保护中心 / 平凉市农业农村局",
+            "publishedAt": "2026-11-30",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nync.pingliang.gov.cn/xwdt/syjs/art/2026/art_5e1be91728f438519953d8fa89f29b9b.html"
+          },
+          {
+            "title": "2026年小麦春季重大病虫害防控技术方案",
+            "ref": "2026年小麦春季重大病虫害防控技术方案 鉴别要点",
+            "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+            "publishedAt": "2026-03-19",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+          }
+        ]
+      },
+      "gaps": [
+        "学名/科属未在已核官方页给出（gap）。",
+        "种级阈值（麦长腿 100 头/尺行、麦圆 200 头/尺行）为陕西渭南市级口径，与部级 200 头/33cm 口径不同须分条。"
+      ],
+      "doseAvailable": false
+    },
+    {
+      "id": "wheat-blossom-midge",
+      "name": "小麦吸浆虫",
+      "aliases": [
+        "吸浆虫",
+        "小麦吸浆虫",
+        "麦蛆",
+        "麦红吸浆虫"
+      ],
+      "type": "insect",
+      "pathogenOrTaxon": "昆虫；Sitodiplosis mosellana（学名见 [S29] 标题/摘要，snippet-only）；成虫体长 2–2.5mm、翅展 5mm、前翅透明、后翅退化平衡棒、触角细长；幼虫体长 3–3.5mm、椭圆形、橙黄色、头小无足蛆形、前胸腹面有 1 个「Y 形剑骨片」",
+      "symptoms": "又名麦蛆，在小麦灌浆期吸食小麦浆液，导致麦粒干瘪，发生田一般减产 10%–30%，严重 70% 以上；危害花器并吸食正在灌浆的小麦籽粒浆液，造成瘪粒而减产。",
+      "conditions": "蛹期（小麦孕穗期，幼虫破茧出土化蛹）与成虫期（抽穗期）是两个防治关键期；4 月中下旬幼虫出土化蛹，抽穗时羽化、扬花前羽化结束；成虫在麦穗上产卵；抽穗期是防治关键、扬花期已晚；成虫活动盛期上午 8–10 时、下午 5–7 时。",
+      "atomicFeatures": [
+        {
+          "term": "幼虫在颖壳内吸食灌浆籽粒浆液→瘪粒/空壳",
+          "polarity": "present"
+        },
+        {
+          "term": "成虫橘红色、体长 2–2.5mm、前翅透明、后翅退化平衡棒",
+          "polarity": "present"
+        },
+        {
+          "term": "幼虫橙黄色蛆形、前胸腹面 Y 形剑骨片",
+          "polarity": "present"
+        },
+        {
+          "term": "蜜露煤污+群集穗部（麦蚜）",
+          "polarity": "absent"
+        },
+        {
+          "term": "叶片光秆缺刻（粘虫）",
+          "polarity": "absent"
+        }
+      ],
+      "negativeExamples": [
+        {
+          "name": "小麦蚜虫",
+          "reason": "穗部群集刺吸、蜜露煤污，不造成籽粒内吸食。"
+        },
+        {
+          "name": "小麦赤霉病",
+          "reason": "穗腐枯黄+粉红霉层。"
+        },
+        {
+          "name": "小麦叶锈/条锈",
+          "reason": "叶部锈斑，与穗部瘪粒不同。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "病虫情报（第三期）注意查治小麦吸浆虫",
+          "ref": "病虫情报（第三期）注意查治小麦吸浆虫 正文（2018-04-17 发布）",
+          "publisher": "淄博市植保站 / 淄博市农业农村局",
+          "publishedAt": "2018-04-17",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ny.zibo.gov.cn/art/2018/4/17/art_980_1386763.html"
+        },
+        {
+          "title": "小麦吸浆虫防治技术",
+          "ref": "小麦吸浆虫防治技术 正文（2012-05-14 发布）",
+          "publisher": "沧州市农业农村局",
+          "publishedAt": "2012-05-14",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nync.cangzhou.gov.cn/nync/c100692/201205/fb03b0280c634db38bc06e88cdb005d0.shtml"
+        },
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "2026年小麦春季重大病虫害防控技术方案 正文",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+          "ref": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案） 正文",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        }
+      ],
+      "fieldCitations": {
+        "aliases": [
+          {
+            "title": "病虫情报（第三期）注意查治小麦吸浆虫",
+            "ref": "病虫情报（第三期）注意查治小麦吸浆虫 别名/标题（2018-04-17 发布）",
+            "publisher": "淄博市植保站 / 淄博市农业农村局",
+            "publishedAt": "2018-04-17",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ny.zibo.gov.cn/art/2018/4/17/art_980_1386763.html"
+          }
+        ],
+        "symptoms": [
+          {
+            "title": "病虫情报（第三期）注意查治小麦吸浆虫",
+            "ref": "病虫情报（第三期）注意查治小麦吸浆虫 症状（2018-04-17 发布）",
+            "publisher": "淄博市植保站 / 淄博市农业农村局",
+            "publishedAt": "2018-04-17",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ny.zibo.gov.cn/art/2018/4/17/art_980_1386763.html"
+          },
+          {
+            "title": "小麦吸浆虫防治技术",
+            "ref": "小麦吸浆虫防治技术 症状（2012-05-14 发布）",
+            "publisher": "沧州市农业农村局",
+            "publishedAt": "2012-05-14",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nync.cangzhou.gov.cn/nync/c100692/201205/fb03b0280c634db38bc06e88cdb005d0.shtml"
+          }
+        ],
+        "conditions": [
+          {
+            "title": "病虫情报（第三期）注意查治小麦吸浆虫",
+            "ref": "病虫情报（第三期）注意查治小麦吸浆虫 发生条件（2018-04-17 发布）",
+            "publisher": "淄博市植保站 / 淄博市农业农村局",
+            "publishedAt": "2018-04-17",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ny.zibo.gov.cn/art/2018/4/17/art_980_1386763.html"
+          },
+          {
+            "title": "小麦吸浆虫防治技术",
+            "ref": "小麦吸浆虫防治技术 发生条件（2012-05-14 发布）",
+            "publisher": "沧州市农业农村局",
+            "publishedAt": "2012-05-14",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nync.cangzhou.gov.cn/nync/c100692/201205/fb03b0280c634db38bc06e88cdb005d0.shtml"
+          }
+        ],
+        "atomicFeatures": [
+          {
+            "title": "病虫情报（第三期）注意查治小麦吸浆虫",
+            "ref": "病虫情报（第三期）注意查治小麦吸浆虫 识别特征（2018-04-17 发布）",
+            "publisher": "淄博市植保站 / 淄博市农业农村局",
+            "publishedAt": "2018-04-17",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ny.zibo.gov.cn/art/2018/4/17/art_980_1386763.html"
+          },
+          {
+            "title": "小麦吸浆虫防治技术",
+            "ref": "小麦吸浆虫防治技术 识别特征（2012-05-14 发布）",
+            "publisher": "沧州市农业农村局",
+            "publishedAt": "2012-05-14",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nync.cangzhou.gov.cn/nync/c100692/201205/fb03b0280c634db38bc06e88cdb005d0.shtml"
+          },
+          {
+            "title": "2026年小麦春季重大病虫害防控技术方案",
+            "ref": "2026年小麦春季重大病虫害防控技术方案 识别特征",
+            "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+            "publishedAt": "2026-03-19",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+          },
+          {
+            "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+            "ref": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案） 识别特征",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2025-02-28",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+          }
+        ],
+        "negativeExamples": [
+          {
+            "title": "病虫情报（第三期）注意查治小麦吸浆虫",
+            "ref": "病虫情报（第三期）注意查治小麦吸浆虫 鉴别要点（2018-04-17 发布）",
+            "publisher": "淄博市植保站 / 淄博市农业农村局",
+            "publishedAt": "2018-04-17",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ny.zibo.gov.cn/art/2018/4/17/art_980_1386763.html"
+          },
+          {
+            "title": "小麦吸浆虫防治技术",
+            "ref": "小麦吸浆虫防治技术 鉴别要点（2012-05-14 发布）",
+            "publisher": "沧州市农业农村局",
+            "publishedAt": "2012-05-14",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nync.cangzhou.gov.cn/nync/c100692/201205/fb03b0280c634db38bc06e88cdb005d0.shtml"
+          },
+          {
+            "title": "2026年小麦春季重大病虫害防控技术方案",
+            "ref": "2026年小麦春季重大病虫害防控技术方案 鉴别要点",
+            "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+            "publishedAt": "2026-03-19",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+          },
+          {
+            "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+            "ref": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案） 鉴别要点",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2025-02-28",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+          }
+        ],
+        "pathogenOrTaxon": [
+          {
+            "title": "病虫情报（第三期）注意查治小麦吸浆虫",
+            "ref": "病虫情报（第三期）注意查治小麦吸浆虫 病原/分类（2018-04-17 发布）",
+            "publisher": "淄博市植保站 / 淄博市农业农村局",
+            "publishedAt": "2018-04-17",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://ny.zibo.gov.cn/art/2018/4/17/art_980_1386763.html"
+          }
+        ]
+      },
+      "gaps": [
+        "学名正式出处仅 snippet-only；蛹期毒土（毒死蜱颗粒剂）须核登记与禁限用，不得转 doses；吸浆虫阈值 2025/2026 为 20 头/10 复网，2023-2024 为 10 头/10 复网。"
+      ],
+      "doseAvailable": false
+    },
+    {
+      "id": "wheat-armyworm",
+      "name": "粘虫",
+      "aliases": [
+        "粘虫",
+        "黏虫",
+        "东方粘虫",
+        "劳氏粘虫",
+        "行军虫"
+      ],
+      "type": "insect",
+      "pathogenOrTaxon": "昆虫；鳞翅目夜蛾科；东方粘虫 Mythimna separata (Walker) 和劳氏粘虫 Leucania loryi Duponchel（一类名录 公告第654号）",
+      "symptoms": "幼虫食叶，大发生时可将作物叶片全部食光，造成严重损失；初龄幼虫仅能啃食叶肉使叶片呈现白色斑点；3 龄后可蚕食叶片成缺刻；5–6 龄进入暴食期；产卵于叶尖或嫩叶、心叶皱缝间，常使叶片成纵卷。",
+      "conditions": "世界性害虫，我国多省发生；江苏淮河流域属 4–5 代发生区，大量成虫由南方迁飞；幼虫在 4–5 月间危害小麦，呈明显的 1 代多发；产卵盛期 3 月下旬至 4 月上旬；成虫产卵适温 15–30℃、最适 19–25℃、相对湿度 75% 以上；雨水多年份往往大发生；老熟幼虫在根际表土 1–3cm 做土室化蛹。",
+      "atomicFeatures": [
+        {
+          "term": "初龄幼虫啃食叶肉仅留表皮成白色斑点；3 龄后蚕食成缺刻；5–6 龄暴食",
+          "polarity": "present"
+        },
+        {
+          "term": "幼虫 6 龄、体长约 30mm 老熟、头淡黄褐色有暗褐网纹、5 条明显纵带背中线白色",
+          "polarity": "present"
+        },
+        {
+          "term": "成虫产卵于叶尖/嫩叶/心叶皱缝、使叶片成纵卷",
+          "polarity": "present"
+        },
+        {
+          "term": "群集穗部刺吸+蜜露（麦蚜）",
+          "polarity": "absent"
+        },
+        {
+          "term": "叶片黄白色斑点/干枯但无缺刻（麦蜘蛛）",
+          "polarity": "absent"
+        }
+      ],
+      "negativeExamples": [
+        {
+          "name": "麦蜘蛛",
+          "reason": "刺吸黄白色小点、无缺刻、螨体。"
+        },
+        {
+          "name": "小麦蚜虫",
+          "reason": "群集穗部、蜜露煤污。"
+        },
+        {
+          "name": "小麦地下害虫",
+          "reason": "地下取食种子/幼根茎、造成缺苗断垄与乱麻状隧道，不食地上叶片成缺刻。"
+        },
+        {
+          "name": "l1-herbicide-injury",
+          "reason": "无虫体、与施药一致。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号",
+          "ref": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号 正文",
+          "publisher": "农业农村部",
+          "publishedAt": "2023-03-07",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "http://www.moa.gov.cn/govpublic/ZZYGLS/202303/P020230314351559144694.docx"
+        },
+        {
+          "title": "一类农作物害虫科普宣传系列（四）黏虫",
+          "ref": "一类农作物害虫科普宣传系列（四）黏虫 正文（2024-05-31 发布）",
+          "publisher": "盐城市农业农村局",
+          "publishedAt": "2024-05-31",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://snw.yancheng.gov.cn/art/2024/5/31/art_901_4195426.html"
+        },
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 正文",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        }
+      ],
+      "fieldCitations": {
+        "aliases": [
+          {
+            "title": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号",
+            "ref": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号 别名/标题",
+            "publisher": "农业农村部",
+            "publishedAt": "2023-03-07",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "http://www.moa.gov.cn/govpublic/ZZYGLS/202303/P020230314351559144694.docx"
+          },
+          {
+            "title": "一类农作物害虫科普宣传系列（四）黏虫",
+            "ref": "一类农作物害虫科普宣传系列（四）黏虫 别名/标题（2024-05-31 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2024-05-31",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2024/5/31/art_901_4195426.html"
+          }
+        ],
+        "symptoms": [
+          {
+            "title": "一类农作物害虫科普宣传系列（四）黏虫",
+            "ref": "一类农作物害虫科普宣传系列（四）黏虫 症状（2024-05-31 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2024-05-31",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2024/5/31/art_901_4195426.html"
+          }
+        ],
+        "conditions": [
+          {
+            "title": "一类农作物害虫科普宣传系列（四）黏虫",
+            "ref": "一类农作物害虫科普宣传系列（四）黏虫 发生条件（2024-05-31 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2024-05-31",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2024/5/31/art_901_4195426.html"
+          }
+        ],
+        "atomicFeatures": [
+          {
+            "title": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号",
+            "ref": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号 识别特征",
+            "publisher": "农业农村部",
+            "publishedAt": "2023-03-07",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "http://www.moa.gov.cn/govpublic/ZZYGLS/202303/P020230314351559144694.docx"
+          },
+          {
+            "title": "一类农作物害虫科普宣传系列（四）黏虫",
+            "ref": "一类农作物害虫科普宣传系列（四）黏虫 识别特征（2024-05-31 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2024-05-31",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2024/5/31/art_901_4195426.html"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 识别特征",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          }
+        ],
+        "negativeExamples": [
+          {
+            "title": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号",
+            "ref": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号 鉴别要点",
+            "publisher": "农业农村部",
+            "publishedAt": "2023-03-07",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "http://www.moa.gov.cn/govpublic/ZZYGLS/202303/P020230314351559144694.docx"
+          },
+          {
+            "title": "一类农作物害虫科普宣传系列（四）黏虫",
+            "ref": "一类农作物害虫科普宣传系列（四）黏虫 鉴别要点（2024-05-31 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2024-05-31",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2024/5/31/art_901_4195426.html"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 鉴别要点",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          }
+        ],
+        "pathogenOrTaxon": [
+          {
+            "title": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号",
+            "ref": "《一类农作物病虫害名录（2023年）》农业农村部公告第654号 病原/分类",
+            "publisher": "农业农村部",
+            "publishedAt": "2023-03-07",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "http://www.moa.gov.cn/govpublic/ZZYGLS/202303/P020230314351559144694.docx"
+          },
+          {
+            "title": "一类农作物害虫科普宣传系列（四）黏虫",
+            "ref": "一类农作物害虫科普宣传系列（四）黏虫 病原/分类（2024-05-31 发布）",
+            "publisher": "盐城市农业农村局",
+            "publishedAt": "2024-05-31",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://snw.yancheng.gov.cn/art/2024/5/31/art_901_4195426.html"
+          }
+        ]
+      },
+      "gaps": [
+        "独立形态/发生条件仅 [S25] 一份；2014 部级粘虫方案页未取全文，部级专条阈值缺。"
+      ],
+      "doseAvailable": false
+    },
+    {
+      "id": "wheat-soil-pests",
+      "name": "小麦地下害虫（蛴螬/金针虫/蝼蛄）",
+      "aliases": [
+        "地下害虫",
+        "蛴螬",
+        "金针虫",
+        "蝼蛄"
+      ],
+      "type": "insect",
+      "pathogenOrTaxon": null,
+      "symptoms": "均潜伏土壤中，春秋两季在地下或地表为害小麦种子、幼苗及根茎；轻者缺苗断垄，重者毁种重播。蛴螬：取食幼根、茎地下部分，常咬伤或咬断，断口比较整齐，使幼苗枯萎死亡。金针虫：咬食种子、胚芽、根茎，将幼根茎食成小孔，致死苗缺苗。蝼蛄：地下咬食刚播下或发芽种子、嫩茎根，咬成乱麻状，同时地表活动形成隧道，使幼苗根与土壤分离凋枯死亡。",
+      "conditions": "一年春秋两季为害；玉米茬、大豆茬、花生茬麦田重于其他茬口；壤土、沙土重于粘土；秸秆还田提供食料；秋播深耕面积小利于虫量积累；华北及东北麦区地下害虫重发区；播前土壤处理/拌种/包衣；返青后连片危害毒土撒施。",
+      "atomicFeatures": [
+        {
+          "term": "咬断根部断口整齐（蛴螬）",
+          "polarity": "present"
+        },
+        {
+          "term": "幼根茎被食成小孔（金针虫）",
+          "polarity": "present"
+        },
+        {
+          "term": "咬成乱麻状 + 地表隧道使根土分离（蝼蛄）",
+          "polarity": "present"
+        },
+        {
+          "term": "缺苗断垄、严重毁种重播",
+          "polarity": "present"
+        },
+        {
+          "term": "留虫粪/蛀孔于茎秆或穗部（钻蛀性穗虫）",
+          "polarity": "absent",
+          "note": "地下害虫在地下取食，不见地上茎穗蛀道"
+        },
+        {
+          "term": "叶片缺刻/光秆（粘虫）",
+          "polarity": "absent"
+        }
+      ],
+      "negativeExamples": [
+        {
+          "name": "小麦粘虫",
+          "reason": "地上食叶成缺刻/光秆。"
+        },
+        {
+          "name": "小麦根腐病",
+          "reason": "芽鞘梭形斑、根朽腐、病组织生黑霉，无咬食痕迹。"
+        },
+        {
+          "name": "小麦孢囊线虫病",
+          "reason": "根部白色柠檬形雌虫与孢囊、无缺苗断口。"
+        },
+        {
+          "name": "l1-waterlogging",
+          "reason": "渍害全田根系发黄、无虫体与咬口。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "宁城县地下害虫的危害症状及防治方法",
+          "ref": "宁城县地下害虫的危害症状及防治方法 正文（2024-05-15 发布）",
+          "publisher": "赤峰市农牧局（宁城县农牧局）",
+          "publishedAt": "2024-05-15",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nmj.chifeng.gov.cn/zwxx/sndt/qxdt/202405/t20240515_2318369.html"
+        },
+        {
+          "title": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治",
+          "ref": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治 正文（2025-09-22 发布）",
+          "publisher": "郑州市动植物防疫检疫中心 / 郑州市农业农村局",
+          "publishedAt": "2025-09-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://zzny.zhengzhou.gov.cn/dwybyf/9628419.jhtml"
+        },
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 正文",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        },
+        {
+          "title": "永寿：麦田地下害虫防治技术",
+          "ref": "永寿：麦田地下害虫防治技术 正文（2025-09-04 发布）",
+          "publisher": "陕西省农业农村厅",
+          "publishedAt": "2025-09-04",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202509/t20250904_3562662.html"
+        }
+      ],
+      "fieldCitations": {
+        "aliases": [
+          {
+            "title": "宁城县地下害虫的危害症状及防治方法",
+            "ref": "宁城县地下害虫的危害症状及防治方法 别名/标题（2024-05-15 发布）",
+            "publisher": "赤峰市农牧局（宁城县农牧局）",
+            "publishedAt": "2024-05-15",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nmj.chifeng.gov.cn/zwxx/sndt/qxdt/202405/t20240515_2318369.html"
+          }
+        ],
+        "symptoms": [
+          {
+            "title": "宁城县地下害虫的危害症状及防治方法",
+            "ref": "宁城县地下害虫的危害症状及防治方法 症状（2024-05-15 发布）",
+            "publisher": "赤峰市农牧局（宁城县农牧局）",
+            "publishedAt": "2024-05-15",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nmj.chifeng.gov.cn/zwxx/sndt/qxdt/202405/t20240515_2318369.html"
+          },
+          {
+            "title": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治",
+            "ref": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治 症状（2025-09-22 发布）",
+            "publisher": "郑州市动植物防疫检疫中心 / 郑州市农业农村局",
+            "publishedAt": "2025-09-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://zzny.zhengzhou.gov.cn/dwybyf/9628419.jhtml"
+          }
+        ],
+        "conditions": [
+          {
+            "title": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治",
+            "ref": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治 发生条件（2025-09-22 发布）",
+            "publisher": "郑州市动植物防疫检疫中心 / 郑州市农业农村局",
+            "publishedAt": "2025-09-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://zzny.zhengzhou.gov.cn/dwybyf/9628419.jhtml"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 发生条件",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          }
+        ],
+        "atomicFeatures": [
+          {
+            "title": "宁城县地下害虫的危害症状及防治方法",
+            "ref": "宁城县地下害虫的危害症状及防治方法 识别特征（2024-05-15 发布）",
+            "publisher": "赤峰市农牧局（宁城县农牧局）",
+            "publishedAt": "2024-05-15",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nmj.chifeng.gov.cn/zwxx/sndt/qxdt/202405/t20240515_2318369.html"
+          },
+          {
+            "title": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治",
+            "ref": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治 识别特征（2025-09-22 发布）",
+            "publisher": "郑州市动植物防疫检疫中心 / 郑州市农业农村局",
+            "publishedAt": "2025-09-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://zzny.zhengzhou.gov.cn/dwybyf/9628419.jhtml"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 识别特征",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          },
+          {
+            "title": "永寿：麦田地下害虫防治技术",
+            "ref": "永寿：麦田地下害虫防治技术 识别特征（2025-09-04 发布）",
+            "publisher": "陕西省农业农村厅",
+            "publishedAt": "2025-09-04",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202509/t20250904_3562662.html"
+          }
+        ],
+        "negativeExamples": [
+          {
+            "title": "宁城县地下害虫的危害症状及防治方法",
+            "ref": "宁城县地下害虫的危害症状及防治方法 鉴别要点（2024-05-15 发布）",
+            "publisher": "赤峰市农牧局（宁城县农牧局）",
+            "publishedAt": "2024-05-15",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nmj.chifeng.gov.cn/zwxx/sndt/qxdt/202405/t20240515_2318369.html"
+          },
+          {
+            "title": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治",
+            "ref": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治 鉴别要点（2025-09-22 发布）",
+            "publisher": "郑州市动植物防疫检疫中心 / 郑州市农业农村局",
+            "publishedAt": "2025-09-22",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://zzny.zhengzhou.gov.cn/dwybyf/9628419.jhtml"
+          },
+          {
+            "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+            "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 鉴别要点",
+            "publisher": "全国农业技术推广服务中心 / 农业农村部",
+            "publishedAt": "2023-10-12",
+            "accessedAt": "2026-12-25",
+            "authority": "L2",
+            "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+          },
+          {
+            "title": "永寿：麦田地下害虫防治技术",
+            "ref": "永寿：麦田地下害虫防治技术 鉴别要点（2025-09-04 发布）",
+            "publisher": "陕西省农业农村厅",
+            "publishedAt": "2025-09-04",
+            "accessedAt": "2026-12-25",
+            "authority": "L3",
+            "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202509/t20250904_3562662.html"
+          }
+        ]
+      },
+      "gaps": [
+        "属种学名全部缺；地老虎不进实体（L5 长尾）；[S39] 原文泛指春播作物，引用须注。"
+      ],
+      "doseAvailable": false
+    }
+  ]
+}

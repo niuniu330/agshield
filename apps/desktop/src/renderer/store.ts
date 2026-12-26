@@ -10,6 +10,8 @@ import type {
   ConversationRow,
   InstalledPack,
   KbEntity,
+  KbCrop,
+  KbMeta,
   MarketEntry,
   MemoryItem,
   M2rEventMessage,
@@ -18,9 +20,36 @@ import type {
   SensorLive,
   Workspace,
 } from "@agri/domain";
+import { KB_CROPS } from "@agri/domain";
 
 export type View = "chat" | "market" | "kb";
 export type Flyout = "session" | "workspace" | null;
+
+/** 官方知识库三方作物分区的展示名（与 pack.json 的 crop 文案一致，用于切换器与标题）。 */
+export const KB_CROP_LABELS: Record<KbCrop, string> = { rice: "水稻", wheat: "小麦", maize: "玉米" };
+
+/**
+ * 从会话绑定的作物包解析官方知识库分区：优先已校验的 knowledgePointer，其次按 crop 文案/代码映射。
+ * 无法识别（第三方包 / 自由文案）返回 null —— 不假装有官方分区。
+ */
+export function cropOfPack(pack: Pick<InstalledPack, "crop" | "knowledgePointer"> | null | undefined): KbCrop | null {
+  if (!pack) return null;
+  const pointer = pack.knowledgePointer;
+  if (typeof pointer === "string" && (KB_CROPS as readonly string[]).includes(pointer)) return pointer as KbCrop;
+  const raw = pack.crop.trim().toLowerCase();
+  if ((KB_CROPS as readonly string[]).includes(raw)) return raw as KbCrop;
+  if (raw === "水稻") return "rice";
+  if (raw === "小麦") return "wheat";
+  if (raw === "玉米") return "maize";
+  return null;
+}
+
+/** 官方知识库某作物的实体清单（按需加载；null 表示尚未加载）。 */
+export interface KbCropData {
+  crop: KbCrop;
+  entities: KbEntity[];
+  meta: KbMeta | null;
+}
 
 export interface Attachment {
   assetId: string;
@@ -52,6 +81,11 @@ interface Store {
   market: MarketEntry[];
   archive: ArchiveStatus | null;
   kbEntities: KbEntity[];
+  kbMeta: KbMeta | null;
+  /** 当前查看的官方知识库作物分区（三作物切换器 / 会话包跟随的目标）。 */
+  kbCrop: KbCrop;
+  /** 各作物分区已加载的实体与元数据（按 crop 独立缓存，切换不覆盖他人）。 */
+  kbByCrop: Partial<Record<KbCrop, KbCropData>>;
   sensorLive: SensorLive | { error: string } | null;
   toast: string | null;
   /** 右栏工作台折叠（组件级卸载——窗控与折叠按钮随所有权迁移，参照 ZCode）。 */
@@ -91,7 +125,9 @@ interface Store {
   refreshMemories(): Promise<void>;
   refreshPacks(): Promise<void>;
   refreshArchive(): Promise<void>;
-  refreshKb(): Promise<void>;
+  refreshKb(crop?: KbCrop): Promise<void>;
+  /** 切换知识库作物分区：先显示缓存（若有），无缓存则加载；不清空其他作物。 */
+  selectKbCrop(crop: KbCrop): Promise<void>;
   refreshSensor(): Promise<void>;
   saveSettings(patch: Partial<SettingsDoc>): Promise<void>;
   handleEvent(evt: M2rEventMessage): void;
@@ -141,6 +177,9 @@ export const useStore = create<Store>((set, get) => ({
   market: [],
   archive: null,
   kbEntities: [],
+  kbMeta: null,
+  kbCrop: "rice",
+  kbByCrop: {},
   sensorLive: null,
   toast: null,
   // 右栏看板默认收起：点标题栏的「展开右栏」键才拉出（ZCode 侧栏同理）
@@ -161,7 +200,7 @@ export const useStore = create<Store>((set, get) => ({
       request<MarketEntry[]>("market.list"),
     ]);
     set({ booted: true, appInfo, settings, sessions, workspaces, packs, market, agentStatus: appInfo.agentStatus });
-    get().refreshKb().catch(() => undefined);
+    get().refreshKb(get().kbCrop).catch(() => undefined);
     get().refreshArchive().catch(() => undefined);
   },
 
@@ -256,8 +295,34 @@ export const useStore = create<Store>((set, get) => ({
   async refreshArchive() {
     set({ archive: await request<ArchiveStatus>("archive.status") });
   },
-  async refreshKb() {
-    set({ kbEntities: await request<KbEntity[]>("kb.entities") });
+  async refreshKb(crop) {
+    const target = crop ?? get().kbCrop;
+    const [entities, meta] = await Promise.all([
+      request<KbEntity[]>("kb.entities", { crop: target }),
+      request<KbMeta>("kb.meta", { crop: target }),
+    ]);
+    // 每次加载独立写回自己的分区缓存：切换作物不覆盖其他分区，也不把别人的数据写错作物。
+    const data: KbCropData = {
+      crop: target,
+      entities: entities.map((e) => ({ ...e, crop: e.crop ?? target })),
+      meta: meta ? { ...meta, crop: meta.crop ?? target } : null,
+    };
+    set((s) => {
+      const next: Partial<Record<KbCrop, KbCropData>> = { ...s.kbByCrop, [target]: data };
+      return {
+        kbByCrop: next,
+        ...(s.kbCrop === target ? { kbEntities: data.entities, kbMeta: data.meta } : {}),
+      };
+    });
+  },
+  async selectKbCrop(crop) {
+    // 立即切换视图；若已有该作物缓存先展示缓存，再从后端刷新（不阻塞切换，也不清空其他分区）。
+    const cached = get().kbByCrop[crop];
+    set({
+      kbCrop: crop,
+      ...(cached ? { kbEntities: cached.entities, kbMeta: cached.meta } : {}),
+    });
+    await get().refreshKb(crop);
   },
   async refreshSensor() {
     try {

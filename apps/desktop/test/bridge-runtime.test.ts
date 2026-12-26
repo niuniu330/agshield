@@ -1,0 +1,251 @@
+/** 桥接路由（agent-host 纯函数）：官方 pack 按会话作物限定、第三方收窄、结构化键透传与结果校验。 */
+import { describe, expect, it } from "vitest";
+import { kbSearchParamsSchema, type KbSearchParams, type KbSearchResult, type PackInfo } from "@agri/domain";
+import {
+  buildOfficialKbSearchRequest,
+  executeKbSearch,
+  filterPackResultsByCrop,
+  resolvePackCrop,
+} from "../src/main/agent-host.js";
+
+const officialPack = (overrides: Partial<PackInfo> = {}): PackInfo => ({
+  id: "builtin-wheat",
+  name: "小麦",
+  crop: "小麦",
+  knowledgePointer: "wheat",
+  version: "1.0.0",
+  official: true,
+  license: "",
+  description: "",
+  libraries: ["shared", "pack", "user-archive"],
+  skills: [],
+  builtin: true,
+  ...overrides,
+});
+
+const thirdPartyPack = (overrides: Partial<PackInfo> = {}): PackInfo => ({
+  id: "third-party",
+  name: "第三方包",
+  crop: "小麦",
+  version: "0.1.0",
+  official: false,
+  license: "MIT",
+  description: "",
+  libraries: ["user-archive"],
+  skills: [],
+  builtin: false,
+  ...overrides,
+});
+
+const packHit = (overrides: Partial<KbSearchResult> = {}): KbSearchResult => ({
+  id: "entity:wheat:1",
+  title: "小麦锈病",
+  snippet: "条锈病",
+  library: "pack",
+  ref: "NY/T 1",
+  versionDate: "2026-12-25",
+  crop: "wheat",
+  layer: "entities",
+  ...overrides,
+});
+
+function kbParams(overrides: Partial<KbSearchParams> = {}): KbSearchParams {
+  return kbSearchParamsSchema.parse({ library: "pack", query: "锈病", ...overrides });
+}
+
+describe("resolvePackCrop", () => {
+  it("knowledgePointer 优先；缺失时按 crop 名称/代码映射；无法识别返回 null", () => {
+    expect(resolvePackCrop({ crop: "作物", knowledgePointer: "maize" })).toBe("maize");
+    expect(resolvePackCrop({ crop: "水稻", knowledgePointer: null })).toBe("rice");
+    expect(resolvePackCrop({ crop: "WHEAT" })).toBe("wheat");
+    expect(resolvePackCrop({ crop: "玉米" })).toBe("maize");
+    expect(resolvePackCrop({ crop: "谷子" })).toBeNull();
+  });
+});
+
+describe("buildOfficialKbSearchRequest（官方 pack 限定作物）", () => {
+  it("pack 查询使用会话包 crop，忽略 agent 传入的 crop；layer 与结构化键原样透传", () => {
+    const req = buildOfficialKbSearchRequest(
+      kbParams({
+        library: "pack",
+        crop: "maize",
+        layer: "L3",
+        entityId: "wheat-rust",
+        activeIngredient: "三唑酮",
+        registrationNumber: "PD20101234",
+        foodCategory: "小麦",
+        limit: 3,
+      }),
+      officialPack({ crop: "小麦", knowledgePointer: "wheat" }),
+    );
+    expect(req).toEqual({
+      library: "pack",
+      query: "锈病",
+      limit: 3,
+      crop: "wheat",
+      layer: "L3",
+      entityId: "wheat-rust",
+      activeIngredient: "三唑酮",
+      registrationNumber: "PD20101234",
+      foodCategory: "小麦",
+    });
+  });
+
+  it("shared 查询跨作物，不透传 crop；结构化键/层仍透传", () => {
+    const req = buildOfficialKbSearchRequest(
+      kbParams({ library: "shared", crop: "rice", layer: "shared", activeIngredient: "吡虫啉" }),
+      officialPack(),
+    );
+    expect(req).toEqual({
+      library: "shared",
+      query: "锈病",
+      layer: "shared",
+      activeIngredient: "吡虫啉",
+    });
+    expect("crop" in req).toBe(false);
+  });
+
+  it("第三方包只能 user-archive：官方库路由抛错；user-archive 不进入官方库路由", () => {
+    expect(() => buildOfficialKbSearchRequest(kbParams(), thirdPartyPack())).toThrow(/第三方/);
+    expect(() => buildOfficialKbSearchRequest(kbParams({ library: "shared" }), thirdPartyPack())).toThrow(/第三方/);
+    expect(() => buildOfficialKbSearchRequest(kbParams({ library: "user-archive" }), officialPack())).toThrow(/user-archive/);
+  });
+
+  it("官方包缺合法 crop/knowledgePointer 时 pack 查询明确报错", () => {
+    expect(() => buildOfficialKbSearchRequest(kbParams(), officialPack({ crop: "谷子", knowledgePointer: null }))).toThrow(/未绑定官方作物分区/);
+  });
+
+  it("严格 schema：未知键/非法枚举被拒绝（不在路由层静默丢弃）", () => {
+    const bad = { library: "pack", query: "锈病", crop: "barley" } as unknown as KbSearchParams;
+    expect(() => buildOfficialKbSearchRequest(bad, officialPack())).toThrow();
+    const extra = { library: "pack", query: "锈病", extra: 1 } as unknown as KbSearchParams;
+    expect(() => buildOfficialKbSearchRequest(extra, officialPack())).toThrow();
+  });
+});
+
+describe("filterPackResultsByCrop", () => {
+  it("保留当前作物结果与无 crop 的结果，过滤其他作物", () => {
+    const rows = [
+      packHit({ id: "a", crop: "wheat" }),
+      packHit({ id: "b", crop: "rice" }),
+      packHit({ id: "c", crop: undefined }),
+      packHit({ id: "d", crop: "maize" }),
+    ];
+    expect(filterPackResultsByCrop(rows, "wheat").map((r) => r.id)).toEqual(["a", "c"]);
+  });
+});
+
+describe("executeKbSearch（桥接策略）", () => {
+  it("user-archive 只查本地库、忽略 crop/layer/结构化键，输出带本地文件出处", () => {
+    let officialCalled = false;
+    const results = executeKbSearch(
+      kbParams({ library: "user-archive", query: "本地笔记", crop: "rice", layer: "L3", entityId: "x" }),
+      null,
+      {
+        search: () => {
+          officialCalled = true;
+          return [];
+        },
+      },
+      { search: (query, limit) => [{ id: "u1", title: query, snippet: "s", ref: "notes.md", path: "p", limit }] as never },
+    );
+    expect(officialCalled).toBe(false);
+    expect(results).toEqual([{ id: "u1", title: "本地笔记", snippet: "s", library: "user-archive", ref: "notes.md（本地文件）" }]);
+  });
+
+  it("user-archive 无 query 时返回空集合，不伪造命中", () => {
+    let archiveCalls = 0;
+    const results = executeKbSearch(
+      kbParams({ library: "user-archive", query: "", entityId: "rice-blast" }),
+      null,
+      { search: () => [] },
+      {
+        search: () => {
+          archiveCalls += 1;
+          return [];
+        },
+      },
+    );
+    expect(results).toEqual([]);
+    expect(archiveCalls).toBe(1);
+  });
+
+  it("官方 pack 按会话 crop 路由并兜底过滤跨作物结果；结果保留 ref/versionDate/crop/layer", () => {
+    const requests: unknown[] = [];
+    const results = executeKbSearch(
+      kbParams({ library: "pack", query: "锈病", crop: "maize", layer: "L3", activeIngredient: "三唑酮" }),
+      officialPack({ crop: "小麦", knowledgePointer: "wheat" }),
+      {
+        search: (req) => {
+          requests.push(req);
+          return [
+            packHit({ id: "w1" }),
+            packHit({ id: "r1", crop: "rice" }),
+            packHit({ id: "n1", crop: undefined }),
+          ];
+        },
+      },
+      { search: () => [] },
+    );
+    expect(requests).toEqual([
+      {
+        library: "pack",
+        query: "锈病",
+        layer: "L3",
+        activeIngredient: "三唑酮",
+        crop: "wheat",
+      },
+    ]);
+    expect(results.map((r) => r.id)).toEqual(["w1", "n1"]);
+    expect(results[0]).toMatchObject({ ref: "NY/T 1", versionDate: "2026-12-25", crop: "wheat", layer: "entities" });
+  });
+
+  it("桥入口传入带 sessionId 的参数（a2mBridgeCommands 解析结果）可正常执行", () => {
+    const withSession = { sessionId: "s1", ...kbParams({ library: "pack", query: "锈病" }) };
+    const results = executeKbSearch(withSession, officialPack(), { search: () => [packHit({ id: "w1" })] }, { search: () => [] });
+    expect(results.map((r) => r.id)).toEqual(["w1"]);
+    const extra = { sessionId: "s1", ...kbParams(), rogue: 1 } as unknown as KbSearchParams & { sessionId: string };
+    expect(() => executeKbSearch(extra, officialPack(), { search: () => [] }, { search: () => [] })).toThrow();
+  });
+
+  it("官方 shared 跨作物，不传 crop，结果不按作物过滤", () => {
+    const requests: unknown[] = [];
+    const results = executeKbSearch(
+      kbParams({ library: "shared", query: "禁限用名录", crop: "maize", layer: "shared" }),
+      officialPack({ crop: "水稻", knowledgePointer: "rice" }),
+      {
+        search: (req) => {
+          requests.push(req);
+          return [
+            packHit({ id: "s1", library: "shared", crop: "wheat", layer: "shared" }),
+            packHit({ id: "s2", library: "shared", crop: "rice", layer: "shared" }),
+          ];
+        },
+      },
+      { search: () => [] },
+    );
+    expect(requests).toEqual([{ library: "shared", query: "禁限用名录", layer: "shared" }]);
+    expect(results.map((r) => r.id)).toEqual(["s1", "s2"]);
+  });
+
+  it("官方结果过滤非法行（schema 校验）；第三方包官方库访问被拒；未打开会话无 pack 报错", () => {
+    const valid = executeKbSearch(
+      kbParams(),
+      officialPack(),
+      {
+        search: () =>
+          [
+            packHit({ id: "ok" }),
+            { id: "bad", title: "坏行" } as unknown as KbSearchResult,
+          ],
+      },
+      { search: () => [] },
+    );
+    expect(valid.map((r) => r.id)).toEqual(["ok"]);
+
+    expect(() =>
+      executeKbSearch(kbParams(), thirdPartyPack(), { search: () => [] }, { search: () => [] }),
+    ).toThrow(/第三方/);
+    expect(() => executeKbSearch(kbParams(), null, { search: () => [] }, { search: () => [] })).toThrow(/会话未打开/);
+  });
+});

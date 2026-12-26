@@ -1,0 +1,126 @@
+{
+  "schemaVersion": "2.0",
+  "crop": "wheat",
+  "version": "2026.12",
+  "versionDate": "2026-12-25",
+  "note": "wheat L3 登记标签剂量：3 条，全部直接取自本地缓存 ICAMA 标签原文的使用范围表行与对应标签的安全间隔期/次数条款；多靶标不同剂量区间已按单靶标拆条，区间上下限以 value/valueMax 双字段保存。",
+  "gaps": [
+    {
+      "status": "partial",
+      "reason": "wheat L3 登记标签剂量共 3 条（仅覆盖本地已逐条核验原文标签的 ICAMA 证号，非该作物全部登记标签）；未抓到完整标签的其余推荐通用名请见 l3-recommendations.json 并按提示核对所购证号标签。",
+      "fallbackRule": "仅当标签登记证号、制剂含量/剂型与所购农药一致时才可采用本条剂量/PHI/每季次数；倍液区间按稀释倍数理解（数值越大药液越稀）；浸种未给出收获安全间隔期时不得套用其他作物 PHI。",
+      "searchNotes": [
+        "ICAMA 中国农药信息网按登记证号查询标签原文",
+        "包装上标注的登记证号与使用范围表"
+      ]
+    },
+    {
+      "status": "partial",
+      "reason": "ICAMA 公开查询自动 POST 返回检索壳（0 行），仅人工核验 2 个小麦标签；其余按对象计数（赤霉病997/白粉病722/蚜虫1300/纹枯病207/茎基腐病189/全蚀病115/黑穗病156/根腐病76/吸浆虫17/条锈病16/地下害虫11/红蜘蛛7/粘虫5）未逐证抽取。",
+      "fallbackRule": "未抽到的对象不编造证号；提示用户按 ICAMA queryselect.do（zwmc=小麦 + fzdx=对象）+ tagview.do?pdno=证号 核对标签。",
+      "searchNotes": [
+        "ICAMA 中国农药信息网"
+      ]
+    },
+    {
+      "status": "partial",
+      "reason": "标签用量原文为范围（50–65、15–20、20–25 毫升/亩），schema dosage.value 只允许单值；本表取下限并在 text/ref 保留原文与区间。",
+      "fallbackRule": "施药时按标签原文范围并结合当地农技指导；不得将下限外推为固定推荐剂量。"
+    }
+  ],
+  "entries": [
+    {
+      "id": "l3-wheat-reg-pd20210035-headblight",
+      "crop": "wheat",
+      "registrationNo": "PD20210035",
+      "approvalDate": "2021-01-14",
+      "activeIngredient": "氟唑菌酰羟胺",
+      "content": "200克/升",
+      "formulation": "悬浮剂",
+      "target": "赤霉病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 50.0,
+        "unit": "毫升/亩",
+        "valueMax": 65.0
+      },
+      "phiDays": 14,
+      "stageOrCondition": "标签施药时期（原文）：「防治小麦赤霉病建议在小麦扬花初期喷雾，可间隔7天左右再施药1次」。标签使用范围表原行：「小麦赤霉病50-65毫升/亩喷雾」。标签安全间隔期 14 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20210035（氟唑菌酰羟胺 200 克/升 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20210035 氟唑菌酰羟胺 200克/升 悬浮剂 核准日期 2021-01-14 使用范围和使用方法表「小麦赤霉病50-65毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 14 天、每季最多 2 次）",
+          "publisher": "农业农村部农药检定所 ICAMA",
+          "publishedAt": "2021-01-14",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20210035"
+        }
+      ],
+      "registrant": "先正达南通作物保护有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-wheat-reg-pd20170759-powdery",
+      "crop": "wheat",
+      "registrationNo": "PD20170759",
+      "approvalDate": "2017-04-10",
+      "activeIngredient": "戊唑醇",
+      "content": "430克/升",
+      "formulation": "悬浮剂",
+      "target": "白粉病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 15.0,
+        "unit": "毫升/亩",
+        "valueMax": 20.0
+      },
+      "phiDays": 28,
+      "stageOrCondition": "标签施药时期（原文）：「于小麦白粉病发病初期喷雾施药，间隔7—10天再次施药」。标签使用范围表原行：「小麦白粉病15-20毫升/亩喷雾」。标签安全间隔期 28 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20170759（戊唑醇 430 克/升 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20170759 戊唑醇 430克/升 悬浮剂 核准日期 2017-04-10 使用范围和使用方法表「小麦白粉病15-20毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 28 天、每季最多 2 次）",
+          "publisher": "ICAMA",
+          "publishedAt": "2017-04-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20170759"
+        }
+      ],
+      "registrant": "郑州郑氏化工产品有限公司",
+      "maxApplicationsPerSeason": 2
+    },
+    {
+      "id": "l3-wheat-reg-pd20170759-crownrot",
+      "crop": "wheat",
+      "registrationNo": "PD20170759",
+      "approvalDate": "2017-04-10",
+      "activeIngredient": "戊唑醇",
+      "content": "430克/升",
+      "formulation": "悬浮剂",
+      "target": "茎基腐病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 20.0,
+        "unit": "毫升/亩",
+        "valueMax": 25.0
+      },
+      "phiDays": 28,
+      "stageOrCondition": "标签施药时期（原文）：「于小麦返青后起身期进行喷雾施药，重点喷施茎基部，连续施药2次，间隔7—10天」。标签使用范围表原行：「小麦茎基腐病20-25毫升/亩喷雾」。标签安全间隔期 28 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20170759（戊唑醇 430 克/升 悬浮剂）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20170759 戊唑醇 430克/升 悬浮剂 核准日期 2017-04-10 使用范围和使用方法表「小麦茎基腐病20-25毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 28 天、每季最多 2 次）",
+          "publisher": "ICAMA",
+          "publishedAt": "2017-04-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20170759"
+        }
+      ],
+      "registrant": "郑州郑氏化工产品有限公司",
+      "maxApplicationsPerSeason": 2
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 /** 提示词装配（票 07/41）+ 历史重建（票 05/24）。 */
 import { describe, expect, it } from "vitest";
-import { assembleSystemPrompt, librariesForPack } from "../src/prompt.js";
+import { assembleSystemPrompt, cropProfileForPack, librariesForPack } from "../src/prompt.js";
 import { rowsToMessages } from "../src/messages.js";
 import { sessionInitSchema, type SessionInit } from "../src/protocol.js";
 import type { ConversationRow } from "../src/rows.js";
@@ -68,6 +68,81 @@ describe("系统提示词分段（票 07/41，2026-12-22 新框架）", () => {
   it("检索面收窄（ADR-0006）", () => {
     expect(librariesForPack({ ...baseInit().cropPack, official: true })).toEqual(["shared", "pack", "user-archive"]);
     expect(librariesForPack({ ...baseInit().cropPack, official: false })).toEqual(["user-archive"]);
+  });
+});
+
+describe("三作物提示词装配（2026-12-25 多作物）", () => {
+  const cropCases = [
+    { code: "rice", name: "水稻", official: { id: "builtin-rice", name: "水稻", crop: "水稻", knowledgePointer: "rice" }, label: "水稻", stage: "破口前 3–5 天", region: "稻区" },
+    { code: "wheat", name: "小麦", official: { id: "builtin-wheat", name: "小麦", crop: "小麦", knowledgePointer: "wheat" }, label: "小麦", stage: "抽穗扬花期", region: "麦区" },
+    { code: "maize", name: "玉米", official: { id: "builtin-maize", name: "玉米", crop: "玉米", knowledgePointer: "maize" }, label: "玉米", stage: "大喇叭口期", region: "玉米生态区" },
+  ] as const;
+
+  for (const c of cropCases) {
+    it(`官方 ${c.name} 包：身份、生育期示例、地域提示、citation 文案按作物装配`, () => {
+      const pack = sessionInitSchema.parse({
+        ...baseInit(),
+        workspace: { id: "w", name: "东田", province: "湖南省" },
+        cropPack: { ...c.official, version: "1.0.0", official: true, libraries: ["shared", "pack", "user-archive"], skills: [] },
+      }).cropPack;
+      const prompt = assembleSystemPrompt({ ...baseInit(), workspace: { id: "w", name: "东田", province: "湖南省" }, cropPack: pack });
+      expect(prompt).toContain(`你是「Agshield」的${c.label}病虫害诊断助手`);
+      expect(prompt).toContain(c.stage);
+      expect(prompt).toContain(c.region);
+      expect(prompt).toContain(`官方知识库·${c.label}分区·实体名`);
+      expect(prompt).toContain(`pack（官方·作物分区：${c.label}最小诊断框架）`);
+      expect(prompt).toContain("entityId/activeIngredient/registrationNumber/foodCategory");
+      expect(prompt).toContain(`pack 查询由当前会话作物包限定（${c.label}），不得跨作物`);
+      // 其它作物的身份/分区文案不得泄漏进当前会话提示词
+      for (const other of cropCases.filter((o) => o.code !== c.code)) {
+        expect(prompt).not.toContain(`Agshield」的${other.label}`);
+        expect(prompt).not.toContain(`官方知识库·${other.label}分区`);
+      }
+    });
+  }
+
+  it("第三方包：不宣称能访问官方知识库，citation 只列本地/联网/记忆；librariesForPack 仍收窄", () => {
+    const pack = sessionInitSchema.parse({
+      ...baseInit(),
+      cropPack: {
+        id: "third-wheat",
+        name: "我的小麦方案",
+        crop: "小麦",
+        version: "0.1.0",
+        official: false,
+        libraries: ["user-archive"],
+        skills: [{ name: "s", description: "d", body: "本地方法论", references: [] }],
+      },
+    }).cropPack;
+    const prompt = assembleSystemPrompt({ ...baseInit(), cropPack: pack });
+    expect(prompt).toContain("你是「Agshield」的小麦病虫害诊断助手");
+    expect(prompt).toContain("第三方技能包");
+    expect(prompt).toContain('library:"user-archive"');
+    expect(prompt).not.toContain('library:"shared"');
+    expect(prompt).not.toContain("官方知识库·");
+    expect(prompt).not.toContain("GB/T 8321.x 表/行");
+    expect(librariesForPack(pack)).toEqual(["user-archive"]);
+    // 第三方包即便带了 pointer，也忽略它并按自身 crop 展示
+    expect(cropProfileForPack(pack)).toMatchObject({ code: "wheat", label: "小麦" });
+    expect(cropProfileForPack({ ...pack, crop: "谷子", knowledgePointer: "maize" })).toMatchObject({ code: null, label: "谷子" });
+  });
+
+  it("未知作物包按 crop 原文展示，不泄漏水稻默认值", () => {
+    const pack = sessionInitSchema.parse({
+      ...baseInit(),
+      cropPack: { id: "third-millet", name: "谷子", crop: "谷子", version: "0.1.0", official: false, libraries: ["user-archive"], skills: [] },
+    }).cropPack;
+    const profile = cropProfileForPack(pack);
+    expect(profile).toMatchObject({ code: null, label: "谷子", regionHint: "谷子产区", stageExamples: "关键生育期" });
+    const prompt = assembleSystemPrompt({ ...baseInit(), cropPack: pack });
+    expect(prompt).toContain("你是「Agshield」的谷子病虫害诊断助手");
+    expect(prompt).not.toContain("水稻");
+  });
+
+  it("knowledgePointer 优先于 crop 展示名（官方包 crop 文案与指针不一致时）", () => {
+    const profile = cropProfileForPack({ ...baseInit().cropPack, crop: "作物", knowledgePointer: "maize" });
+    expect(profile.code).toBe("maize");
+    expect(profile.label).toBe("玉米");
   });
 });
 

@@ -1,8 +1,8 @@
 /** 会话运行时（agent 子进程）：回合流、rowId 续接与消息上下文（ADR-0010/0022）。 */
 import { describe, expect, it } from "vitest";
-import type { AgentMessage, StreamFn } from "@agri/harness";
-import { sessionInitSchema, type ConversationRow, type RowDelta, type SessionInit } from "@agri/domain";
-import { SessionRuntime, type Bridge, type SessionEvents } from "../src/agent/session.js";
+import { createFauxStreamFn, type AgentMessage, type StreamFn } from "@agri/harness";
+import { sessionInitSchema, type ConversationRow, type KbSearchResult, type RowDelta, type SessionInit } from "@agri/domain";
+import { SessionRuntime, type Bridge, type KbSearchBridgeParams, type SessionEvents } from "../src/agent/session.js";
 
 function baseInit(history: ConversationRow[] = []): SessionInit {
   return sessionInitSchema.parse({
@@ -67,6 +67,154 @@ function recordingStream(): { streamFn: StreamFn; seen: AgentMessage[][] } {
   };
   return { streamFn, seen };
 }
+
+function initWithPack(pack: Partial<SessionInit["cropPack"]> = {}): SessionInit {
+  const base = baseInit();
+  return { ...base, cropPack: { ...base.cropPack, ...pack } };
+}
+
+describe("SessionRuntime（多作物 bridge 与 prompt）", () => {
+  it("archive_search 桥透传 crop/layer/结构化键 + sessionId，结果保留 ref/versionDate/crop/layer", async () => {
+    const calls: KbSearchBridgeParams[] = [];
+    const hit: KbSearchResult = {
+      id: "l3:wheat:doses:1",
+      title: "剂量：三唑酮",
+      snippet: "防治小麦锈病",
+      library: "pack",
+      ref: "GB/T 8321.1 表1",
+      versionDate: "2026-12-25",
+      crop: "wheat",
+      layer: "L3",
+    };
+    const bridge: Bridge = {
+      kbSearch: async (p) => {
+        calls.push(p);
+        return [hit];
+      },
+      memoryRecall: async () => null,
+      mcpCall: async () => ({ content: [], isError: false }),
+      assetRead: async () => null,
+    };
+    const streamFn = createFauxStreamFn([
+      {
+        toolCall: {
+          id: "call_1",
+          name: "archive_search",
+          arguments: {
+            library: "pack",
+            query: "锈病",
+            crop: "wheat",
+            layer: "L3",
+            entityId: "wheat-rust",
+            activeIngredient: "三唑酮",
+            registrationNumber: "PD20101234",
+            foodCategory: "小麦",
+            limit: 4,
+          },
+        },
+      },
+      { text: "完成" },
+    ]);
+    const { events } = collectEvents();
+    const runtime = new SessionRuntime(initWithPack({ id: "builtin-wheat", name: "小麦", crop: "小麦", knowledgePointer: "wheat" }), bridge, events, { streamFn });
+    await runtime.prompt({ turnId: "t1", text: "小麦叶锈怎么防", assetIds: [], assetMeta: [] });
+
+    expect(calls).toEqual([
+      {
+        sessionId: "s1",
+        library: "pack",
+        query: "锈病",
+        crop: "wheat",
+        layer: "L3",
+        entityId: "wheat-rust",
+        activeIngredient: "三唑酮",
+        registrationNumber: "PD20101234",
+        foodCategory: "小麦",
+        limit: 4,
+      },
+    ]);
+    const toolRow = runtime.rowsSnapshot().find((r) => r.kind === "toolCall");
+    expect(toolRow).toMatchObject({
+      kind: "toolCall",
+      toolName: "archive_search",
+      status: "done",
+      structured: [hit],
+    });
+    if (toolRow?.kind === "toolCall") {
+      expect(toolRow.output).toContain("GB/T 8321.1 表1");
+      expect(toolRow.output).toContain("分区 wheat");
+      expect(toolRow.output).toContain("层 L3");
+      expect(toolRow.output).toContain("数据版本 2026-12-25");
+    }
+  });
+
+  it("第三方包：archive_search 仅 user-archive，官方库调用被拒绝且不触桥", async () => {
+    const calls: KbSearchBridgeParams[] = [];
+    const bridge: Bridge = {
+      kbSearch: async (p) => {
+        calls.push(p);
+        return [];
+      },
+      memoryRecall: async () => null,
+      mcpCall: async () => ({ content: [], isError: false }),
+      assetRead: async () => null,
+    };
+    const streamFn = createFauxStreamFn([
+      { toolCall: { id: "call_1", name: "archive_search", arguments: { library: "pack", query: "稻瘟病" } } },
+      { toolCall: { id: "call_2", name: "archive_search", arguments: { library: "user-archive", query: "本地笔记" } } },
+      { text: "完成" },
+    ]);
+    const { events } = collectEvents();
+    const runtime = new SessionRuntime(
+      initWithPack({ id: "third", name: "第三方包", crop: "小麦", official: false, libraries: ["user-archive"], knowledgePointer: undefined }),
+      bridge,
+      events,
+      { streamFn },
+    );
+    await runtime.prompt({ turnId: "t1", text: "查一下", assetIds: [], assetMeta: [] });
+    expect(calls).toEqual([{ sessionId: "s1", library: "user-archive", query: "本地笔记" }]);
+    const toolRows = runtime.rowsSnapshot().filter((r) => r.kind === "toolCall");
+    expect(toolRows).toHaveLength(2);
+    if (toolRows[0]?.kind === "toolCall") expect(toolRows[0].status).toBe("error");
+    if (toolRows[1]?.kind === "toolCall") expect(toolRows[1].status).toBe("done");
+  });
+
+  it("系统提示词按当前 pack/crop 装配（wheat / maize 不含硬编码水稻身份）", async () => {
+    for (const [crop, pointer, label, stage] of [
+      ["小麦", "wheat", "小麦", "抽穗扬花期"],
+      ["玉米", "maize", "玉米", "大喇叭口期"],
+    ] as const) {
+      const prompts: string[] = [];
+      const streamFn: StreamFn = (_model, context) => {
+        prompts.push(context.systemPrompt);
+        return (async function* () {
+          yield { type: "start" as const };
+          yield { type: "text_delta" as const, text: "ok" };
+          yield {
+            type: "done" as const,
+            message: {
+              role: "assistant" as const,
+              content: [{ type: "text" as const, text: "ok" }],
+              stopReason: "stop" as const,
+              timestamp: Date.now(),
+            },
+          };
+        })();
+      };
+      const { events } = collectEvents();
+      const runtime = new SessionRuntime(
+        initWithPack({ id: `builtin-${pointer}`, name: label, crop, knowledgePointer: pointer }),
+        bridge,
+        events,
+        { streamFn },
+      );
+      await runtime.prompt({ turnId: "t1", text: "看看病", assetIds: [], assetMeta: [] });
+      expect(prompts[0]).toContain(`你是「Agshield」的${label}病虫害诊断助手`);
+      expect(prompts[0]).toContain(stage);
+      expect(prompts[0]).not.toContain("你是「Agshield」的水稻病虫害诊断助手");
+    }
+  });
+});
 
 describe("SessionRuntime（回合流）", () => {
   it("续接历史 rowId，第二回合不覆盖第一回合的行", async () => {

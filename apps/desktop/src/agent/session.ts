@@ -12,6 +12,7 @@ import {
   librariesForPack,
   type AgentBridge,
   type ConversationRow,
+  type KbSearchParams,
   type KbSearchResult,
   type McpToolDecl,
   type Projection,
@@ -25,8 +26,10 @@ export interface SessionEvents {
   sendUsage(sessionId: string, turnId: string, usage: { promptTokens: number; completionTokens: number }, contextWindow: number): void;
 }
 
+export type KbSearchBridgeParams = KbSearchParams & { sessionId: string };
+
 export interface Bridge {
-  kbSearch(p: { library: "shared" | "pack" | "user-archive"; query: string; limit?: number; sessionId: string }): Promise<KbSearchResult[]>;
+  kbSearch(p: KbSearchBridgeParams): Promise<KbSearchResult[]>;
   memoryRecall(sessionId: string, memoryId: string): Promise<{ title: string; brief: string; body: unknown; createdAt: number } | null>;
   mcpCall(sessionId: string, serverId: string, tool: string, args: Record<string, unknown>): Promise<{ content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>; isError: boolean; structuredContent?: unknown }>;
   assetRead(sessionId: string, assetId: string): Promise<{ data: string; mimeType: string; width?: number; height?: number } | null>;

@@ -11,6 +11,27 @@ export interface Db {
   close(): void;
 }
 
+/**
+ * 官方知识库 FTS（多作物）：结构化列供 crop/layer/entityId/activeIngredient/registrationNumber/foodCategory 过滤；
+ * 该表是可由资产重建的派生缓存，迁移时可安全重建，不触碰任何用户表。
+ */
+const KB_OFFICIAL_FTS_SQL = `
+CREATE VIRTUAL TABLE IF NOT EXISTS kb_official_fts USING fts5(
+  id UNINDEXED, title, text, ref UNINDEXED, library UNINDEXED, partition UNINDEXED, version_date UNINDEXED, entity UNINDEXED,
+  crop UNINDEXED, layer UNINDEXED, entity_id UNINDEXED, active_ingredient UNINDEXED, registration_number UNINDEXED, food_category UNINDEXED,
+  tokenize='trigram'
+);
+`;
+
+const KB_OFFICIAL_FTS_REQUIRED_COLUMNS = [
+  "crop",
+  "layer",
+  "entity_id",
+  "active_ingredient",
+  "registration_number",
+  "food_category",
+] as const;
+
 const SCHEMA_V1 = `
 CREATE TABLE IF NOT EXISTS workspace (
   id TEXT PRIMARY KEY,
@@ -87,10 +108,7 @@ CREATE TABLE IF NOT EXISTS user_doc (
   indexed_at INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT);
-CREATE VIRTUAL TABLE IF NOT EXISTS kb_official_fts USING fts5(
-  id UNINDEXED, title, text, ref UNINDEXED, library UNINDEXED, partition UNINDEXED, version_date UNINDEXED, entity UNINDEXED,
-  tokenize='trigram'
-);
+${KB_OFFICIAL_FTS_SQL}
 CREATE VIRTUAL TABLE IF NOT EXISTS kb_user_fts USING fts5(
   id UNINDEXED, doc_id UNINDEXED, title, text, ref UNINDEXED, path UNINDEXED,
   tokenize='trigram'
@@ -110,7 +128,32 @@ const MIGRATIONS: Array<{ version: number; checksum: string; sql: string }> = [
     checksum: sha256("drop-asset-detector-payload"),
     sql: "",
   },
+  {
+    // v3：官方知识库 FTS 增加 crop/layer/结构化列（多作物）。仅重建 kb_official_fts 派生缓存，
+    // 不触碰 workspace/session/user_doc/memory 等用户表；数据由 initOfficialKb 按 seedVersion 重建。
+    version: 3,
+    checksum: sha256("kb-official-fts-multicrop-v3"),
+    sql: "",
+  },
 ];
+
+/** 旧库（v1/v2）的 kb_official_fts 缺结构化列时安全重建；已是新结构则不动。 */
+function migrateKbOfficialFts(db: DatabaseSync): void {
+  const cols = (db.prepare("PRAGMA table_info(kb_official_fts)").all() as Array<{ name: string }>).map((c) => c.name);
+  const upToDate = KB_OFFICIAL_FTS_REQUIRED_COLUMNS.every((name) => cols.includes(name));
+  if (upToDate) return;
+  // 派生缓存重建：先删后建；kv 里的 seedVersion 一并清掉，保证 initOfficialKb 必然重灌（用户表不动）。
+  db.exec("BEGIN");
+  try {
+    db.exec("DROP TABLE IF EXISTS kb_official_fts;");
+    db.exec(KB_OFFICIAL_FTS_SQL);
+    db.exec("DELETE FROM kv WHERE key = 'kb_official_seed_version';");
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+}
 
 function sha256(s: string): string {
   return createHash("sha256").update(s).digest("hex");
@@ -135,11 +178,16 @@ export function openDb(dirs: AppDirs): Db {
     if (m.version === 2) {
       const cols = (db.prepare("PRAGMA table_info(asset)").all() as Array<{ name: string }>).map((c) => c.name);
       if (cols.includes("detector_payload")) db.exec("ALTER TABLE asset DROP COLUMN detector_payload;");
+    } else if (m.version === 3) {
+      // 幂等：即使 v3 记录已写入（例如中断后重跑），结构不完整时仍重建。
+      migrateKbOfficialFts(db);
     } else {
       db.exec(m.sql);
     }
     db.prepare("INSERT INTO schema_migration (version, checksum, applied_at) VALUES (?, ?, ?)").run(m.version, m.checksum, Date.now());
   }
+  // 防御：schema_migration 已标 v3 但 kb_official_fts 仍是旧结构（半迁移库）时补齐。
+  migrateKbOfficialFts(db);
   return {
     raw: db,
     close() {

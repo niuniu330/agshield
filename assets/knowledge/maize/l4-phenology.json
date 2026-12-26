@@ -1,0 +1,831 @@
+{
+  "schemaVersion": "2.0",
+  "crop": "maize",
+  "version": "2026.12",
+  "versionDate": "2026-12-25",
+  "note": "玉米 L4 生育期与防治窗口 10 条：播种期→苗期→拔节期→大喇叭口期/心叶末期→抽雄期/吐丝期→籽粒建成至乳熟期→灌浆成熟期→收获后，另含区域差异与防灾时序。当年趋势预报/发生面积不内置。",
+  "gaps": [
+    {
+      "status": "partial",
+      "reason": "部分阶段转折点（叶龄、天数）官方方案未给统一量化锚点；防灾时序数值来自承德/部级技术意见（地方性/临时性）。",
+      "fallbackRule": "不给当年趋势预报/发生面积；生育期锚点只给阶段名与农事窗口，数值须标地区年份。",
+      "searchNotes": [
+        "全国农技中心年度方案；省级植保站技术意见"
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "id": "l4-maize-sowing",
+      "stage": "播种期",
+      "order": 1,
+      "anchors": [
+        "种子包衣/拌种",
+        "丝黑穗、根腐、茎腐、纹枯、地下害虫、苗期害虫的种子处理窗口",
+        "秸秆处理与深耕灭茬（播前）"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "东北春玉米区",
+          "note": "春播；气温低、播期长，播前秸秆处理与深翻入土"
+        },
+        {
+          "region": "黄淮海夏玉米区",
+          "note": "夏播（麦收后）；抢时播种，播后及时封闭除草"
+        },
+        {
+          "region": "西南及南方丘陵玉米区",
+          "note": "春播/夏播并存；地下害虫与苗期害虫重叠"
+        },
+        {
+          "region": "西北玉米区",
+          "note": "春播为主；干旱年份注意播前墒情"
+        }
+      ],
+      "controlWindows": [
+        {
+          "target": "丝黑穗病/根腐病/茎腐病/地下害虫/苗期害虫（种子处理）",
+          "startStage": "播种期",
+          "endStage": "播种期",
+          "note": "以种子包衣/拌种为主；具体药剂以登记标签为准"
+        }
+      ],
+      "disasterTimeline": [],
+      "recoverability": [],
+      "citations": [
+        {
+          "title": "2026年玉米重大病虫害防控技术方案",
+          "ref": "S01 〔4 综合防控技术（一）秸秆处理与深耕灭茬/（三）种子处理〕 2026年玉米重大病虫害防控技术方案（S01 原文条款/表行定位，发布 2026-04-04）",
+          "publisher": "全国农业技术推广服务中心（转载：广西壮族自治区农业农村厅）",
+          "publishedAt": "2026-04-04",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "http://nynct.gxzf.gov.cn/xwdt/syjs/t27430999.shtml"
+        },
+        {
+          "title": "2025年玉米重大病虫害防控技术方案（载于《2025年粮食作物重大病虫害防控技术方案》）",
+          "ref": "S02 〔五、综合防控技术〕 2025年玉米重大病虫害防控技术方案（载于《2025年粮食作物重大病虫害防控技术方案》）（S02 原文条款/表行定位，发布 2025-02-28）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        },
+        {
+          "title": "2024年玉米重大病虫害防控技术方案",
+          "ref": "S03 〔五、综合防控技术〕 2024年玉米重大病虫害防控技术方案（S03 原文条款/表行定位，发布 2024-03-08）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2024-03-08",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/gk/nszd_1/nszd_2/202403/t20240308_6450963.htm"
+        }
+      ]
+    },
+    {
+      "id": "l4-maize-seedling",
+      "stage": "苗期（出苗–拔节前）",
+      "order": 2,
+      "anchors": [
+        "出苗至拔节前",
+        "3–5 叶期敏感（粗缩病感染敏感期）",
+        "苗期病虫：蓟马、灰飞虱、二点委夜蛾、甜菜夜蛾、草地贪夜蛾、粘虫",
+        "苗期害虫卵期至3龄幼虫"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "东北春玉米区",
+          "note": "苗期低温多湿；地下害虫、苗期害虫"
+        },
+        {
+          "region": "黄淮海夏玉米区",
+          "note": "夏播苗期；二点委夜蛾、甜菜夜蛾、蓟马"
+        },
+        {
+          "region": "西南及南方丘陵玉米区",
+          "note": "草地贪夜蛾周年繁殖区苗期重点"
+        },
+        {
+          "region": "西北玉米区",
+          "note": "苗期害虫与干旱叠加"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "maize-fall-armyworm",
+          "startStage": "苗期（出苗–拔节前）",
+          "endStage": "大喇叭口期/心叶末期",
+          "note": "苗期（7叶以下）至小喇叭口期被害株率达标即防治（2019 部级指标/省级口径）"
+        },
+        {
+          "targetEntityId": "maize-beet-armyworm",
+          "startStage": "苗期（出苗–拔节前）",
+          "endStage": "大喇叭口期/心叶末期",
+          "note": "卵期至3龄幼虫期与3龄以上幼虫期指标不同（省级口径）"
+        },
+        {
+          "targetEntityId": "maize-rough-dwarf",
+          "startStage": "苗期（出苗–拔节前）",
+          "endStage": "苗期（出苗–拔节前）",
+          "note": "苗期 3–5 叶是感染敏感期，防灰飞虱（麦收前后 3 天集中迁入）"
+        }
+      ],
+      "disasterTimeline": [
+        {
+          "event": "灰飞虱迁入",
+          "timing": "麦收前后 3 天",
+          "note": "邻近麦田玉米优先打药"
+        },
+        {
+          "event": "低温冷害/倒春寒",
+          "timing": "苗期",
+          "note": "低温后查苗补苗；严重（死苗>40%）毁种重播"
+        }
+      ],
+      "recoverability": [
+        {
+          "criterion": "死苗率≤40%",
+          "note": "中度剪去卷曲叶、常规管理可恢复；死苗>40% 毁种重播（承德地方数值）"
+        }
+      ],
+      "citations": [
+        {
+          "title": "2026年玉米重大病虫害防控技术方案",
+          "ref": "S01 〔2 防控对象（四区）〕 2026年玉米重大病虫害防控技术方案（S01 原文条款/表行定位，发布 2026-04-04）",
+          "publisher": "全国农业技术推广服务中心（转载：广西壮族自治区农业农村厅）",
+          "publishedAt": "2026-04-04",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "http://nynct.gxzf.gov.cn/xwdt/syjs/t27430999.shtml"
+        },
+        {
+          "title": "2025年玉米重大病虫害防控技术方案（载于《2025年粮食作物重大病虫害防控技术方案》）",
+          "ref": "S02 〔三、防控对象（四区）〕 2025年玉米重大病虫害防控技术方案（载于《2025年粮食作物重大病虫害防控技术方案》）（S02 原文条款/表行定位，发布 2025-02-28）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        },
+        {
+          "title": "病虫情报（第七期）|警惕灰飞虱大发生，预防玉米粗缩病",
+          "ref": "S37b 〔一、灰飞虱迁入/关键提醒〕 病虫情报（第七期）|警惕灰飞虱大发生，预防玉米粗缩病（S37b 原文条款/表行定位，发布 2026-06-05）",
+          "publisher": "威海市农业农村局",
+          "publishedAt": "2026-06-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyj.weihai.gov.cn/art/2026/6/5/art_24103_6403775.html"
+        },
+        {
+          "title": "兴平：玉米矮花叶病毒病识别与防控",
+          "ref": "S28 〔症状/传播〕 兴平：玉米矮花叶病毒病识别与防控（S28 原文条款/表行定位，发布 2026-05-19）",
+          "publisher": "陕西省农业农村厅",
+          "publishedAt": "2026-05-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202605/t20260519_3639541.html"
+        }
+      ]
+    },
+    {
+      "id": "l4-maize-jointing",
+      "stage": "拔节期",
+      "order": 3,
+      "anchors": [
+        "拔节",
+        "纹枯病发病初期（玉米拔节时）",
+        "拔节期倒伏多可自愈",
+        "高温干旱技术与技术意见"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "黄淮海夏玉米区",
+          "note": "夏播拔节期高温；纹枯病初发"
+        },
+        {
+          "region": "东北春玉米区",
+          "note": "雨季拔节；田间排水防涝"
+        }
+      ],
+      "controlWindows": [
+        {
+          "target": "纹枯病（发病初期）",
+          "startStage": "拔节期",
+          "endStage": "大喇叭口期/心叶末期",
+          "note": "纹枯病发病初期（玉米拔节时）喷施井冈霉素、噻呋酰胺，隔 7–10 天再喷 1 次"
+        },
+        {
+          "targetEntityId": "maize-stalk-rot",
+          "startStage": "拔节期",
+          "endStage": "灌浆成熟期",
+          "note": "拔节后细菌性茎腐借风雨/昆虫/流水传播，雨后天晴暴晒易诱发"
+        }
+      ],
+      "disasterTimeline": [
+        {
+          "event": "倒伏",
+          "timing": "拔节期",
+          "note": "茎倾角<60° 不强行扶正捆绑；拔节期倒伏多可自愈"
+        }
+      ],
+      "recoverability": [
+        {
+          "criterion": "茎倾角<60°",
+          "note": "不强行扶正捆绑，拔节期倒伏多可自愈"
+        }
+      ],
+      "citations": [
+        {
+          "title": "2026年玉米重大病虫害防控技术方案",
+          "ref": "S01 〔4 综合防控技术〕 2026年玉米重大病虫害防控技术方案（S01 原文条款/表行定位，发布 2026-04-04）",
+          "publisher": "全国农业技术推广服务中心（转载：广西壮族自治区农业农村厅）",
+          "publishedAt": "2026-04-04",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "http://nynct.gxzf.gov.cn/xwdt/syjs/t27430999.shtml"
+        },
+        {
+          "title": "2025年玉米重大病虫害防控技术方案（载于《2025年粮食作物重大病虫害防控技术方案》）",
+          "ref": "S02 〔五、综合防控技术〕 2025年玉米重大病虫害防控技术方案（载于《2025年粮食作物重大病虫害防控技术方案》）（S02 原文条款/表行定位，发布 2025-02-28）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        },
+        {
+          "title": "玉米防台风降渍涝促生长技术意见",
+          "ref": "S42 〔一、倒伏分类处置〕 玉米防台风降渍涝促生长技术意见（S42 原文条款/表行定位，发布 2026-07-14）",
+          "publisher": "农业农村部玉米专家指导组 全国农业技术推广服务中心",
+          "publishedAt": "2026-07-14",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/gk/nszd_1/2026n/202607/t20260714_6485795.htm"
+        },
+        {
+          "title": "蒲城：玉米细菌性茎腐病的识别与防治",
+          "ref": "S32 〔发生规律〕 蒲城：玉米细菌性茎腐病的识别与防治（S32 原文条款/表行定位，发布 2024-07-23）",
+          "publisher": "陕西省农业农村厅",
+          "publishedAt": "2024-07-23",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202407/t20240723_3451267.html"
+        }
+      ]
+    },
+    {
+      "id": "l4-maize-bell",
+      "stage": "大喇叭口期/心叶末期",
+      "order": 4,
+      "anchors": [
+        "大喇叭口期（12叶后）",
+        "心叶末期",
+        "玉米螟/草地贪夜蛾/粘虫/棉铃虫/叶斑病防治窗口",
+        "卵寄生蜂释放窗口（每亩 5–8 个释放点，亩放蜂总量 1–2 万头，放蜂前后 10 天避免杀虫剂）"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "东北春玉米区",
+          "note": "春玉米心叶末期；玉米螟/草地贪夜蛾"
+        },
+        {
+          "region": "黄淮海夏玉米区",
+          "note": "夏玉米心叶末期；弯孢叶斑病/南方锈病/玉米螟/草地贪夜蛾"
+        },
+        {
+          "region": "西南及南方丘陵玉米区",
+          "note": "草地贪夜蛾周年繁殖区；叶斑病"
+        },
+        {
+          "region": "西北玉米区",
+          "note": "玉米螟/草地贪夜蛾；干旱叠加"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "maize-asian-corn-borer",
+          "startStage": "大喇叭口期/心叶末期",
+          "endStage": "大喇叭口期/心叶末期",
+          "note": "心叶末期花叶株率/100株累计卵量达标即防治（地市口径）"
+        },
+        {
+          "targetEntityId": "maize-fall-armyworm",
+          "startStage": "大喇叭口期/心叶末期",
+          "endStage": "籽粒建成至乳熟期",
+          "note": "大喇叭口期（12叶）以后被害株率达标即防治"
+        },
+        {
+          "targetEntityId": "maize-northern-leaf-blight",
+          "startStage": "大喇叭口期/心叶末期",
+          "endStage": "抽雄期/吐丝期",
+          "note": "叶斑病上病下叶展开、中下部叶片初发时防治"
+        }
+      ],
+      "disasterTimeline": [],
+      "recoverability": [],
+      "citations": [
+        {
+          "title": "2026年玉米重大病虫害防控技术方案",
+          "ref": "S01 〔4 综合防控技术/卵寄生蜂〕 2026年玉米重大病虫害防控技术方案（S01 原文条款/表行定位，发布 2026-04-04）",
+          "publisher": "全国农业技术推广服务中心（转载：广西壮族自治区农业农村厅）",
+          "publishedAt": "2026-04-04",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "http://nynct.gxzf.gov.cn/xwdt/syjs/t27430999.shtml"
+        },
+        {
+          "title": "2025年玉米重大病虫害防控技术方案（载于《2025年粮食作物重大病虫害防控技术方案》）",
+          "ref": "S02 〔五、综合防控技术〕 2025年玉米重大病虫害防控技术方案（载于《2025年粮食作物重大病虫害防控技术方案》）（S02 原文条款/表行定位，发布 2025-02-28）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        },
+        {
+          "title": "2024年玉米重大病虫害防控技术方案",
+          "ref": "S03 〔五、综合防控技术〕 2024年玉米重大病虫害防控技术方案（S03 原文条款/表行定位，发布 2024-03-08）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2024-03-08",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/gk/nszd_1/nszd_2/202403/t20240308_6450963.htm"
+        },
+        {
+          "title": "玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）",
+          "ref": "S23 〔一、玉米螟〕 玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）（S23 原文条款/表行定位，发布 2021-11-25）",
+          "publisher": "通辽市农业技术推广中心 / 内蒙古自治区农牧厅",
+          "publishedAt": "2021-11-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202111/t20211125_1962037.html"
+        }
+      ]
+    },
+    {
+      "id": "l4-maize-tassel",
+      "stage": "抽雄期/吐丝期",
+      "order": 5,
+      "anchors": [
+        "抽雄期/吐丝期",
+        "穗期病虫：玉米螟、棉铃虫、桃蛀螟、南方锈病、穗腐病",
+        "避开玉米授粉期施药",
+        "严禁在抽雄扬花盛期施药"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "黄淮海夏玉米区",
+          "note": "穗期与玉米螟、桃蛀螟混合发生；南方锈病/穗腐病"
+        },
+        {
+          "region": "东北春玉米区",
+          "note": "穗期玉米螟/棉铃虫；穗腐病"
+        },
+        {
+          "region": "西南及南方丘陵玉米区",
+          "note": "穗腐病重发风险高"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "maize-cotton-bollworm",
+          "startStage": "抽雄期/吐丝期",
+          "endStage": "籽粒建成至乳熟期",
+          "note": "穗期与玉米螟、桃蛀螟混合发生，防穗虫"
+        },
+        {
+          "targetEntityId": "maize-southern-rust",
+          "startStage": "抽雄期/吐丝期",
+          "endStage": "灌浆成熟期",
+          "note": "南方锈病在高湿、密植田易发；台风传播"
+        },
+        {
+          "targetEntityId": "maize-gibberella-ear-rot",
+          "startStage": "抽雄期/吐丝期",
+          "endStage": "灌浆成熟期",
+          "note": "吐丝后 7–10 天（花丝未干枯）为穗腐病关键防控窗口"
+        }
+      ],
+      "disasterTimeline": [
+        {
+          "event": "高温热害（授粉期）",
+          "timing": "抽雄期/吐丝期",
+          "note": "近地气温 35℃ 以上影响雌雄穗分化/授粉受精"
+        }
+      ],
+      "recoverability": [],
+      "citations": [
+        {
+          "title": "2026年玉米重大病虫害防控技术方案",
+          "ref": "S01 〔3 防控措施（三）〕 2026年玉米重大病虫害防控技术方案（S01 原文条款/表行定位，发布 2026-04-04）",
+          "publisher": "全国农业技术推广服务中心（转载：广西壮族自治区农业农村厅）",
+          "publishedAt": "2026-04-04",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "http://nynct.gxzf.gov.cn/xwdt/syjs/t27430999.shtml"
+        },
+        {
+          "title": "2025年玉米重大病虫害防控技术方案（载于《2025年粮食作物重大病虫害防控技术方案》）",
+          "ref": "S02 〔四、防控措施（三）〕 2025年玉米重大病虫害防控技术方案（载于《2025年粮食作物重大病虫害防控技术方案》）（S02 原文条款/表行定位，发布 2025-02-28）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        },
+        {
+          "title": "全国农技中心关于印发《植保无人飞机施药防控玉米重大病虫害技术指导意见》的通知",
+          "ref": "S43 〔四(三) 作业参数（严禁在抽雄扬花盛期施药）〕 全国农技中心关于印发《植保无人飞机施药防控玉米重大病虫害技术指导意见》的通知（S43 原文条款/表行定位，发布 2026-06-22）",
+          "publisher": "全国农业技术推广服务中心（转载：淄博市农业农村局）",
+          "publishedAt": "2026-06-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://ny.zibo.gov.cn/art/2026/6/22/art_5879_3007683.html"
+        },
+        {
+          "title": "玉米穗腐病的识别与防治",
+          "ref": "S25 〔化学防治（两个窗口期）〕 玉米穗腐病的识别与防治（S25 原文条款/表行定位，发布 2026-10-12）",
+          "publisher": "通辽市农牧业发展中心 / 内蒙古自治区农牧厅",
+          "publishedAt": "2026-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202610/t20261012_2963806.html"
+        }
+      ]
+    },
+    {
+      "id": "l4-maize-grain",
+      "stage": "籽粒建成至乳熟期",
+      "order": 6,
+      "anchors": [
+        "籽粒建成至乳熟期",
+        "穗腐病、南方锈病、玉米螟、桃蛀螟、棉铃虫、黏虫",
+        "吐丝后 7–10 天（花丝未干枯）",
+        "灌浆速率下降（高温）"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "黄淮海夏玉米区",
+          "note": "穗期病虫与穗腐病"
+        },
+        {
+          "region": "西南及南方丘陵玉米区",
+          "note": "穗腐病、南方锈病"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "maize-gibberella-ear-rot",
+          "startStage": "籽粒建成至乳熟期",
+          "endStage": "灌浆成熟期",
+          "note": "吐丝后 7–10 天（花丝未干枯）关键窗口"
+        },
+        {
+          "targetEntityId": "maize-southern-rust",
+          "startStage": "籽粒建成至乳熟期",
+          "endStage": "灌浆成熟期",
+          "note": "南方锈病"
+        },
+        {
+          "targetEntityId": "maize-asian-corn-borer",
+          "startStage": "籽粒建成至乳熟期",
+          "endStage": "灌浆成熟期",
+          "note": "穗期蛀食嫩粒"
+        }
+      ],
+      "disasterTimeline": [],
+      "recoverability": [],
+      "citations": [
+        {
+          "title": "2026年玉米重大病虫害防控技术方案",
+          "ref": "S01 〔3 防控措施〕 2026年玉米重大病虫害防控技术方案（S01 原文条款/表行定位，发布 2026-04-04）",
+          "publisher": "全国农业技术推广服务中心（转载：广西壮族自治区农业农村厅）",
+          "publishedAt": "2026-04-04",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "http://nynct.gxzf.gov.cn/xwdt/syjs/t27430999.shtml"
+        },
+        {
+          "title": "2026年全国玉米重大病虫害发生趋势预报",
+          "ref": "S15 〔一、趋势预报〕 2026年全国玉米重大病虫害发生趋势预报（S15 原文条款/表行定位，发布 2026-01-26）",
+          "publisher": "全国农业技术推广服务中心 病虫害测报处 / 中国农业农村信息网",
+          "publishedAt": "2026-01-26",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.agri.cn/sc/zxjc/zwbch/202601/t20260126_8806456.htm"
+        },
+        {
+          "title": "全国农技中心关于印发《植保无人飞机施药防控玉米重大病虫害技术指导意见》的通知",
+          "ref": "S43 〔四、作业参数〕 全国农技中心关于印发《植保无人飞机施药防控玉米重大病虫害技术指导意见》的通知（S43 原文条款/表行定位，发布 2026-06-22）",
+          "publisher": "全国农业技术推广服务中心（转载：淄博市农业农村局）",
+          "publishedAt": "2026-06-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://ny.zibo.gov.cn/art/2026/6/22/art_5879_3007683.html"
+        },
+        {
+          "title": "玉米穗腐病的识别与防治",
+          "ref": "S25 〔化学防治（两个窗口期）〕 玉米穗腐病的识别与防治（S25 原文条款/表行定位，发布 2026-10-12）",
+          "publisher": "通辽市农牧业发展中心 / 内蒙古自治区农牧厅",
+          "publishedAt": "2026-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202610/t20261012_2963806.html"
+        }
+      ]
+    },
+    {
+      "id": "l4-maize-mature",
+      "stage": "灌浆成熟期",
+      "order": 7,
+      "anchors": [
+        "灌浆成熟期/乳熟后期",
+        "茎基腐显症高峰",
+        "穗腐病显症",
+        "适时收获晾晒"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "东北春玉米区",
+          "note": "秋季低温；适时晚收"
+        },
+        {
+          "region": "黄淮海夏玉米区",
+          "note": "夏玉米灌浆成熟期；穗腐病/茎腐病"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "maize-stalk-rot",
+          "startStage": "灌浆成熟期",
+          "endStage": "灌浆成熟期",
+          "note": "乳熟后期是茎基腐显症高峰"
+        },
+        {
+          "targetEntityId": "maize-gibberella-ear-rot",
+          "startStage": "灌浆成熟期",
+          "endStage": "灌浆成熟期",
+          "note": "穗腐病显症；收获后及时晾晒、干燥脱水"
+        }
+      ],
+      "disasterTimeline": [
+        {
+          "event": "涝害/渍涝",
+          "timing": "灌浆成熟期",
+          "note": "先排水→洗苗→分类处置倒伏→追肥"
+        }
+      ],
+      "recoverability": [],
+      "citations": [
+        {
+          "title": "2026年玉米重大病虫害防控技术方案",
+          "ref": "S01 〔4 综合防控技术〕 2026年玉米重大病虫害防控技术方案（S01 原文条款/表行定位，发布 2026-04-04）",
+          "publisher": "全国农业技术推广服务中心（转载：广西壮族自治区农业农村厅）",
+          "publishedAt": "2026-04-04",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "http://nynct.gxzf.gov.cn/xwdt/syjs/t27430999.shtml"
+        },
+        {
+          "title": "2025年玉米重大病虫害防控技术方案（载于《2025年粮食作物重大病虫害防控技术方案》）",
+          "ref": "S02 〔五、综合防控技术〕 2025年玉米重大病虫害防控技术方案（载于《2025年粮食作物重大病虫害防控技术方案》）（S02 原文条款/表行定位，发布 2025-02-28）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        },
+        {
+          "title": "玉米常见病害及防治措施（一）（同页含二、玉米小斑病与玉米茎腐病）",
+          "ref": "S18b 〔玉米茎腐病 症状〕 玉米常见病害及防治措施（一）（同页含二、玉米小斑病与玉米茎腐病）（S18b 原文条款/表行定位，发布 2021-11-25）",
+          "publisher": "通辽市农业技术推广中心 / 内蒙古自治区农牧厅",
+          "publishedAt": "2021-11-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202111/t20211125_1962033.html"
+        },
+        {
+          "title": "玉米穗腐病的识别与防治",
+          "ref": "S25 〔化学防治〕 玉米穗腐病的识别与防治（S25 原文条款/表行定位，发布 2026-10-12）",
+          "publisher": "通辽市农牧业发展中心 / 内蒙古自治区农牧厅",
+          "publishedAt": "2026-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202610/t20261012_2963806.html"
+        }
+      ]
+    },
+    {
+      "id": "l4-maize-post-harvest",
+      "stage": "收获后",
+      "order": 8,
+      "anchors": [
+        "秸秆处理/深耕灭茬",
+        "病残体清除",
+        "储粮通风防潮",
+        "机械收获与秸秆还田"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "东北春玉米区",
+          "note": "秸秆还田/深翻，压低越冬菌源与虫源"
+        },
+        {
+          "region": "黄淮海夏玉米区",
+          "note": "秸秆粉碎还田，减少病残体越冬"
+        }
+      ],
+      "controlWindows": [],
+      "disasterTimeline": [],
+      "recoverability": [],
+      "citations": [
+        {
+          "title": "2026年玉米重大病虫害防控技术方案",
+          "ref": "S01 〔4 综合防控技术（一）〕 2026年玉米重大病虫害防控技术方案（S01 原文条款/表行定位，发布 2026-04-04）",
+          "publisher": "全国农业技术推广服务中心（转载：广西壮族自治区农业农村厅）",
+          "publishedAt": "2026-04-04",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "http://nynct.gxzf.gov.cn/xwdt/syjs/t27430999.shtml"
+        },
+        {
+          "title": "2025年玉米重大病虫害防控技术方案（载于《2025年粮食作物重大病虫害防控技术方案》）",
+          "ref": "S02 〔五、综合防控技术（一）〕 2025年玉米重大病虫害防控技术方案（载于《2025年粮食作物重大病虫害防控技术方案》）（S02 原文条款/表行定位，发布 2025-02-28）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        },
+        {
+          "title": "玉米穗腐病的识别与防治",
+          "ref": "S25 〔农业防治〕 玉米穗腐病的识别与防治（S25 原文条款/表行定位，发布 2026-10-12）",
+          "publisher": "通辽市农牧业发展中心 / 内蒙古自治区农牧厅",
+          "publishedAt": "2026-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202610/t20261012_2963806.html"
+        }
+      ]
+    },
+    {
+      "id": "l4-maize-regional",
+      "stage": "区域差异（四区）",
+      "order": 9,
+      "anchors": [
+        "东北春玉米区",
+        "黄淮海夏玉米区",
+        "西南及南方丘陵玉米区",
+        "西北玉米区",
+        "四区重点防控对象不同"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "东北春玉米区",
+          "note": "玉米螟、草地贪夜蛾、大斑病、灰斑病、穗腐病、茎腐病、丝黑穗病"
+        },
+        {
+          "region": "黄淮海夏玉米区",
+          "note": "玉米螟、棉铃虫、桃蛀螟、草地贪夜蛾、南方锈病、弯孢叶斑病、穗腐病、茎腐病"
+        },
+        {
+          "region": "西南及南方丘陵玉米区",
+          "note": "草地贪夜蛾周年繁殖区、南方锈病、穗腐病、灰斑病"
+        },
+        {
+          "region": "西北玉米区",
+          "note": "玉米螟、草地贪夜蛾、双斑长跗萤叶甲、叶螨、茎腐病"
+        }
+      ],
+      "controlWindows": [],
+      "disasterTimeline": [],
+      "recoverability": [],
+      "citations": [
+        {
+          "title": "2026年玉米重大病虫害防控技术方案",
+          "ref": "S01 〔2 防控对象（四区）〕 2026年玉米重大病虫害防控技术方案（S01 原文条款/表行定位，发布 2026-04-04）",
+          "publisher": "全国农业技术推广服务中心（转载：广西壮族自治区农业农村厅）",
+          "publishedAt": "2026-04-04",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "http://nynct.gxzf.gov.cn/xwdt/syjs/t27430999.shtml"
+        },
+        {
+          "title": "2025年玉米重大病虫害防控技术方案（载于《2025年粮食作物重大病虫害防控技术方案》）",
+          "ref": "S02 〔三、防控对象（四区）〕 2025年玉米重大病虫害防控技术方案（载于《2025年粮食作物重大病虫害防控技术方案》）（S02 原文条款/表行定位，发布 2025-02-28）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        },
+        {
+          "title": "2024年玉米重大病虫害防控技术方案",
+          "ref": "S03 〔三、防控对象（四区）〕 2024年玉米重大病虫害防控技术方案（S03 原文条款/表行定位，发布 2024-03-08）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2024-03-08",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/gk/nszd_1/nszd_2/202403/t20240308_6450963.htm"
+        }
+      ]
+    },
+    {
+      "id": "l4-maize-disaster-timeline",
+      "stage": "防灾时序与可救判据",
+      "order": 10,
+      "anchors": [
+        "涝害：先排水→洗苗→分类处置倒伏→追肥",
+        "冷害：轻度常规管理、中度剪卷曲叶、严重（死苗>40%）毁种重播",
+        "干旱：早灌勤灌、拔节后水分临界期",
+        "台风倒伏分级：根倒/茎倾角<60° 不强行扶正捆绑"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "黄淮海夏玉米区",
+          "note": "抗旱防高温技术意见；一喷多促"
+        },
+        {
+          "region": "东北春玉米区",
+          "note": "防涝降渍；防台风"
+        }
+      ],
+      "controlWindows": [],
+      "disasterTimeline": [
+        {
+          "event": "涝害/渍涝",
+          "timing": "暴雨/台风后",
+          "note": "先排水→洗苗→分类处置倒伏→追肥；及时排涝减轻纹枯病和茎腐病"
+        },
+        {
+          "event": "低温冷害/倒春寒",
+          "timing": "苗期",
+          "note": "轻度常规管理、中度剪去卷曲叶、严重（死苗>40%）毁种重播"
+        },
+        {
+          "event": "干旱",
+          "timing": "抽雄前 10 天至后 20 天",
+          "note": "水分临界期；早灌勤灌"
+        },
+        {
+          "event": "高温热害",
+          "timing": "抽雄扬花/灌浆期",
+          "note": "近地气温 35℃ 以上影响授粉；灌浆速率下降"
+        },
+        {
+          "event": "台风倒伏",
+          "timing": "台风后",
+          "note": "根倒/茎倾角<60° 不强行扶正捆绑、拔节期倒伏多可自愈"
+        }
+      ],
+      "recoverability": [
+        {
+          "criterion": "死苗率≤40%",
+          "note": "中度剪去卷曲叶、常规管理可恢复（承德地方数值）"
+        },
+        {
+          "criterion": "茎倾角<60°",
+          "note": "不强行扶正捆绑，拔节期倒伏多可自愈（部级技术意见）"
+        }
+      ],
+      "citations": [
+        {
+          "title": "玉米应对气象灾害技术指导意见",
+          "ref": "S39 〔一、低温冷害/二、干旱〕 玉米应对气象灾害技术指导意见（S39 原文条款/表行定位，发布 2021-04-19）",
+          "publisher": "承德市农业农村局（承德冷凉区春玉米综合试验站、承德市农业技术推广站）",
+          "publishedAt": "2021-04-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyncj.chengde.gov.cn/art/2021/4/19/art_717_721647.html"
+        },
+        {
+          "title": "玉米防台风降渍涝促生长技术意见",
+          "ref": "S42 〔一、倒伏分类处置/二、排涝降渍〕 玉米防台风降渍涝促生长技术意见（S42 原文条款/表行定位，发布 2026-07-14）",
+          "publisher": "农业农村部玉米专家指导组 全国农业技术推广服务中心",
+          "publishedAt": "2026-07-14",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/gk/nszd_1/2026n/202607/t20260714_6485795.htm"
+        },
+        {
+          "title": "2025年黄淮玉米抗干旱防高温技术意见",
+          "ref": "S42b 〔三、高温热害〕 2025年黄淮玉米抗干旱防高温技术意见（S42b 原文条款/表行定位，发布 2025-07-28）",
+          "publisher": "农业农村部 / 全国农技中心",
+          "publishedAt": "2025-07-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "http://www.moa.gov.cn/gk/nszd_1/2025n/202507/t20250728_6476035.htm"
+        },
+        {
+          "title": "当前北方玉米防涝降渍促恢复技术意见",
+          "ref": "S42d 〔涝渍恢复技术〕 当前北方玉米防涝降渍促恢复技术意见（S42d 原文条款/表行定位，发布 2025-08-01）",
+          "publisher": "全国农业技术推广服务中心 农业农村部玉米专家指导组",
+          "publishedAt": "2025-08-01",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/gk/nszd_1/2025n/202508/t20250801_6476237.htm"
+        }
+      ]
+    }
+  ]
+}

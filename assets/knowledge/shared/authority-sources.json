@@ -1,0 +1,260 @@
+{
+ "schemaVersion": "2.0",
+ "version": "2026.12.25",
+ "versionDate": "2026-12-25",
+ "note": "权威源目录：只帮助 web_search 定向检索与核验，不是知识替代品。优先级：国家标准与法规 > 部委公告与农技推广 > 省级植保 > 学术与科普。所有 URL 于 2026-12-25 复核可达（部分站点对脚本请求反爬，如 CFSA 查询平台 403，需人工浏览器访问）；usage 说明该源可查内容与限制。国家级源不分作物；省级源只作区域情报/当地方案，非全国红线。",
+ "gaps": [
+  {
+   "status": "partial",
+   "reason": "省级/地市转载页与部分动态通知（2026 三作物防控技术方案、年度抗药性监测报告转载页）时效性不稳，部分链接可能失效或需人工浏览器打开；官方原发页（natesc.agri.cn）的对应详情页 URL 未全部锁定。",
+   "fallbackRule": "引用省级转载页时注明转载来源与日期；找不到时指向 natesc.agri.cn 或地方农业农村厅站内搜索。"
+  },
+  {
+   "status": "partial",
+   "reason": "《食品安全法》原文来源未取得；《农药中文通用名称》新国标（2026-01-29 ICAMA 发布线索）标准号未取得；国家法律法规数据库 flk.npc.gov.cn 需 JS 渲染，无法脚本核验具体法条页。",
+   "fallbackRule": "法条引用以 fgs.moa.gov.cn（条例）与 npc.gov.cn（农产品质量安全法）已核页面为准；标准号未核不写入。"
+  }
+ ],
+ "groups": [
+  {
+   "name": "农药登记与标签（最终依据）",
+   "sources": [
+    {
+     "title": "中国农药信息网（ICAMA，农业农村部农药检定所）",
+     "url": "https://www.icama.cn/",
+     "usage": "药名/有效成分/作物-防治对象检索；非剂量出处，仅作登记范围与药名核对"
+    },
+    {
+     "title": "ICAMA 农药登记数据查询（登记证检索）",
+     "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/queryselect.do",
+     "usage": "按登记证号/农药名称/作物/防治对象检索登记范围与防治对象"
+    },
+    {
+     "title": "ICAMA 农药标签查看（tagview.do?pdno=登记证号）",
+     "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do",
+     "usage": "查核准标签：使用范围、剂量、安全间隔期、每季最多次数、注意事项（标签 URL 追加 ?pdno=登记证号）"
+    },
+    {
+     "title": "中国农药信息网（法规/公告转载，chinapesticide.org.cn）",
+     "url": "http://www.chinapesticide.org.cn/",
+     "usage": "农药登记与公告的转载检索（含 2003 年农业部公告第274号 ICAMA 转载页）"
+    }
+   ]
+  },
+  {
+   "name": "禁限用名录（红线，全国统一、不分作物）",
+   "sources": [
+    {
+     "title": "农业农村部公告第1039号（禁用农药 60 种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "usage": "现行禁用农药名录（2026-07-13 发布并生效）的唯一现行公告页；只列 60 种禁用，不含 20 种限制使用"
+    },
+    {
+     "title": "农业农村部农产品质量安全监管司《禁限用农药名录》招贴画（二〇二六年制，PDF）",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "usage": "20 种限制使用农药、禁止使用范围现行依据（含 60 禁清单）；引用 20 限必须用本 PDF"
+    },
+    {
+     "title": "农业部公告第199号（2002，禁用高毒农药清单）",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/200210/t20021016_14308.htm",
+     "usage": "历史依据：六六六等 18 种禁用、氰戊菊酯不得用于茶树"
+    },
+    {
+     "title": "农业部公告第2445号（2016，2,4-滴丁酯、百草枯、三氯杀螨醇、氟苯虫酰胺等）",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/201609/t20160913_5273423.htm",
+     "usage": "历史依据：三氯杀螨醇 2018-10-01 全面禁用；氟苯虫酰胺禁水稻；磷化铝包装"
+    },
+    {
+     "title": "农业部公告第2552号（2017，硫丹、溴甲烷、乙酰甲胺磷、丁硫克百威、乐果）",
+     "url": "https://www.moa.gov.cn/nybgb/2017/dbq/201801/t20180103_6133997.htm",
+     "usage": "历史依据：硫丹禁用、溴甲烷限检疫熏蒸、3 种高毒限制作物"
+    },
+    {
+     "title": "农业部公告第274号（2003，丁酰肼在花生上撤销登记等，中国农药信息网转载）",
+     "url": "http://www.chinapesticide.org.cn/zwb/detail/17842",
+     "usage": "历史依据：丁酰肼（比久）不得在花生上使用"
+    },
+    {
+     "title": "农业农村部农药管理司《禁限用农药名录》（2019-11-29，历史版本）",
+     "url": "https://www.moa.gov.cn/xw/bmdt/201911/t20191129_6332604.htm",
+     "usage": "历史对照：46 禁 + 20 部分范围禁限用；不得作为现行依据（现行看 1039 + 招贴画）"
+    }
+   ]
+  },
+  {
+   "name": "法律法规",
+   "sources": [
+    {
+     "title": "《农药管理条例》（农业农村部法规司，2022 年第二次修订文本）",
+     "url": "https://fgs.moa.gov.cn/flfg/202312/t20231205_6442161.htm",
+     "usage": "禁止性条款：《农药管理条例》第三十四/四十三/四十四/四十五条等，适用全国、不分作物"
+    },
+    {
+     "title": "《中华人民共和国农产品质量安全法》（中国人大网，2022-09-02 修订）",
+     "url": "http://www.npc.gov.cn/npc/c2/c30834/202209/t20220902_319195.html",
+     "usage": "第二十九条、第三十六条等禁止性条款"
+    },
+    {
+     "title": "农业农村部法规司（政策法规检索入口）",
+     "url": "https://fgs.moa.gov.cn/",
+     "usage": "农业法律法规与规章原文检索入口"
+    },
+    {
+     "title": "农业农村部政府信息公开",
+     "url": "https://www.moa.gov.cn/govpublic/",
+     "usage": "部级公告、通知、公开文件检索入口"
+    },
+    {
+     "title": "农业农村部农产品质量安全监管司",
+     "url": "https://jgs.moa.gov.cn/",
+     "usage": "禁限用名录招贴画、监管文件发布主体（直连可能被反爬，URL 仅为入口，不引用未取得的落地页）"
+    },
+    {
+     "title": "农业农村部种植业管理司（农药管理司）公示公告栏",
+     "url": "https://zzys.moa.gov.cn/gsgg/",
+     "usage": "农药登记公告、登记信息公示"
+    },
+    {
+     "title": "国家法律法规数据库（flk.npc.gov.cn）",
+     "url": "https://flk.npc.gov.cn/",
+     "usage": "法律原文检索入口（前端需 JS，脚本不可直接取文）"
+    }
+   ]
+  },
+  {
+   "name": "国家标准（剂量、安全间隔期、MRL）",
+   "sources": [
+    {
+     "title": "国家标准全文公开系统（openstd）",
+     "url": "https://openstd.samr.gov.cn/bzgk/gb/",
+     "usage": "GB/T 8321《农药合理使用准则》现行十册（剂量、安全间隔期、每季次数）；以标准原文表行为准，不把检索摘要当原文"
+    },
+    {
+     "title": "全国标准信息公共服务平台",
+     "url": "https://std.samr.gov.cn/",
+     "usage": "标准号、状态、版本核对（是否现行/废止）"
+    },
+    {
+     "title": "国家食品安全风险评估中心（CFSA）",
+     "url": "https://www.cfsa.net.cn/",
+     "usage": "GB 2763 食品中农药最大残留限量查询与解读入口"
+    },
+    {
+     "title": "GB 2763—2026 发布公告（国家卫生健康委员会，2026 年第 2 号，2026-02-12）",
+     "url": "https://www.nhc.gov.cn/sps/c100088/202602/c0c4a9266f7e43cda1bf3bec59fc2786.shtml",
+     "usage": "GB 2763—2026（2026-03-01 施行，代替 GB 2763—2021）的发布公告；MRL 数值以标准正表为准"
+    },
+    {
+     "title": "农业农村部 GB 2763—2026 公告转载（2026-02-25）",
+     "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+     "usage": "GB 2763—2026 公告的部级转载页（nhc 站点偶有 412 反爬）"
+    }
+   ]
+  },
+  {
+   "name": "病虫害识别与防控（三作物底本）",
+   "sources": [
+    {
+     "title": "全国农业技术推广服务中心（natesc.agri.cn）",
+     "url": "https://natesc.agri.cn/",
+     "usage": "年度三作物重大病虫害防控技术方案、抗药性监测报告、病虫情报；原发方案详情页 URL 需站内检索"
+    },
+    {
+     "title": "2025年粮食作物重大病虫害防控技术方案（农业农村部，2025-02-28）",
+     "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+     "usage": "三作物 2025 版防控对象、阈值/药剂清单与抗性治理（2026 版以各省转载为准，不混用版本）"
+    },
+    {
+     "title": "2026年水稻重大病虫害防控技术方案（转载：农机网，来源全国农技中心）",
+     "url": "https://www.nongjx.com/news/detail/103032.html",
+     "usage": "水稻 2026 版防控对象与药剂清单（转载全文，非官方网站）"
+    },
+    {
+     "title": "2026年小麦春季重大病虫害防控技术方案（转载：淄博市农业农村局，来源全国农技中心）",
+     "url": "https://ny.zibo.gov.cn/art/2026/3/22/art_980_2992638.html",
+     "usage": "小麦 2026 版春季方案（注意：春季版，非全年/秋季版；全年官方版未取得）"
+    },
+    {
+     "title": "2026年玉米重大病虫害防控技术方案（转载：广西壮族自治区农业农村厅，来源全国农技中心）",
+     "url": "http://nynct.gxzf.gov.cn/xwdt/syjs/t27430999.shtml",
+     "usage": "玉米 2026 版防控对象与药剂清单（省级厅转载全文）"
+    },
+    {
+     "title": "农业农村部《一类农作物病虫害名录》（公告第654号，2023-03-07）附件",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202303/P020230314351559144694.docx",
+     "usage": "三作物一类病虫害名录（公告第654号附件 docx，逐作物归类另见各作物 l3-neighborhood/L2）"
+    },
+    {
+     "title": "RiceData（国家水稻数据中心）",
+     "url": "https://www.ricedata.cn",
+     "usage": "仅作水稻病害诊断/别名辅助，不作剂量、登记、红线依据；不覆盖小麦/玉米"
+    }
+   ]
+  },
+  {
+   "name": "抗药性监测（年度报告，线索/转载）",
+   "sources": [
+    {
+     "title": "全国农技中心 2024 年粮食作物有害生物抗药性监测报告（农业农村部网站）",
+     "url": "https://www.moa.gov.cn/xw/zxfb/202503/t20250320_6472087.htm",
+     "usage": "2024 年度三作物抗药性结论（MOA 转载 notice）"
+    },
+    {
+     "title": "2025年水稻有害生物抗药性监测报告（转载：易农网，来源全国农技中心）",
+     "url": "https://www.1agri.com/ent/show416.html",
+     "usage": "2025 水稻抗药性（转载；链接可能变动，原发在 natesc/省级植保站）"
+    },
+    {
+     "title": "2025年小麦和油菜有害生物抗药性监测报告（转载：农资导报/农资与市场）",
+     "url": "https://www.enongzi.com/news/details/4cecf048-24a5-466f-8033-c83d4975bad7",
+     "usage": "2025 小麦抗药性（转载；2025 玉米报告未取得）"
+    }
+   ]
+  },
+  {
+   "name": "药名与机理（IRAC / FRAC / 通用名）",
+   "sources": [
+    {
+     "title": "IRAC Mode of Action Classification（v11.5，2026-02）官方入口",
+     "url": "https://irac-online.org/mode-of-action/",
+     "usage": "杀虫/杀螨剂 MoA 分组（Appendix 5 按有效成分字母序；本库 irac-frac.json 的 IRAC 分组来源）"
+    },
+    {
+     "title": "FRAC Code List（2026，官方入口）",
+     "url": "https://www.frac.info/",
+     "usage": "杀菌剂按交互抗性/作用机理分组（本库 irac-frac.json 的 FRAC 分组来源；PDF 在站内下载）"
+    },
+    {
+     "title": "《农药中文通用名称》新国标发布（ICAMA 相关链接，2026-01-29 线索）",
+     "url": "http://www.chinapesticide.org.cn/",
+     "usage": "通用名标准线索（标准号未取得，不要写具体国标号）；药名以登记标签为准"
+    }
+   ]
+  },
+  {
+   "name": "省级植保（区域情报/当地方案，非全国红线）",
+   "sources": [
+    {
+     "title": "广西壮族自治区农业农村厅",
+     "url": "http://nynct.gxzf.gov.cn/",
+     "usage": "广西区域病虫情报、年度方案转载（省级源，只作区域情报）"
+    },
+    {
+     "title": "湖北省农业农村厅",
+     "url": "http://nyt.hubei.gov.cn/",
+     "usage": "湖北区域农情与方案（省级源，只作区域情报）"
+    },
+    {
+     "title": "湖南省植物保护站",
+     "url": "http://www.hnppi.cn/",
+     "usage": "湖南植保信息与全国农技中心通知转发（省级源）"
+    },
+    {
+     "title": "吉林省农业农村厅",
+     "url": "https://agri.jl.gov.cn/",
+     "usage": "吉林区域病虫情报与方案（省级源）"
+    }
+   ]
+  }
+ ]
+}

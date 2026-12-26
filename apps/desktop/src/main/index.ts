@@ -218,7 +218,7 @@ app.whenReady().then(async () => {
   const knowledgeDir = path.join(appAssetsDir(), "knowledge");
   const officialKb = initOfficialKb(knowledgeDir, db);
   const userArchive = new UserArchive(db, settingsHolder.current.archiveDir);
-  const packs: PackStore = createPackStore(dirs, path.join(appAssetsDir(), "packs", "rice"));
+  const packs: PackStore = createPackStore(dirs, ["rice", "wheat", "maize"].map((crop) => path.join(appAssetsDir(), "packs", crop)));
   const marketEntries: MarketEntry[] = (() => {
     try {
       const raw = JSON.parse(readFileSync(path.join(appAssetsDir(), "market.json"), "utf8")) as { entries?: MarketEntry[] };

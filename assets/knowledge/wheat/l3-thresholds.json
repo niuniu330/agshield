@@ -1,0 +1,673 @@
+{
+  "schemaVersion": "2.0",
+  "crop": "wheat",
+  "version": "2026.12",
+  "versionDate": "2026-12-25",
+  "note": "小麦 L3 防治阈值 28 条：来源为 2026/2025 小麦春季方案、2023—2024 小麦全程方案及昌都 2023 地方口径，单位均符合 schema 白名单。原文为区间（如 0.5%—1%）时保留单条记录，value 记触发下限并在 action/ref 写明完整区间，不再拆成无关联的上下限两条。",
+  "gaps": [
+    {
+      "status": "partial",
+      "reason": "GB 2763/标准管线 thresholds.json 存在跨作物串扰（rice 键下含 wheat-powdery-mildew 等）；本表未直接采用该产物，全部阈值从 2026/2025/2023-2024 部级方案与昌都 2023 原文逐条重建。",
+      "fallbackRule": "阈值按 entityId 与原文版本读取；跨作物串扰行一律不采用。",
+      "searchNotes": [
+        "部级方案原文（moa.gov.cn / 转载页）"
+      ]
+    },
+    {
+      "status": "partial",
+      "reason": "未入表的非单值/非发生阈值项：①益害比低于1∶150（2023—2024 方案）为比例指标而非单一数值阈值；②施药后遇雨补治时限（2026 方案三(二)「施药后4—6小时遇雨，应及时补治」、2025 方案四(二)「施药后4小时遇雨，应及时补治」）属施药操作规则而非发生防治阈值，已写入赤霉病 l3-recommendations 的 applicationNote。",
+      "fallbackRule": "益害比与遇雨补治规则按推荐条目 applicationNote 原文提示执行，不作为阈值数值参与触发判定。"
+    },
+    {
+      "status": "partial",
+      "reason": "部分地方阈值出处未获本地原文+公开直链双重核实：①郑州市 2025-09-22 地下害虫指标（蛴螬+金针虫 1000 头/亩、蝼蛄 100 头/亩）本地无网页缓存原文，未入库；②麦长腿蜘蛛 100 头/尺行、麦圆蜘蛛 200 头/尺行在本地缓存的巩义市《2023年病虫情报第二期》（2023-03-29，发布机构巩义市农业农村工作委员会）中有相同原文，但该 HTML 内未嵌公开文章 URL（来源台账所记 URL 未经本地 HTML 自证），故不内置数值。",
+      "fallbackRule": "地下害虫及麦圆/麦长腿蜘蛛防治指标查阅当地植保站当期病虫情报；巩义口径原文（麦圆蜘蛛市尺行长200头、麦长腿蜘蛛市尺行长100头）仅作地方参考线索，不替代本地指标。"
+    }
+  ],
+  "entries": [
+    {
+      "id": "thr-wheat-stripe-rust-01",
+      "entityId": "wheat-stripe-rust",
+      "region": "黄淮春季流行区",
+      "stage": "返青拔节期",
+      "indicator": "田间平均病叶率",
+      "comparator": ">=",
+      "value": 0.5,
+      "unit": "%",
+      "action": "当田间平均病叶率达到 0.5%—1% 时组织开展应急防控（本条 value 取触发下限 0.5%，上限 1% 见 ref 原文区间）；具体药剂与用量另查推荐清单与登记标签。",
+      "version": "2026",
+      "citations": [
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "2026年小麦春季重大病虫害防控技术方案 三(一)返青拔节期（黄淮春季流行区）「当田间平均病叶率达到0.5%—1%时，组织开展应急防控」（原文区间0.5%—1%，value 记触发下限0.5）",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-stripe-rust-03",
+      "entityId": "wheat-stripe-rust",
+      "region": "全国",
+      "stage": "返青拔节期",
+      "indicator": "田间平均病叶率",
+      "comparator": ">=",
+      "value": 0.5,
+      "unit": "%",
+      "action": "当田间平均病叶率达到 0.5%—1% 时组织开展大面积应急防控（本条 value 取触发下限 0.5%，上限 1% 见 ref 原文区间）；具体药剂与用量另查推荐清单与登记标签。",
+      "version": "2025",
+      "citations": [
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+          "ref": "2025年粮食作物重大病虫害防控技术方案（2025年小麦春季重大病虫害防控技术方案） 四(一)返青拔节期「当田间平均病叶率达到0.5%—1%时，组织开展大面积应急防控」（原文区间0.5%—1%，value 记触发下限0.5）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-stripe-rust-05",
+      "entityId": "wheat-stripe-rust",
+      "region": "黄淮海、长江中下游、西南、西北麦区",
+      "stage": "返青拔节期",
+      "indicator": "田间平均病叶率",
+      "comparator": ">=",
+      "value": 0.5,
+      "unit": "%",
+      "action": "条锈病平均病叶率达到 0.5—1% 时组织开展应急防治（本条 value 取触发下限 0.5%，上限 1% 见 ref 原文区间；适用于黄淮海三(一)3、长江中下游三(二)3、西南三(三)3、西北三(四)3）。",
+      "version": "2023-2024",
+      "citations": [
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 三(一)3 / 三(二)3 / 三(三)3 / 三(四)3「条锈病平均病叶率达到0.5—1%」（原文区间0.5—1%，value 记触发下限0.5）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-stripe-rust-07",
+      "entityId": "wheat-stripe-rust",
+      "region": "黄淮海、西南麦区",
+      "stage": "抽穗扬花期",
+      "indicator": "病叶率",
+      "comparator": ">=",
+      "value": 0.5,
+      "unit": "%",
+      "action": "抽穗—扬花期条锈病病叶率达 0.5—1% 时及时喷药防治（本条 value 取触发下限 0.5%，上限 1% 见 ref 原文区间；适用黄淮海三(一)4 与西南三(三)4）。",
+      "version": "2023-2024",
+      "citations": [
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 三(一)4 / 三(三)4「白粉病病叶率达10%或条锈病病叶率0.5—1%」「条锈病病叶率达0.5—1%」（原文区间0.5—1%，value 记触发下限0.5）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-leaf-rust-09",
+      "entityId": "wheat-leaf-rust",
+      "region": "华北（中南部）",
+      "stage": "返青拔节期",
+      "indicator": "平均病叶率",
+      "comparator": ">=",
+      "value": 0.5,
+      "unit": "%",
+      "action": "华北中南部麦区叶锈病平均病叶率达到 0.5—1% 时组织开展大面积应急防治（本条 value 取触发下限 0.5%，上限 1% 见 ref 原文区间）。",
+      "version": "2023-2024",
+      "citations": [
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 三(五)3 华北及东北麦区返青期—拔节期「中南部麦区田间小麦叶锈病平均病叶率达到0.5—1%」（原文区间0.5—1%，value 记触发下限0.5）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-leaf-rust-11",
+      "entityId": "wheat-leaf-rust",
+      "region": "华北及东北",
+      "stage": "抽穗扬花期",
+      "indicator": "病叶率",
+      "comparator": ">=",
+      "value": 1,
+      "unit": "%",
+      "action": "田间叶锈病病叶率在 1—2% 之间及时挑治、控制病点（本条 value 取触发下限 1%，上限 2% 见 ref 原文区间）。",
+      "version": "2023-2024",
+      "citations": [
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 三(五)4 华北及东北麦区「当田间叶锈病病叶率在1—2%之间，应及时挑治」（原文区间1—2%，value 记触发下限1）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-leaf-rust-13",
+      "entityId": "wheat-leaf-rust",
+      "region": "华北及东北",
+      "stage": "灌浆期",
+      "indicator": "病叶率",
+      "comparator": ">=",
+      "value": 3,
+      "unit": "%",
+      "action": "灌浆期叶锈病病叶率达 3—5% 时组织开展大面积统一防治（本条 value 取触发下限 3%，上限 5% 见 ref 原文区间）。",
+      "version": "2023-2024",
+      "citations": [
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 三(五)4 灌浆期段「当叶锈病病叶率达3—5%时，或白粉病病叶率达10%时，组织开展大面积统一防治」（原文区间3—5%，value 记触发下限3）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-powdery-mildew-15",
+      "entityId": "wheat-powdery-mildew",
+      "region": "全国",
+      "stage": "抽穗扬花期",
+      "indicator": "田间病叶率",
+      "comparator": ">=",
+      "value": 10,
+      "unit": "%",
+      "action": "达到该阈值时按 2026 防控方案开展应急/针对性防治（原文定位：三(二)）。",
+      "version": "2026",
+      "citations": [
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "2026年小麦春季重大病虫害防控技术方案 三(二)抽穗扬花期「当白粉病田间病叶率达10%、锈病田间病叶率达到0.5%—1%时」（白粉病病叶率阈值10%）",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-powdery-mildew-16",
+      "entityId": "wheat-powdery-mildew",
+      "region": "全国",
+      "stage": "抽穗扬花期",
+      "indicator": "田间病叶率",
+      "comparator": ">=",
+      "value": 10,
+      "unit": "%",
+      "action": "达到该阈值时按 2025 防控方案开展应急/针对性防治（原文定位：四(二)）。",
+      "version": "2025",
+      "citations": [
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+          "ref": "2025年粮食作物重大病虫害防控技术方案（2025年小麦春季重大病虫害防控技术方案） 四(二)抽穗扬花期「当白粉病田间病叶率达10%、锈病田间病叶率达到5%时」（白粉病病叶率阈值10%）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-powdery-mildew-17",
+      "entityId": "wheat-powdery-mildew",
+      "region": "各麦区（部分地段作10%左右）",
+      "stage": "返青拔节期/抽穗期/灌浆期",
+      "indicator": "病叶率",
+      "comparator": ">=",
+      "value": 10,
+      "unit": "%",
+      "action": "达到该阈值时按 2023-2024 防控方案开展应急/针对性防治（原文定位：三 各麦区）。",
+      "version": "2023-2024",
+      "citations": [
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 三 各麦区白粉病条款「白粉病病叶率达10%」（如三(一)3/三(一)4、三(三)3/三(三)4 等；各地段均为10%，西南三(三)3 作「10%左右」）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-sharp-eyespot-18",
+      "entityId": "wheat-sharp-eyespot",
+      "region": "全国",
+      "stage": "拔节初期",
+      "indicator": "病株率",
+      "comparator": ">=",
+      "value": 10,
+      "unit": "%",
+      "action": "达到该阈值时按 2025 防控方案开展应急/针对性防治（原文定位：四(一)）。",
+      "version": "2025",
+      "citations": [
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+          "ref": "2025年粮食作物重大病虫害防控技术方案（2025年小麦春季重大病虫害防控技术方案） 四(一)返青拔节期「于小麦拔节初期，田间病株率达10%时」",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-sharp-eyespot-19",
+      "entityId": "wheat-sharp-eyespot",
+      "region": "全国",
+      "stage": "返青拔节期",
+      "indicator": "病株率",
+      "comparator": ">=",
+      "value": 10,
+      "unit": "%",
+      "action": "达到该阈值时按 2026 防控方案开展应急/针对性防治（原文定位：三(一)）。",
+      "version": "2026",
+      "citations": [
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "2026年小麦春季重大病虫害防控技术方案 三(一)返青拔节期「纹枯病病株率达10%田块」",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-sharp-eyespot-20",
+      "entityId": "wheat-sharp-eyespot",
+      "region": "黄淮海、长江中下游麦区",
+      "stage": "返青拔节期",
+      "indicator": "病株率",
+      "comparator": ">=",
+      "value": 10,
+      "unit": "%",
+      "action": "达到该阈值时按 2023-2024 防控方案开展应急/针对性防治（原文定位：三 各麦区）。",
+      "version": "2023-2024",
+      "citations": [
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 三(一)3 / 三(二)3「纹枯病病株率达10%时」（精确10%口径；华北及东北三(五)3 另作「10%左右」）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-crown-rot-21",
+      "entityId": "wheat-crown-rot",
+      "region": "全国",
+      "stage": "返青拔节期",
+      "indicator": "病株率",
+      "comparator": ">=",
+      "value": 5,
+      "unit": "%",
+      "action": "达到该阈值时按 2026 防控方案开展应急/针对性防治（原文定位：三(一)）。",
+      "version": "2026",
+      "citations": [
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "2026年小麦春季重大病虫害防控技术方案 三(一)返青拔节期「茎基腐病病株率达5%田块」",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-crown-rot-22",
+      "entityId": "wheat-crown-rot",
+      "region": "全国（黄淮海/西北）",
+      "stage": "返青拔节期",
+      "indicator": "病株率",
+      "comparator": ">=",
+      "value": 5,
+      "unit": "%",
+      "action": "达到该阈值时按 2023-2024 防控方案开展应急/针对性防治（原文定位：三(一)3 / 三(四)3）。",
+      "version": "2023-2024",
+      "citations": [
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 三(一)3（黄淮海麦区）/ 三(四)3（西北麦区）「小麦茎基腐病病株率5%时」",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-head-blight-23",
+      "entityId": "wheat-head-blight",
+      "region": "长江中下游麦区",
+      "stage": "抽穗扬花期",
+      "indicator": "连阴雨持续天数（触发主动预防）",
+      "comparator": ">=",
+      "value": 2,
+      "unit": "天",
+      "action": "达到该阈值时按 2023-2024 防控方案开展应急/针对性防治（原文定位：三(二)4；S23c「2天以上」）。",
+      "version": "2023-2024",
+      "citations": [
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 三(二)4 长江中下游麦区小麦抽穗期—扬花期「遇有阴雨、露水和多雾天气且持续2天以上」（西南三(三)4、西北三(四)4、华北及东北三(五)4 亦规定持续2天以上主动预防）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-head-blight-24",
+      "entityId": "wheat-head-blight",
+      "region": "全国（黄淮海）",
+      "stage": "抽穗扬花期",
+      "indicator": "连阴雨持续天数",
+      "comparator": ">=",
+      "value": 3,
+      "unit": "天",
+      "action": "达到该阈值时按 2023-2024 防控方案开展应急/针对性防治（原文定位：三(一)4）。",
+      "version": "2023-2024",
+      "citations": [
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 三(一)4 黄淮海麦区「若遇阴雨、露水和大雾天气且持续3天以上，或10天内有5天以上阴雨天气时」（持续阴雨条款之一：持续3天以上）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-head-blight-25",
+      "entityId": "wheat-head-blight",
+      "region": "全国（黄淮海）",
+      "stage": "抽穗扬花期",
+      "indicator": "10天内阴雨天数",
+      "comparator": ">=",
+      "value": 5,
+      "unit": "天",
+      "action": "达到该阈值时按 2023-2024 防控方案开展应急/针对性防治（原文定位：三(一)4）。",
+      "version": "2023-2024",
+      "citations": [
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 三(一)4 黄淮海麦区「若遇阴雨、露水和大雾天气且持续3天以上，或10天内有5天以上阴雨天气时」（持续阴雨条款之二：10天内有5天以上阴雨天气）",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-aphid-26",
+      "entityId": "wheat-aphid",
+      "region": "全国",
+      "stage": "返青拔节期",
+      "indicator": "百株蚜量",
+      "comparator": ">=",
+      "value": 200,
+      "unit": "头/百株",
+      "action": "达到该阈值时按 2026 防控方案开展应急/针对性防治（原文定位：三(一)）。",
+      "version": "2026",
+      "citations": [
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "2026年小麦春季重大病虫害防控技术方案 三(一)返青拔节期「对蚜虫，当百株蚜量达到200头时」",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-aphid-27",
+      "entityId": "wheat-aphid",
+      "region": "全国",
+      "stage": "返青拔节期",
+      "indicator": "百株蚜量",
+      "comparator": ">=",
+      "value": 200,
+      "unit": "头/百株",
+      "action": "达到该阈值时按 2025 防控方案开展应急/针对性防治（原文定位：四(一)）。",
+      "version": "2025",
+      "citations": [
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+          "ref": "2025年粮食作物重大病虫害防控技术方案（2025年小麦春季重大病虫害防控技术方案） 四(一)返青拔节期「对蚜虫，当百株蚜量达到200头时」",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-spider-mite-28",
+      "entityId": "wheat-spider-mite",
+      "region": "全国",
+      "stage": "返青拔节期",
+      "indicator": "平均每株螨量",
+      "comparator": ">=",
+      "value": 6,
+      "unit": "头/株",
+      "action": "达到该阈值时按 2026 防控方案开展应急/针对性防治（原文定位：三(一)）。",
+      "version": "2026",
+      "citations": [
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "2026年小麦春季重大病虫害防控技术方案 三(一)返青拔节期「当平均每33厘米行长螨量达200头或每株6头以上时」（本条取每株螨量口径6头/株）",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-soil-pests-29",
+      "entityId": "wheat-soil-pests",
+      "region": "华北及东北（部级）",
+      "stage": "苗期（出苗—越冬前）",
+      "indicator": "地下害虫危害死苗率",
+      "comparator": ">=",
+      "value": 3,
+      "unit": "%",
+      "action": "达到该阈值时按 2023-2024 防控方案开展应急/针对性防治（原文定位：三(五)2）。",
+      "version": "2023-2024",
+      "citations": [
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 三(五)2 华北及东北麦区小麦出苗—越冬期「地下害虫危害死苗率达到3%时」",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-loose-smut-01",
+      "entityId": "wheat-loose-smut",
+      "region": "西藏昌都（市级口径）",
+      "stage": "播前",
+      "indicator": "平均病穗率",
+      "comparator": ">=",
+      "value": 1,
+      "unit": "%",
+      "action": "平均病穗率达到 1% 时进行播前种子处理（拌种/种衣剂）并做好田间调查。",
+      "version": "2023",
+      "citations": [
+        {
+          "title": "昌都市麦类作物常见病虫草害测报方法与防治技术——麦类作物黑穗病",
+          "ref": "昌都市麦类作物常见病虫草害测报方法与防治技术——麦类作物黑穗病 一 防治时期与指标：播前种子处理 平均病穗率达到1%时进行防治",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2023-01-13",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202302/53785ca199c846aa82c2bbc1835c7ad4.shtml"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-aphid-100pan-500",
+      "entityId": "wheat-aphid",
+      "region": "全国",
+      "stage": "抽穗扬花期",
+      "indicator": "百穗蚜量",
+      "comparator": ">=",
+      "value": 500,
+      "unit": "头/百穗",
+      "action": "当田间百穗蚜量达500头以上时，选用氟啶虫酰胺、呋虫胺、噻虫嗪、噻虫胺、高效氯氟氰菊酯等单剂或复配剂喷雾防治（具体用量核对登记标签）",
+      "version": "2026",
+      "citations": [
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "2026年小麦春季重大病虫害防控技术方案 三(二)抽穗扬花期「当田间百穗蚜量达500头以上时」",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-aphid-100pan-800",
+      "entityId": "wheat-aphid",
+      "region": "全国",
+      "stage": "灌浆期",
+      "indicator": "百穗蚜量",
+      "comparator": ">=",
+      "value": 800,
+      "unit": "头/百穗",
+      "action": "当田间百穗蚜量达800头以上时，选用氟啶虫酰胺、呋虫胺、噻虫嗪、噻虫胺、高效氯氟氰菊酯等药剂喷雾防治（具体用量核对登记标签）",
+      "version": "2025",
+      "citations": [
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案（内含 2025年小麦春季重大病虫害防控技术方案）",
+          "ref": "2025年粮食作物重大病虫害防控技术方案（2025年小麦春季重大病虫害防控技术方案） 四(三)灌浆期「当田间百穗蚜量达800头以上」",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-spider-mite-33cm-200",
+      "entityId": "wheat-spider-mite",
+      "region": "全国",
+      "stage": "返青拔节期",
+      "indicator": "33cm行长螨量",
+      "comparator": ">=",
+      "value": 200,
+      "unit": "头/33cm行长",
+      "action": "平均每33厘米行长螨量达200头（或每株6头以上）时，选用阿维菌素、联苯菊酯、联苯·三唑磷等药剂喷雾防治（具体用量核对登记标签）",
+      "version": "2026",
+      "citations": [
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "2026年小麦春季重大病虫害防控技术方案 三(一)返青拔节期「当平均每33厘米行长螨量达200头或每株6头以上时」",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-midge-net-20",
+      "entityId": "wheat-blossom-midge",
+      "region": "全国",
+      "stage": "抽穗初期",
+      "indicator": "每10复网吸浆虫成虫量",
+      "comparator": ">=",
+      "value": 20,
+      "unit": "头/10复网",
+      "action": "在抽穗初期田间每10复网20头以上成虫时，及时选用阿维·吡虫啉、高效氯氟氰菊酯、氯氟·吡虫啉等药剂进行防治，重发区间隔3天轮换用药再防治1次",
+      "version": "2026",
+      "citations": [
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "2026年小麦春季重大病虫害防控技术方案 三(二)抽穗扬花期「在抽穗初期田间每10复网20头以上成虫时」",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        }
+      ]
+    },
+    {
+      "id": "thr-wheat-midge-net-10",
+      "entityId": "wheat-blossom-midge",
+      "region": "黄淮海麦区",
+      "stage": "抽穗期",
+      "indicator": "每10复网吸浆虫成虫量",
+      "comparator": ">=",
+      "value": 10,
+      "unit": "头/10复网",
+      "action": "在小麦抽穗期吸浆虫每10复网次有10头以上成虫（或在一行麦垄间能看到2—3头成虫）时开展防治（原方案列高效氯氟氰菊酯、毒死蜱；毒死蜱属限用农药，选用前须核对其登记作物范围与禁限用规定）",
+      "version": "2023-2024",
+      "citations": [
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "2023—2024年度小麦主要病虫害全程防控技术方案 三(一)4 黄淮海麦区小麦抽穗—扬花期「在小麦抽穗期，吸浆虫每10复网次有10头以上成虫」",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        }
+      ]
+    }
+  ]
+}

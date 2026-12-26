@@ -3,11 +3,12 @@
  * 看板：田块实时环境（六格 + 叶面湿度 sparkline）+ 诊断足迹（作用域切换）。
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useStore, uiPrefs } from "../store";
+import { useStore, uiPrefs, KB_CROP_LABELS } from "../store";
 import { request } from "../rpc";
 import type { ConversationRow, DiagnosisRecentItem, SensorFields } from "@agri/domain";
 import { Chart, Book, CameraIcon, ImageIcon, X, Plus, PaneToggle } from "./icons";
 import { WindowControls } from "./WindowControls";
+import { KbCropSwitcher, KbEntityList, filterKbEntities } from "./KbCropSwitch";
 
 type TabId = "dash" | "kb" | "cam" | "assets";
 
@@ -275,7 +276,7 @@ function Dashboard(): React.ReactNode {
                 <small>{x.workspaceName ?? "默认区"}</small>
               </span>
               {x.refused ? (
-                <span className="badge mute">拒答</span>
+                <span className="badge mute">降级</span>
               ) : x.severity ? (
                 <span className={`badge ${x.severity.includes("轻") ? "mute" : "warn"}`}>{x.severity}</span>
               ) : (
@@ -296,47 +297,35 @@ function Dashboard(): React.ReactNode {
 
 function KnowledgePane(): React.ReactNode {
   const entities = useStore((s) => s.kbEntities);
+  const kbCrop = useStore((s) => s.kbCrop);
+  const kbMeta = useStore((s) => s.kbMeta);
   const archive = useStore((s) => s.archive);
   const setView = useStore((s) => s.setView);
   const [query, setQuery] = useState("");
-  const rows = entities.filter((e) => {
-    const q = query.trim().toLowerCase();
-    if (!q) return true;
-    return (e.name + e.aliases.join()).toLowerCase().includes(q);
-  });
+  const cropLabel = KB_CROP_LABELS[kbCrop];
   const disease = entities.filter((e) => e.type === "disease").length;
   const insect = entities.filter((e) => e.type === "insect").length;
+  const emptyText = "该作物分区尚未启用";
+  const firstMatch = filterKbEntities(entities, query)[0];
 
   return (
     <div className="pane-body scroll">
+      <KbCropSwitcher />
       <div className="s-search" style={{ marginBottom: 10 }}>
         <SearchIco />
         <input placeholder="搜索病虫害或别名" value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
       <div className="pane-h" style={{ marginTop: 0 }}>
-        <b>水稻病虫害实体</b>
+        <b>{cropLabel}病虫害实体</b>
         <span className="right" style={{ fontSize: 11, color: "var(--fg-3)" }}>
           {entities.length} 个 · {disease} 病害 + {insect} 虫害
         </span>
       </div>
-      <div>
-        {rows.map((e) => (
-          <div key={e.id} className="kbrow">
-            <span className="nm">{e.name}</span>
-            <span className={`tag ${e.type === "insect" ? "tw" : ""}`}>{e.type === "insect" ? "虫害" : e.type === "disease" ? "病害" : "其他"}</span>
-            <span className="als">
-              {e.aliases.slice(0, 4).map((a) => (
-                <span key={a} className="ali">
-                  {a}
-                </span>
-              ))}
-            </span>
-          </div>
-        ))}
-        {rows.length === 0 && <div className="mem-off">没有匹配的实体</div>}
-      </div>
+      <KbEntityList entities={entities} query={query} emptyText={emptyText} />
       <div className="fly-hint" style={{ margin: "8px 2px 0" }}>
-        点实体看详情：症状、发生条件、防治要点，均标注出处。在对话中直接问「{rows[0]?.name ?? "稻飞虱"}」即可触发检索。
+        {entities.length > 0
+          ? `点实体看详情：症状、发生条件、鉴别要点与出处。在对话中直接问「${firstMatch?.name ?? entities[0]?.name ?? ""}」即可触发检索。`
+          : "该作物分区尚未启用，暂无实体可浏览；当前会话仍可通过检索使用共享分区（红线名录、权威源目录等）。"}
       </div>
 
       <div className="pane-h">
@@ -352,13 +341,22 @@ function KnowledgePane(): React.ReactNode {
         </div>
         <div className="kbver-row">
           <b>作物分区</b>
-          <span>水稻 · {entities.length} 个实体</span>
+          <span>
+            {cropLabel} · {entities.length > 0 ? `${entities.length} 个实体` : "尚未启用"}
+          </span>
         </div>
         <div className="kbver-row">
           <b>共享分区</b>
-          <span>红线（禁限用名录）+ 权威源目录</span>
+          <span>红线 + 权威源目录</span>
         </div>
-        <div className="fly-hint">本质是云端服务，v1 为本地替身（同名同接口）；检索结果一律标注出处。</div>
+        <div className="kbver-row">
+          <b>禁限用名录</b>
+          <span>{kbMeta ? `${kbMeta.banlistCount} 条 · 版本 ${kbMeta.banlistEffectiveFrom}` : "—"}</span>
+        </div>
+        <div className="fly-hint">
+          本质是云端服务，v1 为本地替身（同名同接口）；名录数据版本 {kbMeta?.banlistEffectiveFrom || "—"}
+          {kbMeta?.banlistSource ? `（${kbMeta.banlistSource}）` : ""}，采用前以现行公告为准。检索结果一律标注出处。
+        </div>
       </div>
       <div className="kbver">
         <div className="kbver-row">

@@ -1,0 +1,199 @@
+{
+  "schemaVersion": "2.0",
+  "crop": "wheat",
+  "version": "2026.12",
+  "versionDate": "2026-12-25",
+  "note": "L3 邻域约束 8 条：全部 constraintLevel=warning、legalBasis=none（无部级法规/公告明文禁限用小麦场景）；登记标签警示语与全国农技中心技术意见仅作提示，不得表述为「法定禁用」。",
+  "gaps": [
+    {
+      "status": "not-available",
+      "reason": "无针对小麦的部级法定禁限用邻域公告（如水产/蚕蜂/水源法定限用）；蚕蜂专项官方来源未取得。",
+      "fallbackRule": "所有邻域只输出 warning 级提示；涉及禁限用必须查 shared/banlist.json 的部级公告与登记标签，不冒充法律。",
+      "searchNotes": [
+        "省植保站蚕蜂安全用药通知",
+        "农药登记标签对蜜蜂/家蚕风险提示"
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "id": "l3-wheat-nb-01",
+      "scene": "水产养殖区、河塘等水体及附近；鸟类保护区及附近",
+      "risk": "戊唑醇 430 g/L 悬浮剂标签警示：对水生生物中等毒性；水产养殖区、河塘等水体及附近禁用；鸟类保护区及附近禁用",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "登记标签警示语，非部级禁限令",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20170759（戊唑醇 430 克/升 悬浮剂）",
+          "ref": "农药登记标签 PD20170759 注意事项2（水产养殖区、河塘等水体及附近禁用；鸟类保护区及附近禁用）",
+          "publisher": "ICAMA",
+          "publishedAt": "2017-04-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20170759"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-nb-02",
+      "scene": "水源/沟渠/鱼塘（清洗施药器具、剩余药液）",
+      "risk": "禁止在河塘等水体中清洗施药器具；施药后剩余药液不得随意倾倒；农药包装废弃物交回回收站",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "登记标签警示语",
+      "citations": [
+        {
+          "title": "农药登记标签 PD20210035（氟唑菌酰羟胺 200 克/升 悬浮剂）",
+          "ref": "农药登记标签 PD20210035 注意事项5（禁止在河塘等水体中清洗施药器具、剩余药液不得随意倾倒）",
+          "publisher": "农业农村部农药检定所 ICAMA",
+          "publishedAt": "2021-01-14",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20210035"
+        },
+        {
+          "title": "农药登记标签 PD20170759（戊唑醇 430 克/升 悬浮剂）",
+          "ref": "农药登记标签 PD20170759 注意事项2（禁止河塘清洗施药器具、剩余药液不得随意倾倒）",
+          "publisher": "ICAMA",
+          "publishedAt": "2017-04-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20170759"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-nb-03",
+      "scene": "植保无人飞机作业区周边",
+      "risk": "雾滴飘移造成药害/非靶标影响；须提前公告作业范围、时间、施药种类与注意事项并控飘移",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "全国农技中心技术指导意见（部级技术意见，非法规）",
+      "citations": [
+        {
+          "title": "小麦「一喷三防」技术指导意见",
+          "ref": "三(三) 规范作业行为：提前公告、控制飘移",
+          "publisher": "全国农技中心（转载：武汉市农业农村局）",
+          "publishedAt": "2026-04-27",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.wuhan.gov.cn/bmfucx/njykt/202604/t20260427_2757949.html"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-nb-04",
+      "scene": "一喷三防桶混（杀虫剂+杀菌剂+调节剂+叶面肥+助剂）",
+      "risk": "桶混稳定性不足致分层/絮凝/沉淀→药害/失效",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "全国农技中心技术指导意见",
+      "citations": [
+        {
+          "title": "小麦「一喷三防」技术指导意见",
+          "ref": "三(二) 配制桶混药液前先做稳定性试验",
+          "publisher": "全国农技中心（转载：武汉市农业农村局）",
+          "publishedAt": "2026-04-27",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.wuhan.gov.cn/bmfucx/njykt/202604/t20260427_2757949.html"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-nb-05",
+      "scene": "蜜蜂/蚕桑养殖区及邻近",
+      "risk": "未取得官方专项来源（gap）；仅按标签与当地植保部门公告提示，不得写禁用",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "缺口（检索路径：省植保站蚕蜂安全用药通知、标签对蜜蜂/家蚕风险提示）",
+      "citations": [
+        {
+          "title": "小麦「一喷三防」技术指导意见",
+          "ref": "三(三) 作业公告与飘移控制（无蚕蜂专项数值）",
+          "publisher": "全国农技中心（转载：武汉市农业农村局）",
+          "publishedAt": "2026-04-27",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.wuhan.gov.cn/bmfucx/njykt/202604/t20260427_2757949.html"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-nb-06",
+      "scene": "小麦制种田/邻近阔叶作物（除草剂飘移）",
+      "risk": "除草剂飘移药害（2,4-滴类等激素类除草剂可致邻近阔叶作物药害）",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "全国农技中心 2026 方案（用药防飘移原则；具体品种限制见登记标签）",
+      "citations": [
+        {
+          "title": "2026年小麦春季重大病虫害防控技术方案",
+          "ref": "四(三) 精准用药：推广自走式喷杆喷雾机/植保无人飞机，添加助剂、亩施药液量2升以上（防飘移）",
+          "publisher": "全国农业技术推广服务中心（转载：石家庄市农业农村局）",
+          "publishedAt": "2026-03-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://nyncj.sjz.gov.cn/columns/86f1c43c-897d-4b4f-b83d-ee6e7fe11683/202603/21/a4cbf3a9-c7c2-48c5-bd26-8d758bfe57a3.html"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-nb-07",
+      "scene": "灌浆期收获前安全间隔",
+      "risk": "药剂残留；不同登记标签 PHI 不同（氟唑菌酰羟胺14天、戊唑醇28天）",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "2023-24 部级方案提示（收获前15天停用农药）；标签为准",
+      "citations": [
+        {
+          "title": "2023—2024年度小麦主要病虫害全程防控技术方案",
+          "ref": "三(一)5 灌浆期 注意农药安全间隔期，一般在收获前15天停止使用农药",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2023-10-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
+        },
+        {
+          "title": "农药登记标签 PD20210035（氟唑菌酰羟胺 200 克/升 悬浮剂）",
+          "ref": "农药登记标签 PD20210035 注意事项：安全间隔期14天",
+          "publisher": "农业农村部农药检定所 ICAMA",
+          "publishedAt": "2021-01-14",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20210035"
+        },
+        {
+          "title": "农药登记标签 PD20170759（戊唑醇 430 克/升 悬浮剂）",
+          "ref": "农药登记标签 PD20170759 注意事项：安全间隔期28天",
+          "publisher": "ICAMA",
+          "publishedAt": "2017-04-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20170759"
+        }
+      ]
+    },
+    {
+      "id": "l3-wheat-nb-08",
+      "scene": "秸秆还田/连作田",
+      "risk": "菌源累积加重茎基腐/纹枯/根腐/孢囊线虫发生",
+      "constraintLevel": "warning",
+      "legalBasis": "none",
+      "guidance": "农业农村部《小麦茎基腐病防控技术指导意见》",
+      "citations": [
+        {
+          "title": "农业农村部办公厅关于印发《小麦茎基腐病防控技术指导意见》的通知（农办农〔2023〕31号）",
+          "ref": "一 防控策略/二(二) 秸秆深翻灭茬：秸秆还田+菌源累积加重茎基腐病",
+          "publisher": "农业农村部办公厅",
+          "publishedAt": "2023-09-21",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/nybgb/2023/202310/202311/t20231101_6439584.htm"
+        }
+      ]
+    }
+  ]
+}

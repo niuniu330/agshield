@@ -1,0 +1,895 @@
+{
+  "schemaVersion": "2.0",
+  "crop": "rice",
+  "version": "2026.12",
+  "versionDate": "2026-12-25",
+  "note": "L3 防治阈值 38 条：2026 部级方案（全国）12 条、2025 部级方案（全国）6 条、湖南 2023（省级）11 条、江苏 DB32/T 4715—2024 表1（省级）9 条。每条带 region + stage + indicator + comparator + value + unit + version。DB32 表1 已按 PDF 原件核对（表1 列对应关系无错位：纹枯病拔节期前/后病穴率、二化螟穴枯鞘率、稻纵卷叶螟百穴虫卵量、白背/褐飞虱百穴虫量、条纹叶枯病和黑条矮缩病带毒灰飞虱百穴虫量）。",
+  "gaps": [
+    {
+      "status": "not-applicable",
+      "reason": "部级方案中「叶瘟初见病斑即施药」「破口初期与齐穗期各 1 次」「破口前 7—10 天（剑叶叶枕与倒二叶叶枕齐平）」「田间出现发病中心」等为事件型/窗口型指标，非数值阈值，未写入本表，已写入 L4 生育期 controlWindows 与实体 conditions。",
+      "fallbackRule": "此类指标按事件/窗口表述输出（见 l4-phenology），不转换为数值阈值。"
+    },
+    {
+      "status": "partial",
+      "reason": "DB32/T 4715—2024 表1 中苗叶稻瘟病、白叶枯病、穗稻瘟、稻曲病行为事件型/窗口型指标（发病中心、破口初期、破口前 7 天左右），无数值；2026 版方案未列条纹叶枯病/黑条矮缩病带毒虫量阈值（仅 2025 版列），按版本分别记录。",
+      "fallbackRule": "跨年份/跨地区使用时并列展示版本并注明口径；不合并不同年份数值。"
+    }
+  ],
+  "entries": [
+    {
+      "id": "thr-striped-borer-2026-cluster",
+      "entityId": "striped-rice-borer",
+      "region": "全国",
+      "stage": "分蘖期",
+      "indicator": "枯鞘丛率",
+      "comparator": ">=",
+      "value": 8,
+      "unit": "%",
+      "action": "枯鞘丛率达到 8%—10% 时施药防治（原文区间下限 8%，上界 10%）",
+      "version": "2026（2026年水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 三(二)(1) 二化螟条目「枯鞘丛率达到8%—10%或枯鞘株率3%」（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "thr-striped-borer-2026-plant",
+      "entityId": "striped-rice-borer",
+      "region": "全国",
+      "stage": "分蘖期",
+      "indicator": "枯鞘株率",
+      "comparator": ">=",
+      "value": 3,
+      "unit": "%",
+      "action": "枯鞘株率达到 3% 时施药防治",
+      "version": "2026（2026年水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 三(二)(1) 二化螟条目「枯鞘株率3%」（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "thr-planthopper-2026-tiller",
+      "entityId": "rice-planthopper",
+      "region": "全国",
+      "stage": "分蘖期",
+      "indicator": "百丛虫量",
+      "comparator": ">=",
+      "value": 1000,
+      "unit": "头/百丛",
+      "action": "分蘖期百丛虫量达到 1000 头时防治",
+      "version": "2026（2026年水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 三(二)(2) 稻飞虱条目「分蘖期百丛虫量1000头」（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "thr-planthopper-2026-heading",
+      "entityId": "rice-planthopper",
+      "region": "全国",
+      "stage": "穗期",
+      "indicator": "百丛虫量",
+      "comparator": ">=",
+      "value": 1000,
+      "unit": "头/百丛",
+      "action": "穗期百丛虫量达到 1000—1500 头时防治（原文区间下限 1000，上界 1500）",
+      "version": "2026（2026年水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 三(二)(2) 稻飞虱条目「穗期百丛虫量1000—1500头」（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "thr-leaf-folder-2026-tiller",
+      "entityId": "rice-leaf-folder",
+      "region": "全国",
+      "stage": "分蘖期",
+      "indicator": "百丛水稻束叶尖",
+      "comparator": ">=",
+      "value": 150,
+      "unit": "个/百丛",
+      "action": "分蘖期百丛水稻束叶尖 150 个时防治",
+      "version": "2026（2026年水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 三(二)(3) 稻纵卷叶螟条目「分蘖期百丛水稻束叶尖150个」（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "thr-leaf-folder-2026-booting",
+      "entityId": "rice-leaf-folder",
+      "region": "全国",
+      "stage": "孕穗后",
+      "indicator": "百丛水稻束叶尖",
+      "comparator": ">=",
+      "value": 60,
+      "unit": "个/百丛",
+      "action": "孕穗后百丛水稻束叶尖 60 个时防治",
+      "version": "2026（2026年水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 三(二)(3) 稻纵卷叶螟条目「孕穗后百丛水稻束叶尖60个」（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "thr-yellow-borer-2026-eggs",
+      "entityId": "yellow-rice-borer",
+      "region": "全国",
+      "stage": "破口抽穗初期",
+      "indicator": "每亩卵块数",
+      "comparator": ">=",
+      "value": 40,
+      "unit": "块/亩",
+      "action": "水稻破口抽穗初期每亩卵块数达到 40 块时施药",
+      "version": "2026（2026年水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 三(二)(4) 三化螟条目「每亩卵块数达到40块」（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "thr-sheath-blight-2026-cluster",
+      "entityId": "sheath-blight",
+      "region": "全国",
+      "stage": "分蘖末期至孕穗期",
+      "indicator": "病丛率",
+      "comparator": ">=",
+      "value": 20,
+      "unit": "%",
+      "action": "分蘖末期至孕穗期病丛率达到 20% 时施药，破口抽穗初期结合保穗再防一次",
+      "version": "2026（2026年水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 三(二)(6) 纹枯病条目「病丛率达到20%」（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "thr-srbsdv-2026-viruliferous",
+      "entityId": "srbsdv",
+      "region": "华南、西南南部",
+      "stage": "春季（4—5月）迁入期",
+      "indicator": "白背飞虱带毒率",
+      "comparator": ">",
+      "value": 1,
+      "unit": "%",
+      "action": "春季迁入白背飞虱带毒率大于 1% 的稻区，中稻、晚稻秧田期和分蘖初期需防控",
+      "version": "2026（2026年水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 三(二)(10) 水稻病毒病条目「迁入白背飞虱带毒率大于1%」（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "thr-srbsdv-2026-plantrate",
+      "entityId": "srbsdv",
+      "region": "华南、西南南部",
+      "stage": "早稻中后期",
+      "indicator": "病株率",
+      "comparator": ">",
+      "value": 3,
+      "unit": "%",
+      "action": "早稻中后期病株率大于 3% 的稻区，中稻、晚稻秧田期和分蘖初期需防控",
+      "version": "2026（2026年水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 三(二)(10) 水稻病毒病条目「病株率大于3%」（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "thr-snail-2026-nursery",
+      "entityId": "golden-apple-snail",
+      "region": "全国",
+      "stage": "秧田期",
+      "indicator": "螺密度",
+      "comparator": ">=",
+      "value": 1,
+      "unit": "头/㎡",
+      "action": "秧田期螺密度达到 1—2 头/㎡ 时防治（原文区间下限 1，上界 2）",
+      "version": "2026（2026年水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 三(二)(11) 福寿螺条目「秧田期螺密度达到1—2头/平方米」（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "thr-snail-2026-tiller",
+      "entityId": "golden-apple-snail",
+      "region": "全国",
+      "stage": "分蘖期",
+      "indicator": "螺密度",
+      "comparator": ">=",
+      "value": 3,
+      "unit": "头/㎡",
+      "action": "分蘖期螺密度达到 3—4 头/㎡ 时防治（原文区间下限 3，上界 4）",
+      "version": "2026（2026年水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 三(二)(11) 福寿螺条目「分蘖期达到3—4头/平方米」（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "thr-planthopper-2025-tiller",
+      "entityId": "rice-planthopper",
+      "region": "全国",
+      "stage": "分蘖至孕穗期",
+      "indicator": "百丛虫量",
+      "comparator": ">=",
+      "value": 1000,
+      "unit": "头/百丛",
+      "action": "分蘖至孕穗期百丛虫量 1000 头时防治",
+      "version": "2025（2025年粮食作物重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(二) 稻飞虱条目「分蘖至孕穗期百丛虫量1000头」（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "thr-planthopper-2025-heading",
+      "entityId": "rice-planthopper",
+      "region": "全国",
+      "stage": "穗期",
+      "indicator": "百丛虫量",
+      "comparator": ">=",
+      "value": 1500,
+      "unit": "头/百丛",
+      "action": "穗期百丛虫量 1500 头时防治",
+      "version": "2025（2025年粮食作物重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(二) 稻飞虱条目「穗期百丛虫量1500头」（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "thr-stripe-2025-nursery",
+      "entityId": "rice-stripe-disease",
+      "region": "全国（杂交稻）",
+      "stage": "秧田期",
+      "indicator": "灰飞虱带毒虫量",
+      "comparator": ">=",
+      "value": 1000,
+      "unit": "头/亩",
+      "action": "杂交稻秧田每亩灰飞虱带毒虫量 1000 头时防治；常规品种类型稻田可适当放宽指标",
+      "version": "2025（2025年粮食作物重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(二) 条纹叶枯病和黑条矮缩病条目「杂交稻秧田每亩灰飞虱带毒虫量1000头」（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "thr-stripe-2025-field",
+      "entityId": "rice-stripe-disease",
+      "region": "全国（杂交稻）",
+      "stage": "大田初期",
+      "indicator": "灰飞虱带毒虫量",
+      "comparator": ">=",
+      "value": 3000,
+      "unit": "头/亩",
+      "action": "大田初期每亩灰飞虱带毒虫量 3000 头时防治",
+      "version": "2025（2025年粮食作物重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(二) 条纹叶枯病和黑条矮缩病条目「大田初期每亩灰飞虱带毒虫量3000头」（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "thr-blackstrip-2025-adult",
+      "entityId": "rice-black-strip-short",
+      "region": "全国",
+      "stage": "一代灰飞虱成虫期",
+      "indicator": "带毒虫量",
+      "comparator": ">=",
+      "value": 6700,
+      "unit": "头/亩",
+      "action": "一代灰飞虱成虫每亩带毒虫量 6700 头时防治",
+      "version": "2025（2025年粮食作物重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(二) 黑条矮缩病条目「一代灰飞虱成虫每亩带毒虫量6700头」（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "thr-blackstrip-2025-nymph",
+      "entityId": "rice-black-strip-short",
+      "region": "全国",
+      "stage": "二代灰飞虱若虫期",
+      "indicator": "带毒虫量",
+      "comparator": ">=",
+      "value": 10000,
+      "unit": "头/亩",
+      "action": "二代若虫每亩带毒虫量 10000 头时防治",
+      "version": "2025（2025年粮食作物重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(二) 黑条矮缩病条目「二代若虫每亩带毒虫量10000头」（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "thr-striped-borer-hn2023-plant",
+      "entityId": "striped-rice-borer",
+      "region": "湖南",
+      "stage": "分蘖期",
+      "indicator": "枯鞘株率",
+      "comparator": ">=",
+      "value": 3,
+      "unit": "%",
+      "action": "分蘖期枯鞘株率 3% 时防治",
+      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2023年湖南省水稻重大病虫害防控技术方案",
+          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 二化螟条目「枯鞘株率3%」（发布日期 2023-05-05）",
+          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
+          "publisher": "湖南省植保（常德市农业农村局转载）",
+          "publishedAt": "2023-05-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "thr-striped-borer-hn2023-cluster",
+      "entityId": "striped-rice-borer",
+      "region": "湖南",
+      "stage": "分蘖期",
+      "indicator": "枯鞘丛率",
+      "comparator": ">=",
+      "value": 5,
+      "unit": "%",
+      "action": "分蘖期枯鞘丛率 5% 时防治",
+      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2023年湖南省水稻重大病虫害防控技术方案",
+          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 二化螟条目「枯鞘丛率5%」（发布日期 2023-05-05）",
+          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
+          "publisher": "湖南省植保（常德市农业农村局转载）",
+          "publishedAt": "2023-05-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "thr-striped-borer-hn2023-residual",
+      "entityId": "striped-rice-borer",
+      "region": "湖南",
+      "stage": "穗期",
+      "indicator": "上代亩平残留虫量",
+      "comparator": ">=",
+      "value": 500,
+      "unit": "头/亩",
+      "action": "穗期上代亩平残留虫量 500 头时重点防治",
+      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2023年湖南省水稻重大病虫害防控技术方案",
+          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 二化螟条目「上代亩平残留虫量500头」（发布日期 2023-05-05）",
+          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
+          "publisher": "湖南省植保（常德市农业农村局转载）",
+          "publishedAt": "2023-05-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "thr-striped-borer-hn2023-eggs",
+      "entityId": "striped-rice-borer",
+      "region": "湖南",
+      "stage": "穗期",
+      "indicator": "每亩卵块数",
+      "comparator": ">=",
+      "value": 50,
+      "unit": "块/亩",
+      "action": "穗期每亩卵块数 50 块时重点防治",
+      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2023年湖南省水稻重大病虫害防控技术方案",
+          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 二化螟条目「每亩卵块数50块」（发布日期 2023-05-05）",
+          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
+          "publisher": "湖南省植保（常德市农业农村局转载）",
+          "publishedAt": "2023-05-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "thr-planthopper-hn2023-early",
+      "entityId": "rice-planthopper",
+      "region": "湖南",
+      "stage": "早稻孕穗至抽穗前",
+      "indicator": "百丛虫量",
+      "comparator": ">=",
+      "value": 1000,
+      "unit": "头/百丛",
+      "action": "早稻孕穗至抽穗前百丛虫量 1000 头时防治",
+      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2023年湖南省水稻重大病虫害防控技术方案",
+          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻飞虱条目「早稻孕穗至抽穗前百丛虫量1000头」（发布日期 2023-05-05）",
+          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
+          "publisher": "湖南省植保（常德市农业农村局转载）",
+          "publishedAt": "2023-05-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "thr-planthopper-hn2023-midlate",
+      "entityId": "rice-planthopper",
+      "region": "湖南",
+      "stage": "中晚稻分蘖期",
+      "indicator": "百丛虫量",
+      "comparator": ">=",
+      "value": 500,
+      "unit": "头/百丛",
+      "action": "中晚稻分蘖期百丛虫量 500 头时防治",
+      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2023年湖南省水稻重大病虫害防控技术方案",
+          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻飞虱条目「中晚稻分蘖期百丛虫量500头」（发布日期 2023-05-05）",
+          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
+          "publisher": "湖南省植保（常德市农业农村局转载）",
+          "publishedAt": "2023-05-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "thr-planthopper-hn2023-heading",
+      "entityId": "rice-planthopper",
+      "region": "湖南",
+      "stage": "穗期（常规稻）",
+      "indicator": "百丛虫量",
+      "comparator": ">=",
+      "value": 1000,
+      "unit": "头/百丛",
+      "action": "穗期常规稻百丛虫量 1000 头（杂交稻 1500 头）时防治",
+      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2023年湖南省水稻重大病虫害防控技术方案",
+          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻飞虱条目「穗期常规稻1000头、杂交稻1500头」（发布日期 2023-05-05）",
+          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
+          "publisher": "湖南省植保（常德市农业农村局转载）",
+          "publishedAt": "2023-05-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "thr-planthopper-hn2023-heading-hybrid",
+      "entityId": "rice-planthopper",
+      "region": "湖南",
+      "stage": "穗期（杂交稻）",
+      "indicator": "百丛虫量",
+      "comparator": ">=",
+      "value": 1500,
+      "unit": "头/百丛",
+      "action": "穗期杂交稻百丛虫量 1500 头时防治",
+      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2023年湖南省水稻重大病虫害防控技术方案",
+          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻飞虱条目「穗期杂交稻1500头」（发布日期 2023-05-05）",
+          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
+          "publisher": "湖南省植保（常德市农业农村局转载）",
+          "publishedAt": "2023-05-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "thr-leaf-folder-hn2023-heading",
+      "entityId": "rice-leaf-folder",
+      "region": "湖南",
+      "stage": "穗期",
+      "indicator": "亩平幼虫",
+      "comparator": ">=",
+      "value": 10000,
+      "unit": "头/亩",
+      "action": "穗期亩平幼虫 10000 头时防治",
+      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2023年湖南省水稻重大病虫害防控技术方案",
+          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻纵卷叶螟条目「穗期亩平幼虫10000头」（发布日期 2023-05-05）",
+          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
+          "publisher": "湖南省植保（常德市农业农村局转载）",
+          "publishedAt": "2023-05-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "thr-whorl-hn2023-nursery",
+      "entityId": "rice-whorl-maggot",
+      "region": "湖南",
+      "stage": "秧田期",
+      "indicator": "被害株率",
+      "comparator": ">=",
+      "value": 1,
+      "unit": "%",
+      "action": "秧田期被害株率 1% 时防治",
+      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2023年湖南省水稻重大病虫害防控技术方案",
+          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻秆潜蝇条目「秧田期被害株率1%」（发布日期 2023-05-05）",
+          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
+          "publisher": "湖南省植保（常德市农业农村局转载）",
+          "publishedAt": "2023-05-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "thr-whorl-hn2023-field",
+      "entityId": "rice-whorl-maggot",
+      "region": "湖南",
+      "stage": "大田",
+      "indicator": "被害株率",
+      "comparator": ">=",
+      "value": 3,
+      "unit": "%",
+      "action": "大田被害株率 3%—5% 时防治（原文区间下限 3，上界 5）",
+      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
+      "citations": [
+        {
+          "title": "2023年湖南省水稻重大病虫害防控技术方案",
+          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻秆潜蝇条目「大田被害株率3%—5%」（发布日期 2023-05-05）",
+          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
+          "publisher": "湖南省植保（常德市农业农村局转载）",
+          "publishedAt": "2023-05-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "thr-sheath-js2024-jointpre",
+      "entityId": "sheath-blight",
+      "region": "江苏",
+      "stage": "拔节期前",
+      "indicator": "病穴率",
+      "comparator": ">=",
+      "value": 5,
+      "unit": "%",
+      "action": "拔节期前病穴率 5% 时防治（DB32/T 4715—2024 表1 纹枯病行）",
+      "version": "2024（DB32/T 4715—2024 表1）",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 表1 主要病虫防治指标 纹枯病行「拔节期前病穴率5%」（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        }
+      ]
+    },
+    {
+      "id": "thr-sheath-js2024-jointpost",
+      "entityId": "sheath-blight",
+      "region": "江苏",
+      "stage": "拔节期后",
+      "indicator": "病穴率",
+      "comparator": ">=",
+      "value": 20,
+      "unit": "%",
+      "action": "拔节期后病穴率 20% 时防治（DB32/T 4715—2024 表1 纹枯病行）",
+      "version": "2024（DB32/T 4715—2024 表1）",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 表1 主要病虫防治指标 纹枯病行「拔节期后病穴率20%」（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        }
+      ]
+    },
+    {
+      "id": "thr-striped-borer-js2024-egghatch",
+      "entityId": "striped-rice-borer",
+      "region": "江苏",
+      "stage": "二代卵孵高峰后3天",
+      "indicator": "穴枯鞘率",
+      "comparator": ">=",
+      "value": 1,
+      "unit": "%",
+      "action": "二代卵孵高峰后 3 天穴枯鞘率 1% 时防治（DB32/T 4715—2024 表1 二化螟行）",
+      "version": "2024（DB32/T 4715—2024 表1）",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 表1 主要病虫防治指标 二化螟行「二代卵孵高峰后3d穴枯鞘率1%」（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        }
+      ]
+    },
+    {
+      "id": "thr-leaf-folder-js2024-gen",
+      "entityId": "rice-leaf-folder",
+      "region": "江苏",
+      "stage": "五（3）、六（4）代",
+      "indicator": "百穴虫卵量",
+      "comparator": ">=",
+      "value": 60,
+      "unit": "头/百穴",
+      "action": "五（3）、六（4）代百穴虫卵量 60—100 头时防治（原文区间下限 60，上界 100）",
+      "version": "2024（DB32/T 4715—2024 表1）",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 表1 主要病虫防治指标 稻纵卷叶螟行「百穴虫卵量60头~100头」（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        }
+      ]
+    },
+    {
+      "id": "thr-wbp-js2024-gen",
+      "entityId": "rice-planthopper",
+      "region": "江苏",
+      "stage": "白背飞虱五（2）代",
+      "indicator": "百穴虫量",
+      "comparator": ">=",
+      "value": 500,
+      "unit": "头/百穴",
+      "action": "白背飞虱五（2）代百穴虫量 500—800 头时防治（原文区间下限 500，上界 800）",
+      "version": "2024（DB32/T 4715—2024 表1）",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 表1 主要病虫防治指标 白背飞虱行「五（2）代百穴虫量500头~800头」（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        }
+      ]
+    },
+    {
+      "id": "thr-bph-js2024-gen5",
+      "entityId": "rice-planthopper",
+      "region": "江苏",
+      "stage": "褐飞虱五（2）代",
+      "indicator": "百穴虫量",
+      "comparator": ">=",
+      "value": 300,
+      "unit": "头/百穴",
+      "action": "褐飞虱五（2）代百穴虫量 300 头时防治（DB32/T 4715—2024 表1 褐飞虱行）",
+      "version": "2024（DB32/T 4715—2024 表1）",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 表1 主要病虫防治指标 褐飞虱行「五（2）代百穴虫量300头」（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        }
+      ]
+    },
+    {
+      "id": "thr-bph-js2024-gen6",
+      "entityId": "rice-planthopper",
+      "region": "江苏",
+      "stage": "褐飞虱六（3）代",
+      "indicator": "百穴虫量",
+      "comparator": ">=",
+      "value": 1000,
+      "unit": "头/百穴",
+      "action": "褐飞虱六（3）代百穴虫量 1000 头时防治（DB32/T 4715—2024 表1 褐飞虱行）",
+      "version": "2024（DB32/T 4715—2024 表1）",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 表1 主要病虫防治指标 褐飞虱行「六（3）代百穴虫量1000头」（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        }
+      ]
+    },
+    {
+      "id": "thr-stripe-blackstrip-js2024-viruliferous",
+      "entityId": "rice-stripe-disease",
+      "region": "江苏",
+      "stage": "秧田期至分蘖前期",
+      "indicator": "带毒灰飞虱百穴虫量",
+      "comparator": ">=",
+      "value": 15,
+      "unit": "头/百穴",
+      "action": "带毒灰飞虱百穴虫量 15 头时防治（条纹叶枯病和黑条矮缩病共用指标）",
+      "version": "2024（DB32/T 4715—2024 表1）",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 表1 主要病虫防治指标 条纹叶枯病和黑条矮缩病行「带毒灰飞虱百穴虫量15头」（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        }
+      ]
+    },
+    {
+      "id": "thr-blackstrip-js2024-viruliferous",
+      "entityId": "rice-black-strip-short",
+      "region": "江苏",
+      "stage": "秧田期至分蘖前期",
+      "indicator": "带毒灰飞虱百穴虫量",
+      "comparator": ">=",
+      "value": 15,
+      "unit": "头/百穴",
+      "action": "带毒灰飞虱百穴虫量 15 头时防治（与条纹叶枯病共用指标）",
+      "version": "2024（DB32/T 4715—2024 表1）",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 表1 主要病虫防治指标 条纹叶枯病和黑条矮缩病行「带毒灰飞虱百穴虫量15头」（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        }
+      ]
+    }
+  ]
+}

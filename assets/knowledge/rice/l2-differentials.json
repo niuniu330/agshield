@@ -1,0 +1,1122 @@
+{
+  "schemaVersion": "2.0",
+  "crop": "rice",
+  "version": "2026.12",
+  "versionDate": "2026-12-25",
+  "note": "L2 成对鉴别 19 对，全部引用 36 个实体中的既有 id；每对给出可观察鉴别特征（observations）与区分判据（decisionNote）。杂草稻、生理性失水青枯等非实体对象作为负例写入实体卡 negativeExamples 与 L1，不作为 L2 实体 id。",
+  "gaps": [
+    {
+      "status": "partial",
+      "reason": "部分鉴别特征（如幼虫体色、枯心断面）来自文献/索引条目，非部级方案原文；已在对应实体与 L2 citations 中注明来源。",
+      "fallbackRule": "对无官方症状全文的实体，鉴别判据仅列已核验特征并提示送检确认。"
+    }
+  ],
+  "entries": [
+    {
+      "id": "l2-rice-pair-01",
+      "entityIds": [
+        "rice-blast",
+        "brown-spot"
+      ],
+      "features": [
+        {
+          "term": "病斑形状",
+          "observations": {
+            "rice-blast": "梭形（纺锤形）大斑，长轴与叶脉斜交",
+            "brown-spot": "褐色小圆斑或椭圆斑"
+          }
+        },
+        {
+          "term": "同心轮纹",
+          "observations": {
+            "rice-blast": "无同心轮纹",
+            "brown-spot": "初期即有同心轮纹且明显"
+          }
+        },
+        {
+          "term": "黄色晕圈",
+          "observations": {
+            "rice-blast": "有黄色晕圈（急性型病斑较弱）",
+            "brown-spot": "有黄色晕圈"
+          }
+        },
+        {
+          "term": "叶背霉层",
+          "observations": {
+            "rice-blast": "潮湿时叶背灰绿色霉层",
+            "brown-spot": "无灰绿色霉层，后期斑中央灰白易穿孔"
+          }
+        },
+        {
+          "term": "发生分布",
+          "observations": {
+            "rice-blast": "成片或点片，苗期至穗期均可发生",
+            "brown-spot": "常与缺钾、土壤瘠薄或水稻生长不良田块相关，老叶先发"
+          }
+        }
+      ],
+      "decisionNote": "先看病斑形状与有无同心轮纹：梭形大斑、中央灰白、叶背灰绿霉层 = 稻瘟病；小圆斑、同心轮纹清楚、无灰绿霉层 = 胡麻叶斑病。两者可同时存在，应各取典型病斑定性。",
+      "citations": [
+        {
+          "title": "中国水稻数据中心·胡麻叶斑病 / 稻赤枯病",
+          "ref": "中国水稻数据中心·胡麻叶斑病 / 稻赤枯病 胡麻叶斑病条目（与稻瘟病病斑对比）（发布日期 2026）",
+          "url": "https://www.ricedata.cn/shuidao/dss/consultation/Disease/rice_humaban.htm",
+          "publisher": "国家水稻产业技术体系（中国农业科学院）",
+          "publishedAt": "2026",
+          "accessedAt": "2026-12-25",
+          "authority": "L4"
+        },
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二)(5) 稻瘟病条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(二) 稻瘟病条目（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l2-rice-pair-02",
+      "entityIds": [
+        "rice-blast",
+        "bacterial-leaf-blight"
+      ],
+      "features": [
+        {
+          "term": "病斑起点",
+          "observations": {
+            "rice-blast": "叶片中部或任意部位，叶瘟病斑独立",
+            "bacterial-leaf-blight": "自叶尖或叶缘开始，向内扩展"
+          }
+        },
+        {
+          "term": "病斑形状",
+          "observations": {
+            "rice-blast": "梭形，中央灰白、边缘褐色",
+            "bacterial-leaf-blight": "沿叶脉长条状枯斑，黄白至枯白色，病斑边界波纹状"
+          }
+        },
+        {
+          "term": "菌脓",
+          "observations": {
+            "rice-blast": "无菌脓，潮湿时叶背灰绿霉层",
+            "bacterial-leaf-blight": "病部溢出黄色菌脓珠，干后呈黄褐色小粒"
+          }
+        }
+      ],
+      "decisionNote": "看病斑起点与边界：自叶尖/叶缘起的波纹状枯斑 + 菌脓 = 白叶枯病；叶片中部梭形斑 + 灰绿霉层 = 稻瘟病。缺菌脓时先看叶缘波纹边界。",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(1)(5) 稻瘟病条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(二) 细菌性病害条目（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "水稻常见病害索引（病虫害诊断与防治）",
+          "ref": "水稻常见病害索引（病虫害诊断与防治） 白叶枯病条目（发布日期 2026）",
+          "url": "https://ricedata.cn/shuidao/dss/consultation/Disease/disease-index.htm",
+          "publisher": "国家水稻产业技术体系",
+          "publishedAt": "2026",
+          "accessedAt": "2026-12-25",
+          "authority": "L4"
+        }
+      ]
+    },
+    {
+      "id": "l2-rice-pair-03",
+      "entityIds": [
+        "sheath-blight",
+        "rice-blast"
+      ],
+      "features": [
+        {
+          "term": "发病部位",
+          "observations": {
+            "sheath-blight": "叶鞘近水面处先发病，后向上蔓延",
+            "rice-blast": "叶片、穗颈、节均可发病"
+          }
+        },
+        {
+          "term": "病斑形状",
+          "observations": {
+            "sheath-blight": "云纹状大斑、病健交界明显",
+            "rice-blast": "梭形病斑、中央灰白"
+          }
+        },
+        {
+          "term": "附着物",
+          "observations": {
+            "sheath-blight": "白色蛛丝状菌丝与褐色菜籽状菌核",
+            "rice-blast": "灰绿色霉层，无菌核"
+          }
+        }
+      ],
+      "decisionNote": "以发病部位和附着物区分：基部叶鞘云纹斑 + 白色菌丝/褐色菜籽状菌核 = 纹枯病；叶片梭形斑或穗颈褐变 + 灰绿霉层 = 稻瘟病。",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二)(6) 纹枯病条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二)(5) 稻瘟病条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 表 B.1 纹枯病行（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        }
+      ]
+    },
+    {
+      "id": "l2-rice-pair-04",
+      "entityIds": [
+        "bacterial-leaf-blight",
+        "bacterial-leaf-streak"
+      ],
+      "features": [
+        {
+          "term": "条斑宽度与数目",
+          "observations": {
+            "bacterial-leaf-blight": "单条宽大条斑，自叶缘/叶尖向内扩展",
+            "bacterial-leaf-streak": "沿叶脉多条细而短的条斑，对光呈半透明水渍状"
+          }
+        },
+        {
+          "term": "菌脓形态",
+          "observations": {
+            "bacterial-leaf-blight": "黄色菌脓珠较大、少量",
+            "bacterial-leaf-streak": "琥珀色小菌脓珠密布，干后呈胶质颗粒"
+          }
+        },
+        {
+          "term": "病斑边界",
+          "observations": {
+            "bacterial-leaf-blight": "边界呈波纹状",
+            "bacterial-leaf-streak": "条斑边界较直、沿叶脉成行"
+          }
+        }
+      ],
+      "decisionNote": "看条斑粗细与数量：细、多、沿叶脉成行 + 琥珀色密布小菌脓珠 = 细菌性条斑病；单条宽大、自叶缘起、波纹状边界 = 白叶枯病。两病常混合发生，需各取典型部位判断。",
+      "citations": [
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(二) 细菌性病害条目（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "水稻常见病害索引（病虫害诊断与防治）",
+          "ref": "水稻常见病害索引（病虫害诊断与防治） 白叶枯病 / 细菌性条斑病索引条目（发布日期 2026）",
+          "url": "https://ricedata.cn/shuidao/dss/consultation/Disease/disease-index.htm",
+          "publisher": "国家水稻产业技术体系",
+          "publishedAt": "2026",
+          "accessedAt": "2026-12-25",
+          "authority": "L4"
+        }
+      ]
+    },
+    {
+      "id": "l2-rice-pair-05",
+      "entityIds": [
+        "false-smut",
+        "kernel-smut"
+      ],
+      "features": [
+        {
+          "term": "颖壳完整性",
+          "observations": {
+            "false-smut": "颖壳被撑开外露孢子座",
+            "kernel-smut": "颖壳外观初期完好，后期破裂散出黑粉"
+          }
+        },
+        {
+          "term": "孢子颜色与形态",
+          "observations": {
+            "false-smut": "黄绿色至墨绿色球形孢子座，表面龟裂散粉",
+            "kernel-smut": "谷粒内黑色粉末状厚垣孢子"
+          }
+        }
+      ],
+      "decisionNote": "看颖壳是否被撑开外露：外露黄绿→墨绿孢子球 = 稻曲病；颖壳外观基本完整、内部黑色粉末 = 稻粒黑粉病。",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二)(7) 稻曲病条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "水稻常见病害索引（病虫害诊断与防治）",
+          "ref": "水稻常见病害索引（病虫害诊断与防治） 稻粒黑粉病条目（发布日期 2026）",
+          "url": "https://ricedata.cn/shuidao/dss/consultation/Disease/disease-index.htm",
+          "publisher": "国家水稻产业技术体系",
+          "publishedAt": "2026",
+          "accessedAt": "2026-12-25",
+          "authority": "L4"
+        },
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 表 B.1 稻曲病行（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        }
+      ]
+    },
+    {
+      "id": "l2-rice-pair-06",
+      "entityIds": [
+        "striped-rice-borer",
+        "yellow-rice-borer"
+      ],
+      "features": [
+        {
+          "term": "枯心断面",
+          "observations": {
+            "striped-rice-borer": "枯心断面有虫粪，握提枯心不易断",
+            "yellow-rice-borer": "枯心握提即断，断面光滑少虫粪"
+          }
+        },
+        {
+          "term": "幼虫体色",
+          "observations": {
+            "striped-rice-borer": "幼虫体背 5 条褐色纵线",
+            "yellow-rice-borer": "幼虫黄绿色，仅 1 条背线"
+          }
+        },
+        {
+          "term": "白穗分布",
+          "observations": {
+            "striped-rice-borer": "白穗分散",
+            "yellow-rice-borer": "白穗成团分布"
+          }
+        },
+        {
+          "term": "同一稻丛虫数",
+          "observations": {
+            "striped-rice-borer": "同一稻丛内可有多条幼虫，蛀孔外有排泄物",
+            "yellow-rice-borer": "多为单条幼虫，蛀孔外少有排泄物"
+          }
+        }
+      ],
+      "decisionNote": "剖秆抽查枯心：断面有虫粪、幼虫背有 5 条纵线、白穗分散 = 二化螟；枯心一拔即断、断面光滑、幼虫仅 1 条背线、白穗成团 = 三化螟。",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二)(1) 二化螟条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二)(2) 三化螟条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "水稻常见病害索引（病虫害诊断与防治）",
+          "ref": "水稻常见病害索引（病虫害诊断与防治） 螟虫索引条目（发布日期 2026）",
+          "url": "https://ricedata.cn/shuidao/dss/consultation/Disease/disease-index.htm",
+          "publisher": "国家水稻产业技术体系",
+          "publishedAt": "2026",
+          "accessedAt": "2026-12-25",
+          "authority": "L4"
+        }
+      ]
+    },
+    {
+      "id": "l2-rice-pair-07",
+      "entityIds": [
+        "rice-leaf-folder",
+        "rice-armyworm"
+      ],
+      "features": [
+        {
+          "term": "取食方式",
+          "observations": {
+            "rice-leaf-folder": "吐丝纵卷叶片结虫苞，在苞内刮食叶肉",
+            "rice-armyworm": "不结苞，直接啃食叶缘至缺刻、孔洞"
+          }
+        },
+        {
+          "term": "为害状",
+          "observations": {
+            "rice-leaf-folder": "叶面留白色条斑，虫苞内有淡绿色幼虫与细粪",
+            "rice-armyworm": "叶片缺刻与孔洞，严重时仅剩中脉"
+          }
+        },
+        {
+          "term": "幼虫状态",
+          "observations": {
+            "rice-leaf-folder": "淡绿色幼虫，藏于虫苞内",
+            "rice-armyworm": "绿色虫体，行走呈拱桥状，受惊坠落假死"
+          }
+        }
+      ],
+      "decisionNote": "见到「卷苞」与苞内刮食白条斑 = 稻纵卷叶螟；无苞、直接缺刻取食且低龄幼虫受惊坠落 = 稻螟蛉。",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二)(3) 稻纵卷叶螟条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2023年湖南省水稻重大病虫害防控技术方案",
+          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻螟蛉条目（发布日期 2023-05-05）",
+          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
+          "publisher": "湖南省植保（常德市农业农村局转载）",
+          "publishedAt": "2023-05-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        },
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 表 B.1 稻纵卷叶螟行（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        }
+      ]
+    },
+    {
+      "id": "l2-rice-pair-08",
+      "entityIds": [
+        "rice-planthopper",
+        "green-leafhopper"
+      ],
+      "features": [
+        {
+          "term": "虫体颜色",
+          "observations": {
+            "rice-planthopper": "褐色至暗褐色，腹部可辨翅型",
+            "green-leafhopper": "黄绿色虫体，雄虫尾节黑色"
+          }
+        },
+        {
+          "term": "群集部位",
+          "observations": {
+            "rice-planthopper": "群集稻株基部刺吸，下部叶片先发黄",
+            "green-leafhopper": "多在稻株中上部刺吸"
+          }
+        },
+        {
+          "term": "为害状",
+          "observations": {
+            "rice-planthopper": "叶面黄点自下叶向上发黄，严重时基部变黑整丛枯死倒伏",
+            "green-leafhopper": "跳跃性强，不形成群集基部冒穿"
+          }
+        }
+      ],
+      "decisionNote": "看虫体颜色与群集部位：褐色小虫群集基部、下部叶发黄 = 稻飞虱；黄绿色、跳跃性强、多在中上部 = 稻叶蝉类。",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二)(4) 稻飞虱条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "黑尾叶蝉和水稻普通矮缩病测报调查规范",
+          "ref": "黑尾叶蝉和水稻普通矮缩病测报调查规范 黑尾叶蝉 测报调查规范（发布日期 2016-05-18）",
+          "url": "http://nynct.gxzf.gov.cn/gxzb/jsfw_85099/gfgc/t5496661.shtml",
+          "publisher": "广西壮族自治区农业农村厅",
+          "publishedAt": "2016-05-18",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "l2-rice-pair-09",
+      "entityIds": [
+        "rice-thrips",
+        "rice-whorl-maggot"
+      ],
+      "features": [
+        {
+          "term": "为害部位与形状",
+          "observations": {
+            "rice-thrips": "叶尖卷曲发黄干枯，叶面银白色刮痕斑",
+            "rice-whorl-maggot": "心叶内潜食，展开呈纵向并行细长白斑、梳状裂条"
+          }
+        },
+        {
+          "term": "虫体",
+          "observations": {
+            "rice-thrips": "极小虫体约1—2毫米黑褐色",
+            "rice-whorl-maggot": "乳白色小蛆状幼虫"
+          }
+        }
+      ],
+      "decisionNote": "以「叶尖卷曲银白斑 + 极小黑色虫体」= 稻蓟马；「心叶展开梳状裂条 + 乳白色小蛆」= 稻秆潜蝇。",
+      "citations": [
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(二) 稻蓟马 / 稻秆潜蝇条目（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "水稻常见病害索引（病虫害诊断与防治）",
+          "ref": "水稻常见病害索引（病虫害诊断与防治） 稻蓟马条目（发布日期 2026）",
+          "url": "https://ricedata.cn/shuidao/dss/consultation/Disease/disease-index.htm",
+          "publisher": "国家水稻产业技术体系",
+          "publishedAt": "2026",
+          "accessedAt": "2026-12-25",
+          "authority": "L4"
+        }
+      ]
+    },
+    {
+      "id": "l2-rice-pair-10",
+      "entityIds": [
+        "rice-weevil",
+        "golden-apple-snail"
+      ],
+      "features": [
+        {
+          "term": "为害状",
+          "observations": {
+            "rice-weevil": "叶片成排小孔或缺刻，成虫具喙管，幼虫土中食根",
+            "golden-apple-snail": "叶片不规则大片缺刻、缺株断垄"
+          }
+        },
+        {
+          "term": "田间痕迹",
+          "observations": {
+            "rice-weevil": "无粉红色卵块，见成虫喙管状象甲",
+            "golden-apple-snail": "田埂沟渠壁粉红色卵块，可见成螺"
+          }
+        }
+      ],
+      "decisionNote": "看孔洞排列与田间痕迹：成排整齐小孔 + 象甲成虫 = 稻象甲；不规则大片缺刻 + 粉红色卵块 = 福寿螺。",
+      "citations": [
+        {
+          "title": "2024年病虫情报第5期（稻象甲、稻水象甲、福寿螺）",
+          "ref": "2024年病虫情报第5期（稻象甲、稻水象甲、福寿螺） 第5期 稻象甲/稻水象甲/福寿螺条目（发布日期 2024）",
+          "url": "https://www.xp.gov.cn/xp/c110417/202405/3a0acdc717b742daa5525a1b306562ba.shtml",
+          "publisher": "湖南省溆浦县人民政府",
+          "publishedAt": "2024",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二)(11) 福寿螺条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l2-rice-pair-11",
+      "entityIds": [
+        "rice-tungro",
+        "rice-stripe-disease"
+      ],
+      "features": [
+        {
+          "term": "传毒媒介",
+          "observations": {
+            "rice-tungro": "叶蝉类传毒",
+            "rice-stripe-disease": "灰飞虱传毒"
+          }
+        },
+        {
+          "term": "叶部症状",
+          "observations": {
+            "rice-tungro": "叶片整体橙黄、植株矮缩、叶尖卷曲",
+            "rice-stripe-disease": "心叶基部黄白色条纹、黄绿相间、扭曲下垂呈假枯心"
+          }
+        }
+      ],
+      "decisionNote": "看叶片部位与传毒媒介：叶片整体橙黄 = 东格鲁病；心叶黄白条纹假枯心、田间灰飞虱多 = 条纹叶枯病。",
+      "citations": [
+        {
+          "title": "水稻东格鲁病毒病",
+          "ref": "水稻东格鲁病毒病 水稻东格鲁病毒病条目（发布日期 2026）",
+          "url": "https://ricedata.cn/shuidao/dss/consultation/Disease/rice_donggelu.htm",
+          "publisher": "国家水稻产业技术体系",
+          "publishedAt": "2026",
+          "accessedAt": "2026-12-25",
+          "authority": "L4"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(二) 条纹叶枯病条目（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "黑尾叶蝉和水稻普通矮缩病测报调查规范",
+          "ref": "黑尾叶蝉和水稻普通矮缩病测报调查规范 测报调查规范（发布日期 2016-05-18）",
+          "url": "http://nynct.gxzf.gov.cn/gxzb/jsfw_85099/gfgc/t5496661.shtml",
+          "publisher": "广西壮族自治区农业农村厅",
+          "publishedAt": "2016-05-18",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "l2-rice-pair-12",
+      "entityIds": [
+        "srbsdv",
+        "rice-stripe-disease"
+      ],
+      "features": [
+        {
+          "term": "叶背条瘤",
+          "observations": {
+            "srbsdv": "叶背叶脉白色蜡白色突起条瘤",
+            "rice-stripe-disease": "无叶背条瘤"
+          }
+        },
+        {
+          "term": "心叶症状",
+          "observations": {
+            "srbsdv": "叶色浓绿、严重矮缩、不抽穗或穗包颈",
+            "rice-stripe-disease": "心叶黄白条纹、扭曲下垂呈假枯心"
+          }
+        },
+        {
+          "term": "传毒媒介",
+          "observations": {
+            "srbsdv": "白背飞虱传毒",
+            "rice-stripe-disease": "灰飞虱传毒"
+          }
+        }
+      ],
+      "decisionNote": "翻看叶背：白色蜡白色条瘤、叶色浓绿严重矮缩 = 南方水稻黑条矮缩病；心叶黄白条纹扭曲下垂、无叶背条瘤 = 条纹叶枯病。",
+      "citations": [
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(二) 病毒病条目（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "水稻瘤矮病",
+          "ref": "水稻瘤矮病 瘤矮病条目（对比叶背条瘤）（发布日期 2026）",
+          "url": "https://ricedata.cn/shuidao/dss/consultation/Disease/rice_liuai.htm",
+          "publisher": "国家水稻产业技术体系",
+          "publishedAt": "2026",
+          "accessedAt": "2026-12-25",
+          "authority": "L4"
+        },
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二)(10) 病毒病条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l2-rice-pair-13",
+      "entityIds": [
+        "bakanae",
+        "rice-gall-midge"
+      ],
+      "features": [
+        {
+          "term": "秧苗形态",
+          "observations": {
+            "bakanae": "秧苗纤细徒长，比健株高三分之一以上",
+            "rice-gall-midge": "稻株抽出葱管状畸形（标葱）"
+          }
+        },
+        {
+          "term": "茎部特征",
+          "observations": {
+            "bakanae": "茎节生褐色不定根，茎内粉红色霉层与白色菌丝",
+            "rice-gall-midge": "葱管内可见幼虫，无粉红色霉层"
+          }
+        },
+        {
+          "term": "虫体",
+          "observations": {
+            "bakanae": "无虫体",
+            "rice-gall-midge": "瘿蚊幼虫（双翅目瘿蚊科）"
+          }
+        }
+      ],
+      "decisionNote": "以徒长 + 倒生根/粉红霉层 = 恶苗病；葱管状畸形 + 管内幼虫 = 稻瘿蚊。杂草稻作为恶苗病田间负例：杂草稻株型正常、无倒生根与粉红霉层。",
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(一) 种子处理（恶苗病）条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "浅谈稻瘿蚊的危害特点及防治对策（《四川农业科技》1992年第1期）",
+          "ref": "浅谈稻瘿蚊的危害特点及防治对策（《四川农业科技》1992年第1期） 稻瘿蚊危害特点条目（发布日期 1992）",
+          "url": "https://www.ricedata.cn/reference/papers.aspx?id=21667",
+          "publisher": "国家水稻数据中心文献数据库（犍为县农业局植保站）",
+          "publishedAt": "1992",
+          "accessedAt": "2026-12-25",
+          "authority": "L4"
+        },
+        {
+          "title": "水稻被稻瘿蚊为害长葱管，严重发生会颗粒无收",
+          "ref": "水稻被稻瘿蚊为害长葱管，严重发生会颗粒无收 稻瘿蚊为害状科普条目（发布日期 2020-08-18）",
+          "url": "https://www.kepuchina.cn/zn/nyjs/202008/t20200818_2667131.shtml",
+          "publisher": "科普中国网（中国科协）",
+          "publishedAt": "2020-08-18",
+          "accessedAt": "2026-12-25",
+          "authority": "L4"
+        },
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 5.1 农业防治（杂草稻清除）（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        }
+      ]
+    },
+    {
+      "id": "l2-rice-pair-14",
+      "entityIds": [
+        "srbsdv",
+        "rice-gall-dwarf"
+      ],
+      "features": [
+        {
+          "term": "叶背瘤状突起",
+          "observations": {
+            "srbsdv": "叶脉白色蜡白色突起条瘤",
+            "rice-gall-dwarf": "淡黄绿色近球形小瘤状突起，沿叶脉连成长条"
+          }
+        },
+        {
+          "term": "叶色",
+          "observations": {
+            "srbsdv": "叶色浓绿、严重矮缩",
+            "rice-gall-dwarf": "叶色深绿，新叶一边叶缘灰白坏死缺刻"
+          }
+        },
+        {
+          "term": "传毒媒介",
+          "observations": {
+            "srbsdv": "白背飞虱",
+            "rice-gall-dwarf": "电光叶蝉/黑尾叶蝉类叶蝉"
+          }
+        }
+      ],
+      "decisionNote": "叶背条瘤颜色与形状是直接判据：白色蜡白色条瘤 + 白背飞虱 = 南方水稻黑条矮缩病；淡黄绿色近球形小瘤 + 新叶叶缘灰白坏死缺刻 + 叶蝉 = 瘤矮病。",
+      "citations": [
+        {
+          "title": "水稻瘤矮病",
+          "ref": "水稻瘤矮病 水稻瘤矮病 症状与传播途径段（发布日期 2026）",
+          "url": "https://ricedata.cn/shuidao/dss/consultation/Disease/rice_liuai.htm",
+          "publisher": "国家水稻产业技术体系",
+          "publishedAt": "2026",
+          "accessedAt": "2026-12-25",
+          "authority": "L4"
+        },
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二)(10) 病毒病条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "象州县病虫情报第十三期（晚稻种子消毒和水稻病毒病防控）",
+          "ref": "象州县病虫情报第十三期（晚稻种子消毒和水稻病毒病防控） 瘤矮病与橙叶病传毒介体条目（发布日期 2022）",
+          "url": "http://nynct.gxzf.gov.cn/xwdt/gxlb/lb/t22072470.shtml",
+          "publisher": "广西壮族自治区农业农村厅（象州县）",
+          "publishedAt": "2022",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "l2-rice-pair-15",
+      "entityIds": [
+        "rice-black-strip-short",
+        "rice-stripe-disease"
+      ],
+      "features": [
+        {
+          "term": "症状类型",
+          "observations": {
+            "rice-black-strip-short": "矮缩 + 条纹，植株矮小、分蘖增多",
+            "rice-stripe-disease": "心叶黄白条纹、扭曲下垂呈假枯心"
+          }
+        },
+        {
+          "term": "传毒媒介",
+          "observations": {
+            "rice-black-strip-short": "灰飞虱",
+            "rice-stripe-disease": "灰飞虱"
+          }
+        },
+        {
+          "term": "防控口径",
+          "observations": {
+            "rice-black-strip-short": "与条纹叶枯病同条防控（带毒虫量指标）",
+            "rice-stripe-disease": "有独立带毒虫量阈值与测报口径"
+          }
+        }
+      ],
+      "decisionNote": "两者同为灰飞虱传播，改以症状类型区分：矮缩明显 + 条纹 = 黑条矮缩病；心叶黄白条纹扭曲下垂假枯心 = 条纹叶枯病。田间灰飞虱带毒虫量按同一条防控指标处理。",
+      "citations": [
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(三)(2) 黑条矮缩病 条目（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "水稻秧苗期病虫害发生趋势及防治技术意见",
+          "ref": "水稻秧苗期病虫害发生趋势及防治技术意见 水稻秧苗期病虫害发生趋势及防治技术意见（发布日期 2025-06-06）",
+          "url": "https://snw.yancheng.gov.cn/art/2025/6/6/art_899_4328543.html",
+          "publisher": "盐城市农业农村局",
+          "publishedAt": "2025-06-06",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "l2-rice-pair-16",
+      "entityIds": [
+        "rice-green-dwarf",
+        "srbsdv"
+      ],
+      "features": [
+        {
+          "term": "传毒媒介",
+          "observations": {
+            "rice-green-dwarf": "黑尾叶蝉/绿叶蝉等叶蝉",
+            "srbsdv": "白背飞虱"
+          }
+        },
+        {
+          "term": "株高与叶背条瘤",
+          "observations": {
+            "rice-green-dwarf": "矮缩但叶背无白色条瘤",
+            "srbsdv": "严重矮缩、叶色浓绿、叶背白色蜡白色条瘤"
+          }
+        }
+      ],
+      "decisionNote": "查田间介体与叶背：叶背无条瘤、田间见叶蝉 = 普通矮缩病；叶背白色蜡白色条瘤、田间白背飞虱多 = 南矮。",
+      "citations": [
+        {
+          "title": "中国水稻数据中心·水稻病害与生理障碍条目索引",
+          "ref": "中国水稻数据中心·水稻病害与生理障碍条目索引 病害与生理障碍条目索引（普通矮缩病）（发布日期 2026）",
+          "url": "https://ricedata.cn/shuidao/dss/consultation/Disease/disease-index.htm",
+          "publisher": "国家水稻产业技术体系",
+          "publishedAt": "2026",
+          "accessedAt": "2026-12-25",
+          "authority": "L4"
+        },
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录 A 表 A.1 病虫害种类（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "水稻瘤矮病",
+          "ref": "水稻瘤矮病 瘤矮病条目（叶背条瘤对比）（发布日期 2026）",
+          "url": "https://ricedata.cn/shuidao/dss/consultation/Disease/rice_liuai.htm",
+          "publisher": "国家水稻产业技术体系",
+          "publishedAt": "2026",
+          "accessedAt": "2026-12-25",
+          "authority": "L4"
+        }
+      ]
+    },
+    {
+      "id": "l2-rice-pair-17",
+      "entityIds": [
+        "rice-weevil",
+        "rice-water-weevil"
+      ],
+      "features": [
+        {
+          "term": "头部形态",
+          "observations": {
+            "rice-weevil": "成虫具喙管（象鼻不延长为特征性长喙）",
+            "rice-water-weevil": "头部延长成象鼻状"
+          }
+        },
+        {
+          "term": "前胸背板/鞘翅颜色",
+          "observations": {
+            "rice-weevil": "体色较均一，无中部黑色斑",
+            "rice-water-weevil": "前胸背板与鞘翅中部黑色"
+          }
+        },
+        {
+          "term": "体长",
+          "observations": {
+            "rice-weevil": "体长约 3—4 毫米，文献口径",
+            "rice-water-weevil": "体长 2.5—3.8 毫米"
+          }
+        },
+        {
+          "term": "幼虫环境与为害",
+          "observations": {
+            "rice-weevil": "幼虫在土中食害稻根，秧田期为害",
+            "rice-water-weevil": "幼虫水生，在稻根/泥中为害，秧田期为害"
+          }
+        }
+      ],
+      "decisionNote": "看头部与前胸黑斑：头部延长成象鼻状 + 前胸背板与鞘翅中部黑色 + 体长 2.5—3.8 毫米 = 稻水象甲（外来入侵）；无上述特征、体长 3—4 毫米 = 稻象甲。两者不得合并。",
+      "citations": [
+        {
+          "title": "中国第二批外来入侵物种名单（稻水象甲 Lissorhoptrus oryzophilus）",
+          "ref": "中国第二批外来入侵物种名单（稻水象甲 Lissorhoptrus oryzophilus） 中国第二批外来入侵物种名单（稻水象甲）（发布日期 2010-01）",
+          "url": "https://www.mee.gov.cn/gkml/hbb/bwj/201001/W020100126352898828162.pdf",
+          "publisher": "环境保护部（现生态环境部）",
+          "publishedAt": "2010-01",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2024年病虫情报第5期（稻象甲、稻水象甲、福寿螺）",
+          "ref": "2024年病虫情报第5期（稻象甲、稻水象甲、福寿螺） 第5期 稻象甲/稻水象甲条目（发布日期 2024）",
+          "url": "https://www.xp.gov.cn/xp/c110417/202405/3a0acdc717b742daa5525a1b306562ba.shtml",
+          "publisher": "湖南省溆浦县人民政府",
+          "publishedAt": "2024",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "洞口县病虫情报2026年第14期（中稻中后期病虫发生趋势及防治意见）",
+          "ref": "洞口县病虫情报2026年第14期（中稻中后期病虫发生趋势及防治意见） 洞口县病虫情报（稻水象甲）（发布日期 2026）",
+          "url": "https://www.hnppi.cn/web/hnzbzj/9803/9804/9807/9810/content_343564.html",
+          "publisher": "湖南省植物保护站（洞口县）",
+          "publishedAt": "2026",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l2-rice-pair-18",
+      "entityIds": [
+        "rice-gall-midge",
+        "rice-whorl-maggot"
+      ],
+      "features": [
+        {
+          "term": "为害状",
+          "observations": {
+            "rice-gall-midge": "稻株抽出葱管状畸形（标葱）",
+            "rice-whorl-maggot": "心叶内潜食，展开呈纵向细长白斑、梳状裂条"
+          }
+        },
+        {
+          "term": "分类",
+          "observations": {
+            "rice-gall-midge": "双翅目瘿蚊科",
+            "rice-whorl-maggot": "双翅目黄潜叶蝇科（稻秆潜蝇）"
+          }
+        },
+        {
+          "term": "叶片变化",
+          "observations": {
+            "rice-gall-midge": "叶片变窄、蔫萎，不呈梳状",
+            "rice-whorl-maggot": "心叶展开成梳状裂条"
+          }
+        }
+      ],
+      "decisionNote": "以「葱管状畸形」= 稻瘿蚊；「心叶展开梳状裂条 + 乳白色小蛆」= 稻秆潜蝇。两者分属不同科，不能按同一病虫防治。",
+      "citations": [
+        {
+          "title": "浅谈稻瘿蚊的危害特点及防治对策（《四川农业科技》1992年第1期）",
+          "ref": "浅谈稻瘿蚊的危害特点及防治对策（《四川农业科技》1992年第1期） 稻瘿蚊危害特点条目（发布日期 1992）",
+          "url": "https://www.ricedata.cn/reference/papers.aspx?id=21667",
+          "publisher": "国家水稻数据中心文献数据库（犍为县农业局植保站）",
+          "publishedAt": "1992",
+          "accessedAt": "2026-12-25",
+          "authority": "L4"
+        },
+        {
+          "title": "2023年湖南省水稻重大病虫害防控技术方案",
+          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻秆潜蝇条目（发布日期 2023-05-05）",
+          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
+          "publisher": "湖南省植保（常德市农业农村局转载）",
+          "publishedAt": "2023-05-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        },
+        {
+          "title": "水稻被稻瘿蚊为害长葱管，严重发生会颗粒无收",
+          "ref": "水稻被稻瘿蚊为害长葱管，严重发生会颗粒无收 稻瘿蚊科普条目（发布日期 2020-08-18）",
+          "url": "https://www.kepuchina.cn/zn/nyjs/202008/t20200818_2667131.shtml",
+          "publisher": "科普中国网（中国科协）",
+          "publishedAt": "2020-08-18",
+          "accessedAt": "2026-12-25",
+          "authority": "L4"
+        }
+      ]
+    },
+    {
+      "id": "l2-rice-pair-19",
+      "entityIds": [
+        "rice-seedling-blight",
+        "rice-damping-off"
+      ],
+      "features": [
+        {
+          "term": "秧苗症状",
+          "observations": {
+            "rice-seedling-blight": "苗期立枯：秧苗成片枯死，按苗床叶面喷雾防治",
+            "rice-damping-off": "秧田绵腐：发生后立即揭膜晾床，严重时换清水2—3次"
+          }
+        },
+        {
+          "term": "病原识别线索",
+          "observations": {
+            "rice-seedling-blight": "按立枯病路径用药（如噁霉灵），无腐臭",
+            "rice-damping-off": "可见白色棉絮状霉层、腐臭"
+          }
+        },
+        {
+          "term": "处置差异",
+          "observations": {
+            "rice-seedling-blight": "苗床叶面喷雾",
+            "rice-damping-off": "优先育秧管理（晾床、换水），必要时 25% 咪鲜胺喷雾"
+          }
+        }
+      ],
+      "decisionNote": "先排除生理性失水青枯（揭膜/高温后迅速青枯、无霉层、可恢复）：有霉层腐臭按绵腐病处置（揭膜晾床、换水，必要时咪鲜胺）；无霉层、成片枯死按立枯病用药。",
+      "citations": [
+        {
+          "title": "2023年湖南省水稻重大病虫害防控技术方案",
+          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(三)(9)(1) 绵腐病条目（发布日期 2023-05-05）",
+          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
+          "publisher": "湖南省植保（常德市农业农村局转载）",
+          "publishedAt": "2023-05-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(三)(11) 立枯病条目（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二)(8) 立枯病条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "水稻苗期四大病害防治措施要点",
+          "ref": "水稻苗期四大病害防治措施要点 水稻苗期四大病害防治措施要点（发布日期 2025-12-05）",
+          "url": "https://www.agri.cn/sc/scdt/202512/t20251205_8792088.htm",
+          "publisher": "中国农业农村信息网（农业农村部）",
+          "publishedAt": "2025-12-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    }
+  ]
+}

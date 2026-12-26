@@ -1,0 +1,959 @@
+{
+  "schemaVersion": "2.0",
+  "crop": "rice",
+  "version": "2026.12",
+  "versionDate": "2026-12-25",
+  "note": "L4 生育期 10 个阶段（播前准备、种子处理、秧田期、移栽返青期、分蘖期、拔节孕穗期、破口抽穗期、齐穗灌浆期、成熟收获期、收获后越冬期）：每阶段含 anchors、regionalDifferences、controlWindows、disasterTimeline、recoverability。",
+  "gaps": [
+    {
+      "status": "partial",
+      "reason": "生育期划分与各地栽培制度（双季/单季/再生稻）的官方对应表未取得；regionalDifferences 仅按已核文本中的稻区口径记录。",
+      "fallbackRule": "按当地当年度植保方案与栽培制度调整生育期对应；不以本表替代本地物候观测。"
+    }
+  ],
+  "entries": [
+    {
+      "id": "l4-presowing",
+      "stage": "播前准备",
+      "order": 0,
+      "anchors": [
+        "播种/育秧前整地、种子处理与农事准备",
+        "种子处理（浸种/拌种）前的清选与晒种"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "华南双季稻区",
+          "note": "早稻播前准备在 2—3 月，晚稻在 6—7 月；冬春清田灭蛹与春灌灭蛹并重（文献口径）。"
+        },
+        {
+          "region": "长江中下游",
+          "note": "单季稻与双季晚稻播前重点清田、深水灭蛹；稻瘟病/恶苗病重发区优先选用抗（耐）品种。"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "bakanae",
+          "target": "恶苗病",
+          "startStage": "播前准备",
+          "endStage": "种子处理",
+          "note": "种子处理是恶苗病关键窗口；需选用对路药剂浸种/拌种。"
+        },
+        {
+          "targetEntityId": "rice-black-strip-short",
+          "target": "黑条矮缩病/条纹叶枯病",
+          "startStage": "播前准备",
+          "endStage": "秧田期",
+          "note": "选用抗（耐）条纹叶枯病、黑条矮缩病品种，避免种植高感品种。"
+        },
+        {
+          "targetEntityId": "rice-gall-midge",
+          "target": "稻瘿蚊",
+          "startStage": "播前准备",
+          "endStage": "秧田期",
+          "note": "避开适发期，采用水稻健身栽培（官方拔节期判断口径见 S01）。"
+        }
+      ],
+      "disasterTimeline": [
+        {
+          "event": "低温阴雨",
+          "timing": "早春育秧前",
+          "note": "影响种子处理与出苗整齐度，需保温并控制湿度。"
+        }
+      ],
+      "recoverability": [
+        {
+          "criterion": "播前准备与种子处理不进田作物生理受抑",
+          "note": "改换品种或补做种子处理可完全挽回，无残留影响。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(一) 播前准备与农业防治条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 5.1 农业防治 / 5.1.3 种子处理（育秧前）（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(一) 播前准备条目（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l4-seed-treatment",
+      "stage": "种子处理",
+      "order": 1,
+      "anchors": [
+        "浸种、拌种、包衣（播前处理）",
+        "恶苗病、种子传带病害防控窗口"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "全国",
+          "note": "2026 年方案要求种子处理与品种选择并举；具体药剂见登记信息与 l3-doses。"
+        },
+        {
+          "region": "华南（种子消毒）",
+          "note": "广西县级病虫情报强调晚稻种子消毒与病毒病防控同步（S36）。"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "bakanae",
+          "target": "恶苗病",
+          "startStage": "种子处理",
+          "endStage": "种子处理",
+          "note": "种子处理是恶苗病唯一预防窗口；需轮换用药（氰烯菌酯/咯菌腈/氟唑菌酰羟胺/丙硫菌唑，S08）。"
+        },
+        {
+          "targetEntityId": "false-smut",
+          "target": "稻曲病",
+          "startStage": "种子处理",
+          "endStage": "种子处理",
+          "note": "种子处理可减少初侵染来源（官方口径），具体药剂按登记。"
+        }
+      ],
+      "disasterTimeline": [
+        {
+          "event": "浸种期间低温",
+          "timing": "催芽前",
+          "note": "延长浸种时间易滋生病菌，需控温与换水。"
+        }
+      ],
+      "recoverability": [
+        {
+          "criterion": "种子处理失败",
+          "note": "若未做种子处理且恶苗病发生，田间无法补救，只能拔除病株并改种。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(一) 种子处理条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(一) 种子处理（恶苗病）条目（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "象州县病虫情报第十三期（晚稻种子消毒和水稻病毒病防控）",
+          "ref": "象州县病虫情报第十三期（晚稻种子消毒和水稻病毒病防控） 象州县病虫情报 种子消毒（发布日期 2022）",
+          "url": "http://nynct.gxzf.gov.cn/xwdt/gxlb/lb/t22072470.shtml",
+          "publisher": "广西壮族自治区农业农村厅（象州县）",
+          "publishedAt": "2022",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "l4-nursery",
+      "stage": "秧田期",
+      "order": 2,
+      "anchors": [
+        "播种出苗至移栽前",
+        "秧苗三叶期前后",
+        "灰飞虱带毒虫量 1000 头/亩（杂交稻，2025 版）"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "华南",
+          "note": "秧田期灰飞虱带毒虫量阈值与黑条矮缩病线索（S02）。"
+        },
+        {
+          "region": "江苏",
+          "note": "DB32 表 1：条纹叶枯病和黑条矮缩病 带毒灰飞虱百穴虫量 15 头。"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "rice-stripe-disease",
+          "target": "条纹叶枯病",
+          "startStage": "秧田期",
+          "endStage": "秧田期",
+          "note": "秧田期带毒灰飞虱防治窗口，2025 版阈值 1000 头/亩（杂交稻）。"
+        },
+        {
+          "targetEntityId": "rice-seedling-blight",
+          "target": "立枯病",
+          "startStage": "秧田期",
+          "endStage": "秧田期",
+          "note": "秧田出现症状时苗床叶面喷雾。"
+        },
+        {
+          "targetEntityId": "rice-damping-off",
+          "target": "绵腐病",
+          "startStage": "秧田期",
+          "endStage": "秧田期",
+          "note": "发生后立即揭膜晾床，严重时换清水 2—3 次，必要时 25% 咪鲜胺喷雾。"
+        },
+        {
+          "targetEntityId": "false-smut",
+          "target": "苗瘟/叶瘟",
+          "startStage": "秧田期",
+          "endStage": "秧田期",
+          "note": "苗叶稻瘟病田间出现发病中心或急性病斑时防治。"
+        },
+        {
+          "targetEntityId": "golden-apple-snail",
+          "target": "福寿螺",
+          "startStage": "秧田期",
+          "endStage": "秧田期",
+          "note": "2026 版：秧田期螺密度 1—2 头/㎡ 时防治。"
+        }
+      ],
+      "disasterTimeline": [
+        {
+          "event": "倒春寒/低温阴雨",
+          "timing": "播种至二叶期",
+          "note": "易引发烂秧（立枯、绵腐、生理性青枯）与出苗不齐。"
+        },
+        {
+          "event": "揭膜暴晒",
+          "timing": "通风炼苗期",
+          "note": "揭膜过快会引发生理性失水青枯，需逐步通风。"
+        }
+      ],
+      "recoverability": [
+        {
+          "criterion": "秧苗青枯但未腐烂",
+          "note": "及时保湿、遮阴可恢复；成片不可逆死亡需补播或改种（S07）。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二)(8) 秧田期管理条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(三)(2) 秧田期带毒虫量（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 表1 条纹叶枯病和黑条矮缩病行（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "2023年湖南省水稻重大病虫害防控技术方案",
+          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(三)(9) 秧田期管理（发布日期 2023-05-05）",
+          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
+          "publisher": "湖南省植保（常德市农业农村局转载）",
+          "publishedAt": "2023-05-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "l4-transplant",
+      "stage": "移栽返青期",
+      "order": 3,
+      "anchors": [
+        "移栽至返青成活",
+        "带药移栽（浸根/带药下田）",
+        "秧田期灰飞虱带毒虫量 3000 头/亩（大田初期，2025 版）"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "华南/西南南部",
+          "note": "春季迁入白背飞虱带毒率 >1% 或早稻中后期南矮病株率 >3% 的稻区，中稻和晚稻秧田期与分蘖初期均需防治（S01/S02）。"
+        },
+        {
+          "region": "全国",
+          "note": "带药移栽是二化螟、病毒病等综合防控共同措施（S01/S08）。"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "srbsdv",
+          "target": "南方水稻黑条矮缩病",
+          "startStage": "移栽返青期",
+          "endStage": "分蘖期",
+          "note": "带毒白背飞虱迁入期与分蘖初期防治窗口。"
+        },
+        {
+          "targetEntityId": "rice-water-weevil",
+          "target": "稻水象甲",
+          "startStage": "秧田期",
+          "endStage": "移栽返青期",
+          "note": "秧田期为害，带药移栽减少本田虫源。"
+        },
+        {
+          "targetEntityId": "rice-root-knot-nematode",
+          "target": "稻根结线虫病",
+          "startStage": "移栽返青期",
+          "endStage": "移栽返青期",
+          "note": "发生区苗床土壤处理与移栽前浸根。"
+        },
+        {
+          "targetEntityId": "rice-gall-midge",
+          "target": "稻瘿蚊",
+          "startStage": "移栽返青期",
+          "endStage": "分蘖期",
+          "note": "带药移栽与分蘖期防治。"
+        }
+      ],
+      "disasterTimeline": [
+        {
+          "event": "返青期僵苗",
+          "timing": "移栽后 7—15 天",
+          "note": "需鉴别缺锌、缺钾、冷害、病毒病、除草剂残留（S23/S21/S56）。"
+        }
+      ],
+      "recoverability": [
+        {
+          "criterion": "轻微僵苗",
+          "note": "追施速效肥、补锌、浅水促根后可恢复；病毒病所致矮缩不可恢复。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二)(1) 带药移栽条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(三)(2) 大田初期带毒虫量（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2023年湖南省水稻重大病虫害防控技术方案",
+          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(三) 水稻线虫病 浸根处理（发布日期 2023-05-05）",
+          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
+          "publisher": "湖南省植保（常德市农业农村局转载）",
+          "publishedAt": "2023-05-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        }
+      ]
+    },
+    {
+      "id": "l4-tillering",
+      "stage": "分蘖期",
+      "order": 4,
+      "anchors": [
+        "移栽后分蘖发生至有效分蘖末期",
+        "二化螟分蘖期枯鞘丛率 8%—10% 或枯鞘株率 3%",
+        "稻飞虱分蘖期百丛虫量 1000 头",
+        "稻纵卷叶螟分蘖期百丛束叶尖 150 个"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "湖南",
+          "note": "早稻孕穗至抽穗前稻飞虱百丛虫量 1000 头；中晚稻分蘖期 500 头；二化螟枯鞘株率 3% / 枯鞘丛率 5%（S07）。"
+        },
+        {
+          "region": "江苏",
+          "note": "DB32 表 1：二化螟二代卵孵高峰后 3 天穴枯鞘率 1%；稻飞虱白背飞虱五(2)代百穴虫量 500—800 头（S05）。"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "striped-rice-borer",
+          "target": "二化螟",
+          "startStage": "分蘖期",
+          "endStage": "分蘖期",
+          "note": "枯鞘丛率 8%—10% 或枯鞘株率 3% 时施药（S01）。"
+        },
+        {
+          "targetEntityId": "rice-planthopper",
+          "target": "稻飞虱",
+          "startStage": "分蘖期",
+          "endStage": "分蘖期",
+          "note": "百丛虫量 1000 头（2026 版）。"
+        },
+        {
+          "targetEntityId": "rice-leaf-folder",
+          "target": "稻纵卷叶螟",
+          "startStage": "分蘖期",
+          "endStage": "分蘖期",
+          "note": "百丛束叶尖 150 个（2026 版）。"
+        },
+        {
+          "targetEntityId": "rice-water-weevil",
+          "target": "稻水象甲",
+          "startStage": "分蘖期",
+          "endStage": "分蘖期",
+          "note": "分蘖期虫口上升时防治。"
+        },
+        {
+          "targetEntityId": "golden-apple-snail",
+          "target": "福寿螺",
+          "startStage": "分蘖期",
+          "endStage": "分蘖期",
+          "note": "螺密度 3—4 头/㎡ 时防治（S01）。"
+        }
+      ],
+      "disasterTimeline": [
+        {
+          "event": "分蘖期少雨/高温",
+          "timing": "分蘖盛期",
+          "note": "影响分蘖成穗；稻飞虱、叶蝉在高温少雨时易暴发。"
+        }
+      ],
+      "recoverability": [
+        {
+          "criterion": "分蘖期受害",
+          "note": "分蘖期补偿能力较强，轻微受害可恢复；枯心大量发生须补苗或改种。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二)(1)(3)(4) 分蘖期指标（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2023年湖南省水稻重大病虫害防控技术方案",
+          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 湖南 2023 年分蘖期指标（发布日期 2023-05-05）",
+          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
+          "publisher": "湖南省植保（常德市农业农村局转载）",
+          "publishedAt": "2023-05-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        },
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 表1 主要病虫防治指标（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        }
+      ]
+    },
+    {
+      "id": "l4-jointing",
+      "stage": "拔节孕穗期",
+      "order": 5,
+      "anchors": [
+        "拔节至孕穗",
+        "纹枯病分蘖末期至孕穗期病丛率 20%",
+        "稻曲病破口前 7—10 天（剑叶叶枕与倒二叶叶枕齐平）",
+        "稻纵卷叶螟孕穗后百丛束叶尖 60 个"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "江苏",
+          "note": "DB32 表 1：纹枯病拔节期前病穴率 5%、拔节期后 20%；稻曲病破口前 7 天左右用药预防（S05）。"
+        },
+        {
+          "region": "全国",
+          "note": "2026 版：稻曲病、穗腐病、叶鞘腐败病于破口前 7—10 天施药（S01）。"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "sheath-blight",
+          "target": "纹枯病",
+          "startStage": "拔节孕穗期",
+          "endStage": "拔节孕穗期",
+          "note": "病丛率达到 20% 时施药，并可在破口抽穗初期结合保穗再防一次。"
+        },
+        {
+          "targetEntityId": "false-smut",
+          "target": "稻曲病",
+          "startStage": "拔节孕穗期",
+          "endStage": "破口抽穗期",
+          "note": "破口前 7—10 天（剑叶叶枕与倒二叶叶枕齐平）预防。"
+        },
+        {
+          "targetEntityId": "rice-panicle-rot",
+          "target": "穗腐病",
+          "startStage": "拔节孕穗期",
+          "endStage": "破口抽穗期",
+          "note": "与稻曲病同一窗口预防。"
+        },
+        {
+          "targetEntityId": "rice-sheath-rot",
+          "target": "叶鞘腐败病",
+          "startStage": "拔节孕穗期",
+          "endStage": "破口抽穗期",
+          "note": "与稻曲病同一窗口预防。"
+        },
+        {
+          "targetEntityId": "rice-leaf-folder",
+          "target": "稻纵卷叶螟",
+          "startStage": "拔节孕穗期",
+          "endStage": "拔节孕穗期",
+          "note": "孕穗后百丛束叶尖 60 个。"
+        },
+        {
+          "targetEntityId": "rice-blast",
+          "target": "稻瘟病（叶瘟）",
+          "startStage": "拔节孕穗期",
+          "endStage": "拔节孕穗期",
+          "note": "叶瘟初见病斑即时施药，重发田块 7 天后第二次。"
+        },
+        {
+          "targetEntityId": "rice-gall-dwarf",
+          "target": "水稻瘤矮病",
+          "startStage": "拔节孕穗期",
+          "endStage": "分蘖期",
+          "note": "介体叶蝉防治，发病初期药剂见 S50/S32/S55。"
+        }
+      ],
+      "disasterTimeline": [
+        {
+          "event": "孕穗期低温",
+          "timing": "花粉母细胞减数分裂期",
+          "note": "低温冷害引起颖花退化、空壳率上升（S16）。"
+        }
+      ],
+      "recoverability": [
+        {
+          "criterion": "拔节孕穗期受害",
+          "note": "穗数与每穗粒数已基本决定，受害后补偿空间小，须以预防为主。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二)(6)(7) 拔节孕穗期指标与窗口（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 表1 纹枯病/稻曲病行（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(二) 破口前7—10天条目（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l4-heading",
+      "stage": "破口抽穗期",
+      "order": 6,
+      "anchors": [
+        "破口至抽穗",
+        "穗瘟破口初期第一次施药",
+        "三化螟破口抽穗初期每亩卵块 40 块",
+        "稻飞虱穗期百丛虫量 1000—1500 头",
+        "稻纵卷叶螟穗期亩平幼虫 10000 头（湖南）"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "全国",
+          "note": "2026 版：稻飞虱穗期百丛虫量 1000—1500 头、三化螟卵块 40 块/亩（S01）。"
+        },
+        {
+          "region": "湖南",
+          "note": "穗期稻飞虱常规稻 1000 头、杂交稻 1500 头；上代亩平残留虫量 500 头 + 每亩卵块数 50 块（二化螟，2023，S07）。"
+        },
+        {
+          "region": "江苏",
+          "note": "稻曲病于破口前 7 天左右用药预防；褐飞虱六(3)代百穴虫量 1000 头（S05）。"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "rice-blast",
+          "target": "穗颈瘟",
+          "startStage": "破口抽穗期",
+          "endStage": "破口抽穗期",
+          "note": "破口初期预防为主，齐穗期第二次用药。"
+        },
+        {
+          "targetEntityId": "yellow-rice-borer",
+          "target": "三化螟",
+          "startStage": "破口抽穗期",
+          "endStage": "破口抽穗期",
+          "note": "每亩卵块 40 块时防治（S01）。"
+        },
+        {
+          "targetEntityId": "rice-blast",
+          "target": "稻瘟病",
+          "startStage": "破口抽穗期",
+          "endStage": "破口抽穗期",
+          "note": "破口初期第一次施药。"
+        },
+        {
+          "targetEntityId": "rice-planthopper",
+          "target": "稻飞虱",
+          "startStage": "破口抽穗期",
+          "endStage": "破口抽穗期",
+          "note": "穗期百丛虫量 1000—1500 头（2026 版）。"
+        },
+        {
+          "targetEntityId": "rice-leaf-folder",
+          "target": "稻纵卷叶螟",
+          "startStage": "破口抽穗期",
+          "endStage": "破口抽穗期",
+          "note": "湖南穗期亩平幼虫 10000 头时防治（S07）。"
+        },
+        {
+          "targetEntityId": "false-smut",
+          "target": "稻曲病",
+          "startStage": "破口抽穗期",
+          "endStage": "破口抽穗期",
+          "note": "破口前 7—10 天窗口，见 l4-jointing。"
+        }
+      ],
+      "disasterTimeline": [
+        {
+          "event": "抽穗扬花期阴雨",
+          "timing": "破口至齐穗",
+          "note": "稻瘟病、稻曲病流行风险最高，需抢雨隙施药。"
+        },
+        {
+          "event": "破口期高温干旱",
+          "timing": "破口至抽穗",
+          "note": "抽穗困难、结实率下降；防治时适当加大兑水量。"
+        }
+      ],
+      "recoverability": [
+        {
+          "criterion": "破口抽穗期受害",
+          "note": "穗部受害不可逆；穗颈瘟、稻曲病一旦显症无法挽回，必须在破口前/初期预防。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二)(1)(2)(4)(5)(7) 破口抽穗期指标（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2023年湖南省水稻重大病虫害防控技术方案",
+          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 湖南穗期指标（发布日期 2023-05-05）",
+          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
+          "publisher": "湖南省植保（常德市农业农村局转载）",
+          "publishedAt": "2023-05-05",
+          "accessedAt": "2026-12-25",
+          "authority": "L3"
+        },
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 表1 稻曲病行（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        }
+      ]
+    },
+    {
+      "id": "l4-fill",
+      "stage": "齐穗灌浆期",
+      "order": 7,
+      "anchors": [
+        "齐穗至灌浆",
+        "穗瘟齐穗期第二次施药",
+        "稻飞虱穗期百丛虫量 1000—1500 头"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "全国",
+          "note": "2026 版：穗瘟在破口初期与齐穗期各施药 1 次（S01）。"
+        },
+        {
+          "region": "四川/西南",
+          "note": "南矮病株率 >3% 的稻区在早稻中后期需防治（S01/S02）。"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "rice-blast",
+          "target": "穗颈瘟",
+          "startStage": "齐穗灌浆期",
+          "endStage": "齐穗灌浆期",
+          "note": "齐穗期第二次施药（S01）。"
+        },
+        {
+          "targetEntityId": "rice-planthopper",
+          "target": "稻飞虱",
+          "startStage": "齐穗灌浆期",
+          "endStage": "齐穗灌浆期",
+          "note": "穗期百丛虫量 1000—1500 头，齐穗后仍需监测。"
+        },
+        {
+          "targetEntityId": "rice-stinkbug",
+          "target": "稻蝽",
+          "startStage": "齐穗灌浆期",
+          "endStage": "齐穗灌浆期",
+          "note": "灌浆期谷粒受害窗口，按湖南/广西病虫情报表述。"
+        },
+        {
+          "targetEntityId": "rice-armyworm",
+          "target": "稻螟蛉",
+          "startStage": "齐穗灌浆期",
+          "endStage": "成熟收获期",
+          "note": "抽穗后取食叶片，分散为害期。"
+        }
+      ],
+      "disasterTimeline": [
+        {
+          "event": "灌浆期高温",
+          "timing": "灌浆盛期",
+          "note": "高温逼熟导致千粒重下降（S19）。"
+        },
+        {
+          "event": "寒露风",
+          "timing": "晚稻齐穗前后",
+          "note": "低温导致颖花退化、空壳率上升（S16/S17）。"
+        }
+      ],
+      "recoverability": [
+        {
+          "criterion": "灌浆期受害",
+          "note": "千粒重受损无法恢复；虫害可评估后决定是否补防。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(二)(5) 齐穗期施药条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(二) 齐穗期条目（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "2023年水稻中后期防灾减灾促生长技术指导意见",
+          "ref": "2023年水稻中后期防灾减灾促生长技术指导意见 2023 年水稻中后期防灾减灾技术指导意见（发布日期 2023-07-20）",
+          "url": "http://www.moa.gov.cn/gk/nszd_1/2023/202307/t20230720_6432568.htm",
+          "publisher": "农业农村部水稻专家指导组 / 全国农技中心",
+          "publishedAt": "2023-07-20",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l4-maturity",
+      "stage": "成熟收获期",
+      "order": 8,
+      "anchors": [
+        "黄熟至收获",
+        "安全间隔期核查",
+        "收获前停止施药"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "全国",
+          "note": "收获前须满足各药剂安全间隔期，详见 l3-registrations 与标签注意事项。"
+        },
+        {
+          "region": "江苏",
+          "note": "档案记录与防控过程留档不少于 2 年（DB32 第 6 章）。"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "rice-stinkbug",
+          "target": "稻蝽",
+          "startStage": "成熟收获期",
+          "endStage": "成熟收获期",
+          "note": "收获前仍可取食为害，达到防治指标需防治并注意安全间隔期。"
+        }
+      ],
+      "disasterTimeline": [
+        {
+          "event": "成熟期连阴雨",
+          "timing": "黄熟期",
+          "note": "穗发芽与稻曲病加重风险，需抢晴收获。"
+        }
+      ],
+      "recoverability": [
+        {
+          "criterion": "收获期损失",
+          "note": "不可恢复，只能通过收获时机与后加工减损。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "2026年水稻重大病虫害防控技术方案",
+          "ref": "2026年水稻重大病虫害防控技术方案 四(三) 科学用药与安全间隔期条目（发布日期 2026-04-02）",
+          "url": "https://www.nongjx.com/news/detail/103032.html",
+          "publisher": "全国农业技术推广服务中心（转载：农机网）",
+          "publishedAt": "2026-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 6 档案管理（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "农药登记标签 PD20083077（三环唑 75% 可湿性粉剂）",
+          "ref": "农药登记标签 PD20083077（三环唑 75% 可湿性粉剂） 注意事项 1（安全间隔期 21 天）（发布日期 2008-12-10）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20083077",
+          "publisher": "农业农村部农药检定所 ICAMA",
+          "publishedAt": "2008-12-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l4-after",
+      "stage": "收获后越冬期",
+      "order": 9,
+      "anchors": [
+        "收获后至翌年播前",
+        "低茬收割、深水灭蛹、清田工作",
+        "越冬代螟虫与病毒病介体越冬场所管理"
+      ],
+      "regionalDifferences": [
+        {
+          "region": "华南双季稻区",
+          "note": "冬春清田、春灌灭蛹并重；越冬代二化螟防治（S08）。"
+        },
+        {
+          "region": "长江中下游",
+          "note": "深水灭蛹、低茬收割是二化螟抗性治理中的综合措施（S08）。"
+        }
+      ],
+      "controlWindows": [
+        {
+          "targetEntityId": "striped-rice-borer",
+          "target": "二化螟（越冬代）",
+          "startStage": "收获后越冬期",
+          "endStage": "播前准备",
+          "note": "低茬收割、深水灭蛹、性诱控杀（S08）。"
+        },
+        {
+          "targetEntityId": "rice-gall-midge",
+          "target": "稻瘿蚊（越冬）",
+          "startStage": "收获后越冬期",
+          "endStage": "播前准备",
+          "note": "清除田间再生稻与杂草寄主。"
+        }
+      ],
+      "disasterTimeline": [
+        {
+          "event": "冬季干旱少雨",
+          "timing": "越冬期",
+          "note": "影响翌年螟虫越冬基数与越冬成活率。"
+        }
+      ],
+      "recoverability": [
+        {
+          "criterion": "越冬期措施",
+          "note": "属预防性农艺措施，效果显现于翌年第一代。"
+        }
+      ],
+      "citations": [
+        {
+          "title": "2025年水稻有害生物抗药性监测报告",
+          "ref": "2025年水稻有害生物抗药性监测报告 四(二) 二化螟对策建议（低茬收割、深水灭蛹）（发布日期 2026-06-10）",
+          "url": "https://www.1agri.com/ent/show-416.html",
+          "publisher": "全国农业技术推广服务中心（转载：易农网）",
+          "publishedAt": "2026-06-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        },
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 5.1 农业防治（收获后处理）（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "2025年粮食作物重大病虫害防控技术方案",
+          "ref": "2025年粮食作物重大病虫害防控技术方案 四(一) 越冬期管理条目（发布日期 2025-02-28）",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm",
+          "publisher": "农业农村部 / 全国农业技术推广服务中心",
+          "publishedAt": "2025-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    }
+  ]
+}

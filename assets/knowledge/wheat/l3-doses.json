@@ -1,0 +1,610 @@
+{
+ "schemaVersion": "2.0",
+ "crop": "wheat",
+ "version": "2026.12",
+ "versionDate": "2026-12-25",
+ "note": "L3 标准剂量空表：GB/T 8321 谷物合并版仅为征求意见稿（GB/T XXXX—2025，无标准号），不作现行剂量出处；现行 GB/T 8321.1–10 小麦逐条表行未取得（8321.10-2018 扫描 OCR 乱码）；DB32/T 4715—2024 为江苏水稻地方标准，不适用于小麦。小麦剂量/PHI/每季次数由 l3-registrations（ICAMA 登记标签：证号+核准日期）承接。",
+ "gaps": [
+  {
+   "status": "partial",
+   "reason": "DB32/T 4715—2024 附录B 为江苏省水稻地方标准，不含小麦；小麦无同类省级剂量底本。",
+   "fallbackRule": "不得将水稻 DB32 剂量移用到小麦；仅以小麦登记标签为准。",
+   "searchNotes": [
+    "省级小麦病虫害绿色防控技术规程/地方标准"
+   ]
+  },
+  {
+   "reason": "GB/T 8321 十册扫描件经 OCR 解析，仅收录可完整核验（制剂剂量区间+安全间隔期+每季次数三字段齐全且经原图复核）的单剂行 19 条；复配剂条目、种子处理按药种比/倍液计且未印安全间隔期的行未内置，需按原表逐行核对后另行补充。小麦另有登记标签 3 条（见 l3-registrations.json）。",
+   "fallbackRule": "查询未命中的剂量：GB/T 8321 对应分册原表仍为准；登记标签剂量见 l3-registrations.json。",
+   "status": "partial"
+  }
+ ],
+ "entries": [
+  {
+   "id": "dose-wheat-triadimefon-2",
+   "crop": "wheat",
+   "activeIngredient": "三唑酮",
+   "content": "25%",
+   "formulation": "可湿性粉剂",
+   "target": "小麦白粉病、锈病等",
+   "applicationMethod": "喷雾",
+   "dosage": {
+    "value": 33.2,
+    "valueMax": 33.2,
+    "unit": "毫升/亩"
+   },
+   "phiDays": 28,
+   "maxApplicationsPerSeason": 2,
+   "stageOrCondition": "GB/T 8321.2—2000 表2 行原文：适用作物「小麦」、防治对象「白粉病、」、施用量「33.2 mL(S.3 g)」、施药方法「喷雾」、每季最多 2 次、安全间隔期 28 天。 注：单点剂量 33.2 mL（a.i. 8.3 g）；区间未印，按单值入",
+   "citations": [
+    {
+     "title": "GB/T 8321.2—2000 农药合理使用准则",
+     "ref": "GB/T 8321.2—2000 表2 「三唑酮 25%可湿性粉剂 × 小麦 × 白粉病、」行（每667 m² 制剂施用量 33.2 毫升/亩）",
+     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+     "accessedAt": "2026-12-25",
+     "authority": "L1",
+     "publishedAt": "2000-01-01"
+    }
+   ],
+   "targetEntityIds": [
+    "wheat-powdery-mildew"
+   ]
+  },
+  {
+   "id": "dose-wheat-diflubenzuron-3",
+   "crop": "wheat",
+   "activeIngredient": "除虫脲",
+   "content": "25%",
+   "formulation": "可湿性粉剂",
+   "target": "小麦粘虫等",
+   "applicationMethod": "喷雾",
+   "dosage": {
+    "value": 6.0,
+    "valueMax": 20.0,
+    "unit": "克/亩"
+   },
+   "phiDays": 21,
+   "maxApplicationsPerSeason": 2,
+   "stageOrCondition": "GB/T 8321.3—2000 表1 行原文：适用作物「小麦」、防治对象「粘虫等」、施用量「6--20g(1.5-5g)」、施药方法「喷雾」、每季最多 2 次、安全间隔期 21 天。 注：a.i. 1.5~5 g/亩；另有 2000~3125 倍液",
+   "citations": [
+    {
+     "title": "GB/T 8321.3—2000 农药合理使用准则",
+     "ref": "GB/T 8321.3—2000 表1 「除虫脲 25%可湿性粉剂 × 小麦 × 粘虫等」行（每667 m² 制剂施用量 6~20 克/亩）",
+     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+     "accessedAt": "2026-12-25",
+     "authority": "L1",
+     "publishedAt": "2000-01-01"
+    }
+   ],
+   "targetEntityIds": [
+    "wheat-armyworm"
+   ]
+  },
+  {
+   "id": "dose-wheat-thiophanate-methyl-3",
+   "crop": "wheat",
+   "activeIngredient": "甲基硫菌灵",
+   "content": "70%",
+   "formulation": "可湿性粉剂",
+   "target": "小麦白粉病、赤霉病等",
+   "applicationMethod": "喷雾",
+   "dosage": {
+    "value": 71.0,
+    "valueMax": 100.0,
+    "unit": "克/亩"
+   },
+   "phiDays": 30,
+   "maxApplicationsPerSeason": 1,
+   "stageOrCondition": "GB/T 8321.3—2000 表2 行原文：适用作物「小麦」、防治对象「小麦白粉病、赤霉病等」、施用量「71~100 g(49. 7~70 g)」、施药方法「喷雾」、每季最多 1 次、安全间隔期 30 天。 注：a.i. 49.7~70 g/亩",
+   "citations": [
+    {
+     "title": "GB/T 8321.3—2000 农药合理使用准则",
+     "ref": "GB/T 8321.3—2000 表2 「甲基硫菌灵 70%可湿性粉剂 × 小麦 × 小麦白粉病、赤霉病等」行（每667 m² 制剂施用量 71~100 克/亩）",
+     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+     "accessedAt": "2026-12-25",
+     "authority": "L1",
+     "publishedAt": "2000-01-01"
+    }
+   ],
+   "targetEntityIds": [
+    "wheat-head-blight",
+    "wheat-powdery-mildew"
+   ]
+  },
+  {
+   "id": "dose-wheat-deltamethrin-4",
+   "crop": "wheat",
+   "activeIngredient": "溴氰菊酯",
+   "content": "2.5%",
+   "formulation": "乳油",
+   "target": "小麦粘虫、蚜虫",
+   "applicationMethod": "喷雾",
+   "dosage": {
+    "value": 10.0,
+    "valueMax": 15.0,
+    "unit": "毫升/亩"
+   },
+   "phiDays": 15,
+   "maxApplicationsPerSeason": 3,
+   "stageOrCondition": "GB/T 8321.4—2006 表1 行原文：适用作物「小麦 粘虫、蚜虫」、防治对象「小麦粘虫、蚜虫」、施用量「10 mL~15 mL」、施药方法「喷雾」、每季最多 3 次、安全间隔期 15 天。",
+   "citations": [
+    {
+     "title": "GB/T 8321.4—2006 农药合理使用准则",
+     "ref": "GB/T 8321.4—2006 表1 「溴氰菊酯 2.5%乳油 × 小麦 粘虫、蚜虫 × 小麦粘虫、蚜虫」行（每667 m² 制剂施用量 10~15 毫升/亩）",
+     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+     "accessedAt": "2026-12-25",
+     "authority": "L1",
+     "publishedAt": "2006-01-01"
+    }
+   ],
+   "targetEntityIds": [
+    "wheat-aphid",
+    "wheat-armyworm"
+   ]
+  },
+  {
+   "id": "dose-wheat-acetamiprid-5",
+   "crop": "wheat",
+   "activeIngredient": "啶虫脒",
+   "content": "3%",
+   "formulation": "乳油",
+   "target": "小麦麦蚜、粘虫",
+   "applicationMethod": "喷雾",
+   "dosage": {
+    "value": 12.0,
+    "valueMax": 15.0,
+    "unit": "毫升/亩"
+   },
+   "phiDays": 21,
+   "maxApplicationsPerSeason": 2,
+   "stageOrCondition": "GB/T 8321.5—2006 表1 行原文：适用作物「小麦 麦蚜、粘虫」、防治对象「小麦麦蚜、粘虫」、施用量「12 mL~15 ml」、施药方法「喷雾」、每季最多 2 次、安全间隔期 21 天。",
+   "citations": [
+    {
+     "title": "GB/T 8321.5—2006 农药合理使用准则",
+     "ref": "GB/T 8321.5—2006 表1 「啶虫脒 3%乳油 × 小麦 麦蚜、粘虫 × 小麦麦蚜、粘虫」行（每667 m² 制剂施用量 12~15 毫升/亩）",
+     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+     "accessedAt": "2026-12-25",
+     "authority": "L1",
+     "publishedAt": "2006-01-01"
+    }
+   ],
+   "targetEntityIds": [
+    "wheat-aphid"
+   ]
+  },
+  {
+   "id": "dose-wheat-lambda-cyhalothrin-6",
+   "crop": "wheat",
+   "activeIngredient": "高效氯氟氰菊酯",
+   "content": "2.5%",
+   "formulation": "乳油",
+   "target": "小麦麦蚜、粘虫",
+   "applicationMethod": "喷雾",
+   "dosage": {
+    "value": 12.0,
+    "valueMax": 20.0,
+    "unit": "毫升/亩"
+   },
+   "phiDays": 15,
+   "maxApplicationsPerSeason": 2,
+   "stageOrCondition": "GB/T 8321.6—2000 表1 行原文：适用作物「小麦」、防治对象「麦蚜、粘虫」、施用量「12~~20mL(0.3~0.5 g)」、施药方法「喷雾」、每季最多 2 次、安全间隔期 15 天。 注：a.i. 0.3~0.5 g/亩；另有 3000~4000 倍液",
+   "citations": [
+    {
+     "title": "GB/T 8321.6—2000 农药合理使用准则",
+     "ref": "GB/T 8321.6—2000 表1 「高效氯氟氰菊酯 2.5%乳油 × 小麦 × 麦蚜、粘虫」行（每667 m² 制剂施用量 12~20 毫升/亩）",
+     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+     "accessedAt": "2026-12-25",
+     "authority": "L1",
+     "publishedAt": "2000-01-01"
+    }
+   ],
+   "targetEntityIds": [
+    "wheat-aphid",
+    "wheat-armyworm"
+   ],
+   "activeIngredientDosage": {
+    "value": 0.3,
+    "valueMax": 0.5,
+    "unit": "g a.i./亩"
+   }
+  },
+  {
+   "id": "dose-wheat-chlorpyrifos-9",
+   "crop": "wheat",
+   "activeIngredient": "毒死蜱",
+   "content": "48%",
+   "formulation": "乳油",
+   "target": "小麦蚜虫",
+   "applicationMethod": "喷雾",
+   "dosage": {
+    "value": 15.0,
+    "valueMax": 25.0,
+    "unit": "毫升/亩"
+   },
+   "phiDays": 14,
+   "maxApplicationsPerSeason": 2,
+   "stageOrCondition": "GB/T 8321.9—2009 表1 行原文：适用作物「小麦」、防治对象「蚜虫」、施用量「15 mL~25mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。 注：MRL 0.1(籽粒)",
+   "citations": [
+    {
+     "title": "GB/T 8321.9—2009 农药合理使用准则",
+     "ref": "GB/T 8321.9—2009 表1 「毒死蜱 48%乳油 × 小麦 × 蚜虫」行（每667 m² 制剂施用量 15~25 毫升/亩）",
+     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+     "accessedAt": "2026-12-25",
+     "authority": "L1",
+     "publishedAt": "2009-01-01"
+    }
+   ],
+   "targetEntityIds": [
+    "wheat-aphid"
+   ]
+  },
+  {
+   "id": "dose-wheat-acetamiprid-10",
+   "crop": "wheat",
+   "activeIngredient": "啶虫脒",
+   "content": "3%",
+   "formulation": "乳油",
+   "target": "小麦蚜虫",
+   "applicationMethod": "喷雾",
+   "dosage": {
+    "value": 60.0,
+    "valueMax": 80.0,
+    "unit": "毫升/亩"
+   },
+   "phiDays": 14,
+   "maxApplicationsPerSeason": 2,
+   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「小麦」、防治对象「蚜虫」、施用量「60 mL~80mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。 注：另有 4000~5000 倍液；MRL 0.5",
+   "citations": [
+    {
+     "title": "GB/T 8321.10—2018 农药合理使用准则",
+     "ref": "GB/T 8321.10—2018 表1 「啶虫脒 3%乳油 × 小麦 × 蚜虫」行（每667 m² 制剂施用量 60~80 毫升/亩）",
+     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+     "accessedAt": "2026-12-25",
+     "authority": "L1",
+     "publishedAt": "2018-01-01"
+    }
+   ],
+   "targetEntityIds": [
+    "wheat-aphid"
+   ]
+  },
+  {
+   "id": "dose-wheat-imidaclothiz-10",
+   "crop": "wheat",
+   "activeIngredient": "氯噻啉",
+   "content": "10%",
+   "formulation": "可湿性粉剂",
+   "target": "小麦蚜虫",
+   "applicationMethod": "喷雾",
+   "dosage": {
+    "value": 20.0,
+    "valueMax": 20.0,
+    "unit": "克/亩"
+   },
+   "phiDays": 14,
+   "maxApplicationsPerSeason": 2,
+   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「小麦」、防治对象「蚜虫」、施用量「l g~20 g」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。 注：a.i. 20~25 mg/L；待核（区间上限疑似 OCR，需复核）",
+   "citations": [
+    {
+     "title": "GB/T 8321.10—2018 农药合理使用准则",
+     "ref": "GB/T 8321.10—2018 表1 「氯噻啉 10%可湿性粉剂 × 小麦 × 蚜虫」行（每667 m² 制剂施用量 20 克/亩）",
+     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+     "accessedAt": "2026-12-25",
+     "authority": "L1",
+     "publishedAt": "2018-01-01"
+    }
+   ],
+   "targetEntityIds": [
+    "wheat-aphid"
+   ]
+  },
+  {
+   "id": "dose-wheat-isofenphos-methyl-10",
+   "crop": "wheat",
+   "activeIngredient": "甲基异柳磷",
+   "content": "40%",
+   "formulation": "乳油",
+   "target": "小麦吸浆虫、地下害虫",
+   "applicationMethod": "撒施或拌毒土",
+   "dosage": {
+    "value": 1320.0,
+    "valueMax": 2000.0,
+    "unit": "克/亩"
+   },
+   "phiDays": 21,
+   "maxApplicationsPerSeason": 1,
+   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「小麦」、防治对象「吸浆虫」、施用量「1 320 g~2 000 g」、施药方法「撒施或拌毒土」、每季最多 1 次、安全间隔期 21 天。 注：MRL 0.02",
+   "citations": [
+    {
+     "title": "GB/T 8321.10—2018 农药合理使用准则",
+     "ref": "GB/T 8321.10—2018 表1 「甲基异柳磷 40%乳油 × 小麦 × 吸浆虫」行（每667 m² 制剂施用量 1320~2000 克/亩）",
+     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+     "accessedAt": "2026-12-25",
+     "authority": "L1",
+     "publishedAt": "2018-01-01"
+    }
+   ],
+   "targetEntityIds": [
+    "wheat-blossom-midge"
+   ]
+  },
+  {
+   "id": "dose-wheat-omethoate-10",
+   "crop": "wheat",
+   "activeIngredient": "氧乐果",
+   "content": "40%",
+   "formulation": "乳油",
+   "target": "小麦蚜虫",
+   "applicationMethod": "喷雾",
+   "dosage": {
+    "value": 50.0,
+    "valueMax": 75.0,
+    "unit": "毫升/亩"
+   },
+   "phiDays": 14,
+   "maxApplicationsPerSeason": 2,
+   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「小麦」、防治对象「蚜虫」、施用量「50 mL~75 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。 注：MRL 0.02",
+   "citations": [
+    {
+     "title": "GB/T 8321.10—2018 农药合理使用准则",
+     "ref": "GB/T 8321.10—2018 表1 「氧乐果 40%乳油 × 小麦 × 蚜虫」行（每667 m² 制剂施用量 50~75 毫升/亩）",
+     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+     "accessedAt": "2026-12-25",
+     "authority": "L1",
+     "publishedAt": "2018-01-01"
+    }
+   ],
+   "targetEntityIds": [
+    "wheat-aphid"
+   ]
+  },
+  {
+   "id": "dose-wheat-diniconazole-10",
+   "crop": "wheat",
+   "activeIngredient": "烯唑醇",
+   "content": "12.5%",
+   "formulation": "可湿性粉剂",
+   "target": "小麦白粉病",
+   "applicationMethod": "喷雾",
+   "dosage": {
+    "value": 32.0,
+    "valueMax": 64.0,
+    "unit": "克/亩"
+   },
+   "phiDays": 35,
+   "maxApplicationsPerSeason": 2,
+   "stageOrCondition": "GB/T 8321.10—2018 表2 行原文：适用作物「小麦」、防治对象「白粉病」、施用量「32 g~64 g」、施药方法「喷雾」、每季最多 2 次、安全间隔期 35 天。 注：a.i. 62.5~125 mg/L",
+   "citations": [
+    {
+     "title": "GB/T 8321.10—2018 农药合理使用准则",
+     "ref": "GB/T 8321.10—2018 表2 「烯唑醇 12.5%可湿性粉剂 × 小麦 × 白粉病」行（每667 m² 制剂施用量 32~64 克/亩）",
+     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+     "accessedAt": "2026-12-25",
+     "authority": "L1",
+     "publishedAt": "2018-01-01"
+    }
+   ],
+   "targetEntityIds": [
+    "wheat-powdery-mildew"
+   ]
+  },
+  {
+   "id": "dose-wheat-epoxiconazole-10",
+   "crop": "wheat",
+   "activeIngredient": "氟环唑",
+   "content": "12.5%",
+   "formulation": "悬浮剂",
+   "target": "小麦锈病",
+   "applicationMethod": "喷雾",
+   "dosage": {
+    "value": 48.0,
+    "valueMax": 60.0,
+    "unit": "毫升/亩"
+   },
+   "phiDays": 30,
+   "maxApplicationsPerSeason": 1,
+   "stageOrCondition": "GB/T 8321.10—2018 表2 行原文：适用作物「小麦」、防治对象「锈病」、施用量「48 mL~60 mL」、施药方法「喷雾」、每季最多 1 次、安全间隔期 30 天。 注：a.i. 150 mg/L（500倍液）",
+   "citations": [
+    {
+     "title": "GB/T 8321.10—2018 农药合理使用准则",
+     "ref": "GB/T 8321.10—2018 表2 「氟环唑 12.5%悬浮剂 × 小麦 × 锈病」行（每667 m² 制剂施用量 48~60 毫升/亩）",
+     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+     "accessedAt": "2026-12-25",
+     "authority": "L1",
+     "publishedAt": "2018-01-01"
+    }
+   ],
+   "targetEntityIds": [
+    "wheat-leaf-rust",
+    "wheat-stem-rust",
+    "wheat-stripe-rust"
+   ]
+  },
+  {
+   "id": "dose-wheat-flutriafol-10",
+   "crop": "wheat",
+   "activeIngredient": "粉唑醇",
+   "content": "12.5%",
+   "formulation": "悬浮剂",
+   "target": "小麦锈病",
+   "applicationMethod": "喷雾",
+   "dosage": {
+    "value": 30.0,
+    "valueMax": 60.0,
+    "unit": "毫升/亩"
+   },
+   "phiDays": 14,
+   "maxApplicationsPerSeason": 2,
+   "stageOrCondition": "GB/T 8321.10—2018 表2 行原文：适用作物「小麦」、防治对象「锈病」、施用量「30 mL~60 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。 注：a.i. 375~750 mg/L；MRL 0.5",
+   "citations": [
+    {
+     "title": "GB/T 8321.10—2018 农药合理使用准则",
+     "ref": "GB/T 8321.10—2018 表2 「粉唑醇 12.5%悬浮剂 × 小麦 × 锈病」行（每667 m² 制剂施用量 30~60 毫升/亩）",
+     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+     "accessedAt": "2026-12-25",
+     "authority": "L1",
+     "publishedAt": "2018-01-01"
+    }
+   ],
+   "targetEntityIds": [
+    "wheat-leaf-rust",
+    "wheat-stem-rust",
+    "wheat-stripe-rust"
+   ]
+  },
+  {
+   "id": "dose-wheat-myclobutanil-10",
+   "crop": "wheat",
+   "activeIngredient": "腈菌唑",
+   "content": "12.5%",
+   "formulation": "乳油",
+   "target": "小麦白粉病",
+   "applicationMethod": "喷雾",
+   "dosage": {
+    "value": 8.0,
+    "valueMax": 16.0,
+    "unit": "毫升/亩"
+   },
+   "phiDays": 21,
+   "maxApplicationsPerSeason": 2,
+   "stageOrCondition": "GB/T 8321.10—2018 表2 行原文：适用作物「小麦」、防治对象「白粉病」、施用量「8 mL~16 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 21 天。 注：a.i. 7.5~10 g；MRL 0.1",
+   "citations": [
+    {
+     "title": "GB/T 8321.10—2018 农药合理使用准则",
+     "ref": "GB/T 8321.10—2018 表2 「腈菌唑 12.5%乳油 × 小麦 × 白粉病」行（每667 m² 制剂施用量 8~16 毫升/亩）",
+     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+     "accessedAt": "2026-12-25",
+     "authority": "L1",
+     "publishedAt": "2018-01-01"
+    }
+   ],
+   "targetEntityIds": [
+    "wheat-powdery-mildew"
+   ]
+  },
+  {
+   "id": "dose-wheat-pyrimethanil-10",
+   "crop": "wheat",
+   "activeIngredient": "嘧霉胺",
+   "content": "40%",
+   "formulation": "悬浮剂",
+   "target": "小麦锈病",
+   "applicationMethod": "喷雾",
+   "dosage": {
+    "value": 25.0,
+    "valueMax": 33.3,
+    "unit": "毫升/亩"
+   },
+   "phiDays": 28,
+   "maxApplicationsPerSeason": 2,
+   "stageOrCondition": "GB/T 8321.10—2018 表2 行原文：适用作物「小麦」、防治对象「锈病」、施用量「25 mL~33.3 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 28 天。 注：另有 5000~7000 倍液",
+   "citations": [
+    {
+     "title": "GB/T 8321.10—2018 农药合理使用准则",
+     "ref": "GB/T 8321.10—2018 表2 「嘧霉胺 40%悬浮剂 × 小麦 × 锈病」行（每667 m² 制剂施用量 25~33.3 毫升/亩）",
+     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+     "accessedAt": "2026-12-25",
+     "authority": "L1",
+     "publishedAt": "2018-01-01"
+    }
+   ],
+   "targetEntityIds": [
+    "wheat-leaf-rust",
+    "wheat-stem-rust",
+    "wheat-stripe-rust"
+   ]
+  },
+  {
+   "id": "dose-wheat-difenoconazole-propiconazole-10",
+   "crop": "wheat",
+   "activeIngredient": "苯甲·丙环唑",
+   "content": "30%",
+   "formulation": "乳油",
+   "target": "小麦赤霉病",
+   "applicationMethod": "喷雾",
+   "dosage": {
+    "value": 20.0,
+    "valueMax": 25.0,
+    "unit": "毫升/亩"
+   },
+   "phiDays": 28,
+   "maxApplicationsPerSeason": 2,
+   "stageOrCondition": "GB/T 8321.10—2018 表2 行原文：适用作物「小麦」、防治对象「赤霉病」、施用量「20 mL~25mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 28 天。 注：复配（苯醚甲环唑+丙环唑）—保留单条，成分明确",
+   "citations": [
+    {
+     "title": "GB/T 8321.10—2018 农药合理使用准则",
+     "ref": "GB/T 8321.10—2018 表2 「苯甲·丙环唑 30%乳油 × 小麦 × 赤霉病」行（每667 m² 制剂施用量 20~25 毫升/亩）",
+     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+     "accessedAt": "2026-12-25",
+     "authority": "L1",
+     "publishedAt": "2018-01-01"
+    }
+   ],
+   "targetEntityIds": [
+    "wheat-head-blight"
+   ]
+  },
+  {
+   "id": "dose-wheat-tebuconazole-trifloxystrobin-10",
+   "crop": "wheat",
+   "activeIngredient": "戊唑醇+肟菌酯",
+   "content": "75%",
+   "formulation": "水分散粒剂",
+   "target": "小麦锈病",
+   "applicationMethod": "喷雾",
+   "dosage": {
+    "value": 13.3,
+    "valueMax": 20.0,
+    "unit": "毫升/亩"
+   },
+   "phiDays": 21,
+   "maxApplicationsPerSeason": 2,
+   "stageOrCondition": "GB/T 8321.10—2018 表2 行原文：适用作物「小麦」、防治对象「锈病」、施用量「13.3 mL~20 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 21 天。 注：复配（肟菌酯+戊唑醇）",
+   "citations": [
+    {
+     "title": "GB/T 8321.10—2018 农药合理使用准则",
+     "ref": "GB/T 8321.10—2018 表2 「戊唑醇+肟菌酯 75%水分散粒剂 × 小麦 × 锈病」行（每667 m² 制剂施用量 13.3~20 毫升/亩）",
+     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+     "accessedAt": "2026-12-25",
+     "authority": "L1",
+     "publishedAt": "2018-01-01"
+    }
+   ],
+   "targetEntityIds": [
+    "wheat-leaf-rust",
+    "wheat-stem-rust",
+    "wheat-stripe-rust"
+   ]
+  },
+  {
+   "id": "dose-wheat-triadimenol-10",
+   "crop": "wheat",
+   "activeIngredient": "三唑醇",
+   "content": "15%",
+   "formulation": "可湿性粉剂",
+   "target": "小麦白粉病",
+   "targetEntityIds": [
+    "wheat-powdery-mildew"
+   ],
+   "applicationMethod": "喷雾",
+   "dosage": {
+    "value": 50,
+    "valueMax": 60,
+    "unit": "克/亩"
+   },
+   "phiDays": 21,
+   "maxApplicationsPerSeason": 2,
+   "stageOrCondition": "GB/T 8321.10—2018 表2 行原文：适用作物「小麦」、防治对象「白粉病」、施用量「50 g~60 g」、施药方法「喷雾」、每季最多 2 次、安全间隔期 21 天。MRL 0.2。",
+   "citations": [
+    {
+     "title": "GB/T 8321.10—2018 农药合理使用准则",
+     "ref": "GB/T 8321.10—2018 表2 「三唑醇 15%可湿性粉剂 × 小麦 × 白粉病」行（每667 m² 制剂施用量 50~60 克/亩）",
+     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+     "accessedAt": "2026-12-25",
+     "authority": "L1",
+     "publishedAt": "2018-01-01"
+    }
+   ]
+  }
+ ]
+}

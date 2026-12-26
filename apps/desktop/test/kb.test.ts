@@ -5,8 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { kbSearchParamsSchema } from "@agri/domain";
 import { initOfficialKb } from "../src/main/kb/official.js";
 import { UserArchive } from "../src/main/kb/user.js";
+import { executeKbSearch } from "../src/main/agent-host.js";
 import { openDb, type Db } from "../src/main/db.js";
 import { resolveDirs } from "../src/main/paths.js";
 
@@ -48,10 +50,18 @@ describe("官方知识库替身（ADR-0006/0009：接口即缝）", () => {
     expect(hits.length).toBeGreaterThan(0);
   });
 
-  it("实体清单可枚举（右栏知识库页）：23 个实体", () => {
-    expect(kb.entities().length).toBe(23);
+  it("实体清单可枚举（右栏知识库页）：水稻 36 个实体", () => {
+    expect(kb.entities().length).toBe(36);
     expect(kb.entityById("rice-blast")?.name).toBe("稻瘟病");
     expect(kb.entityById("rice-planthopper")?.name).toBe("稻飞虱");
+  });
+
+  it("三作物分区按 manifest 加载：wheat/maize 不再为空", () => {
+    expect(kb.entityById("rice", "rice-blast")?.name).toBe("稻瘟病");
+    expect(kb.entityById("wheat", "rice-blast")).toBeNull();
+    expect(kb.entities("rice").length).toBe(36);
+    expect(kb.entities("wheat").length).toBe(19);
+    expect(kb.entities("maize").length).toBe(20);
   });
 
   it("L0 入口词表 / L1 非病害排除层 / 权威源目录可检索", () => {
@@ -77,6 +87,92 @@ describe("官方知识库替身（ADR-0006/0009：接口即缝）", () => {
     const hits = kb.search({ library: "pack", query: "稻瘟病 叶瘟 梭形病斑 症状 鉴别要点", limit: 5 });
     expect(hits.length).toBeGreaterThan(0);
     expect(hits.some((h) => h.title.includes("稻瘟病") || h.snippet.includes("稻瘟病"))).toBe(true);
+  });
+});
+
+describe("官方知识库质量修复回归（真实 assets/knowledge）", () => {
+  it("玉米/小麦 MRL 数值准确且标明非剂量；类别继承专行优先", () => {
+    const acetochlor = kb.search({ library: "pack", crop: "maize", activeIngredient: "乙草胺", foodCategory: "玉米", limit: 20 });
+    const acMrl = acetochlor.filter((h) => h.title.startsWith("MRL："));
+    expect(acMrl.length).toBeGreaterThan(0);
+    expect(acMrl.every((h) => h.title.includes("在 玉米 限量 0.05mg/kg"))).toBe(true);
+    expect(acMrl.every((h) => h.snippet.includes("非用药剂量"))).toBe(true);
+
+    // 甲基对硫磷无玉米专行，仅旱粮类继承行 0.02：按 foodCategory=玉米 查询应带回并标注继承
+    const pt = kb.search({ library: "pack", crop: "maize", activeIngredient: "甲基对硫磷", foodCategory: "玉米", limit: 20 });
+    expect(pt.some((h) => h.title.startsWith("MRL：") && h.title.includes("旱粮类") && h.title.includes("0.02mg/kg") && h.snippet.includes("类别继承行"))).toBe(true);
+
+    // 敌敌畏同时有玉米专行(0.2)与旱粮类(0.1)：查玉米只回专行
+    const ddv = kb.search({ library: "pack", crop: "maize", activeIngredient: "敌敌畏", foodCategory: "玉米", limit: 20 });
+    const ddvMrl = ddv.filter((h) => h.title.startsWith("MRL："));
+    expect(ddvMrl.length).toBeGreaterThan(0);
+    expect(ddvMrl.every((h) => h.title.includes("在 玉米 限量 0.2mg/kg"))).toBe(true);
+
+    // 小麦丙环唑为 0.05（不被旧跨表污染的 0.02 替代）
+    const prop = kb.search({ library: "pack", crop: "wheat", activeIngredient: "丙环唑", foodCategory: "小麦", limit: 20 });
+    const propMrl = prop.filter((h) => h.title.startsWith("MRL：丙环唑 在 小麦"));
+    expect(propMrl.length).toBe(1);
+    expect(propMrl[0]?.title).toContain("0.05mg/kg");
+  });
+
+  it("doseAvailable 由 l3-doses / l3-registrations 实算而非静态虚标", () => {
+    // GB/T 8321 十册入库后：小麦条锈病有粉唑醇/氟环唑/戊唑醇+肟菌酯等标准剂量 → true
+    for (const id of ["wheat-head-blight", "wheat-powdery-mildew", "wheat-crown-rot", "wheat-stripe-rust"]) {
+      expect(kb.entityById("wheat", id)?.doseAvailable).toBe(true);
+    }
+    for (const id of ["maize-fall-armyworm", "maize-asian-corn-borer", "maize-northern-leaf-blight"]) {
+      expect(kb.entityById("maize", id)?.doseAvailable).toBe(true);
+    }
+    expect(kb.entityById("maize", "maize-cotton-bollworm")?.doseAvailable).toBe(false);
+  });
+
+  it("登记区间与单靶标拆分准确（丙硫唑条斑病 90~100、氰烯菌酯浸种不套小麦 PHI）", () => {
+    const regs = kb.search({ library: "pack", crop: "rice", registrationNumber: "PD20120238", limit: 20 })
+      .filter((h) => h.title.startsWith("登记："));
+    const bls = regs.filter((h) => h.title.includes("细菌性条斑病"));
+    expect(bls.length).toBe(1);
+    expect(bls[0]?.title).toContain("90~100毫升/亩");
+    expect(regs.filter((h) => h.title.includes("细菌性条斑病") && h.title.includes("70~80"))).toHaveLength(0);
+
+    const bakanae = kb.search({ library: "pack", crop: "rice", registrationNumber: "PD20121670", limit: 10 })
+      .filter((h) => h.title.startsWith("登记："));
+    expect(bakanae.length).toBe(1);
+    expect(bakanae[0]?.snippet).toContain("phiDays：0");
+    expect(bakanae[0]?.snippet).toContain("未规定水稻浸种的收获安全间隔期");
+  });
+
+  it("方案推荐通用名可按 entityId 检索且不含剂量，含量剂型输入可归一命中", () => {
+    const recHits = kb.search({ library: "pack", crop: "wheat", entityId: "wheat-stripe-rust", limit: 20 })
+      .filter((h) => h.title.startsWith("推荐通用名药剂"));
+    expect(recHits.length).toBeGreaterThan(0);
+    expect(recHits.every((h) => h.snippet.includes("不含具体用量与PHI"))).toBe(true);
+
+    const byFormulated = kb.search({ library: "pack", crop: "wheat", activeIngredient: "430克/升戊唑醇悬浮剂", limit: 20 });
+    expect(byFormulated.some((h) => h.ref.includes("PD20170759"))).toBe(true);
+  });
+
+  it("红线卡与剂量缺口卡前置且不破坏桥层 kbSearchResultSchema 过滤", () => {
+    const pack = { official: true, crop: "水稻", knowledgePointer: "rice" as const };
+
+    const red = executeKbSearch(
+      kbSearchParamsSchema.parse({ library: "pack", activeIngredient: "氧乐果", limit: 5 }),
+      pack,
+      kb,
+      archive,
+    );
+    expect(red.length).toBeGreaterThan(0);
+    expect(red[0]?.title).toContain("红线判定（L1）");
+    expect(red[0]?.title).toContain("PROHIBITED");
+
+    const maizePack = { official: true, crop: "玉米", knowledgePointer: "maize" as const };
+    const gap = executeKbSearch(
+      kbSearchParamsSchema.parse({ library: "pack", activeIngredient: "四唑虫酰胺", limit: 10 }),
+      maizePack,
+      kb,
+      archive,
+    );
+    expect(gap.some((h) => h.title.includes("剂量缺口提示") || h.title.startsWith("数据缺口"))).toBe(true);
+    expect(gap.some((h) => h.title.startsWith("推荐通用名药剂"))).toBe(true);
   });
 });
 

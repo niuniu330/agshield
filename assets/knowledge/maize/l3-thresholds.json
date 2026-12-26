@@ -1,0 +1,484 @@
+{
+  "schemaVersion": "2.0",
+  "crop": "maize",
+  "version": "2026.12",
+  "versionDate": "2026-12-25",
+  "note": "玉米 L3 防治阈值 20 条：部级仅草地贪夜蛾 2019《全国草地贪夜蛾防控方案》两套指标（version=2019，不得改写为现行通用）；其余为省级/地市口径（陕西鄠邑/商州 2024/2025、通辽 2021），已标 region+version。已剔除府谷 2025 螨株率 37.8%（发生调查值非防治阈值）。",
+  "gaps": [
+    {
+      "status": "partial",
+      "reason": "2025/2026 年部级玉米方案无量化防治指标（只有区域对象与措施）；除草地贪夜蛾 2019 外，其余阈值均为省级/地市口径；桃蛀螟、棉铃虫、叶斑病、锈病、穗腐病、茎腐病、丝黑穗、瘤黑粉、粗缩病、矮花叶病无任何官方量化阈值。",
+      "fallbackRule": "无部级阈值时给省级值并明确「省/地市口径，非部级」；无任何阈值时不给数值，按症状与窗口判断；严禁把 2019 指标伪装成现行。",
+      "searchNotes": [
+        "全国农技中心年度方案附件；省级植保站技术意见"
+      ]
+    },
+    {
+      "status": "partial",
+      "reason": "府谷 2025「螨株率 37.8%」（及原文虫口密度数值）为发生调查值而非防治阈值，已移出本表；玉米叶螨/红蜘蛛缺少部级或省级明确量化防治阈值。",
+      "fallbackRule": "玉米红蜘蛛防治按当地植保站当期病虫情报指标执行；无明确当地阈值时只给农业防治与标签核对提示，不把调查虫量当阈值。"
+    }
+  ],
+  "entries": [
+    {
+      "id": "l3-maize-threshold-faw-2019-1",
+      "entityId": "maize-fall-armyworm",
+      "region": "周年繁殖区/迁飞过渡区",
+      "stage": "苗期（7叶以下）至小喇叭口期（7–11叶）",
+      "indicator": "被害株率",
+      "comparator": ">=",
+      "value": 5,
+      "unit": "%",
+      "action": "被害株率≥5%时开展防治（部级 2019 方案，三区两套指标之一）",
+      "version": "2019（农业农村部《全国草地贪夜蛾防控方案》附件；原文「小喇叭期/大喇叭期」为缺字，应为小/大喇叭口期）",
+      "citations": [
+        {
+          "title": "农业农村部关于印发《全国草地贪夜蛾防控方案》的通知（含草地贪夜蛾防治技术方案）",
+          "ref": "S13 附件「草地贪夜蛾防治技术方案」二、防治指标（原文缺字） 农业农村部关于印发《全国草地贪夜蛾防控方案》的通知（含草地贪夜蛾防治技术方案）（S13 原文条款/表行定位，发布 2019-07）",
+          "publisher": "农业农村部",
+          "publishedAt": "2019-07",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/nybgb/2019/201907/202001/t20200106_6334341.htm"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-threshold-faw-2019-2",
+      "entityId": "maize-fall-armyworm",
+      "region": "周年繁殖区/迁飞过渡区",
+      "stage": "大喇叭口期（12叶）以后",
+      "indicator": "被害株率",
+      "comparator": ">=",
+      "value": 10,
+      "unit": "%",
+      "action": "被害株率≥10%时开展防治（部级 2019 方案）",
+      "version": "2019（农业农村部《全国草地贪夜蛾防控方案》附件；原文「小喇叭期/大喇叭期」为缺字，应为小/大喇叭口期）",
+      "citations": [
+        {
+          "title": "农业农村部关于印发《全国草地贪夜蛾防控方案》的通知（含草地贪夜蛾防治技术方案）",
+          "ref": "S13 附件「草地贪夜蛾防治技术方案」二、防治指标（原文缺字） 农业农村部关于印发《全国草地贪夜蛾防控方案》的通知（含草地贪夜蛾防治技术方案）（S13 原文条款/表行定位，发布 2019-07）",
+          "publisher": "农业农村部",
+          "publishedAt": "2019-07",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/nybgb/2019/201907/202001/t20200106_6334341.htm"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-threshold-faw-2019-3",
+      "entityId": "maize-fall-armyworm",
+      "region": "重点防范区",
+      "stage": "苗期（7叶以下）",
+      "indicator": "被害株率",
+      "comparator": ">=",
+      "value": 5,
+      "unit": "%",
+      "action": "被害株率≥5%时开展防治（部级 2019 方案，重点防范区）",
+      "version": "2019（农业农村部《全国草地贪夜蛾防控方案》附件；原文「小喇叭期/大喇叭期」为缺字，应为小/大喇叭口期）",
+      "citations": [
+        {
+          "title": "农业农村部关于印发《全国草地贪夜蛾防控方案》的通知（含草地贪夜蛾防治技术方案）",
+          "ref": "S13 附件「草地贪夜蛾防治技术方案」二、防治指标（原文缺字） 农业农村部关于印发《全国草地贪夜蛾防控方案》的通知（含草地贪夜蛾防治技术方案）（S13 原文条款/表行定位，发布 2019-07）",
+          "publisher": "农业农村部",
+          "publishedAt": "2019-07",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/nybgb/2019/201907/202001/t20200106_6334341.htm"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-threshold-faw-2019-4",
+      "entityId": "maize-fall-armyworm",
+      "region": "重点防范区",
+      "stage": "小喇叭口期（7–11叶）",
+      "indicator": "被害株率",
+      "comparator": ">=",
+      "value": 10,
+      "unit": "%",
+      "action": "被害株率≥10%时开展防治（部级 2019 方案，重点防范区）",
+      "version": "2019（农业农村部《全国草地贪夜蛾防控方案》附件；原文「小喇叭期/大喇叭期」为缺字，应为小/大喇叭口期）",
+      "citations": [
+        {
+          "title": "农业农村部关于印发《全国草地贪夜蛾防控方案》的通知（含草地贪夜蛾防治技术方案）",
+          "ref": "S13 附件「草地贪夜蛾防治技术方案」二、防治指标（原文缺字） 农业农村部关于印发《全国草地贪夜蛾防控方案》的通知（含草地贪夜蛾防治技术方案）（S13 原文条款/表行定位，发布 2019-07）",
+          "publisher": "农业农村部",
+          "publishedAt": "2019-07",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/nybgb/2019/201907/202001/t20200106_6334341.htm"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-threshold-faw-2019-5",
+      "entityId": "maize-fall-armyworm",
+      "region": "重点防范区",
+      "stage": "大喇叭口期（12叶）以后",
+      "indicator": "被害株率",
+      "comparator": ">=",
+      "value": 15,
+      "unit": "%",
+      "action": "被害株率≥15%时开展防治（部级 2019 方案，重点防范区）",
+      "version": "2019（农业农村部《全国草地贪夜蛾防控方案》附件；原文「小喇叭期/大喇叭期」为缺字，应为小/大喇叭口期）",
+      "citations": [
+        {
+          "title": "农业农村部关于印发《全国草地贪夜蛾防控方案》的通知（含草地贪夜蛾防治技术方案）",
+          "ref": "S13 附件「草地贪夜蛾防治技术方案」二、防治指标（原文缺字） 农业农村部关于印发《全国草地贪夜蛾防控方案》的通知（含草地贪夜蛾防治技术方案）（S13 原文条款/表行定位，发布 2019-07）",
+          "publisher": "农业农村部",
+          "publishedAt": "2019-07",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/nybgb/2019/201907/202001/t20200106_6334341.htm"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-threshold-faw-shaanxi-seedling",
+      "entityId": "maize-fall-armyworm",
+      "region": "陕西商州/鄠邑（省级口径）",
+      "stage": "苗期",
+      "indicator": "被害株率",
+      "comparator": ">",
+      "value": 10,
+      "unit": "%",
+      "action": "被害株率>10% 时开展应急防治（省级口径，非部级）",
+      "version": "2024/2025",
+      "citations": [
+        {
+          "title": "商州：草地贪夜蛾识别与应急防控技术",
+          "ref": "S22 三、应急防治措施（指标10/30/10%） 商州：草地贪夜蛾识别与应急防控技术（S22 原文条款/表行定位，发布 2024-06-12）",
+          "publisher": "陕西省农业农村厅",
+          "publishedAt": "2024-06-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202406/t20240612_3451112.html"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-threshold-faw-shaanxi-bell",
+      "entityId": "maize-fall-armyworm",
+      "region": "陕西商州/鄠邑（省级口径）",
+      "stage": "大喇叭口期",
+      "indicator": "被害株率",
+      "comparator": ">",
+      "value": 30,
+      "unit": "%",
+      "action": "被害株率>30% 时开展应急防治（省级口径，非部级）",
+      "version": "2024/2025",
+      "citations": [
+        {
+          "title": "鄠邑：玉米病虫害防治技术指导意见",
+          "ref": "S33 草地贪夜蛾（指标10/30/10%） 鄠邑：玉米病虫害防治技术指导意见（S33 原文条款/表行定位，发布 2025-08-04）",
+          "publisher": "陕西省农业农村厅",
+          "publishedAt": "2025-08-04",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202508/t20250804_3550902.html"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-threshold-faw-shaanxi-ear",
+      "entityId": "maize-fall-armyworm",
+      "region": "陕西商州/鄠邑（省级口径）",
+      "stage": "穗期",
+      "indicator": "被害率",
+      "comparator": ">",
+      "value": 10,
+      "unit": "%",
+      "action": "被害率>10% 时开展应急防治（省级口径，非部级）",
+      "version": "2024/2025",
+      "citations": [
+        {
+          "title": "鄠邑：玉米病虫害防治技术指导意见",
+          "ref": "S33 草地贪夜蛾（指标10/30/10%） 鄠邑：玉米病虫害防治技术指导意见（S33 原文条款/表行定位，发布 2025-08-04）",
+          "publisher": "陕西省农业农村厅",
+          "publishedAt": "2025-08-04",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202508/t20250804_3550902.html"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-threshold-beet-egglarva",
+      "entityId": "maize-beet-armyworm",
+      "region": "陕西鄠邑（省级口径）",
+      "stage": "卵期至3龄幼虫",
+      "indicator": "百株虫量",
+      "comparator": ">=",
+      "value": 10,
+      "unit": "头/百株",
+      "action": "百株虫量≥10 头（卵期至3龄幼虫）时防治（省级口径，非部级）",
+      "version": "2025",
+      "citations": [
+        {
+          "title": "鄠邑：玉米病虫害防治技术指导意见",
+          "ref": "S33 甜菜夜蛾（指标10/5/5%） 鄠邑：玉米病虫害防治技术指导意见（S33 原文条款/表行定位，发布 2025-08-04）",
+          "publisher": "陕西省农业农村厅",
+          "publishedAt": "2025-08-04",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202508/t20250804_3550902.html"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-threshold-beet-larva",
+      "entityId": "maize-beet-armyworm",
+      "region": "陕西鄠邑（省级口径）",
+      "stage": "3龄以上幼虫",
+      "indicator": "百株虫量",
+      "comparator": ">=",
+      "value": 5,
+      "unit": "头/百株",
+      "action": "百株虫量≥5 头（3龄以上幼虫）时防治（省级口径，非部级）",
+      "version": "2025",
+      "citations": [
+        {
+          "title": "鄠邑：玉米病虫害防治技术指导意见",
+          "ref": "S33 甜菜夜蛾（指标10/5/5%） 鄠邑：玉米病虫害防治技术指导意见（S33 原文条款/表行定位，发布 2025-08-04）",
+          "publisher": "陕西省农业农村厅",
+          "publishedAt": "2025-08-04",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202508/t20250804_3550902.html"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-threshold-beet-plant",
+      "entityId": "maize-beet-armyworm",
+      "region": "陕西鄠邑（省级口径）",
+      "stage": "全生育期",
+      "indicator": "被害株率",
+      "comparator": ">=",
+      "value": 5,
+      "unit": "%",
+      "action": "被害株率≥5% 时防治（省级口径，非部级）",
+      "version": "2025",
+      "citations": [
+        {
+          "title": "鄠邑：玉米病虫害防治技术指导意见",
+          "ref": "S33 甜菜夜蛾（指标10/5/5%） 鄠邑：玉米病虫害防治技术指导意见（S33 原文条款/表行定位，发布 2025-08-04）",
+          "publisher": "陕西省农业农村厅",
+          "publishedAt": "2025-08-04",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202508/t20250804_3550902.html"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-threshold-armyworm-30",
+      "entityId": "maize-armyworm",
+      "region": "通辽/陕西（省级口径）",
+      "stage": "幼虫期",
+      "indicator": "百株虫量",
+      "comparator": ">=",
+      "value": 30,
+      "unit": "头/百株",
+      "action": "百株虫量≥30 头时防治（省级口径，非部级）",
+      "version": "2021/2025",
+      "citations": [
+        {
+          "title": "玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）",
+          "ref": "S23 二、粘虫（30头/百株） 玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）（S23 原文条款/表行定位，发布 2021-11-25）",
+          "publisher": "通辽市农业技术推广中心 / 内蒙古自治区农牧厅",
+          "publishedAt": "2021-11-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202111/t20211125_1962037.html"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-threshold-borer-leaf10",
+      "entityId": "maize-asian-corn-borer",
+      "region": "内蒙古通辽（地市口径）",
+      "stage": "心叶末期",
+      "indicator": "花叶株率",
+      "comparator": ">=",
+      "value": 10,
+      "unit": "%",
+      "action": "花叶株率≥10% 时防治（地市口径，非部级）",
+      "version": "2021",
+      "citations": [
+        {
+          "title": "玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）",
+          "ref": "S23 一、玉米螟（阈值10%/20%/10%/50头） 玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）（S23 原文条款/表行定位，发布 2021-11-25）",
+          "publisher": "通辽市农业技术推广中心 / 内蒙古自治区农牧厅",
+          "publishedAt": "2021-11-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202111/t20211125_1962037.html"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-threshold-borer-leaf20",
+      "entityId": "maize-asian-corn-borer",
+      "region": "内蒙古通辽（地市口径）",
+      "stage": "心叶末期",
+      "indicator": "花叶株率",
+      "comparator": ">",
+      "value": 20,
+      "unit": "%",
+      "action": "花叶株率>20% 需连防 2 次（地市口径，非部级）",
+      "version": "2021",
+      "citations": [
+        {
+          "title": "玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）",
+          "ref": "S23 一、玉米螟（阈值10%/20%/10%/50头） 玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）（S23 原文条款/表行定位，发布 2021-11-25）",
+          "publisher": "通辽市农业技术推广中心 / 内蒙古自治区农牧厅",
+          "publishedAt": "2021-11-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202111/t20211125_1962037.html"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-threshold-borer-eggs30",
+      "entityId": "maize-asian-corn-borer",
+      "region": "内蒙古通辽（地市口径）",
+      "stage": "心叶末期",
+      "indicator": "百株累计卵量",
+      "comparator": ">=",
+      "value": 30,
+      "unit": "块/百株",
+      "action": "若花叶率超过20%，或100株玉米累计有卵30块以上时需连防2次（本条取百株累计卵量30块口径，通辽地方口径）",
+      "version": "2021",
+      "citations": [
+        {
+          "title": "玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）",
+          "ref": "玉米常见虫害防治技术 第一部分「一、玉米螟」第3.4节化学防治（发布日期 2021-11-25）原文「若花叶率超过20%，或100株玉米累计有卵30块以上，需连防2次」",
+          "publisher": "通辽市农业技术推广中心 / 内蒙古自治区农牧厅",
+          "publishedAt": "2021-11-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202111/t20211125_1962037.html"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-threshold-borer-ear10",
+      "entityId": "maize-asian-corn-borer",
+      "region": "内蒙古通辽（地市口径）",
+      "stage": "穗期",
+      "indicator": "虫穗率",
+      "comparator": ">=",
+      "value": 10,
+      "unit": "%",
+      "action": "虫穗率≥10% 时防治（地市口径，非部级）",
+      "version": "2021",
+      "citations": [
+        {
+          "title": "玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）",
+          "ref": "S23 一、玉米螟（阈值10%/20%/10%/50头） 玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）（S23 原文条款/表行定位，发布 2021-11-25）",
+          "publisher": "通辽市农业技术推广中心 / 内蒙古自治区农牧厅",
+          "publishedAt": "2021-11-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202111/t20211125_1962037.html"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-threshold-borer-silk50",
+      "entityId": "maize-asian-corn-borer",
+      "region": "内蒙古通辽（地市口径）",
+      "stage": "穗期",
+      "indicator": "百穗花丝有虫",
+      "comparator": ">=",
+      "value": 50,
+      "unit": "头/百穗",
+      "action": "穗期虫穗率达10%或百穗花丝有虫50头时立即防治（本条取百穗花丝有虫50头口径，通辽地方口径）",
+      "version": "2021",
+      "citations": [
+        {
+          "title": "玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）",
+          "ref": "玉米常见虫害防治技术 第一部分「一、玉米螟」第3.4节化学防治（发布日期 2021-11-25）原文「穗期虫穗率达10%或百穗花丝有虫50头时，要立即防治」",
+          "publisher": "通辽市农业技术推广中心 / 内蒙古自治区农牧厅",
+          "publishedAt": "2021-11-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202111/t20211125_1962037.html"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-threshold-beetle-300",
+      "entityId": "maize-double-spot-leaf-beetle",
+      "region": "陕西鄠邑（省级口径）",
+      "stage": "抽雄、吐丝前",
+      "indicator": "百株虫口",
+      "comparator": ">=",
+      "value": 300,
+      "unit": "头/百株",
+      "action": "百株虫口≥300 头时防治（省级口径，非部级）",
+      "version": "2025",
+      "citations": [
+        {
+          "title": "鄠邑：玉米病虫害防治技术指导意见",
+          "ref": "S33 玉米双斑萤叶甲（百株300头/被害株率30%） 鄠邑：玉米病虫害防治技术指导意见（S33 原文条款/表行定位，发布 2025-08-04）",
+          "publisher": "陕西省农业农村厅",
+          "publishedAt": "2025-08-04",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202508/t20250804_3550902.html"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-threshold-beetle-30",
+      "entityId": "maize-double-spot-leaf-beetle",
+      "region": "陕西鄠邑（省级口径）",
+      "stage": "抽雄、吐丝前",
+      "indicator": "被害株率",
+      "comparator": ">=",
+      "value": 30,
+      "unit": "%",
+      "action": "被害株率≥30% 时防治（省级口径，非部级）",
+      "version": "2025",
+      "citations": [
+        {
+          "title": "鄠邑：玉米病虫害防治技术指导意见",
+          "ref": "S33 玉米双斑萤叶甲（百株300头/被害株率30%） 鄠邑：玉米病虫害防治技术指导意见（S33 原文条款/表行定位，发布 2025-08-04）",
+          "publisher": "陕西省农业农村厅",
+          "publishedAt": "2025-08-04",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202508/t20250804_3550902.html"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-threshold-aphid-50",
+      "entityId": "maize-aphid",
+      "region": "陕西鄠邑（省级口径）",
+      "stage": "全生育期",
+      "indicator": "每株平均蚜量",
+      "comparator": ">=",
+      "value": 50,
+      "unit": "头/株",
+      "action": "每株平均蚜量≥50 头时防治（省级口径，非部级）",
+      "version": "2025",
+      "citations": [
+        {
+          "title": "鄠邑：玉米病虫害防治技术指导意见",
+          "ref": "S33 玉米蚜虫（每株50头） 鄠邑：玉米病虫害防治技术指导意见（S33 原文条款/表行定位，发布 2025-08-04）",
+          "publisher": "陕西省农业农村厅",
+          "publishedAt": "2025-08-04",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202508/t20250804_3550902.html"
+        }
+      ]
+    }
+  ]
+}

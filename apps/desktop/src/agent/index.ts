@@ -7,6 +7,7 @@ import {
   envelopeSchema,
   m2aCommands,
   PROTOCOL_VERSION,
+  type KbSearchResult,
   type SessionInit,
 } from "@agri/domain";
 import { createFauxStreamFn } from "@agri/harness";
@@ -61,7 +62,7 @@ function handleCommand(id: number, cmd: string, params: unknown): void {
         case "hello": {
           const p = paramsSchemas.hello.parse(params);
           bridge = {
-            kbSearch: (p2) => bridgeRequest("kb.search", { sessionId: p2.sessionId, library: p2.library, query: p2.query, limit: p2.limit }) as Promise<import("@agri/domain").KbSearchResult[]>,
+            kbSearch: (p2) => bridgeRequest("kb.search", { ...p2 }) as Promise<KbSearchResult[]>,
             memoryRecall: (sessionId, memoryId) => bridgeRequest("memory.recall", { sessionId, memoryId }) as Promise<{ title: string; brief: string; body: unknown; createdAt: number } | null>,
             mcpCall: (sessionId, serverId, tool, args) => bridgeRequest("mcp.call", { sessionId, serverId, tool, args }) as Promise<{ content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>; isError: boolean; structuredContent?: unknown }>,
             assetRead: (sessionId, assetId) => bridgeRequest("asset.read", { sessionId, assetId }) as Promise<{ data: string; mimeType: string; width?: number; height?: number } | null>,

@@ -1,4 +1,4 @@
-/** L1 判据（票 29）：四态、归一化、日期求值。数据用 assets/knowledge/banlist.json 的真实条目。 */
+/** L1 判据（票 29）：四态、归一化、日期求值。数据用 assets/knowledge/shared/ 的真实条目。 */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -7,15 +7,15 @@ import { judgeL1, normalizeSubstance, buildAliasMap } from "../src/main/kb/judge
 import type { BanEntry } from "../src/main/kb/official.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const banRaw = JSON.parse(readFileSync(path.join(root, "assets/knowledge/banlist.json"), "utf8")) as {
-  entries: Array<{ substance: string; prohibitedScope: string; kind: "banned" | "restricted"; effectiveFrom: string; source: string }>;
-  effectiveFrom: string;
+const banRaw = JSON.parse(readFileSync(path.join(root, "assets/knowledge/shared/banlist.json"), "utf8")) as {
+  entries: Array<{ substance: string; prohibitedScope: string; kind: "banned" | "restricted"; effectiveFrom: string }>;
+  versionDate: string;
 };
-const aliasRaw = JSON.parse(readFileSync(path.join(root, "assets/knowledge/pesticide-aliases.json"), "utf8")) as {
+const aliasRaw = JSON.parse(readFileSync(path.join(root, "assets/knowledge/shared/pesticide-aliases.json"), "utf8")) as {
   aliases: Record<string, string>;
 };
 
-const ban = { entries: banRaw.entries as BanEntry[], effectiveFrom: banRaw.effectiveFrom };
+const ban = { entries: banRaw.entries as BanEntry[], effectiveFrom: banRaw.versionDate };
 const aliasMap = buildAliasMap({ mappings: [aliasRaw.aliases] });
 
 describe("药名归一化（票 29）", () => {
@@ -62,5 +62,41 @@ describe("按日期求值（票 29：不压布尔）", () => {
     const r = judgeL1("六六六", "水稻", ban, aliasMap, before);
     expect(r.verdict).toBe("NOT_LISTED");
     expect(r.reason).toContain("尚未生效");
+  });
+});
+
+describe("L1 归一化、作物限用范围与复配（真实名录回归）", () => {
+  const at = new Date("2026-12-25");
+  const fullAliasMap = buildAliasMap({ aliases: aliasRaw.aliases });
+
+  it("剥离 g/L、% 含量与剂型，别名映射标准名", () => {
+    expect(normalizeSubstance("25%噻虫嗪水分散粒剂", fullAliasMap)).toBe("噻虫嗪");
+    expect(normalizeSubstance("200克/升氟唑菌酰羟胺悬浮剂", fullAliasMap)).toBe("氟唑菌酰羟胺");
+    expect(normalizeSubstance("430克/升戊唑醇悬浮剂", fullAliasMap)).toBe("戊唑醇");
+    expect(normalizeSubstance("甲维盐", fullAliasMap)).toBe("甲氨基阿维菌素苯甲酸盐");
+  });
+
+  it("作物特异限用范围：氟苯虫酰胺、毒死蜱、丁酰肼（比久）", () => {
+    expect(judgeL1("氟苯虫酰胺", "水稻", ban, fullAliasMap, at).verdict).toBe("PROHIBITED");
+    expect(judgeL1("氟苯虫酰胺", "玉米", ban, fullAliasMap, at).verdict).toBe("RESTRICTED_OTHER");
+    expect(judgeL1("毒死蜱", "水稻", ban, fullAliasMap, at).verdict).toBe("RESTRICTED_OTHER");
+    expect(judgeL1("比久", "水稻", ban, fullAliasMap, at).verdict).toBe("RESTRICTED_OTHER");
+    expect(judgeL1("丁酰肼（比久）", "水稻", ban, fullAliasMap, at).verdict).toBe("RESTRICTED_OTHER");
+  });
+
+  it("仅限非大田用途（储粮/杀鼠/检疫熏蒸）对农田作物判 PROHIBITED", () => {
+    expect(judgeL1("磷化铝", "小麦", ban, fullAliasMap, at).verdict).toBe("PROHIBITED");
+    expect(judgeL1("溴敌隆", "水稻", ban, fullAliasMap, at).verdict).toBe("PROHIBITED");
+    expect(judgeL1("溴甲烷", "玉米", ban, fullAliasMap, at).verdict).toBe("PROHIBITED");
+  });
+
+  it("复配剂任一 · 组分命中禁用即 PROHIBITED", () => {
+    expect(judgeL1("氧乐果·噻虫嗪", "水稻", ban, fullAliasMap, at).verdict).toBe("PROHIBITED");
+    expect(judgeL1("噻虫嗪·吡蚜酮", "水稻", ban, fullAliasMap, at).verdict).toBe("NOT_LISTED");
+  });
+
+  it("氟苯虫酰胺按 effectiveFrom（2026-07-13）求值", () => {
+    expect(judgeL1("氟苯虫酰胺", "水稻", ban, fullAliasMap, new Date("2026-07-12")).verdict).toBe("NOT_LISTED");
+    expect(judgeL1("氟苯虫酰胺", "水稻", ban, fullAliasMap, new Date("2026-07-13")).verdict).toBe("PROHIBITED");
   });
 });

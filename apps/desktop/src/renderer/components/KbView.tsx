@@ -3,10 +3,11 @@
  * 右栏「知识库」标签只是概览——详细配置在这里（原型 1:1）。
  */
 import React, { useEffect, useState } from "react";
-import { useStore } from "../store";
+import { useStore, KB_CROP_LABELS } from "../store";
 import { request } from "../rpc";
 import type { ArchiveScanResult } from "@agri/domain";
 import { WindowControls } from "./WindowControls";
+import { KbCropSwitcher, KbEntityList } from "./KbCropSwitch";
 
 export function KbView(): React.ReactNode {
   const view = useStore((s) => s.view);
@@ -14,13 +15,22 @@ export function KbView(): React.ReactNode {
   const archive = useStore((s) => s.archive);
   const refreshArchive = useStore((s) => s.refreshArchive);
   const entities = useStore((s) => s.kbEntities);
+  const kbMeta = useStore((s) => s.kbMeta);
+  const kbCrop = useStore((s) => s.kbCrop);
+  const refreshKb = useStore((s) => s.refreshKb);
   const showToast = useStore((s) => s.showToast);
   const [scanning, setScanning] = useState(false);
   const [scanResult, setScanResult] = useState<string>("");
+  const [query, setQuery] = useState("");
+  const cropLabel = KB_CROP_LABELS[kbCrop];
 
   useEffect(() => {
-    if (view === "kb") void refreshArchive();
-  }, [view, refreshArchive]);
+    if (view === "kb") {
+      void refreshArchive();
+      // 进入整页时刷新当前分区；之后切换由 selectKbCrop 负责（先展示缓存，再后台刷新），避免重复请求。
+      void refreshKb(useStore.getState().kbCrop).catch(() => undefined);
+    }
+  }, [view, refreshArchive, refreshKb]);
 
   if (view !== "kb") return null;
 
@@ -75,7 +85,14 @@ export function KbView(): React.ReactNode {
           <div className="srow">
             <div className="slab">
               <b>官方知识库</b>
-              <span>我们的权威资料（共享分区：红线 + 权威源目录；作物分区：水稻 {entities.length} 个实体，即作物最小诊断框架）。本质是云端服务，v1 为本地替身，同名同接口。</span>
+              <span>
+                我们的权威资料（共享分区：红线（禁限用名录 + 法律禁止性条款）+ 权威源目录 + 药名归一化 + 机理分组；作物分区：
+                {cropLabel} {entities.length > 0 ? `${entities.length} 个实体` : "尚未启用"}，即作物最小诊断框架，含 L0 入口词表、L1 非病害排除层与分作物标准）。本质是云端服务，v1 为本地替身，同名同接口。
+              </span>
+              <span style={{ marginTop: 4 }}>
+                禁限用名录数据版本：{kbMeta?.banlistEffectiveFrom || "—"}
+                {kbMeta?.banlistSource ? `（${kbMeta.banlistSource}）` : ""}，采用前以现行公告为准。
+              </span>
             </div>
             <div className="sctl">
               <span className="badge">已就绪</span>
@@ -92,7 +109,31 @@ export function KbView(): React.ReactNode {
           </div>
         </div>
 
-        <h2>本地资料目录</h2>
+        <h2>官方作物分区</h2>
+        <p className="mv-desc" style={{ margin: "0 0 10px" }}>
+          按作物分区浏览官方实体卡：症状、发生条件、鉴别要点、已知缺口与出处。未启用的分区不显示任何伪造内容。
+        </p>
+        <div className="scard">
+          <div className="srow">
+            <div className="slab">
+              <KbCropSwitcher />
+              <b style={{ marginTop: 8 }}>{cropLabel}病虫害实体</b>
+              <span>
+                {entities.length > 0
+                  ? `${entities.length} 个实体（${entities.filter((e) => e.type === "disease").length} 病害 + ${entities.filter((e) => e.type === "insect").length} 虫害）`
+                  : "该作物分区尚未启用"}
+              </span>
+            </div>
+            <div className="sctl">
+              <div className="s-search" style={{ width: 220 }}>
+                <input placeholder="搜索病虫害或别名" value={query} onChange={(e) => setQuery(e.target.value)} />
+              </div>
+            </div>
+          </div>
+        </div>
+        <KbEntityList entities={entities} query={query} emptyText="该作物分区尚未启用" />
+
+        <h2 style={{ marginTop: 18 }}>本地资料目录</h2>
         <p className="mv-desc" style={{ margin: "0 0 10px" }}>
           支持 Word 与带文字层的 PDF / TXT / MD；扫描件（无文字层）将被拒收并说明原因。
         </p>

@@ -1,0 +1,130 @@
+{
+  "schemaVersion": "2.0",
+  "crop": "maize",
+  "version": "2026.12",
+  "versionDate": "2026-12-25",
+  "note": "maize L3 登记标签剂量：3 条，全部直接取自本地缓存 ICAMA 标签原文的使用范围表行与对应标签的安全间隔期/次数条款；多靶标不同剂量区间已按单靶标拆条，区间上下限以 value/valueMax 双字段保存。",
+  "gaps": [
+    {
+      "status": "partial",
+      "reason": "maize L3 登记标签剂量共 3 条（仅覆盖本地已逐条核验原文标签的 ICAMA 证号，非该作物全部登记标签）；未抓到完整标签的其余推荐通用名请见 l3-recommendations.json 并按提示核对所购证号标签。",
+      "fallbackRule": "仅当标签登记证号、制剂含量/剂型与所购农药一致时才可采用本条剂量/PHI/每季次数；倍液区间按稀释倍数理解（数值越大药液越稀）；浸种未给出收获安全间隔期时不得套用其他作物 PHI。",
+      "searchNotes": [
+        "ICAMA 中国农药信息网按登记证号查询标签原文",
+        "包装上标注的登记证号与使用范围表"
+      ]
+    },
+    {
+      "status": "not-available",
+      "reason": "G5：ICAMA 玉米登记（证号、核准日期、有效成分/含量/剂型、登记作物与防治对象、用法、PHI、每季最多次数）本轮未取得；离线样本只有水稻标签 1 条，不能张冠李戴。",
+      "fallbackRule": "不编造登记证号、核准日期与标签用量；提示用户在 ICAMA 中国农药信息网（作物=玉米、防治对象）核对现行登记标签，并以标签核准日期与登记证号为准；无登记依据时不推荐该药剂。",
+      "searchNotes": [
+        "ICAMA 农药登记数据中心 queryselect.do（crop=玉米）",
+        "scripts/knowledge/fetch-registrations.mjs 离线标签样本 / live 查询"
+      ]
+    },
+    {
+      "status": "partial",
+      "reason": "部级方案「有效成分清单」不是登记范围（未列证号/含量/剂型/PHI/次数），不能当作登记记录。",
+      "fallbackRule": "有效成分只作提示；登记范围以 ICAMA 实际登记标签为准。",
+      "searchNotes": [
+        "农业农村部农药检定所（中国农药信息网 icama.cn）"
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "id": "l3-maize-reg-pd20171751-1-1",
+      "crop": "maize",
+      "registrationNo": "PD20171751",
+      "approvalDate": "2017-08-31",
+      "activeIngredient": "四氯虫酰胺",
+      "content": "10%",
+      "formulation": "悬浮剂",
+      "target": "玉米螟",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 20.0,
+        "unit": "毫升/亩",
+        "valueMax": 40.0
+      },
+      "phiDays": 14,
+      "stageOrCondition": "标签施药时期（原文）：「玉米玉米螟、草地贪夜蛾卵孵化高峰期至低龄幼虫期喷雾施药1次」。标签使用范围表原行：「玉米玉米螟20-40毫升/亩喷雾」。标签安全间隔期 14 天、每季最多 1 次。",
+      "citations": [
+        {
+          "title": "农药登记标签（登记证号 PD20171751）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20171751 四氯虫酰胺 10% 悬浮剂 核准日期 2017-08-31 使用范围和使用方法表「玉米玉米螟20-40毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 14 天、每季最多 1 次）",
+          "url": "https://www.chinapesticide.org.cn/",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2017-08-31",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "江苏扬农化工股份有限公司",
+      "maxApplicationsPerSeason": 1
+    },
+    {
+      "id": "l3-maize-reg-pd20171751-2-2",
+      "crop": "maize",
+      "registrationNo": "PD20171751",
+      "approvalDate": "2017-08-31",
+      "activeIngredient": "四氯虫酰胺",
+      "content": "10%",
+      "formulation": "悬浮剂",
+      "target": "草地贪夜蛾",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 30.0,
+        "unit": "毫升/亩",
+        "valueMax": 40.0
+      },
+      "phiDays": 14,
+      "stageOrCondition": "标签施药时期（原文）：「玉米玉米螟、草地贪夜蛾卵孵化高峰期至低龄幼虫期喷雾施药1次」。标签使用范围表原行：「玉米草地贪夜蛾30-40毫升/亩喷雾」。标签安全间隔期 14 天、每季最多 1 次。",
+      "citations": [
+        {
+          "title": "农药登记标签（登记证号 PD20171751）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20171751 四氯虫酰胺 10% 悬浮剂 核准日期 2017-08-31 使用范围和使用方法表「玉米草地贪夜蛾30-40毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 14 天、每季最多 1 次）",
+          "url": "https://www.chinapesticide.org.cn/",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2017-08-31",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "江苏扬农化工股份有限公司",
+      "maxApplicationsPerSeason": 1
+    },
+    {
+      "id": "l3-maize-reg-pd20210035-3-3",
+      "crop": "maize",
+      "registrationNo": "PD20210035",
+      "approvalDate": "2021-01-14",
+      "activeIngredient": "氟唑菌酰羟胺",
+      "content": "200克/升",
+      "formulation": "悬浮剂",
+      "target": "玉米大斑病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 25.0,
+        "unit": "毫升/亩",
+        "valueMax": 55.0
+      },
+      "phiDays": 30,
+      "stageOrCondition": "标签施药时期（原文）：「防治玉米大斑病，在发病前或发病初期兑水均匀喷雾；连续施药2次，施药间隔7天左右」。标签使用范围表原行：「玉米大斑病25-55毫升/亩喷雾」。标签安全间隔期 30 天、每季最多 2 次。",
+      "citations": [
+        {
+          "title": "农药登记标签（登记证号 PD20210035）",
+          "ref": "中国农药信息网（ICAMA）农药登记标签 登记证号 PD20210035 氟唑菌酰羟胺 200克/升 悬浮剂 核准日期 2021-01-14 使用范围和使用方法表「玉米大斑病25-55毫升/亩喷雾」行；使用技术要求对应靶标施药时期条款及安全间隔期条款（PHI 30 天、每季最多 2 次）",
+          "url": "https://www.chinapesticide.org.cn/",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2021-01-14",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ],
+      "registrant": "先正达南通作物保护有限公司",
+      "maxApplicationsPerSeason": 2
+    }
+  ]
+}

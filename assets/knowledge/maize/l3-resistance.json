@@ -1,0 +1,396 @@
+{
+  "schemaVersion": "2.0",
+  "crop": "maize",
+  "version": "2026.12",
+  "versionDate": "2026-12-25",
+  "note": "玉米 L3 抗药性：2024 年粮食作物有害生物抗药性监测报告（全国农技中心，草地贪夜蛾，监测年份 2024）+ 2025 年玉米有害生物抗药性监测报告（全国农技中心，2026-06-09 发布，草地贪夜蛾与棉铃虫）。已剔除误从「甲氨基阿维菌素苯甲酸盐」拆出的「阿维菌素」重复错条（2025 棉铃虫监测的 5 种药不含阿维菌素）。玉米田杂草（马唐/鸭跖草）抗性不挂病虫害实体，见 gaps。",
+  "gaps": [
+    {
+      "status": "not-available",
+      "reason": "玉米螟、桃蛀螟、粘虫、甜菜夜蛾、双斑长跗萤叶甲、玉米蚜、玉米叶螨以及全部病害（大斑/小斑/灰斑/弯孢/南方锈/穗腐/茎腐/丝黑穗/瘤黑粉/粗缩/矮花叶）无抗药性监测报告（G13）。",
+      "fallbackRule": "无监测数据时不得写「无抗性」，按轮换用药原则与登记标签提示，并说明暂无该对象抗药性监测数据。",
+      "searchNotes": [
+        "全国农技中心后续抗药性监测报告"
+      ]
+    },
+    {
+      "status": "not-available",
+      "reason": "玉米田杂草（马唐：烟嘧磺隆/苯唑草酮；鸭跖草：噻吩磺隆/硝磺草酮/莠去津）抗性数据属草害，不挂病虫害实体；2024/2025 报告中杂草条目未收入本表（G12）。",
+      "fallbackRule": "问杂草抗性时提示查除草剂专区/杂草监测报告，不映射到病虫害实体。",
+      "searchNotes": [
+        "全国农技中心抗药性监测报告（玉米田杂草部分）"
+      ]
+    },
+    {
+      "status": "partial",
+      "reason": "2025 年报告只有转载全文（易农网/食品伙伴网），原发页（natesc.org.cn）未取得（G4）；2024 年报告为部级原发。",
+      "fallbackRule": "引 2025 年数据时标注转载来源，不与 2024 年数值合并为一个数值。"
+    }
+  ],
+  "entries": [
+    {
+      "id": "l3-maize-resistance-faw-2024-chlorantraniliprole",
+      "entityId": "maize-fall-armyworm",
+      "pesticide": "氯虫苯甲酰胺",
+      "region": "16省30县（河北等）",
+      "monitorYear": 2024,
+      "conclusion": "监测",
+      "evidenceValue": {
+        "value": 0.2,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数范围 0.2–54 倍；湖北武汉/荆州/仙桃、广东湛江、广西河池、云南红河种群中等水平抗性",
+      "citations": [
+        {
+          "title": "全国农技中心印发2024年粮食作物有害生物抗药性监测报告",
+          "ref": "全国农技中心《2024年粮食作物有害生物抗药性监测报告》（2025-03-20发布，2024年监测）草地贪夜蛾（16省30县）「监测结果」原句（本条成分：氯虫苯甲酰胺）：监测种群对氯虫苯甲酰胺表现为敏感至中等水平抗性（抗性倍数0.2—54倍），其中湖北武汉、荆州、仙桃，广东湛江，广西河池，云南红河种群均为中等水平抗性。",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-03-20",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202503/t20250320_6472087.htm"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-resistance-faw-2024-lufenuron",
+      "entityId": "maize-fall-armyworm",
+      "pesticide": "虱螨脲",
+      "region": "16省30县（河北等）",
+      "monitorYear": 2024,
+      "conclusion": "监测",
+      "evidenceValue": {
+        "value": 3.6,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数 3.6–13 倍；敏感至中等水平抗性",
+      "citations": [
+        {
+          "title": "全国农技中心印发2024年粮食作物有害生物抗药性监测报告",
+          "ref": "全国农技中心《2024年粮食作物有害生物抗药性监测报告》（2025-03-20发布，2024年监测）草地贪夜蛾（16省30县）「监测结果」原句（本条成分：虱螨脲）：对虱螨脲表现为敏感至中等水平抗性（抗性倍数3.6—13倍）；",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-03-20",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202503/t20250320_6472087.htm"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-resistance-faw-2024-spinetoram",
+      "entityId": "maize-fall-armyworm",
+      "pesticide": "乙基多杀菌素",
+      "region": "16省30县（河北等）",
+      "monitorYear": 2024,
+      "conclusion": "监测",
+      "evidenceNote": "表现为敏感（原文未给抗性倍数数值）",
+      "citations": [
+        {
+          "title": "全国农技中心印发2024年粮食作物有害生物抗药性监测报告",
+          "ref": "全国农技中心《2024年粮食作物有害生物抗药性监测报告》（2025-03-20发布，2024年监测）草地贪夜蛾（16省30县）「监测结果」原句（本条成分：乙基多杀菌素）：对乙基多杀菌素、茚虫威、四氯虫酰胺均表现为敏感。",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-03-20",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202503/t20250320_6472087.htm"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-resistance-faw-2024-indoxacarb",
+      "entityId": "maize-fall-armyworm",
+      "pesticide": "茚虫威",
+      "region": "16省30县（河北等）",
+      "monitorYear": 2024,
+      "conclusion": "监测",
+      "evidenceNote": "表现为敏感（原文未给抗性倍数数值）",
+      "citations": [
+        {
+          "title": "全国农技中心印发2024年粮食作物有害生物抗药性监测报告",
+          "ref": "全国农技中心《2024年粮食作物有害生物抗药性监测报告》（2025-03-20发布，2024年监测）草地贪夜蛾（16省30县）「监测结果」原句（本条成分：茚虫威）：对乙基多杀菌素、茚虫威、四氯虫酰胺均表现为敏感。",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-03-20",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202503/t20250320_6472087.htm"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-resistance-faw-2024-tetrachlorantraniliprole",
+      "entityId": "maize-fall-armyworm",
+      "pesticide": "四氯虫酰胺",
+      "region": "16省30县（河北等）",
+      "monitorYear": 2024,
+      "conclusion": "监测",
+      "evidenceNote": "表现为敏感（原文未给抗性倍数数值）",
+      "citations": [
+        {
+          "title": "全国农技中心印发2024年粮食作物有害生物抗药性监测报告",
+          "ref": "全国农技中心《2024年粮食作物有害生物抗药性监测报告》（2025-03-20发布，2024年监测）草地贪夜蛾（16省30县）「监测结果」原句（本条成分：四氯虫酰胺）：对乙基多杀菌素、茚虫威、四氯虫酰胺均表现为敏感。",
+          "publisher": "全国农业技术推广服务中心 / 农业农村部",
+          "publishedAt": "2025-03-20",
+          "accessedAt": "2026-12-25",
+          "authority": "L2",
+          "url": "https://www.moa.gov.cn/xw/zxfb/202503/t20250320_6472087.htm"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-resistance-faw-2025-chlorantraniliprole",
+      "entityId": "maize-fall-armyworm",
+      "pesticide": "氯虫苯甲酰胺",
+      "region": "全国（16省21县监测点，报告未按区域细分单药）",
+      "monitorYear": 2025,
+      "conclusion": "监测",
+      "evidenceNote": "对 氯虫苯甲酰胺、乙基多杀菌素、茚虫威、四氯虫酰胺 均表现为敏感。",
+      "citations": [
+        {
+          "title": "全国农技中心关于印发《2025年玉米有害生物抗药性监测报告》的通知",
+          "ref": "全国农技中心《2025年玉米有害生物抗药性监测报告》（2026-06-09发布，2025年监测）草地贪夜蛾监测结果原句（本条成分：氯虫苯甲酰胺）：对氯虫苯甲酰胺、乙基多杀菌素、茚虫威、四氯虫酰胺均表现为敏感。",
+          "publisher": "全国农业技术推广服务中心（通知2026-06-09；转载：易农网/食品伙伴网）",
+          "url": "https://www.1agri.com/ent/show-415.html",
+          "publishedAt": "2026-06-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-resistance-faw-2025-spinetoram",
+      "entityId": "maize-fall-armyworm",
+      "pesticide": "乙基多杀菌素",
+      "region": "全国（16省21县监测点，报告未按区域细分单药）",
+      "monitorYear": 2025,
+      "conclusion": "监测",
+      "evidenceNote": "对 氯虫苯甲酰胺、乙基多杀菌素、茚虫威、四氯虫酰胺 均表现为敏感。",
+      "citations": [
+        {
+          "title": "全国农技中心关于印发《2025年玉米有害生物抗药性监测报告》的通知",
+          "ref": "全国农技中心《2025年玉米有害生物抗药性监测报告》（2026-06-09发布，2025年监测）草地贪夜蛾监测结果原句（本条成分：乙基多杀菌素）：对氯虫苯甲酰胺、乙基多杀菌素、茚虫威、四氯虫酰胺均表现为敏感。",
+          "publisher": "全国农业技术推广服务中心（通知2026-06-09；转载：易农网/食品伙伴网）",
+          "url": "https://www.1agri.com/ent/show-415.html",
+          "publishedAt": "2026-06-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-resistance-faw-2025-indoxacarb",
+      "entityId": "maize-fall-armyworm",
+      "pesticide": "茚虫威",
+      "region": "全国（16省21县监测点，报告未按区域细分单药）",
+      "monitorYear": 2025,
+      "conclusion": "监测",
+      "evidenceNote": "对 氯虫苯甲酰胺、乙基多杀菌素、茚虫威、四氯虫酰胺 均表现为敏感。",
+      "citations": [
+        {
+          "title": "全国农技中心关于印发《2025年玉米有害生物抗药性监测报告》的通知",
+          "ref": "全国农技中心《2025年玉米有害生物抗药性监测报告》（2026-06-09发布，2025年监测）草地贪夜蛾监测结果原句（本条成分：茚虫威）：对氯虫苯甲酰胺、乙基多杀菌素、茚虫威、四氯虫酰胺均表现为敏感。",
+          "publisher": "全国农业技术推广服务中心（通知2026-06-09；转载：易农网/食品伙伴网）",
+          "url": "https://www.1agri.com/ent/show-415.html",
+          "publishedAt": "2026-06-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-resistance-faw-2025-tetrachlorantraniliprole",
+      "entityId": "maize-fall-armyworm",
+      "pesticide": "四氯虫酰胺",
+      "region": "全国（16省21县监测点，报告未按区域细分单药）",
+      "monitorYear": 2025,
+      "conclusion": "监测",
+      "evidenceNote": "对 氯虫苯甲酰胺、乙基多杀菌素、茚虫威、四氯虫酰胺 均表现为敏感。",
+      "citations": [
+        {
+          "title": "全国农技中心关于印发《2025年玉米有害生物抗药性监测报告》的通知",
+          "ref": "全国农技中心《2025年玉米有害生物抗药性监测报告》（2026-06-09发布，2025年监测）草地贪夜蛾监测结果原句（本条成分：四氯虫酰胺）：对氯虫苯甲酰胺、乙基多杀菌素、茚虫威、四氯虫酰胺均表现为敏感。",
+          "publisher": "全国农业技术推广服务中心（通知2026-06-09；转载：易农网/食品伙伴网）",
+          "url": "https://www.1agri.com/ent/show-415.html",
+          "publishedAt": "2026-06-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-resistance-faw-2025-lufenuron",
+      "entityId": "maize-fall-armyworm",
+      "pesticide": "虱螨脲",
+      "region": "全国（16省21县监测点，报告未按区域细分单药）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "evidenceValue": {
+        "value": 6,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数 6—15倍",
+      "citations": [
+        {
+          "title": "全国农技中心关于印发《2025年玉米有害生物抗药性监测报告》的通知",
+          "ref": "全国农技中心《2025年玉米有害生物抗药性监测报告》（2026-06-09发布，2025年监测）草地贪夜蛾监测结果原句（本条成分：虱螨脲）：监测种群对虱螨脲表现为敏感至中等水平抗性（抗性倍数6—15倍），其中云南、海南、广西、广东、福建等部分种群已产生中等水平抗性。",
+          "publisher": "全国农业技术推广服务中心（通知2026-06-09；转载：易农网/食品伙伴网）",
+          "url": "https://www.1agri.com/ent/show-415.html",
+          "publishedAt": "2026-06-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-resistance-bollworm-2025-chlorantraniliprole",
+      "entityId": "maize-cotton-bollworm",
+      "pesticide": "氯虫苯甲酰胺",
+      "region": "黄河流域玉米种植区",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "evidenceValue": {
+        "value": 3,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数 3—6倍",
+      "citations": [
+        {
+          "title": "全国农技中心关于印发《2025年玉米有害生物抗药性监测报告》的通知",
+          "ref": "全国农技中心《2025年玉米有害生物抗药性监测报告》（2026-06-09发布，2025年监测）棉铃虫黄河流域玉米种植区监测结果原句（本条成分：氯虫苯甲酰胺）：对氯虫苯甲酰胺表现为敏感至低水平抗性（抗性倍数3—6倍）",
+          "publisher": "全国农业技术推广服务中心（通知2026-06-09；转载：易农网/食品伙伴网）",
+          "url": "https://www.1agri.com/ent/show-415.html",
+          "publishedAt": "2026-06-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-resistance-bollworm-2025-emamectin-benzoate",
+      "entityId": "maize-cotton-bollworm",
+      "pesticide": "甲氨基阿维菌素苯甲酸盐",
+      "region": "黄河流域玉米种植区",
+      "monitorYear": 2025,
+      "conclusion": "监测",
+      "evidenceNote": "（一）监测结果 在河北、山东、河南等黄河流域玉米种植区，监测种群对 高效氯氟氰菊酯 表现为中等水平抗性（抗性倍数11—29倍），对 辛硫磷 表现为低水平抗性（抗性倍数6—10倍），对 氯虫苯甲酰胺 表现为敏感至低水平抗性（抗性倍数3—6倍），对 茚虫威、甲氨基阿维菌素苯甲酸盐 表现为敏感。",
+      "citations": [
+        {
+          "title": "全国农技中心关于印发《2025年玉米有害生物抗药性监测报告》的通知",
+          "ref": "全国农技中心《2025年玉米有害生物抗药性监测报告》（2026-06-09发布，2025年监测）棉铃虫黄河流域玉米种植区监测结果原句（本条成分：甲氨基阿维菌素苯甲酸盐）：对茚虫威、甲氨基阿维菌素苯甲酸盐表现为敏感",
+          "publisher": "全国农业技术推广服务中心（通知2026-06-09；转载：易农网/食品伙伴网）",
+          "url": "https://www.1agri.com/ent/show-415.html",
+          "publishedAt": "2026-06-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-resistance-bollworm-2025-indoxacarb",
+      "entityId": "maize-cotton-bollworm",
+      "pesticide": "茚虫威",
+      "region": "黄河流域玉米种植区",
+      "monitorYear": 2025,
+      "conclusion": "监测",
+      "evidenceNote": "（一）监测结果 在河北、山东、河南等黄河流域玉米种植区，监测种群对 高效氯氟氰菊酯 表现为中等水平抗性（抗性倍数11—29倍），对 辛硫磷 表现为低水平抗性（抗性倍数6—10倍），对 氯虫苯甲酰胺 表现为敏感至低水平抗性（抗性倍数3—6倍），对 茚虫威、甲氨基阿维菌素苯甲酸盐 表现为敏感。",
+      "citations": [
+        {
+          "title": "全国农技中心关于印发《2025年玉米有害生物抗药性监测报告》的通知",
+          "ref": "全国农技中心《2025年玉米有害生物抗药性监测报告》（2026-06-09发布，2025年监测）棉铃虫黄河流域玉米种植区监测结果原句（本条成分：茚虫威）：对茚虫威、甲氨基阿维菌素苯甲酸盐表现为敏感",
+          "publisher": "全国农业技术推广服务中心（通知2026-06-09；转载：易农网/食品伙伴网）",
+          "url": "https://www.1agri.com/ent/show-415.html",
+          "publishedAt": "2026-06-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-resistance-bollworm-2025-phoxim",
+      "entityId": "maize-cotton-bollworm",
+      "pesticide": "辛硫磷",
+      "region": "黄河流域玉米种植区",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "evidenceValue": {
+        "value": 6,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数 6—10倍",
+      "citations": [
+        {
+          "title": "全国农技中心关于印发《2025年玉米有害生物抗药性监测报告》的通知",
+          "ref": "全国农技中心《2025年玉米有害生物抗药性监测报告》（2026-06-09发布，2025年监测）棉铃虫黄河流域玉米种植区监测结果原句（本条成分：辛硫磷）：对辛硫磷表现为低水平抗性（抗性倍数6—10倍）",
+          "publisher": "全国农业技术推广服务中心（通知2026-06-09；转载：易农网/食品伙伴网）",
+          "url": "https://www.1agri.com/ent/show-415.html",
+          "publishedAt": "2026-06-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-resistance-bollworm-2025-lambda-cyhalothrin",
+      "entityId": "maize-cotton-bollworm",
+      "pesticide": "高效氯氟氰菊酯",
+      "region": "黄河流域玉米种植区",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "evidenceValue": {
+        "value": 11,
+        "unit": "倍"
+      },
+      "evidenceNote": "抗性倍数 11—29倍",
+      "citations": [
+        {
+          "title": "全国农技中心关于印发《2025年玉米有害生物抗药性监测报告》的通知",
+          "ref": "全国农技中心《2025年玉米有害生物抗药性监测报告》（2026-06-09发布，2025年监测）棉铃虫黄河流域玉米种植区监测结果原句（本条成分：高效氯氟氰菊酯）：对高效氯氟氰菊酯表现为中等水平抗性（抗性倍数11—29倍）",
+          "publisher": "全国农业技术推广服务中心（通知2026-06-09；转载：易农网/食品伙伴网）",
+          "url": "https://www.1agri.com/ent/show-415.html",
+          "publishedAt": "2026-06-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-resistance-faw-2025-rotation",
+      "entityId": "maize-fall-armyworm",
+      "pesticide": "乙基多杀菌素/茚虫威/虱螨脲/氯虫苯甲酰胺（轮换）",
+      "region": "全国（16省21县监测点，报告未按区域细分单药）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "evidenceNote": "发生高峰期以及重发地区应轮换使用乙基多杀菌素、茚虫威、虱螨脲、氯虫苯甲酰胺，每季玉米每种药剂使用不超过 1 次；云南/海南/广西/广东/福建周年繁殖区减少虱螨脲使用",
+      "citations": [
+        {
+          "title": "全国农技中心关于印发《2025年玉米有害生物抗药性监测报告》的通知",
+          "ref": "全国农技中心《2025年玉米有害生物抗药性监测报告》（2026-06-09发布，2025年监测）一、草地贪夜蛾（二）对策建议原句（轮换用药建议）：在发生高峰期以及重发地区，应轮换使用乙基多杀菌素、茚虫威、虱螨脲、氯虫苯甲酰胺等药剂，每季玉米每种药剂使用不超过1次。",
+          "publisher": "全国农业技术推广服务中心（通知2026-06-09；转载：易农网/食品伙伴网）",
+          "url": "https://www.1agri.com/ent/show-415.html",
+          "publishedAt": "2026-06-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
+    {
+      "id": "l3-maize-resistance-bollworm-2025-rotation",
+      "entityId": "maize-cotton-bollworm",
+      "pesticide": "不同作用机理杀虫剂（轮换）",
+      "region": "全国（4省10县监测点）",
+      "monitorYear": 2025,
+      "conclusion": "轮换",
+      "evidenceNote": "治早治小、轮换用药，低龄幼虫阶段轮换使用不同作用机理杀虫剂",
+      "citations": [
+        {
+          "title": "全国农技中心关于印发《2025年玉米有害生物抗药性监测报告》的通知",
+          "ref": "全国农技中心《2025年玉米有害生物抗药性监测报告》（2026-06-09发布，2025年监测）二、棉铃虫（二）对策建议原句（轮换用药建议）：在防治棉铃虫时，应治早治小、轮换用药，在低龄幼虫阶段轮换使用不同作用机理的杀虫剂，延缓抗药性发展。",
+          "publisher": "全国农业技术推广服务中心（通知2026-06-09；转载：易农网/食品伙伴网）",
+          "url": "https://www.1agri.com/ent/show-415.html",
+          "publishedAt": "2026-06-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    }
+  ]
+}

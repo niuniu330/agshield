@@ -1,0 +1,998 @@
+{
+  "schemaVersion": "2.0",
+  "crop": "wheat",
+  "version": "2026.12",
+  "versionDate": "2026-12-25",
+  "note": "L2 成对鉴别 13 对（前 10 对 + 补充 pair-11/12/14）：features 为可观察量（形状/位置/颜色/有无），每条 observations 覆盖全部 entityIds；decisionNote 给可观察判据，不写数值阈值。pair-13（黄矮↔冻害）涉 L1 卡，不在 L2 entityIds 中建对（L1 判据+实体负例已覆盖）。",
+  "gaps": [
+    {
+      "status": "partial",
+      "reason": "叶锈病、秆锈病独立症状/条件官方全文有限，pair-02/03 中未述项写「未述」，细节需镜检或送检确认。",
+      "fallbackRule": "未述字段不推断；unknown 时输出「需镜检或送检」，不下肯定结论。",
+      "searchNotes": [
+        "全国农技中心麦类病害测报规范",
+        "省植保站锈病专页"
+      ]
+    },
+    {
+      "status": "partial",
+      "reason": "pair-13（小麦黄矮病 ↔ 冻害）涉 L1 非实体 id，schema entityIds 要求已建实体 slug，未在 L2 建对；该鉴别在 l1-cold-injury 与黄矮病实体负例中给出。",
+      "fallbackRule": "提问涉及黄化/矮化时用 pair-07 + L1 冻害/药害判据 + 负例，先查蚜虫、天气与施药记录。"
+    }
+  ],
+  "entries": [
+    {
+      "id": "l2-wheat-pair-01",
+      "entityIds": [
+        "wheat-sharp-eyespot",
+        "wheat-crown-rot"
+      ],
+      "features": [
+        {
+          "term": "病斑形状",
+          "observations": {
+            "wheat-sharp-eyespot": "中央灰白、边缘浅褐的云纹状病斑（后期多呈云纹状）",
+            "wheat-crown-rot": "无明显云纹状特征，受害部位颜色渐变为暗褐色"
+          }
+        },
+        {
+          "term": "病斑部位",
+          "observations": {
+            "wheat-sharp-eyespot": "地表或近地表叶鞘、叶鞘内侧及茎秆",
+            "wheat-crown-rot": "茎基部、叶鞘及 1–4 个茎节"
+          }
+        },
+        {
+          "term": "茎基部节间外观",
+          "observations": {
+            "wheat-sharp-eyespot": "花秆烂茎、病斑绕茎整株枯死",
+            "wheat-crown-rot": "茎基部节间呈「酱油杆」状"
+          }
+        },
+        {
+          "term": "霉层颜色",
+          "observations": {
+            "wheat-sharp-eyespot": "灰白色菌丝体（病斑部位）",
+            "wheat-crown-rot": "湿度大时茎节及节间粉红色或白色霉层"
+          }
+        },
+        {
+          "term": "后期小黑点",
+          "observations": {
+            "wheat-sharp-eyespot": "未述",
+            "wheat-crown-rot": "枯死植株茎基部叶鞘上产生小黑点"
+          }
+        },
+        {
+          "term": "枯白穗",
+          "observations": {
+            "wheat-sharp-eyespot": "present（严重早衰形成枯白穗）",
+            "wheat-crown-rot": "present（抽穗后严重植株枯白穗、籽粒瘪瘦）"
+          }
+        }
+      ],
+      "decisionNote": "先看茎基部病斑是否有云纹：中央灰白、边缘浅褐的云纹状病斑 → 纹枯病；暗褐色、无云纹、节间呈「酱油杆」状、湿时粉红或白霉层 → 茎基腐病。两者都可致枯白穗，不能靠枯白穗区分。",
+      "citations": [
+        {
+          "title": "小麦纹枯病识别特征",
+          "ref": "小麦纹枯病识别特征 L2 成对鉴别依据（2024-03-27 发布）",
+          "publisher": "北京市农业农村局（李敏）",
+          "publishedAt": "2024-03-27",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/436397753/index.html"
+        },
+        {
+          "title": "小麦茎基腐病识别特征",
+          "ref": "小麦茎基腐病识别特征 L2 成对鉴别依据（2024-03-25 发布）",
+          "publisher": "北京市农业农村局（李敏）",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/436397711/index.html"
+        },
+        {
+          "title": "小麦纹枯病和茎基腐病的识别与防治",
+          "ref": "小麦纹枯病和茎基腐病的识别与防治 L2 成对鉴别依据（2026-04-01 发布）",
+          "publisher": "北京市农业农村局（北京市植保站）",
+          "publishedAt": "2026-04-01",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/743964342/index.html"
+        },
+        {
+          "title": "小麦 15 种常见病害及防治方法",
+          "ref": "小麦 15 种常见病害及防治方法 L2 成对鉴别依据（2021-07-22 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2021-07-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+        }
+      ]
+    },
+    {
+      "id": "l2-wheat-pair-02",
+      "entityIds": [
+        "wheat-stripe-rust",
+        "wheat-leaf-rust"
+      ],
+      "features": [
+        {
+          "term": "夏孢子堆排列",
+          "observations": {
+            "wheat-stripe-rust": "与叶脉平行排列成行，呈虚线状/缝纫机针脚状",
+            "wheat-leaf-rust": "分散/密集、不规则散布"
+          }
+        },
+        {
+          "term": "夏孢子堆形状",
+          "observations": {
+            "wheat-stripe-rust": "小长条状、椭圆形",
+            "wheat-leaf-rust": "圆形/近圆形（孢子堆较小）"
+          }
+        },
+        {
+          "term": "夏孢子堆颜色",
+          "observations": {
+            "wheat-stripe-rust": "鲜黄色",
+            "wheat-leaf-rust": "红褐色（比秆锈淡）"
+          }
+        },
+        {
+          "term": "苗期症状",
+          "observations": {
+            "wheat-stripe-rust": "幼苗叶片多层轮状排列鲜黄色夏孢子堆",
+            "wheat-leaf-rust": "未述"
+          }
+        },
+        {
+          "term": "后期冬孢子堆",
+          "observations": {
+            "wheat-stripe-rust": "黑色冬孢子堆（病部）",
+            "wheat-leaf-rust": "未述"
+          }
+        }
+      ],
+      "decisionNote": "口诀「条锈成行、叶锈乱」：先看孢子堆是否沿叶脉排成虚线状长条——是 → 条锈病；散乱不规则、红褐色圆形 → 叶锈病。早期黄色小点难分时以排列关系与颜色复核；苗期轮状鲜黄堆 → 条锈。",
+      "citations": [
+        {
+          "title": "小麦条锈病发生防治技术明白纸",
+          "ref": "小麦条锈病发生防治技术明白纸 L2 成对鉴别依据",
+          "publisher": "淄博市农业农村局",
+          "publishedAt": "2022-04-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ny.zibo.gov.cn/art/2022/4/19/art_980_2279447.html"
+        },
+        {
+          "title": "小麦 15 种常见病害及防治方法",
+          "ref": "小麦 15 种常见病害及防治方法 L2 成对鉴别依据（2021-07-22 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2021-07-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+        },
+        {
+          "title": "小麦条锈病赤霉病 咋识别 咋防控",
+          "ref": "小麦条锈病赤霉病 咋识别 咋防控 L2 成对鉴别依据",
+          "publisher": "河南省植物保护植物检疫站（河南日报农村版）",
+          "publishedAt": "2020-03-31",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nynct.henan.gov.cn/2020/03-31/1311156.html"
+        }
+      ]
+    },
+    {
+      "id": "l2-wheat-pair-03",
+      "entityIds": [
+        "wheat-leaf-rust",
+        "wheat-stem-rust"
+      ],
+      "features": [
+        {
+          "term": "孢子堆着生部位",
+          "observations": {
+            "wheat-leaf-rust": "叶片分散或密集",
+            "wheat-stem-rust": "零散生于茎秆和叶片"
+          }
+        },
+        {
+          "term": "孢子堆颜色",
+          "observations": {
+            "wheat-leaf-rust": "红褐色，较秆锈淡",
+            "wheat-stem-rust": "橘红色"
+          }
+        },
+        {
+          "term": "孢子堆大小",
+          "observations": {
+            "wheat-leaf-rust": "比秆锈小",
+            "wheat-stem-rust": "孢子堆较大"
+          }
+        },
+        {
+          "term": "最适温度",
+          "observations": {
+            "wheat-leaf-rust": "介于秆锈和条锈之间",
+            "wheat-stem-rust": "20℃"
+          }
+        }
+      ],
+      "decisionNote": "口诀「秆锈是个大红斑」：看孢子堆大小与颜色——较大、橘红色且零散生于茎秆与叶片 → 秆锈病；较小、红褐色分散于叶片 → 叶锈病。",
+      "citations": [
+        {
+          "title": "小麦 15 种常见病害及防治方法",
+          "ref": "小麦 15 种常见病害及防治方法 L2 成对鉴别依据（2021-07-22 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2021-07-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+        },
+        {
+          "title": "小麦条锈病发生防治技术明白纸",
+          "ref": "小麦条锈病发生防治技术明白纸 L2 成对鉴别依据",
+          "publisher": "淄博市农业农村局",
+          "publishedAt": "2022-04-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ny.zibo.gov.cn/art/2022/4/19/art_980_2279447.html"
+        }
+      ]
+    },
+    {
+      "id": "l2-wheat-pair-04",
+      "entityIds": [
+        "wheat-head-blight",
+        "wheat-powdery-mildew"
+      ],
+      "features": [
+        {
+          "term": "主要受害部位",
+          "observations": {
+            "wheat-head-blight": "穗部（穗腐最重），也可苗枯、茎基腐、秆腐",
+            "wheat-powdery-mildew": "叶片为主，严重时叶鞘、茎秆、穗部"
+          }
+        },
+        {
+          "term": "病斑初状",
+          "observations": {
+            "wheat-head-blight": "颖片水浸状浅褐色斑→整小穗枯黄",
+            "wheat-powdery-mildew": "黄色小点→圆形/椭圆形病斑"
+          }
+        },
+        {
+          "term": "霉层",
+          "observations": {
+            "wheat-head-blight": "粉红色胶状霉层（潮湿时）",
+            "wheat-powdery-mildew": "白色粉状霉层（分生孢子）"
+          }
+        },
+        {
+          "term": "后期黑色小颗粒",
+          "observations": {
+            "wheat-head-blight": "密集黑色小颗粒（子囊壳），触摸有凸起感",
+            "wheat-powdery-mildew": "霉层上生许多黑色小点（闭囊壳）"
+          }
+        },
+        {
+          "term": "籽粒",
+          "observations": {
+            "wheat-head-blight": "籽粒干瘪并伴白色至粉红色霉层",
+            "wheat-powdery-mildew": "籽粒不直接产生粉红霉层（穗部仅被霉层覆盖）"
+          }
+        }
+      ],
+      "decisionNote": "看部位与霉层颜色：穗部小穗枯黄+粉红色胶状霉层+黑色小颗粒 → 赤霉病；叶面白色粉状霉层→变灰白+黑色小点 → 白粉病。两者后期都有黑色小颗粒，须靠部位与霉层颜色区分。",
+      "citations": [
+        {
+          "title": "小麦赤霉病有哪些症状？如何进行科学防治？（知识问答）",
+          "ref": "小麦赤霉病有哪些症状？如何进行科学防治？（知识问答） L2 成对鉴别依据",
+          "publisher": "盐城市人民政府（市农业农村局）",
+          "publishedAt": "2024-04-02",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://www.yancheng.gov.cn/art/2024/4/2/art_34252_17470.html"
+        },
+        {
+          "title": "小麦白粉病",
+          "ref": "小麦白粉病 L2 成对鉴别依据（2021-02-08 发布）",
+          "publisher": "沈阳市农业农村局（来源：中国农业信息网）",
+          "publishedAt": "2021-02-08",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyncj.shenyang.gov.cn/ztzl/njfw/202201/t20220119_2534860.html"
+        },
+        {
+          "title": "小麦 15 种常见病害及防治方法",
+          "ref": "小麦 15 种常见病害及防治方法 L2 成对鉴别依据（2021-07-22 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2021-07-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+        }
+      ]
+    },
+    {
+      "id": "l2-wheat-pair-05",
+      "entityIds": [
+        "wheat-take-all",
+        "wheat-crown-rot"
+      ],
+      "features": [
+        {
+          "term": "根与茎基颜色",
+          "observations": {
+            "wheat-take-all": "根部、茎基部1–2节变黑褐色至灰黑色",
+            "wheat-crown-rot": "茎基部叶鞘及茎节变暗褐色"
+          }
+        },
+        {
+          "term": "黑膏药（叶鞘内侧黑褐色菌丝层）",
+          "observations": {
+            "wheat-take-all": "present（诊断主要依据）",
+            "wheat-crown-rot": "absent"
+          }
+        },
+        {
+          "term": "褐色粗糙匍匐菌丝（根表）",
+          "observations": {
+            "wheat-take-all": "present（低倍镜易观察）",
+            "wheat-crown-rot": "absent"
+          }
+        },
+        {
+          "term": "病株易拔断",
+          "observations": {
+            "wheat-take-all": "present（易自根茎部处拔断）",
+            "wheat-crown-rot": "未述（节间变褐易折断）"
+          }
+        },
+        {
+          "term": "霉层",
+          "observations": {
+            "wheat-take-all": "菌丝层（黑膏药）+ 子囊壳小粒点",
+            "wheat-crown-rot": "湿时粉红色或白色霉层"
+          }
+        },
+        {
+          "term": "枯白穗",
+          "observations": {
+            "wheat-take-all": "present（成簇/点片早枯白穗）",
+            "wheat-crown-rot": "present"
+          }
+        }
+      ],
+      "decisionNote": "看根茎部有无「黑膏药」与根表匍匐菌丝：有黑褐色菌丝层、根变黑、易拔断 → 全蚀病；仅茎基暗褐无黑膏药、湿时粉红/白霉层 → 茎基腐病。",
+      "citations": [
+        {
+          "title": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌",
+          "ref": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌 L2 成对鉴别依据（2023-08-17 发布）",
+          "publisher": "盐城市农业农村局",
+          "publishedAt": "2023-08-17",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://snw.yancheng.gov.cn/art/2023/8/17/art_901_4043995.html"
+        },
+        {
+          "title": "小麦纹枯病和茎基腐病的识别与防治",
+          "ref": "小麦纹枯病和茎基腐病的识别与防治 L2 成对鉴别依据（2026-04-01 发布）",
+          "publisher": "北京市农业农村局（北京市植保站）",
+          "publishedAt": "2026-04-01",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/743964342/index.html"
+        },
+        {
+          "title": "小麦茎基腐病识别特征",
+          "ref": "小麦茎基腐病识别特征 L2 成对鉴别依据（2024-03-25 发布）",
+          "publisher": "北京市农业农村局（李敏）",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/436397711/index.html"
+        }
+      ]
+    },
+    {
+      "id": "l2-wheat-pair-06",
+      "entityIds": [
+        "wheat-loose-smut",
+        "wheat-common-bunt"
+      ],
+      "features": [
+        {
+          "term": "抽穗时间",
+          "observations": {
+            "wheat-loose-smut": "病穗比健穗抽穗早",
+            "wheat-common-bunt": "抽穗前症状不明显，抽穗后至成熟期明显"
+          }
+        },
+        {
+          "term": "病穗/病粒形态",
+          "observations": {
+            "wheat-loose-smut": "病穗外初包浅灰色薄膜，破裂散出黑粉，黑粉吹散后只残留裸露穗轴",
+            "wheat-common-bunt": "颖壳麦芒外张，露出部分病粒（菌瘿）；菌瘿较健粒短胖，暗绿→灰白→黑粉"
+          }
+        },
+        {
+          "term": "鱼腥味",
+          "observations": {
+            "wheat-loose-smut": "未述",
+            "wheat-common-bunt": "present（菌瘿散出黑粉有鱼腥味）"
+          }
+        },
+        {
+          "term": "病株高矮",
+          "observations": {
+            "wheat-loose-smut": "未述",
+            "wheat-common-bunt": "病株较矮、分蘖较多、病穗稍短且直"
+          }
+        }
+      ],
+      "decisionNote": "看整穗还是单粒：整穗被灰薄膜包裹后黑粉吹散只留穗轴 → 散黑穗病；籽粒变短胖菌瘿、颖壳外张、有鱼腥味 → 腥黑穗病。二者学名不同，不得混称「黑穗病」给结论。",
+      "citations": [
+        {
+          "title": "小麦 15 种常见病害及防治方法",
+          "ref": "小麦 15 种常见病害及防治方法 L2 成对鉴别依据（2021-07-22 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2021-07-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+        },
+        {
+          "title": "昌都市麦类作物常见病虫草害测报方法与防治技术——麦类作物黑穗病",
+          "ref": "昌都市麦类作物常见病虫草害测报方法与防治技术——麦类作物黑穗病 L2 成对鉴别依据（2023-01-13 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2023-01-13",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202302/53785ca199c846aa82c2bbc1835c7ad4.shtml"
+        },
+        {
+          "title": "小麦腥黑穗病",
+          "ref": "小麦腥黑穗病 L2 成对鉴别依据（2021-02-09 发布）",
+          "publisher": "沈阳市农业农村局（来源：中国农业信息网）",
+          "publishedAt": "2021-02-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyncj.shenyang.gov.cn/ztzl/njfw/202201/t20220119_2535297.html"
+        }
+      ]
+    },
+    {
+      "id": "l2-wheat-pair-07",
+      "entityIds": [
+        "wheat-yellow-mosaic",
+        "wheat-yellow-dwarf"
+      ],
+      "features": [
+        {
+          "term": "叶片症状",
+          "observations": {
+            "wheat-yellow-mosaic": "心叶皱缩扭曲、上部功能叶褪绿条纹→黄色花叶",
+            "wheat-yellow-dwarf": "新叶从叶尖向叶基扩展变黄，黄化占全叶1/3–1/2，叶基仍绿"
+          }
+        },
+        {
+          "term": "植株矮化与分蘖",
+          "observations": {
+            "wheat-yellow-mosaic": "病株矮小、分蘖减少、根系发育不良",
+            "wheat-yellow-dwarf": "植株矮化、有效分蘖减少"
+          }
+        },
+        {
+          "term": "田间分布",
+          "observations": {
+            "wheat-yellow-mosaic": "一般点片发生",
+            "wheat-yellow-dwarf": "未述（与蚜虫发生相关）"
+          }
+        },
+        {
+          "term": "显症与隐藏时序",
+          "observations": {
+            "wheat-yellow-mosaic": "春季返青显症，拔节后症状隐蔽消失",
+            "wheat-yellow-dwarf": "拔节后发病叶褪绿、叶尖鲜黄、矮缩"
+          }
+        },
+        {
+          "term": "传毒介体",
+          "observations": {
+            "wheat-yellow-mosaic": "土壤中的禾谷多黏菌（游动孢子）",
+            "wheat-yellow-dwarf": "蚜虫（持久性传毒）"
+          }
+        }
+      ],
+      "decisionNote": "先看叶片黄化位置与形态：心叶皱缩+黄色花叶+点片+拔节后隐退 → 黄花叶病（土传多黏菌）；自叶尖向叶基变黄、黄化占1/3–1/2且叶基仍绿+矮化 → 黄矮病（蚜虫传毒）。兼查蚜虫发生与土壤黏重排水不良。",
+      "citations": [
+        {
+          "title": "小麦黄花叶病毒病的发生与防治",
+          "ref": "小麦黄花叶病毒病的发生与防治 L2 成对鉴别依据（2025-02-25 发布）",
+          "publisher": "南阳市农业农村局（镇平县）",
+          "publishedAt": "2025-02-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyj.nanyang.gov.cn/2025/02-25/943138.html"
+        },
+        {
+          "title": "小麦 15 种常见病害及防治方法",
+          "ref": "小麦 15 种常见病害及防治方法 L2 成对鉴别依据（2021-07-22 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2021-07-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+        },
+        {
+          "title": "小麦病毒病、冻害和药害怎么区别？怎么补救？一文说透！",
+          "ref": "小麦病毒病、冻害和药害怎么区别？怎么补救？一文说透！ L2 成对鉴别依据（2023-11-25 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2023-11-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202312/98df8bd5b79644f9bb08df9d437ca5c0.shtml"
+        },
+        {
+          "title": "一类农作物病虫害科普宣传系列（三）小麦蚜虫",
+          "ref": "一类农作物病虫害科普宣传系列（三）小麦蚜虫 L2 成对鉴别依据（2024-04-30 发布）",
+          "publisher": "盐城市农业农村局",
+          "publishedAt": "2024-04-30",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://snw.yancheng.gov.cn/art/2024/4/30/art_901_4183912.html"
+        }
+      ]
+    },
+    {
+      "id": "l2-wheat-pair-08",
+      "entityIds": [
+        "wheat-aphid",
+        "wheat-spider-mite"
+      ],
+      "features": [
+        {
+          "term": "为害部位",
+          "observations": {
+            "wheat-aphid": "前期叶正/背面，后期穗部（麦长管蚜特嗜穗部）",
+            "wheat-spider-mite": "叶片、叶鞘"
+          }
+        },
+        {
+          "term": "被害状",
+          "observations": {
+            "wheat-aphid": "刺吸汁液致分蘖减少千粒重下降、分泌蜜露诱发煤污病",
+            "wheat-spider-mite": "叶面布满黄白色斑点甚至发黄干枯、植株矮小"
+          }
+        },
+        {
+          "term": "蜜露/煤污",
+          "observations": {
+            "wheat-aphid": "present",
+            "wheat-spider-mite": "absent"
+          }
+        },
+        {
+          "term": "虫体特征",
+          "observations": {
+            "wheat-aphid": "蚜虫；有翅/无翅孤雌蚜，腹管、尾片（种级差异见实体卡）",
+            "wheat-spider-mite": "螨；麦圆蜘蛛卵圆形黑褐色，麦长腿蜘蛛似葫芦状、足红或橙黄细长"
+          }
+        },
+        {
+          "term": "生境偏好",
+          "observations": {
+            "wheat-aphid": "返青后气温>6℃繁殖，秋季/春季两高峰",
+            "wheat-spider-mite": "麦圆蜘蛛喜湿8–15℃水浇地，麦长腿蜘蛛喜干15–20℃旱地"
+          }
+        }
+      ],
+      "decisionNote": "看叶面是「黄白小点+干枯」还是「群集虫体+蜜露煤污」：前者麦蜘蛛（螨、无蜜露）；后者麦蚜。再按穗部/上部叶片分布与虫体形态复核。",
+      "citations": [
+        {
+          "title": "一类农作物病虫害科普宣传系列（三）小麦蚜虫",
+          "ref": "一类农作物病虫害科普宣传系列（三）小麦蚜虫 L2 成对鉴别依据（2024-04-30 发布）",
+          "publisher": "盐城市农业农村局",
+          "publishedAt": "2024-04-30",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://snw.yancheng.gov.cn/art/2024/4/30/art_901_4183912.html"
+        },
+        {
+          "title": "渭南：提高警惕 科学防治小麦红蜘蛛",
+          "ref": "渭南：提高警惕 科学防治小麦红蜘蛛 L2 成对鉴别依据（2024-11-21 发布）",
+          "publisher": "陕西省农业农村厅",
+          "publishedAt": "2024-11-21",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202411/t20241121_3451398.html"
+        },
+        {
+          "title": "2023 年病虫情报第二期（麦田红蜘蛛防治急报）",
+          "ref": "2023 年病虫情报第二期（麦田红蜘蛛防治急报） L2 成对鉴别依据",
+          "publisher": "巩义市农业农村工作委员会",
+          "publishedAt": "2023-03-29",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://public.gongyishi.gov.cn/D20X/7637640.jhtml"
+        },
+        {
+          "title": "小麦主要病虫害的识别与综合防控技术（一）",
+          "ref": "小麦主要病虫害的识别与综合防控技术（一） L2 成对鉴别依据（2026-11-30 发布）",
+          "publisher": "平凉市植物保护中心 / 平凉市农业农村局",
+          "publishedAt": "2026-11-30",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nync.pingliang.gov.cn/xwdt/syjs/art/2026/art_5e1be91728f438519953d8fa89f29b9b.html"
+        }
+      ]
+    },
+    {
+      "id": "l2-wheat-pair-09",
+      "entityIds": [
+        "wheat-blossom-midge",
+        "wheat-armyworm"
+      ],
+      "features": [
+        {
+          "term": "为害虫态与取食部位",
+          "observations": {
+            "wheat-blossom-midge": "幼虫在颖壳内吸食灌浆籽粒浆液",
+            "wheat-armyworm": "幼虫食叶、叶尖/嫩叶/心叶"
+          }
+        },
+        {
+          "term": "典型被害状",
+          "observations": {
+            "wheat-blossom-midge": "麦粒干瘪、空壳",
+            "wheat-armyworm": "叶片白斑→缺刻→叶片被食光（光秆）"
+          }
+        },
+        {
+          "term": "幼虫形态",
+          "observations": {
+            "wheat-blossom-midge": "橙黄色蛆形、头小无足、前胸腹面Y形剑骨片",
+            "wheat-armyworm": "老熟约30mm、头淡黄褐网纹、5条明显纵带、胸腹部圆筒形"
+          }
+        },
+        {
+          "term": "粪便/蛀屑可见",
+          "observations": {
+            "wheat-blossom-midge": "absent（潜伏颖壳内）",
+            "wheat-armyworm": "absent（食叶类，地面散落虫粪）"
+          }
+        },
+        {
+          "term": "发生/防治窗口",
+          "observations": {
+            "wheat-blossom-midge": "孕穗期化蛹出土、抽穗期成虫；抽穗期防治关键，扬花期已晚",
+            "wheat-armyworm": "4–5月危害小麦，1代多发；卵孵盛期至3龄前防治"
+          }
+        }
+      ],
+      "decisionNote": "看产量损失部位与叶片：籽粒瘪、颖壳空而叶片完整 → 吸浆虫；叶片白斑/缺刻/光秆 → 粘虫。检查颖壳内有无蛆形幼虫与Y形剑骨片，叶面有无6龄幼虫与纵带。",
+      "citations": [
+        {
+          "title": "病虫情报（第三期）注意查治小麦吸浆虫",
+          "ref": "病虫情报（第三期）注意查治小麦吸浆虫 L2 成对鉴别依据（2018-04-17 发布）",
+          "publisher": "淄博市植保站 / 淄博市农业农村局",
+          "publishedAt": "2018-04-17",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ny.zibo.gov.cn/art/2018/4/17/art_980_1386763.html"
+        },
+        {
+          "title": "小麦吸浆虫防治技术",
+          "ref": "小麦吸浆虫防治技术 L2 成对鉴别依据（2012-05-14 发布）",
+          "publisher": "沧州市农业农村局",
+          "publishedAt": "2012-05-14",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nync.cangzhou.gov.cn/nync/c100692/201205/fb03b0280c634db38bc06e88cdb005d0.shtml"
+        },
+        {
+          "title": "一类农作物害虫科普宣传系列（四）黏虫",
+          "ref": "一类农作物害虫科普宣传系列（四）黏虫 L2 成对鉴别依据（2024-05-31 发布）",
+          "publisher": "盐城市农业农村局",
+          "publishedAt": "2024-05-31",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://snw.yancheng.gov.cn/art/2024/5/31/art_901_4195426.html"
+        }
+      ]
+    },
+    {
+      "id": "l2-wheat-pair-10",
+      "entityIds": [
+        "wheat-soil-pests",
+        "wheat-common-root-rot"
+      ],
+      "features": [
+        {
+          "term": "缺苗断垄",
+          "observations": {
+            "wheat-soil-pests": "present（轻则缺苗断垄，重则毁种重播）",
+            "wheat-common-root-rot": "present（种子带菌发芽差、幼芽死亡）"
+          }
+        },
+        {
+          "term": "根部咬口",
+          "observations": {
+            "wheat-soil-pests": "蛴螬断口整齐；金针虫幼根茎成小孔；蝼蛄乱麻状+隧道",
+            "wheat-common-root-rot": "absent（无咬口，根系朽腐）"
+          }
+        },
+        {
+          "term": "病斑/霉层",
+          "observations": {
+            "wheat-soil-pests": "absent",
+            "wheat-common-root-rot": "芽鞘黄褐至褐黑梭形斑、病组织生黑色霉状物"
+          }
+        },
+        {
+          "term": "地上症状",
+          "observations": {
+            "wheat-soil-pests": "幼苗枯萎、根土分离凋枯",
+            "wheat-common-root-rot": "下部叶片变黄、麦苗平铺地上；成株叶梭形小褐斑两面灰黑霉"
+          }
+        },
+        {
+          "term": "虫体/土中幼虫",
+          "observations": {
+            "wheat-soil-pests": "present（蛴螬/金针虫/蝼蛄幼虫）",
+            "wheat-common-root-rot": "absent"
+          }
+        }
+      ],
+      "decisionNote": "拔苗查根：有咬断/小孔/乱麻状且有虫体 → 地下害虫；无咬口、根腐朽且芽鞘有梭形褐斑、病组织灰黑霉 → 根腐病。两者都可造成缺苗断垄，须挖土查虫与查病斑。",
+      "citations": [
+        {
+          "title": "宁城县地下害虫的危害症状及防治方法",
+          "ref": "宁城县地下害虫的危害症状及防治方法 L2 成对鉴别依据（2024-05-15 发布）",
+          "publisher": "赤峰市农牧局（宁城县农牧局）",
+          "publishedAt": "2024-05-15",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nmj.chifeng.gov.cn/zwxx/sndt/qxdt/202405/t20240515_2318369.html"
+        },
+        {
+          "title": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治",
+          "ref": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治 L2 成对鉴别依据（2025-09-22 发布）",
+          "publisher": "郑州市动植物防疫检疫中心 / 郑州市农业农村局",
+          "publishedAt": "2025-09-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://zzny.zhengzhou.gov.cn/dwybyf/9628419.jhtml"
+        },
+        {
+          "title": "小麦 15 种常见病害及防治方法",
+          "ref": "小麦 15 种常见病害及防治方法 L2 成对鉴别依据（2021-07-22 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2021-07-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+        },
+        {
+          "title": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌",
+          "ref": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌 L2 成对鉴别依据（2023-08-17 发布）",
+          "publisher": "盐城市农业农村局",
+          "publishedAt": "2023-08-17",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://snw.yancheng.gov.cn/art/2023/8/17/art_901_4043995.html"
+        }
+      ]
+    },
+    {
+      "id": "l2-wheat-pair-11",
+      "entityIds": [
+        "wheat-common-root-rot",
+        "wheat-take-all"
+      ],
+      "features": [
+        {
+          "term": "叶部病斑",
+          "observations": {
+            "wheat-common-root-rot": "成株叶上梭形小褐斑→长椭圆形或不规则浅褐斑，病斑两面均生灰黑色霉",
+            "wheat-take-all": "叶片无梭形褐斑，仅抽穗后早枯形成白穗"
+          }
+        },
+        {
+          "term": "根与茎基颜色",
+          "observations": {
+            "wheat-common-root-rot": "根系朽腐、种根基部/分蘖节/茎基部褐变，无黑膏药",
+            "wheat-take-all": "根部、茎基部1–2节变黑褐色，病株易拔断"
+          }
+        },
+        {
+          "term": "叶鞘内侧黑膏药",
+          "observations": {
+            "wheat-common-root-rot": "absent",
+            "wheat-take-all": "present（黑褐色菌丝层）"
+          }
+        },
+        {
+          "term": "病组织霉层",
+          "observations": {
+            "wheat-common-root-rot": "芽鞘/病组织上生黑色霉状物，成株病斑两面灰黑色霉",
+            "wheat-take-all": "褐色粗糙匍匐菌丝 + 成熟子囊壳小粒点"
+          }
+        },
+        {
+          "term": "苗期症状",
+          "observations": {
+            "wheat-common-root-rot": "芽鞘黄褐色至褐黑色梭形斑，根系朽腐、麦苗平铺地上",
+            "wheat-take-all": "幼苗初生根和根茎变黑褐色，严重时根系死亡死苗"
+          }
+        }
+      ],
+      "decisionNote": "先看叶面有无梭形褐斑、两面生灰黑霉：有 → 根腐病；叶片无斑而根/茎基部变黑、叶鞘内侧有「黑膏药」且易拔断 → 全蚀病。",
+      "citations": [
+        {
+          "title": "小麦 15 种常见病害及防治方法",
+          "ref": "小麦 15 种常见病害及防治方法 L2 成对鉴别依据（2021-07-22 发布）",
+          "publisher": "昌都市农业技术推广总站",
+          "publishedAt": "2021-07-22",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202107/5aa2009d8e95488db55c2f077046157e.shtml"
+        },
+        {
+          "title": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌",
+          "ref": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌 L2 成对鉴别依据（2023-08-17 发布）",
+          "publisher": "盐城市农业农村局",
+          "publishedAt": "2023-08-17",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://snw.yancheng.gov.cn/art/2023/8/17/art_901_4043995.html"
+        }
+      ]
+    },
+    {
+      "id": "l2-wheat-pair-12",
+      "entityIds": [
+        "wheat-sharp-eyespot",
+        "wheat-take-all"
+      ],
+      "features": [
+        {
+          "term": "病斑形状",
+          "observations": {
+            "wheat-sharp-eyespot": "近地表叶鞘黄褐色近圆形/椭圆形/梭形，后期中央灰白、边缘浅褐云纹状",
+            "wheat-take-all": "无云纹病斑；茎基部1–2节褐至灰黑色（黑脚）"
+          }
+        },
+        {
+          "term": "叶鞘内侧菌丝层",
+          "observations": {
+            "wheat-sharp-eyespot": "灰白色菌丝体（病斑部位）",
+            "wheat-take-all": "黑褐色菌丝层（黑膏药）"
+          }
+        },
+        {
+          "term": "根部症状",
+          "observations": {
+            "wheat-sharp-eyespot": "主要危害茎基部叶鞘与茎秆，根变黑不明显",
+            "wheat-take-all": "根部变黑褐色、根表褐色粗糙匍匐菌丝，病株易拔断"
+          }
+        },
+        {
+          "term": "枯白穗",
+          "observations": {
+            "wheat-sharp-eyespot": "严重早衰形成枯白穗",
+            "wheat-take-all": "抽穗后成簇/点片早枯白穗"
+          }
+        },
+        {
+          "term": "子囊壳",
+          "observations": {
+            "wheat-sharp-eyespot": "未述",
+            "wheat-take-all": "高湿时茎基部叶鞘内侧菌丝层上产生黑色突起子囊壳（小粒点）"
+          }
+        }
+      ],
+      "decisionNote": "看叶鞘病斑是否呈云纹状、菌丝是否灰白：云纹状+灰白菌丝 → 纹枯病；茎基1–2节变黑「黑脚」、叶鞘内侧黑膏药+子囊壳、易拔断 → 全蚀病。",
+      "citations": [
+        {
+          "title": "小麦纹枯病和茎基腐病的识别与防治",
+          "ref": "小麦纹枯病和茎基腐病的识别与防治 L2 成对鉴别依据（2026-04-01 发布）",
+          "publisher": "北京市农业农村局（北京市植保站）",
+          "publishedAt": "2026-04-01",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/743964342/index.html"
+        },
+        {
+          "title": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌",
+          "ref": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌 L2 成对鉴别依据（2023-08-17 发布）",
+          "publisher": "盐城市农业农村局",
+          "publishedAt": "2023-08-17",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://snw.yancheng.gov.cn/art/2023/8/17/art_901_4043995.html"
+        },
+        {
+          "title": "小麦纹枯病识别特征",
+          "ref": "小麦纹枯病识别特征 L2 成对鉴别依据（2024-03-27 发布）",
+          "publisher": "北京市农业农村局（李敏）",
+          "publishedAt": "2024-03-27",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/436397753/index.html"
+        }
+      ]
+    },
+    {
+      "id": "l2-wheat-pair-14",
+      "entityIds": [
+        "wheat-stripe-rust",
+        "wheat-powdery-mildew"
+      ],
+      "features": [
+        {
+          "term": "病征形态",
+          "observations": {
+            "wheat-stripe-rust": "隆起疱斑（夏孢子堆）小长条状、椭圆形，表皮破裂散出锈色粉末",
+            "wheat-powdery-mildew": "病部表面一层白色粉状霉层（分生孢子），不隆起"
+          }
+        },
+        {
+          "term": "排列方式",
+          "observations": {
+            "wheat-stripe-rust": "与叶脉平行排列成行（虚线状/针脚状）",
+            "wheat-powdery-mildew": "圆形/椭圆形病斑散生，多时愈合连片"
+          }
+        },
+        {
+          "term": "颜色演变",
+          "observations": {
+            "wheat-stripe-rust": "鲜黄色→后期黑色冬孢子堆",
+            "wheat-powdery-mildew": "白色粉层→灰白/浅褐，其上生黑色小点（闭囊壳）"
+          }
+        },
+        {
+          "term": "苗期症状",
+          "observations": {
+            "wheat-stripe-rust": "幼苗叶片多层轮状排列鲜黄色夏孢子堆",
+            "wheat-powdery-mildew": "病部初黄色小点→圆形/椭圆形病斑+白粉霉层"
+          }
+        }
+      ],
+      "decisionNote": "先看是隆起锈色疱斑还是粉状霉层：疱斑小长条、鲜黄色、沿叶脉成行呈虚线状 → 条锈病；粉状霉层白色、圆形/椭圆病斑→后期黑色小点 → 白粉病。",
+      "citations": [
+        {
+          "title": "小麦条锈病发生防治技术明白纸",
+          "ref": "小麦条锈病发生防治技术明白纸 L2 成对鉴别依据",
+          "publisher": "淄博市农业农村局",
+          "publishedAt": "2022-04-19",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://ny.zibo.gov.cn/art/2022/4/19/art_980_2279447.html"
+        },
+        {
+          "title": "小麦白粉病",
+          "ref": "小麦白粉病 L2 成对鉴别依据（2021-02-08 发布）",
+          "publisher": "沈阳市农业农村局（来源：中国农业信息网）",
+          "publishedAt": "2021-02-08",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nyncj.shenyang.gov.cn/ztzl/njfw/202201/t20220119_2534860.html"
+        },
+        {
+          "title": "小麦条锈病赤霉病 咋识别 咋防控",
+          "ref": "小麦条锈病赤霉病 咋识别 咋防控 L2 成对鉴别依据",
+          "publisher": "河南省植物保护植物检疫站（河南日报农村版）",
+          "publishedAt": "2020-03-31",
+          "accessedAt": "2026-12-25",
+          "authority": "L3",
+          "url": "https://nynct.henan.gov.cn/2020/03-31/1311156.html"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5354 @@
+{
+  "schemaVersion": "2.0",
+  "crop": "wheat",
+  "version": "2026.12",
+  "versionDate": "2026-12-25",
+  "note": "GB 2763-2026 L3 MRL 共 249 条（按食品类别分布：{'小麦': 168, '麦类': 81}）。按 PDF 原表文字基线坐标逐行重提取并与旧条目全量比对（行集合与数值 0 差异），严格 表N=4.N 节对应；ref 页码为印刷页码（物理页码-16），已修正旧记录误写物理页码及 5 处农药节名截断/英文括号混入问题；未使用存在跨表串行污染的 parse-gb2763.mjs 产物；同（节号,食品类别）键冲突数 = 0。MRL 仅为食品最大残留限量（mg/kg），严禁当作用药剂量。",
+  "gaps": [
+    {
+      "status": "partial",
+      "reason": "仅收录与三类作物直接相关的食品类别专行及类别继承行（稻类/麦类/旱粮类）；不收录标注「（小麦除外）」「（玉米除外）」「（玉米、鲜食玉米除外）」等排除该作物的类别行，也不把一般「谷物」总类限量强行摊到稻谷/小麦/玉米。",
+      "fallbackRule": "查询某药残留限量时优先看同 foodCategory 专行（稻谷/糙米/大米、小麦、玉米/鲜食玉米）；无专行时按 GB 2763 §1 参考对应类别继承行（稻类/麦类/旱粮类，检索器按 foodCategory 查询时已自动附带无专行冲突的继承行）。严禁把 MRL 当作田间用药剂量。",
+      "searchNotes": [
+        "GB 2763—2026 官方 PDF 第4章逐农药表（4.N节=表N）与附录A 表A.1",
+        "农业农村部 GB 2763—2026 发布公告页"
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "id": "mrl-wheat-2-0-0",
+      "pesticide": "2,4-滴丁酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.2节（2,4-滴丁酯）表2 第7页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-3-0-0",
+      "pesticide": "2,4-滴二甲胺盐",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.3节（2,4-滴二甲胺盐）表3 第7页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-4-0-0",
+      "pesticide": "2,4-滴和2,4-滴钠盐",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.4节（2,4-滴和2,4-滴钠盐）表4 第8页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-6-0-0",
+      "pesticide": "2,4-滴异辛酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.6节（2,4-滴异辛酯）表6 第9页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-7-0-0",
+      "pesticide": "2甲4氯(钠)",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.7节（2甲4氯(钠)）表7 第9页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-9-0-0",
+      "pesticide": "2甲4氯二甲胺盐",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.9节（2甲4氯二甲胺盐）表9 第11页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-11-0-0",
+      "pesticide": "2甲4氯异辛酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.11节（2甲4氯异辛酯）表11 第11页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-12-0-0",
+      "pesticide": "阿维菌素",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.12节（阿维菌素）表12 第12页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-13-0-0",
+      "pesticide": "矮壮素",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.13节（矮壮素）表13 第14页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-14-0-0",
+      "pesticide": "氨氯吡啶酸",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.14节（氨氯吡啶酸）表14 第16页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-15-0-0",
+      "pesticide": "氨氯吡啶酸三异丙醇胺盐",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.15节（氨氯吡啶酸三异丙醇胺盐）表15 第16页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-18-1-0",
+      "pesticide": "胺苯磺隆",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.18节（胺苯磺隆）表18 第17页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-20-1-0",
+      "pesticide": "巴毒磷",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.20节（巴毒磷）表20 第19页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-22-0-0",
+      "pesticide": "百菌清",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.22节（百菌清）表22 第21页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-24-0-0",
+      "pesticide": "倍硫磷",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.24节（倍硫磷）表24 第24页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-25-0-0",
+      "pesticide": "苯并烯氟菌唑",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.25节（苯并烯氟菌唑）表25 第24页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-28-0-0",
+      "pesticide": "苯磺隆",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.28节（苯磺隆）表28 第27页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-30-0-0",
+      "pesticide": "苯菌酮",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.06,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.30节（苯菌酮）表30 第28页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-33-0-0",
+      "pesticide": "苯醚甲环唑",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.33节（苯醚甲环唑）表33 第29页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-41-1-0",
+      "pesticide": "苯线磷",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.41节（苯线磷）表41 第35页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-42-0-0",
+      "pesticide": "苯锈啶",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.42节（苯锈啶）表42 第36页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-47-0-0",
+      "pesticide": "吡草醚",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.03,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.47节（吡草醚）表47 第38页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-48-0-0",
+      "pesticide": "吡虫啉",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.48节（吡虫啉）表48 第38页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-50-0-0",
+      "pesticide": "吡氟酰草胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.50节（吡氟酰草胺）表50 第42页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-52-0-0",
+      "pesticide": "吡噻菌胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.52节（吡噻菌胺）表52 第43页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-53-0-0",
+      "pesticide": "吡蚜酮",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.53节（吡蚜酮）表53 第44页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-55-0-0",
+      "pesticide": "吡唑醚菌酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.55节（吡唑醚菌酯）表55 第46页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-56-0-0",
+      "pesticide": "吡唑萘菌胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.03,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.56节（吡唑萘菌胺）表56 第49页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-57-0-0",
+      "pesticide": "苄嘧磺隆",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.57节（苄嘧磺隆）表57 第50页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-58-0-0",
+      "pesticide": "丙草胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.58节（丙草胺）表58 第50页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-59-0-0",
+      "pesticide": "丙环唑",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.59节（丙环唑）表59 第50页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-60-0-0",
+      "pesticide": "丙硫多菌灵",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.60节（丙硫多菌灵）表60 第52页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-61-0-0",
+      "pesticide": "丙硫菌唑",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.61节（丙硫菌唑）表61 第52页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-65-0-0",
+      "pesticide": "丙炔氟草胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.4,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.65节（丙炔氟草胺）表65 第54页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-69-1-0",
+      "pesticide": "丙酯杀螨醇",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.69节（丙酯杀螨醇）表69 第58页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-72-0-0",
+      "pesticide": "草甘膦",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.72节（草甘膦）表72 第61页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-73-1-0",
+      "pesticide": "草枯醚",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.73节（草枯醚）表73 第62页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-74-1-0",
+      "pesticide": "草芽畏",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.74节（草芽畏）表74 第63页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-78-0-0",
+      "pesticide": "除虫菊素",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.3,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.78节（除虫菊素）表78 第67页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-79-0-0",
+      "pesticide": "除虫脲",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.79节（除虫脲）表79 第68页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-84-0-0",
+      "pesticide": "代森联",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.84节（代森联）表84 第71页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-85-0-0",
+      "pesticide": "代森锰锌",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.85节（代森锰锌）表85 第73页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-88-0-0",
+      "pesticide": "单嘧磺隆",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.88节（单嘧磺隆）表88 第76页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-89-0-0",
+      "pesticide": "单嘧磺酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.89节（单嘧磺酯）表89 第77页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-94-0-0",
+      "pesticide": "敌百虫",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.94节（敌百虫）表94 第78页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-97-1-0",
+      "pesticide": "敌草腈",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.97节（敌草腈）表97 第80页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-98-0-0",
+      "pesticide": "敌草快",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.98节（敌草快）表98 第81页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-100-1-0",
+      "pesticide": "敌敌畏",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.100节（敌敌畏）表100 第83页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-101-0-0",
+      "pesticide": "敌磺钠",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.101节（敌磺钠）表101 第84页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-105-1-0",
+      "pesticide": "地虫硫磷",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.105节（地虫硫磷）表105 第85页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-106-0-0",
+      "pesticide": "丁苯吗啉",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.106节（丁苯吗啉）表106 第86页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-111-0-0",
+      "pesticide": "丁硫克百威",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.111节（丁硫克百威）表111 第89页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-116-0-0",
+      "pesticide": "啶虫脒",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.116节（啶虫脒）表116 第92页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-117-0-0",
+      "pesticide": "啶磺草胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.117节（啶磺草胺）表117 第94页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-119-0-0",
+      "pesticide": "啶酰菌胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.119节（啶酰菌胺）表119 第94页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-120-0-0",
+      "pesticide": "啶氧菌酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.07,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.120节（啶氧菌酯）表120 第96页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-122-1-0",
+      "pesticide": "毒虫畏",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.122节（毒虫畏）表122 第97页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-124-1-0",
+      "pesticide": "毒菌酚",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.124节（毒菌酚）表124 第99页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-125-0-0",
+      "pesticide": "毒死蜱",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.125节（毒死蜱）表125 第100页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-126-1-0",
+      "pesticide": "对硫磷",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.126节（对硫磷）表126 第102页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-129-0-0",
+      "pesticide": "多菌灵",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.129节（多菌灵）表129 第103页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-130-0-0",
+      "pesticide": "多抗霉素",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.130节（多抗霉素）表130 第105页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-131-1-0",
+      "pesticide": "多杀霉素",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.131节（多杀霉素）表131 第106页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-132-0-0",
+      "pesticide": "多效唑",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.132节（多效唑）表132 第107页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-138-0-0",
+      "pesticide": "唑菌酮",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.138节（唑菌酮）表138 第110页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-142-0-0",
+      "pesticide": "二氯吡啶酸",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.142节（二氯吡啶酸）表142 第112页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-146-0-0",
+      "pesticide": "二嗪磷",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.146节（二嗪磷）表146 第114页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-148-1-0",
+      "pesticide": "二溴磷",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.148节（二溴磷）表148 第116页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-149-0-0",
+      "pesticide": "粉唑醇",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.149节（粉唑醇）表149 第117页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-151-0-0",
+      "pesticide": "呋草酮",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.151节（呋草酮）表151 第119页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-152-0-0",
+      "pesticide": "呋虫胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.152节（呋虫胺）表152 第119页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-160-0-0",
+      "pesticide": "氟吡草酮",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.04,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.160节（氟吡草酮）表160 第124页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-165-0-0",
+      "pesticide": "氟吡菌酰胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.9,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.165节（氟吡菌酰胺）表165 第128页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-166-0-0",
+      "pesticide": "氟吡酰草胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.166节（氟吡酰草胺）表166 第130页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-167-0-0",
+      "pesticide": "氟虫腈",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.002,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.167节（氟虫腈）表167 第130页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-169-1-0",
+      "pesticide": "氟除草醚",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.169节（氟除草醚）表169 第132页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-172-0-0",
+      "pesticide": "氟啶虫胺腈",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.172节（氟啶虫胺腈）表172 第134页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-173-0-0",
+      "pesticide": "氟啶虫酰胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.08,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.173节（氟啶虫酰胺）表173 第136页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-175-1-0",
+      "pesticide": "氟硅唑",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.175节（氟硅唑）表175 第138页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-176-0-0",
+      "pesticide": "氟环唑",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.176节（氟环唑）表176 第139页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-182-0-0",
+      "pesticide": "氟氯吡啶酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.182节（氟氯吡啶酯）表182 第142页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-183-0-0",
+      "pesticide": "氟氯氰菊酯和高效氟氯氰菊酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.183节（氟氯氰菊酯和高效氟氯氰菊酯）表183 第142页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-188-0-0",
+      "pesticide": "氟噻草胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.188节（氟噻草胺）表188 第145页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-195-0-0",
+      "pesticide": "氟唑环菌胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.195节（氟唑环菌胺）表195 第150页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-196-0-0",
+      "pesticide": "氟唑磺隆",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.196节（氟唑磺隆）表196 第150页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-197-0-0",
+      "pesticide": "氟唑菌酰胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.3,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.197节（氟唑菌酰胺）表197 第151页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-198-0-0",
+      "pesticide": "氟唑菌酰羟胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.198节（氟唑菌酰羟胺）表198 第152页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-199-0-0",
+      "pesticide": "福美双",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.199节（福美双）表199 第153页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-202-0-0",
+      "pesticide": "复硝酚钠",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.202节（复硝酚钠）表202 第156页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-203-0-0",
+      "pesticide": "咯菌腈",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.203节（咯菌腈）表203 第156页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-204-1-0",
+      "pesticide": "格螨酯",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.204节（格螨酯）表204 第158页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-205-1-0",
+      "pesticide": "庚烯磷",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.205节（庚烯磷）表205 第159页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-206-0-0",
+      "pesticide": "硅噻菌胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.206节（硅噻菌胺）表206 第160页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-209-0-0",
+      "pesticide": "禾草灵",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.209节（禾草灵）表209 第160页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-210-0-0",
+      "pesticide": "环吡氟草酮",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.210节（环吡氟草酮）表210 第161页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-212-0-0",
+      "pesticide": "环丙唑醇",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.212节（环丙唑醇）表212 第161页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-214-0-0",
+      "pesticide": "环氟菌胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.214节（环氟菌胺）表214 第162页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-215-1-0",
+      "pesticide": "环螨酯",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.215节（环螨酯）表215 第163页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-225-0-0",
+      "pesticide": "己唑醇",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.225节（己唑醇）表225 第167页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-227-1-0",
+      "pesticide": "甲胺磷",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.227节（甲胺磷）表227 第169页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-228-0-0",
+      "pesticide": "甲拌磷",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.228节（甲拌磷）表228 第171页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-232-1-0",
+      "pesticide": "甲磺隆",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.232节（甲磺隆）表232 第173页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-233-0-0",
+      "pesticide": "甲基碘磺隆钠盐",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.233节（甲基碘磺隆钠盐）表233 第174页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-234-1-0",
+      "pesticide": "甲基毒死蜱",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.234节（甲基毒死蜱）表234 第175页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-235-1-0",
+      "pesticide": "甲基对硫磷",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.235节（甲基对硫磷）表235 第175页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-236-0-0",
+      "pesticide": "甲基二磺隆",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.236节（甲基二磺隆）表236 第176页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-238-1-0",
+      "pesticide": "甲基硫环磷",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.03,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.238节（甲基硫环磷）表238 第177页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-239-0-0",
+      "pesticide": "甲基硫菌灵",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.239节（甲基硫菌灵）表239 第178页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-240-0-0",
+      "pesticide": "甲基嘧啶磷",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.240节（甲基嘧啶磷）表240 第179页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-241-1-0",
+      "pesticide": "甲基异柳磷",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.241节（甲基异柳磷）表241 第180页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-242-0-0",
+      "pesticide": "甲硫威",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.242节（甲硫威）表242 第181页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-243-0-0",
+      "pesticide": "甲咪唑烟酸",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.243节（甲咪唑烟酸）表243 第181页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-244-0-0",
+      "pesticide": "甲萘威",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.244节（甲萘威）表244 第182页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-245-0-0",
+      "pesticide": "甲哌",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.245节（甲哌）表245 第183页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-246-0-0",
+      "pesticide": "甲氰菊酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.246节（甲氰菊酯）表246 第184页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-247-1-0",
+      "pesticide": "甲霜灵和精甲霜灵",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.247节（甲霜灵和精甲霜灵）表247 第185页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-251-1-0",
+      "pesticide": "甲氧滴滴涕",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.251节（甲氧滴滴涕）表251 第189页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-252-0-0",
+      "pesticide": "甲氧咪草烟",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.252节（甲氧咪草烟）表252 第190页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-253-0-0",
+      "pesticide": "腈苯唑",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.253节（腈苯唑）表253 第190页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-255-1-0",
+      "pesticide": "腈菌唑",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.255节（腈菌唑）表255 第191页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-256-0-0",
+      "pesticide": "精唑禾草灵",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.256节（精唑禾草灵）表256 第193页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-258-0-0",
+      "pesticide": "井冈霉素",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.258节（井冈霉素）表258 第194页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-259-1-0",
+      "pesticide": "久效磷",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.259节（久效磷）表259 第195页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-261-0-0",
+      "pesticide": "抗倒酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.261节（抗倒酯）表261 第196页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-262-0-0",
+      "pesticide": "抗蚜威",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.262节（抗蚜威）表262 第196页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-263-1-0",
+      "pesticide": "克百威",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.263节（克百威）表263 第197页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-271-0-0",
+      "pesticide": "喹氧灵",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.271节（喹氧灵）表271 第202页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-272-0-0",
+      "pesticide": "乐果",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.272节（乐果）表272 第203页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-273-1-0",
+      "pesticide": "乐杀螨",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.273节（乐杀螨）表273 第205页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-275-0-0",
+      "pesticide": "联苯吡菌胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.275节（联苯吡菌胺）表275 第206页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-277-0-0",
+      "pesticide": "联苯菊酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.277节（联苯菊酯）表277 第207页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-278-0-0",
+      "pesticide": "联苯三唑醇",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.278节（联苯三唑醇）表278 第209页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-281-1-0",
+      "pesticide": "磷化铝",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.281节（磷化铝）表281 第211页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-284-1-0",
+      "pesticide": "硫丹",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.284节（硫丹）表284 第212页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-285-0-0",
+      "pesticide": "硫环磷",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.03,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.285节（硫环磷）表285 第213页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-288-0-0",
+      "pesticide": "硫酰氟",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.288节（硫酰氟）表288 第215页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-289-1-0",
+      "pesticide": "硫线磷",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.289节（硫线磷）表289 第215页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-294-1-0",
+      "pesticide": "绿麦隆",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.294节（绿麦隆）表294 第220页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-295-0-0",
+      "pesticide": "氯氨吡啶酸",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.295节（氯氨吡啶酸）表295 第221页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-297-1-0",
+      "pesticide": "氯苯甲醚",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.297节（氯苯甲醚）表297 第222页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-299-0-0",
+      "pesticide": "氯吡嘧磺隆",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.299节（氯吡嘧磺隆）表299 第224页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-302-1-0",
+      "pesticide": "氯虫苯甲酰胺",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.302节（氯虫苯甲酰胺）表302 第225页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-303-0-0",
+      "pesticide": "氯啶菌酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.303节（氯啶菌酯）表303 第227页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-305-0-0",
+      "pesticide": "氯氟吡氧乙酸和氯氟吡氧乙酸异辛酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.305节（氯氟吡氧乙酸和氯氟吡氧乙酸异辛酯）表305 第227页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-307-0-0",
+      "pesticide": "氯氟氰菊酯和高效氯氟氰菊酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.307节（氯氟氰菊酯和高效氯氟氰菊酯）表307 第228页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-308-1-0",
+      "pesticide": "氯化苦",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.308节（氯化苦）表308 第231页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-309-1-0",
+      "pesticide": "氯磺隆",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.309节（氯磺隆）表309 第231页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-310-1-0",
+      "pesticide": "氯菊酯",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.310节（氯菊酯）表310 第232页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-312-0-0",
+      "pesticide": "氯氰菊酯和高效氯氰菊酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.312节（氯氰菊酯和高效氯氰菊酯）表312 第234页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-313-0-0",
+      "pesticide": "氯噻啉",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.313节（氯噻啉）表313 第237页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-314-1-0",
+      "pesticide": "氯酞酸",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.314节（氯酞酸）表314 第237页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-315-1-0",
+      "pesticide": "氯酞酸甲酯",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.315节（氯酞酸甲酯）表315 第238页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-320-1-0",
+      "pesticide": "马拉硫磷",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 8,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.320节（马拉硫磷）表320 第241页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-321-0-0",
+      "pesticide": "麦草畏",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.321节（麦草畏）表321 第243页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-322-1-0",
+      "pesticide": "茅草枯",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.322节（茅草枯）表322 第244页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-323-0-0",
+      "pesticide": "咪鲜胺和咪鲜胺锰盐",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.323节（咪鲜胺和咪鲜胺锰盐）表323 第245页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-326-0-0",
+      "pesticide": "咪唑烟酸",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.326节（咪唑烟酸）表326 第247页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-328-0-0",
+      "pesticide": "醚苯磺隆",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.328节（醚苯磺隆）表328 第249页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-331-0-0",
+      "pesticide": "醚菌酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.331节（醚菌酯）表331 第250页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-335-0-0",
+      "pesticide": "嘧菌环胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.335节（嘧菌环胺）表335 第252页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-336-0-0",
+      "pesticide": "嘧菌酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.336节（嘧菌酯）表336 第254页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-339-1-0",
+      "pesticide": "灭草环",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.339节（灭草环）表339 第257页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-340-1-0",
+      "pesticide": "灭草松",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.340节（灭草松）表340 第258页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-343-1-0",
+      "pesticide": "灭螨醌",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.343节（灭螨醌）表343 第261页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-344-1-0",
+      "pesticide": "灭线磷",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.344节（灭线磷）表344 第262页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-347-0-0",
+      "pesticide": "灭幼脲",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 3,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.347节（灭幼脲）表347 第264页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-348-0-0",
+      "pesticide": "萘乙酸和萘乙酸钠",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.348节（萘乙酸和萘乙酸钠）表348 第265页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-352-0-0",
+      "pesticide": "哌虫啶",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.352节（哌虫啶）表352 第267页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-354-1-0",
+      "pesticide": "嗪氨灵",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.354节（嗪氨灵）表354 第268页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-362-0-0",
+      "pesticide": "氰戊菊酯和S-氰戊菊酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.362节（氰戊菊酯和S-氰戊菊酯）表362 第272页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-363-0-0",
+      "pesticide": "氰烯菌酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.363节（氰烯菌酯）表363 第274页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-365-0-0",
+      "pesticide": "炔草酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.365节（炔草酯）表365 第275页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-370-0-0",
+      "pesticide": "噻虫胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.370节（噻虫胺）表370 第278页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-371-0-0",
+      "pesticide": "噻虫啉",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.371节（噻虫啉）表371 第280页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-372-0-0",
+      "pesticide": "噻虫嗪",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.372节（噻虫嗪）表372 第281页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-373-0-0",
+      "pesticide": "噻吩磺隆",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.373节（噻吩磺隆）表373 第283页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-374-0-0",
+      "pesticide": "噻呋酰胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.374节（噻呋酰胺）表374 第283页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-379-0-0",
+      "pesticide": "噻霉酮",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.379节（噻霉酮）表379 第287页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-390-1-0",
+      "pesticide": "三氟硝草醚",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.390节（三氟硝草醚）表390 第291页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-393-0-0",
+      "pesticide": "三甲苯草酮",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.393节（三甲苯草酮）表393 第293页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-394-0-0",
+      "pesticide": "三氯吡氧乙酸",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.394节（三氯吡氧乙酸）表394 第293页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-395-1-0",
+      "pesticide": "三氯杀螨醇",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.395节（三氯杀螨醇）表395 第293页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-398-0-0",
+      "pesticide": "三唑醇",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.398节（三唑醇）表398 第295页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-400-0-0",
+      "pesticide": "三唑磷",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.400节（三唑磷）表400 第296页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-401-0-0",
+      "pesticide": "三唑酮",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.401节（三唑酮）表401 第297页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-406-1-0",
+      "pesticide": "杀虫脒",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.406节（杀虫脒）表406 第300页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-407-0-0",
+      "pesticide": "杀虫双",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.407节（杀虫双）表407 第301页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-408-1-0",
+      "pesticide": "杀虫畏",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.408节（杀虫畏）表408 第302页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-412-1-0",
+      "pesticide": "杀螟硫磷",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.412节（杀螟硫磷）表412 第304页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-413-1-0",
+      "pesticide": "杀扑磷",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.413节（杀扑磷）表413 第305页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-416-0-0",
+      "pesticide": "申嗪霉素",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.416节（申嗪霉素）表416 第308页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-417-0-0",
+      "pesticide": "生物苄呋菊酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.417节（生物苄呋菊酯）表417 第308页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-420-0-0",
+      "pesticide": "双丙环虫酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.420节（双丙环虫酯）表420 第309页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-422-0-0",
+      "pesticide": "双氟磺草胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.422节（双氟磺草胺）表422 第310页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-429-0-0",
+      "pesticide": "双唑草酮",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.429节（双唑草酮）表429 第313页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-432-1-0",
+      "pesticide": "水胺硫磷",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.432节（水胺硫磷）表432 第315页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-440-1-0",
+      "pesticide": "速灭磷",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.440节（速灭磷）表440 第320页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-442-0-0",
+      "pesticide": "特丁津",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.442节（特丁津）表442 第321页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-443-0-0",
+      "pesticide": "特丁净",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.443节（特丁净）表443 第321页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-444-1-0",
+      "pesticide": "特丁硫磷",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.444节（特丁硫磷）表444 第321页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-445-1-0",
+      "pesticide": "特乐酚",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.445节（特乐酚）表445 第322页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-446-0-0",
+      "pesticide": "涕灭威",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.446节（涕灭威）表446 第323页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-451-0-0",
+      "pesticide": "萎锈灵",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.451节（萎锈灵）表451 第326页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-452-0-0",
+      "pesticide": "肟菌酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.452节（肟菌酯）表452 第326页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-454-0-0",
+      "pesticide": "五氯硝基苯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.454节（五氯硝基苯）表454 第328页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-456-1-0",
+      "pesticide": "戊硝酚",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.456节（戊硝酚）表456 第330页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-457-0-0",
+      "pesticide": "戊唑醇",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.457节（戊唑醇）表457 第331页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-462-1-0",
+      "pesticide": "烯虫炔酯",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.462节（烯虫炔酯）表462 第334页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-463-1-0",
+      "pesticide": "烯虫乙酯",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.463节（烯虫乙酯）表463 第335页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-467-0-0",
+      "pesticide": "烯肟菌胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.467节（烯肟菌胺）表467 第338页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-470-0-0",
+      "pesticide": "烯效唑",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.470节（烯效唑）表470 第340页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-471-0-0",
+      "pesticide": "烯唑醇",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.471节（烯唑醇）表471 第340页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-472-1-0",
+      "pesticide": "酰嘧磺隆",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.472节（酰嘧磺隆）表472 第341页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-473-1-0",
+      "pesticide": "消螨酚",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.473节（消螨酚）表473 第341页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-480-0-0",
+      "pesticide": "辛硫磷",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.480节（辛硫磷）表480 第344页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-482-0-0",
+      "pesticide": "辛酰溴苯腈",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.482节（辛酰溴苯腈）表482 第346页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-483-0-0",
+      "pesticide": "溴苯腈",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.483节（溴苯腈）表483 第346页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-484-1-0",
+      "pesticide": "溴甲烷",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.484节（溴甲烷）表484 第346页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-488-1-0",
+      "pesticide": "溴氰菊酯",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.5,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.488节（溴氰菊酯）表488 第350页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-493-0-0",
+      "pesticide": "亚砜磷",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.493节（亚砜磷）表493 第353页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-497-1-0",
+      "pesticide": "氧乐果",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.497节（氧乐果）表497 第355页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-498-0-0",
+      "pesticide": "野麦畏",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.498节（野麦畏）表498 第356页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-499-1-0",
+      "pesticide": "野燕枯",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.499节（野燕枯）表499 第356页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-500-0-0",
+      "pesticide": "叶菌唑",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.500节（叶菌唑）表500 第356页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-502-0-0",
+      "pesticide": "乙拌磷",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.502节（乙拌磷）表502 第357页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-503-0-0",
+      "pesticide": "乙草胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.503节（乙草胺）表503 第358页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-512-0-0",
+      "pesticide": "乙羧氟草醚",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.512节（乙羧氟草醚）表512 第363页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-514-0-0",
+      "pesticide": "乙烯利",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.514节（乙烯利）表514 第363页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-515-0-0",
+      "pesticide": "乙酰甲胺磷",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.515节（乙酰甲胺磷）表515 第364页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-520-1-0",
+      "pesticide": "乙酯杀螨醇",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.520节（乙酯杀螨醇）表520 第367页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-524-0-0",
+      "pesticide": "异丙隆",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.524节（异丙隆）表524 第370页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-526-0-0",
+      "pesticide": "异丙威",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.2,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.526节（异丙威）表526 第371页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-533-1-0",
+      "pesticide": "抑草蓬",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.533节（抑草蓬）表533 第374页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-534-0-0",
+      "pesticide": "抑霉唑",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.534节（抑霉唑）表534 第375页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-540-1-0",
+      "pesticide": "茚草酮",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.540节（茚草酮）表540 第378页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-546-1-0",
+      "pesticide": "增效醚",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 30,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.546节（增效醚）表546 第382页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-552-0-0",
+      "pesticide": "唑草酮",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.552节（唑草酮）表552 第385页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-555-0-0",
+      "pesticide": "唑啉草酯",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.555节（唑啉草酯）表555 第386页 食品类别/名称「小麦」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-557-0-0",
+      "pesticide": "唑嘧磺草胺",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.557节（唑嘧磺草胺）表557 第387页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-559-1-0",
+      "pesticide": "艾氏剂",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.559节（艾氏剂）表559 第388页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-560-1-0",
+      "pesticide": "滴滴涕",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.1,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.560节（滴滴涕）表560 第389页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-561-1-0",
+      "pesticide": "狄氏剂",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.561节（狄氏剂）表561 第390页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-562-1-0",
+      "pesticide": "毒杀芬",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "带*为临时限量（GB 2763—2026 表注「*该限量为临时限量」）；类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.562节（毒杀芬）表562 第391页 食品类别/名称「麦类」行（最大残留限量，带*为临时限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-563-0-0",
+      "pesticide": "林丹",
+      "foodCategory": "小麦",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.563节（林丹）表563 第391页 食品类别/名称「小麦」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-564-1-0",
+      "pesticide": "六六六",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.05,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.564节（六六六）表564 第392页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-565-1-0",
+      "pesticide": "氯丹",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.565节（氯丹）表565 第393页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-566-1-0",
+      "pesticide": "灭蚁灵",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.566节（灭蚁灵）表566 第394页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-567-1-0",
+      "pesticide": "七氯",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.02,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.567节（七氯）表567 第395页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    },
+    {
+      "id": "mrl-wheat-568-1-0",
+      "pesticide": "异狄氏剂",
+      "foodCategory": "麦类",
+      "limit": {
+        "value": 0.01,
+        "unit": "mg/kg"
+      },
+      "standardVersion": "GB 2763-2026",
+      "note": "类别继承限量（GB 2763 §1：食品类别限量适用于该类别下所有食品，有特别规定的除外；附录A：麦类含小麦、大麦、燕麦等）",
+      "citations": [
+        {
+          "title": "GB 2763—2026《食品安全国家标准 食品中农药最大残留限量》",
+          "ref": "GB 2763-2026 第4.568节（异狄氏剂）表568 第396页 食品类别/名称「麦类」行（最大残留限量，印刷页码）",
+          "url": "https://www.moa.gov.cn/govpublic/ncpzlaq/202602/t20260225_6481696.htm",
+          "publisher": "国家卫生健康委员会、农业农村部、国家市场监督管理总局",
+          "publishedAt": "2026-02-12",
+          "accessedAt": "2026-12-25",
+          "authority": "L1"
+        }
+      ]
+    }
+  ]
+}

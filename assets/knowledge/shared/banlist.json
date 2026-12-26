@@ -1,0 +1,1735 @@
+{
+ "schemaVersion": "2.0",
+ "version": "2026.12.25",
+ "versionDate": "2026-12-25",
+ "note": "现行禁限用名录（80 条 = 60 禁 + 20 限）。60 种禁用：农业农村部公告第1039号（2026-07-13 发布并生效）正文禁用农药名单；20 种限制使用：农业农村部农产品质量安全监管司《禁限用农药名录》招贴画（二〇二六年制，PDF 内嵌 2026-08-04），逐条保留招贴画原文禁止使用范围措辞（含「玉米等部分旱田种子包衣除外」「仅可用于检疫熏蒸处理」等括注，不得自行扩缩范围）。1039 公告正文只列 60 禁、不含 20 限，两者法定出处不同，不可互引。effectiveFrom 统一取现行名录版本日 2026-07-13；有更早已核公告的条目在 citations 追加历史依据（各条逐品种原始生效日以历史公告原文为准）。数据依据官方公开文本整理，字段与编排为本仓库自制，以官方正式发布文本为准。",
+ "gaps": [
+  {
+   "status": "not-available",
+   "reason": "20 种限用的逐品种原始公告原文未取得：农业部公告第2032号（毒死蜱、三唑磷禁用于蔬菜）、第1157号（氟虫腈禁止在所有农作物上使用，玉米等部分旱田种子包衣除外）、第736号（氧乐果、克百威、灭多威、涕灭威 2026-06-01 起禁止销售使用）、磷化铝/氯化苦最新管控公告、9 种杀鼠剂「仅作为杀鼠产品使用」的最早公告，均只检索到线索，本地未留存官方公告原文。",
+   "fallbackRule": "现行限制范围一律以农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）招贴画 PDF 原文为准；追问「哪年首次限制/过渡期」时只引用本文件 citations 中已核的历史公告（2445/2552/199/274 号），不得编造上述未取得公告的编号与日期。",
+   "searchNotes": [
+    "在 www.moa.gov.cn 站内检索公告号原文，或查 jgs.moa.gov.cn 公告栏与 zzys.moa.gov.cn 公示栏"
+   ]
+  },
+  {
+   "status": "partial",
+   "reason": "1039 公告未逐品种给出过渡期或逐品种生效日；2019 版名录（46 禁 + 20 部分范围禁限用）到 2026 版（60 禁 + 20 限）之间新增/升级 12 个品种（氯丹、灭蚁灵、六氯苯、五氯酚钠、甲拌磷、甲基异柳磷、水胺硫磷、灭线磷、氧乐果、克百威、灭多威、涕灭威）的具体废止/扩围公告原文未取得，仅在 1039 正文统一列明。",
+   "fallbackRule": "这 12 个品种统一引 1039 公告（effectiveFrom=2026-07-13）；不得把 2019 版名录的限用范围当作现行范围引用。"
+  },
+  {
+   "status": "partial",
+   "reason": "招贴画 PDF 直链可达且内容已核，但发布页 jgs.moa.gov.cn/gzdt/jgjdt/202608/t20260805_6486465.htm 返回反爬跳转脚本，落地页 HTML 未取得；招贴画落款「二〇二六年制」、PDF 内嵌时间 2026-08-04、CreationDate 2026-08-04。",
+   "fallbackRule": "引用时用招贴画 PDF URL 与「农业农村部农产品质量安全监管司」发布主体，不引用未取得的落地页 URL。"
+  },
+  {
+   "status": "partial",
+   "reason": "60 禁中六六六等 18 种（199 号公告 2002）与 2019 版 46 种之间的具体来源公告未逐份取得；本文件仅对 199/274/2445/2552/2019 名录有原文的条目追加历史 citation，其余仅引 1039。",
+   "fallbackRule": "未核历史公告的条目只引 1039 正文；追问某品种最早禁用年份时按现有已核公告作答，无公告则说明「未核到原始公告」。"
+  }
+ ],
+ "entries": [
+  {
+   "substance": "六六六",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号（附件 OFD）",
+     "ref": "农业农村部公告第1039号 附件 OFD 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/P020260715525909730439.ofd",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "农业部公告第199号 公布国家明令禁止使用的高毒农药品种清单",
+     "ref": "农业部公告第199号 2002-06-05 一、国家明令禁止使用的农药（18种）含六六六",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/200210/t20021016_14308.htm",
+     "publisher": "农业部",
+     "publishedAt": "2002-06-05",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "滴滴涕",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "农业部公告第199号 公布国家明令禁止使用的高毒农药品种清单",
+     "ref": "农业部公告第199号 2002-06-05 一、国家明令禁止使用的农药（18种）含滴滴涕",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/200210/t20021016_14308.htm",
+     "publisher": "农业部",
+     "publishedAt": "2002-06-05",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "毒杀芬",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "农业部公告第199号 公布国家明令禁止使用的高毒农药品种清单",
+     "ref": "农业部公告第199号 2002-06-05 一、国家明令禁止使用的农药（18种）含毒杀芬",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/200210/t20021016_14308.htm",
+     "publisher": "农业部",
+     "publishedAt": "2002-06-05",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "二溴氯丙烷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "农业部公告第199号 公布国家明令禁止使用的高毒农药品种清单",
+     "ref": "农业部公告第199号 2002-06-05 一、国家明令禁止使用的农药（18种）含二溴氯丙烷",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/200210/t20021016_14308.htm",
+     "publisher": "农业部",
+     "publishedAt": "2002-06-05",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "杀虫脒",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "农业部公告第199号 公布国家明令禁止使用的高毒农药品种清单",
+     "ref": "农业部公告第199号 2002-06-05 一、国家明令禁止使用的农药（18种）含杀虫脒",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/200210/t20021016_14308.htm",
+     "publisher": "农业部",
+     "publishedAt": "2002-06-05",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "二溴乙烷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "农业部公告第199号 公布国家明令禁止使用的高毒农药品种清单",
+     "ref": "农业部公告第199号 2002-06-05 一、国家明令禁止使用的农药（18种）含二溴乙烷",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/200210/t20021016_14308.htm",
+     "publisher": "农业部",
+     "publishedAt": "2002-06-05",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "除草醚",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "农业部公告第199号 公布国家明令禁止使用的高毒农药品种清单",
+     "ref": "农业部公告第199号 2002-06-05 一、国家明令禁止使用的农药（18种）含除草醚",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/200210/t20021016_14308.htm",
+     "publisher": "农业部",
+     "publishedAt": "2002-06-05",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "艾氏剂",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "农业部公告第199号 公布国家明令禁止使用的高毒农药品种清单",
+     "ref": "农业部公告第199号 2002-06-05 一、国家明令禁止使用的农药（18种）含艾氏剂",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/200210/t20021016_14308.htm",
+     "publisher": "农业部",
+     "publishedAt": "2002-06-05",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "狄氏剂",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "农业部公告第199号 公布国家明令禁止使用的高毒农药品种清单",
+     "ref": "农业部公告第199号 2002-06-05 一、国家明令禁止使用的农药（18种）含狄氏剂",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/200210/t20021016_14308.htm",
+     "publisher": "农业部",
+     "publishedAt": "2002-06-05",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "汞制剂",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "农业部公告第199号 公布国家明令禁止使用的高毒农药品种清单",
+     "ref": "农业部公告第199号 2002-06-05 一、国家明令禁止使用的农药（18种）含汞制剂",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/200210/t20021016_14308.htm",
+     "publisher": "农业部",
+     "publishedAt": "2002-06-05",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "砷类",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "农业部公告第199号 公布国家明令禁止使用的高毒农药品种清单",
+     "ref": "农业部公告第199号 2002-06-05 一、国家明令禁止使用的农药（含砷类）",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/200210/t20021016_14308.htm",
+     "publisher": "农业部",
+     "publishedAt": "2002-06-05",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "铅类",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "农业部公告第199号 公布国家明令禁止使用的高毒农药品种清单",
+     "ref": "农业部公告第199号 2002-06-05 一、国家明令禁止使用的农药（含铅类）",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/200210/t20021016_14308.htm",
+     "publisher": "农业部",
+     "publishedAt": "2002-06-05",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "敌枯双",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "农业部公告第199号 公布国家明令禁止使用的高毒农药品种清单",
+     "ref": "农业部公告第199号 2002-06-05 一、国家明令禁止使用的农药（18种）含敌枯双",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/200210/t20021016_14308.htm",
+     "publisher": "农业部",
+     "publishedAt": "2002-06-05",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "氟乙酰胺",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "农业部公告第199号 公布国家明令禁止使用的高毒农药品种清单",
+     "ref": "农业部公告第199号 2002-06-05 一、国家明令禁止使用的农药（18种）含氟乙酰胺",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/200210/t20021016_14308.htm",
+     "publisher": "农业部",
+     "publishedAt": "2002-06-05",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "甘氟",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "农业部公告第199号 公布国家明令禁止使用的高毒农药品种清单",
+     "ref": "农业部公告第199号 2002-06-05 一、国家明令禁止使用的农药（18种）含甘氟",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/200210/t20021016_14308.htm",
+     "publisher": "农业部",
+     "publishedAt": "2002-06-05",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "毒鼠强",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "农业部公告第199号 公布国家明令禁止使用的高毒农药品种清单",
+     "ref": "农业部公告第199号 2002-06-05 一、国家明令禁止使用的农药（18种）含毒鼠强",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/200210/t20021016_14308.htm",
+     "publisher": "农业部",
+     "publishedAt": "2002-06-05",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "氟乙酸钠",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "农业部公告第199号 公布国家明令禁止使用的高毒农药品种清单",
+     "ref": "农业部公告第199号 2002-06-05 一、国家明令禁止使用的农药（18种）含氟乙酸钠",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/200210/t20021016_14308.htm",
+     "publisher": "农业部",
+     "publishedAt": "2002-06-05",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "毒鼠硅",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "农业部公告第199号 公布国家明令禁止使用的高毒农药品种清单",
+     "ref": "农业部公告第199号 2002-06-05 一、国家明令禁止使用的农药（18种）含毒鼠硅",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/200210/t20021016_14308.htm",
+     "publisher": "农业部",
+     "publishedAt": "2002-06-05",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "内吸磷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "硫环磷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "氯唑磷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "甲胺磷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "禁限用农药名录（2019-11-29 农业农村部农药管理司，历史版本）",
+     "ref": "农业农村部农药管理司《禁限用农药名录》2019-11-29 一、禁止（停止）使用 46 种（含甲胺磷）（历史版本，已被 2026 名录取代）",
+     "url": "https://www.moa.gov.cn/xw/bmdt/201911/t20191129_6332604.htm",
+     "publisher": "农业农村部农药管理司",
+     "publishedAt": "2019-11-29",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "对硫磷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "禁限用农药名录（2019-11-29 农业农村部农药管理司，历史版本）",
+     "ref": "农业农村部农药管理司《禁限用农药名录》2019-11-29 一、禁止（停止）使用 46 种（含对硫磷）（历史版本，已被 2026 名录取代）",
+     "url": "https://www.moa.gov.cn/xw/bmdt/201911/t20191129_6332604.htm",
+     "publisher": "农业农村部农药管理司",
+     "publishedAt": "2019-11-29",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "甲基对硫磷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "禁限用农药名录（2019-11-29 农业农村部农药管理司，历史版本）",
+     "ref": "农业农村部农药管理司《禁限用农药名录》2019-11-29 一、禁止（停止）使用 46 种（含甲基对硫磷）（历史版本，已被 2026 名录取代）",
+     "url": "https://www.moa.gov.cn/xw/bmdt/201911/t20191129_6332604.htm",
+     "publisher": "农业农村部农药管理司",
+     "publishedAt": "2019-11-29",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "久效磷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "禁限用农药名录（2019-11-29 农业农村部农药管理司，历史版本）",
+     "ref": "农业农村部农药管理司《禁限用农药名录》2019-11-29 一、禁止（停止）使用 46 种（含久效磷）（历史版本，已被 2026 名录取代）",
+     "url": "https://www.moa.gov.cn/xw/bmdt/201911/t20191129_6332604.htm",
+     "publisher": "农业农村部农药管理司",
+     "publishedAt": "2019-11-29",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "磷胺",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "禁限用农药名录（2019-11-29 农业农村部农药管理司，历史版本）",
+     "ref": "农业农村部农药管理司《禁限用农药名录》2019-11-29 一、禁止（停止）使用 46 种（含磷胺）（历史版本，已被 2026 名录取代）",
+     "url": "https://www.moa.gov.cn/xw/bmdt/201911/t20191129_6332604.htm",
+     "publisher": "农业农村部农药管理司",
+     "publishedAt": "2019-11-29",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "氯丹",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "灭蚁灵",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "六氯苯",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "苯线磷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "地虫硫磷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "甲基硫环磷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "磷化钙",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "磷化镁",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "磷化锌",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "硫线磷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "蝇毒磷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "治螟磷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "特丁硫磷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "氯磺隆",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "胺苯磺隆",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "甲磺隆",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "福美胂",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "福美甲胂",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "杀扑磷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "禁限用农药名录（2019-11-29 农业农村部农药管理司，历史版本）",
+     "ref": "农业农村部农药管理司《禁限用农药名录》2019-11-29 一、禁止（停止）使用 46 种（含杀扑磷）（历史版本，已被 2026 名录取代）",
+     "url": "https://www.moa.gov.cn/xw/bmdt/201911/t20191129_6332604.htm",
+     "publisher": "农业农村部农药管理司",
+     "publishedAt": "2019-11-29",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "2,4-滴丁酯",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "中华人民共和国农业部公告 第2445号",
+     "ref": "农业部公告第2445号 2016-09-07 第一条 自本公告发布之日起不再受理、批准 2,4-滴丁酯的田间试验和登记申请",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/201609/t20160913_5273423.htm",
+     "publisher": "农业部",
+     "publishedAt": "2016-09-07",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "百草枯",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "禁限用农药名录（2019-11-29 农业农村部农药管理司，历史版本）",
+     "ref": "农业农村部农药管理司《禁限用农药名录》2019-11-29 一、禁止（停止）使用 46 种（含百草枯）（历史版本，已被 2026 名录取代）",
+     "url": "https://www.moa.gov.cn/xw/bmdt/201911/t20191129_6332604.htm",
+     "publisher": "农业农村部农药管理司",
+     "publishedAt": "2019-11-29",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "三氯杀螨醇",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "中华人民共和国农业部公告 第2445号",
+     "ref": "农业部公告第2445号 2016-09-07 第三条 自2018年10月1日起全面禁止三氯杀螨醇销售、使用",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/201609/t20160913_5273423.htm",
+     "publisher": "农业部",
+     "publishedAt": "2016-09-07",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "硫丹",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "中华人民共和国农业部公告 第2552号",
+     "ref": "农业部公告第2552号 2017-07-14 第一条 自2019年3月26日起禁止含硫丹产品在农业上使用",
+     "url": "https://www.moa.gov.cn/nybgb/2017/dbq/201801/t20180103_6133997.htm",
+     "publisher": "农业部",
+     "publishedAt": "2017-08-20",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "林丹",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "禁限用农药名录（2019-11-29 农业农村部农药管理司，历史版本）",
+     "ref": "农业农村部农药管理司《禁限用农药名录》2019-11-29 一、禁止（停止）使用 46 种（含林丹）（历史版本，已被 2026 名录取代）",
+     "url": "https://www.moa.gov.cn/xw/bmdt/201911/t20191129_6332604.htm",
+     "publisher": "农业农村部农药管理司",
+     "publishedAt": "2019-11-29",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "氟虫胺",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "禁限用农药名录（2019-11-29 农业农村部农药管理司，历史版本）",
+     "ref": "农业农村部农药管理司《禁限用农药名录》2019-11-29 一、禁止（停止）使用 46 种（含氟虫胺，注：2020-01-01 起禁止使用）（历史版本，已被 2026 名录取代）",
+     "url": "https://www.moa.gov.cn/xw/bmdt/201911/t20191129_6332604.htm",
+     "publisher": "农业农村部农药管理司",
+     "publishedAt": "2019-11-29",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "五氯酚钠",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "甲拌磷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "甲基异柳磷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "水胺硫磷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "灭线磷",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "氧乐果",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "克百威",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "灭多威",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "涕灭威",
+   "prohibitedScope": "全面禁用",
+   "kind": "banned",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "中华人民共和国农业农村部公告 第1039号",
+     "ref": "农业农村部公告第1039号 正文 禁用农药名单（60种）",
+     "url": "https://www.moa.gov.cn/govpublic/ZZYGLS/202607/t20260715_6485813.htm",
+     "publisher": "农业农村部（种植业管理司）",
+     "publishedAt": "2026-07-13",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "乙酰甲胺磷",
+   "prohibitedScope": "禁止在蔬菜、瓜果、茶叶、菌类、中草药材上使用。",
+   "kind": "restricted",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "禁限用农药名录（二〇二六年制）",
+     "ref": "农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）二、限制使用的农药（20种）：乙酰甲胺磷",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "publisher": "农业农村部农产品质量安全监管司",
+     "publishedAt": "2026",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "中华人民共和国农业部公告 第2552号",
+     "ref": "农业部公告第2552号 2017-07-14 第三条 自2019年8月1日起禁止在蔬菜、瓜果、茶叶、菌类和中草药材作物上使用",
+     "url": "https://www.moa.gov.cn/nybgb/2017/dbq/201801/t20180103_6133997.htm",
+     "publisher": "农业部",
+     "publishedAt": "2017-08-20",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "丁硫克百威",
+   "prohibitedScope": "禁止在蔬菜、瓜果、茶叶、菌类、中草药材上使用。",
+   "kind": "restricted",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "禁限用农药名录（二〇二六年制）",
+     "ref": "农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）二、限制使用的农药（20种）：丁硫克百威",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "publisher": "农业农村部农产品质量安全监管司",
+     "publishedAt": "2026",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "中华人民共和国农业部公告 第2552号",
+     "ref": "农业部公告第2552号 2017-07-14 第三条 自2019年8月1日起禁止在蔬菜、瓜果、茶叶、菌类和中草药材作物上使用",
+     "url": "https://www.moa.gov.cn/nybgb/2017/dbq/201801/t20180103_6133997.htm",
+     "publisher": "农业部",
+     "publishedAt": "2017-08-20",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "乐果",
+   "prohibitedScope": "禁止在蔬菜、瓜果、茶叶、菌类、中草药材上使用。",
+   "kind": "restricted",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "禁限用农药名录（二〇二六年制）",
+     "ref": "农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）二、限制使用的农药（20种）：乐果",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "publisher": "农业农村部农产品质量安全监管司",
+     "publishedAt": "2026",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "中华人民共和国农业部公告 第2552号",
+     "ref": "农业部公告第2552号 2017-07-14 第三条 自2019年8月1日起禁止在蔬菜、瓜果、茶叶、菌类和中草药材作物上使用",
+     "url": "https://www.moa.gov.cn/nybgb/2017/dbq/201801/t20180103_6133997.htm",
+     "publisher": "农业部",
+     "publishedAt": "2017-08-20",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "毒死蜱",
+   "prohibitedScope": "禁止在蔬菜上使用。",
+   "kind": "restricted",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "禁限用农药名录（二〇二六年制）",
+     "ref": "农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）二、限制使用的农药（20种）：毒死蜱",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "publisher": "农业农村部农产品质量安全监管司",
+     "publishedAt": "2026",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "三唑磷",
+   "prohibitedScope": "禁止在蔬菜上使用。",
+   "kind": "restricted",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "禁限用农药名录（二〇二六年制）",
+     "ref": "农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）二、限制使用的农药（20种）：三唑磷",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "publisher": "农业农村部农产品质量安全监管司",
+     "publishedAt": "2026",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "丁酰肼（比久）",
+   "prohibitedScope": "禁止在花生上使用。",
+   "kind": "restricted",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "禁限用农药名录（二〇二六年制）",
+     "ref": "农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）二、限制使用的农药（20种）：丁酰肼（比久）",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "publisher": "农业农村部农产品质量安全监管司",
+     "publishedAt": "2026",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "农业部公告第274号（撤销甲胺磷等5种高毒农药混配制剂登记、撤销丁酰肼在花生上的登记）",
+     "ref": "农业部公告第274号 2003-04-30 第二条 自公告之日起撤销丁酰肼(比久)在花生上的登记，不得在花生上使用含丁酰肼(比久)的农药产品",
+     "url": "http://www.chinapesticide.org.cn/zwb/detail/17842",
+     "publisher": "农业部（中国农药信息网转载）",
+     "publishedAt": "2003-04-30",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "氰戊菊酯",
+   "prohibitedScope": "禁止在茶树上使用。",
+   "kind": "restricted",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "禁限用农药名录（二〇二六年制）",
+     "ref": "农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）二、限制使用的农药（20种）：氰戊菊酯",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "publisher": "农业农村部农产品质量安全监管司",
+     "publishedAt": "2026",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "农业部公告第199号 公布国家明令禁止使用的高毒农药品种清单",
+     "ref": "农业部公告第199号 2002-06-05 第二部分 氰戊菊酯不得用于茶树上",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/200210/t20021016_14308.htm",
+     "publisher": "农业部",
+     "publishedAt": "2002-06-05",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "氟虫腈",
+   "prohibitedScope": "禁止在所有农作物上使用（玉米等部分旱田种子包衣除外）。",
+   "kind": "restricted",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "禁限用农药名录（二〇二六年制）",
+     "ref": "农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）二、限制使用的农药（20种）：氟虫腈",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "publisher": "农业农村部农产品质量安全监管司",
+     "publishedAt": "2026",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "氟苯虫酰胺",
+   "prohibitedScope": "禁止在水稻上使用。",
+   "kind": "restricted",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "禁限用农药名录（二〇二六年制）",
+     "ref": "农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）二、限制使用的农药（20种）：氟苯虫酰胺",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "publisher": "农业农村部农产品质量安全监管司",
+     "publishedAt": "2026",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "中华人民共和国农业部公告 第2445号",
+     "ref": "农业部公告第2445号 2016-09-07 第四条 自2018年10月1日起禁止氟苯虫酰胺在水稻作物上使用",
+     "url": "https://www.moa.gov.cn/gk/tzgg_1/gg/201609/t20160913_5273423.htm",
+     "publisher": "农业部",
+     "publishedAt": "2016-09-07",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "溴甲烷",
+   "prohibitedScope": "仅可用于检疫熏蒸处理。",
+   "kind": "restricted",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "禁限用农药名录（二〇二六年制）",
+     "ref": "农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）二、限制使用的农药（20种）：溴甲烷",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "publisher": "农业农村部农产品质量安全监管司",
+     "publishedAt": "2026",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    },
+    {
+     "title": "中华人民共和国农业部公告 第2552号",
+     "ref": "农业部公告第2552号 2017-07-14 第二条 自2019年1月1日起含溴甲烷产品登记使用范围变更为检疫熏蒸处理",
+     "url": "https://www.moa.gov.cn/nybgb/2017/dbq/201801/t20180103_6133997.htm",
+     "publisher": "农业部",
+     "publishedAt": "2017-08-20",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "磷化铝",
+   "prohibitedScope": "仅限用于防治储粮害虫，不直接施用于农作物。",
+   "kind": "restricted",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "禁限用农药名录（二〇二六年制）",
+     "ref": "农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）二、限制使用的农药（20种）：磷化铝",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "publisher": "农业农村部农产品质量安全监管司",
+     "publishedAt": "2026",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "氯化苦",
+   "prohibitedScope": "仅限用于土壤熏蒸，不直接施用于农作物。",
+   "kind": "restricted",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "禁限用农药名录（二〇二六年制）",
+     "ref": "农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）二、限制使用的农药（20种）：氯化苦",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "publisher": "农业农村部农产品质量安全监管司",
+     "publishedAt": "2026",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "C型肉毒梭菌毒素",
+   "prohibitedScope": "仅作为杀鼠产品使用，不直接施用于农作物。",
+   "kind": "restricted",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "禁限用农药名录（二〇二六年制）",
+     "ref": "农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）二、限制使用的农药（20种）：C型肉毒梭菌毒素",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "publisher": "农业农村部农产品质量安全监管司",
+     "publishedAt": "2026",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "敌鼠钠盐",
+   "prohibitedScope": "仅作为杀鼠产品使用，不直接施用于农作物。",
+   "kind": "restricted",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "禁限用农药名录（二〇二六年制）",
+     "ref": "农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）二、限制使用的农药（20种）：敌鼠钠盐",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "publisher": "农业农村部农产品质量安全监管司",
+     "publishedAt": "2026",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "D型肉毒梭菌毒素",
+   "prohibitedScope": "仅作为杀鼠产品使用，不直接施用于农作物。",
+   "kind": "restricted",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "禁限用农药名录（二〇二六年制）",
+     "ref": "农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）二、限制使用的农药（20种）：D型肉毒梭菌毒素",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "publisher": "农业农村部农产品质量安全监管司",
+     "publishedAt": "2026",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "氟鼠灵",
+   "prohibitedScope": "仅作为杀鼠产品使用，不直接施用于农作物。",
+   "kind": "restricted",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "禁限用农药名录（二〇二六年制）",
+     "ref": "农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）二、限制使用的农药（20种）：氟鼠灵",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "publisher": "农业农村部农产品质量安全监管司",
+     "publishedAt": "2026",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "杀鼠灵",
+   "prohibitedScope": "仅作为杀鼠产品使用，不直接施用于农作物。",
+   "kind": "restricted",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "禁限用农药名录（二〇二六年制）",
+     "ref": "农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）二、限制使用的农药（20种）：杀鼠灵",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "publisher": "农业农村部农产品质量安全监管司",
+     "publishedAt": "2026",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "杀鼠醚",
+   "prohibitedScope": "仅作为杀鼠产品使用，不直接施用于农作物。",
+   "kind": "restricted",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "禁限用农药名录（二〇二六年制）",
+     "ref": "农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）二、限制使用的农药（20种）：杀鼠醚",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "publisher": "农业农村部农产品质量安全监管司",
+     "publishedAt": "2026",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "溴敌隆",
+   "prohibitedScope": "仅作为杀鼠产品使用，不直接施用于农作物。",
+   "kind": "restricted",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "禁限用农药名录（二〇二六年制）",
+     "ref": "农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）二、限制使用的农药（20种）：溴敌隆",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "publisher": "农业农村部农产品质量安全监管司",
+     "publishedAt": "2026",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  },
+  {
+   "substance": "溴鼠灵",
+   "prohibitedScope": "仅作为杀鼠产品使用，不直接施用于农作物。",
+   "kind": "restricted",
+   "effectiveFrom": "2026-07-13",
+   "citations": [
+    {
+     "title": "禁限用农药名录（二〇二六年制）",
+     "ref": "农业农村部农产品质量安全监管司《禁限用农药名录》（二〇二六年制）二、限制使用的农药（20种）：溴鼠灵",
+     "url": "https://jgs.moa.gov.cn/gzdt/jgjdt/202608/P020260825525332962180.pdf",
+     "publisher": "农业农村部农产品质量安全监管司",
+     "publishedAt": "2026",
+     "accessedAt": "2026-12-25",
+     "authority": "L2"
+    }
+   ]
+  }
+ ]
+}

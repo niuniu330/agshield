@@ -34,6 +34,20 @@ export class ProtocolError extends Error {
 }
 
 // ---------------------------------------------------------------------------
+// 官方知识库作物分区与层（与 apps/desktop/src/main/kb/schema.ts 的 CROPS/LAYERS 对齐）
+// ---------------------------------------------------------------------------
+
+/** 官方知识库作物分区（schema.ts CROPS）。 */
+export const KB_CROPS = ["rice", "wheat", "maize"] as const;
+export const kbCropSchema = z.enum(KB_CROPS);
+export type KbCrop = z.infer<typeof kbCropSchema>;
+
+/** 官方知识库层（schema.ts LAYERS：shared + entities + L0–L5）。 */
+export const KB_LAYERS = ["shared", "entities", "L0", "L1", "L2", "L3", "L4", "L5"] as const;
+export const kbLayerSchema = z.enum(KB_LAYERS);
+export type KbLayer = z.infer<typeof kbLayerSchema>;
+
+// ---------------------------------------------------------------------------
 // 领域数据形状（两个边界共用）
 // ---------------------------------------------------------------------------
 
@@ -207,6 +221,8 @@ export const packInfoSchema = z.object({
   id: z.string(),
   name: z.string(),
   crop: z.string(),
+  /** 官方包指向的官方知识库作物分区；第三方包恒无（结构收窄在 packs.ts）。 */
+  knowledgePointer: kbCropSchema.nullable().optional(),
   version: z.string(),
   official: z.boolean(),
   license: z.string().default(""),
@@ -327,7 +343,10 @@ export const r2mCommands = {
   "archive.removeDoc": z.object({ docId: z.string() }).strict(),
   "device.sensorLive": z.object({}).strict(),
   "device.cameraFrame": z.object({}).strict(),
-  "kb.entities": z.object({}).strict(),
+  /** 指定作物分区的实体清单；省略 crop 默认 rice（迁移期兼容旧调用）。 */
+  "kb.entities": z.object({ crop: kbCropSchema.optional() }).strict(),
+  /** 共享分区（红线名录）数据版本语境；附带当前作物分区，省略 crop 默认 rice。 */
+  "kb.meta": z.object({ crop: kbCropSchema.optional() }).strict(),
   /** 右栏诊断足迹：最近 diagnosis 行（含会话/工作区归属）。 */
   "diagnosis.recent": z.object({}).strict(),
   /** 第三方 MCP 服务器管理（票 06/24）。 */
@@ -410,8 +429,52 @@ export const a2mEvents = {
 } as const;
 export type A2mEvent = keyof typeof a2mEvents;
 
+// ---------------------------------------------------------------------------
+// 知识库检索参数（archive_search / kb.search 共用；严格 schema 全链路透传）
+// ---------------------------------------------------------------------------
+
+const kbSearchParamsShape = {
+  library: z.enum(["shared", "pack", "user-archive"]),
+  query: z.string().default(""),
+  limit: z.number().int().min(1).max(20).optional(),
+  crop: kbCropSchema.optional(),
+  layer: kbLayerSchema.optional(),
+  /** 实体 id（对应 schema.ts entitySchema.id）。 */
+  entityId: z.string().min(1).optional(),
+  /** 有效成分（对应 schema.ts dose/registration.activeIngredient）。 */
+  activeIngredient: z.string().min(1).optional(),
+  /** 登记证号（对应 schema.ts registrationSchema.registrationNo）。 */
+  registrationNumber: z.string().min(1).optional(),
+  /** 食品类别（对应 schema.ts mrlSchema.foodCategory）。 */
+  foodCategory: z.string().min(1).optional(),
+};
+
+function hasKbSearchCriteria(p: {
+  query?: string;
+  entityId?: string;
+  activeIngredient?: string;
+  registrationNumber?: string;
+  foodCategory?: string;
+}): boolean {
+  return (
+    (p.query?.trim().length ?? 0) > 0 ||
+    p.entityId !== undefined ||
+    p.activeIngredient !== undefined ||
+    p.registrationNumber !== undefined ||
+    p.foodCategory !== undefined
+  );
+}
+
+const KB_SEARCH_CRITERIA_MESSAGE = "至少提供 query 或一个结构化检索键（entityId/activeIngredient/registrationNumber/foodCategory）";
+
+export const kbSearchParamsSchema = z.object(kbSearchParamsShape).strict().refine(hasKbSearchCriteria, { message: KB_SEARCH_CRITERIA_MESSAGE });
+export type KbSearchParams = z.infer<typeof kbSearchParamsSchema>;
+
 export const a2mBridgeCommands = {
-  "kb.search": z.object({ sessionId: z.string(), library: z.enum(["shared", "pack", "user-archive"]), query: z.string().min(1), limit: z.number().int().min(1).max(20).optional() }).strict(),
+  "kb.search": z
+    .object({ sessionId: z.string(), ...kbSearchParamsShape })
+    .strict()
+    .refine(hasKbSearchCriteria, { message: KB_SEARCH_CRITERIA_MESSAGE }),
   "memory.recall": z.object({ sessionId: z.string(), memoryId: z.string() }).strict(),
   "mcp.call": z.object({ sessionId: z.string(), serverId: z.string(), tool: z.string(), args: z.record(z.string(), z.unknown()).prefault({}) }).strict(),
   "asset.read": z.object({ sessionId: z.string(), assetId: z.string() }).strict(),
@@ -427,6 +490,8 @@ export const kbSearchResultSchema = z.object({
   ref: z.string(),
   score: z.number().optional(),
   versionDate: z.string().optional(),
+  crop: kbCropSchema.optional(),
+  layer: kbLayerSchema.optional(),
 });
 export type KbSearchResult = z.infer<typeof kbSearchResultSchema>;
 
@@ -436,9 +501,36 @@ export const kbEntitySchema = z.object({
   aliases: z.array(z.string()).default([]),
   type: z.enum(["disease", "insect", "other"]).default("other"),
   partition: z.enum(["shared", "pack"]).default("pack"),
+  /** 所属作物分区；旧负载缺少该字段时按 rice（迁移期兼容，与 OfficialKb.entities 默认一致）。 */
+  crop: kbCropSchema.default("rice"),
   docCount: z.number().int().default(0),
+  symptoms: z.string().default(""),
+  conditions: z.string().default(""),
+  differentials: z.string().default(""),
+  citations: z
+    .array(
+      z.object({
+        title: z.string(),
+        ref: z.string(),
+        /** 出处权威等级；旧负载可缺省。 */
+        authority: z.enum(["L0", "L1", "L1'", "L2", "L3", "L4", "L5", "language-corpus"]).optional(),
+      }),
+    )
+    .default([]),
+  gaps: z.array(z.string()).default([]),
 });
 export type KbEntity = z.infer<typeof kbEntitySchema>;
+
+/** 官方知识库数据版本语境（票 29：一票否决判据的数据版本必须对用户可见）。 */
+export const kbMetaSchema = z.object({
+  banlistCount: z.number().int(),
+  banlistEffectiveFrom: z.string(),
+  banlistSource: z.string(),
+  seedVersion: z.string(),
+  /** 当前作物分区；旧负载缺少该字段时按 rice（迁移期兼容）。 */
+  crop: kbCropSchema.default("rice"),
+});
+export type KbMeta = z.infer<typeof kbMetaSchema>;
 
 export const sensorLiveSchema = z.object({ fields: sensorFieldsSchema, capturedAt: z.number(), status: z.string() });
 export type SensorLive = z.infer<typeof sensorLiveSchema>;
