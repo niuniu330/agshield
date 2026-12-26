@@ -52,6 +52,8 @@ export class SessionRuntime {
   private abort: AbortController | null = null;
   private flushTimer: ReturnType<typeof setTimeout> | null = null;
   private running = false;
+  private closed = false;
+  private runDone: Promise<void> | null = null;
   private steerQueue: string[] = [];
   private streamFn: StreamFn;
 
@@ -110,13 +112,19 @@ export class SessionRuntime {
     return buildToolset(deps);
   }
 
+  isRunning(): boolean {
+    return this.running;
+  }
+
   async prompt(p: Prompt): Promise<void> {
     if (this.running) {
-      // 进行中的一轮收到新 prompt：按 steering 处理
-      this.steerQueue.push(p.text);
-      return;
+      // 不在此处悄悄塞 steering：会丢图像且绕过主进程 turnId/行边界；由 UI 排队或显式 steer
+      throw new Error("当前回合正在生成中，请稍候再发送");
     }
     this.running = true;
+    this.closed = false;
+    const { promise: done, resolve: markDone } = Promise.withResolvers<void>();
+    this.runDone = done;
     try {
       await this.messagesReady;
       this.events.sendStatus(this.init.sessionId, "streaming");
@@ -185,7 +193,21 @@ export class SessionRuntime {
     } finally {
       this.running = false;
       this.abort = null;
+      this.steerQueue = [];
       this.flushNow();
+      markDone();
+    }
+  }
+
+  /** 关闭运行时：中止在飞回合并等其收尾落盘（close 返回后不再产生任何事件/行增量）。 */
+  async close(): Promise<void> {
+    if (this.closed) return;
+    this.closed = true;
+    this.abortRun();
+    if (this.runDone) await this.runDone;
+    if (this.flushTimer) {
+      clearTimeout(this.flushTimer);
+      this.flushTimer = null;
     }
   }
 

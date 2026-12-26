@@ -5,6 +5,7 @@ import { dialog, shell } from "electron";
 import {
   PROVINCES,
   r2mCommands,
+  resolveModelConfig,
   type ArchiveStatus,
   type ArchiveScanResult,
   type AppInfo,
@@ -45,6 +46,19 @@ export interface MainContext {
 }
 
 export function createHandlers(ctx: MainContext) {
+  const assetMetaFor = (assetIds: string[]): Array<Record<string, unknown>> =>
+    assetIds.map((assetId) => {
+      const meta = assets.assetMeta(assetId);
+      return {
+        assetId,
+        mimeType: meta?.mime ?? "image/jpeg",
+        width: meta?.width,
+        height: meta?.height,
+        sizeBytes: meta?.bytes,
+        source: "upload",
+      };
+    });
+
   async function handle(cmd: string, params: unknown): Promise<unknown> {
     switch (cmd) {
       case "app.info": {
@@ -76,11 +90,33 @@ export function createHandlers(ctx: MainContext) {
       case "session.open": {
         const p = params as { id: string };
         await ctx.agentHost.openSession(p.id);
-        return { meta: ctx.sessionStore.meta(p.id), rows: ctx.sessionStore.rows(p.id) };
+        const status = ctx.sessionStore.getStatus(p.id);
+        const lastU = ctx.db.raw
+          .prepare("SELECT prompt_tokens FROM model_usage WHERE session_id = ? ORDER BY id DESC LIMIT 1")
+          .get(p.id) as { prompt_tokens: number } | undefined;
+        const snap = ctx.db.raw.prepare("SELECT model_snapshot FROM session WHERE id = ?").get(p.id) as
+          | { model_snapshot: string | null }
+          | undefined;
+        let contextWindow = resolveModelConfig(ctx.getSettings())?.contextWindow ?? 131072;
+        if (snap?.model_snapshot) {
+          try {
+            const parsed = JSON.parse(snap.model_snapshot) as { contextWindow?: unknown };
+            if (typeof parsed.contextWindow === "number" && parsed.contextWindow > 0) contextWindow = parsed.contextWindow;
+          } catch {
+            /* 快照损坏时用当前设置兜底 */
+          }
+        }
+        return {
+          meta: ctx.sessionStore.meta(p.id),
+          rows: ctx.sessionStore.rows(p.id),
+          status,
+          lastUsage: lastU ? { promptTokens: lastU.prompt_tokens, contextWindow } : null,
+        };
       }
       case "session.delete": {
         const p = params as { id: string };
-        await ctx.agentHost.closeSession(p.id);
+        // 关闭失败（如 agent 进程已崩溃）不阻塞本地数据删除
+        await ctx.agentHost.closeSession(p.id).catch(() => undefined);
         ctx.sessionStore.delete(p.id);
         return {};
       }
@@ -92,29 +128,39 @@ export function createHandlers(ctx: MainContext) {
       case "session.send": {
         const p = params as { sessionId: string; text: string; assetIds: string[] };
         if (!ctx.agentHost.isReady()) throw new Error("诊断服务尚未就绪，请稍候");
-        ctx.sessionStore.autoTitle(p.sessionId, p.text);
-        const assetMeta: Array<Record<string, unknown>> = [];
-        for (const assetId of p.assetIds) {
-          const meta = assets.assetMeta(assetId);
-          assetMeta.push({
-            assetId,
-            mimeType: meta?.mime ?? "image/jpeg",
-            width: meta?.width,
-            height: meta?.height,
-            sizeBytes: meta?.bytes,
-            source: "upload",
-          });
-        }
+        // 幂等确保 agent 内运行时存在；prompt 收到 agent 确认后才视为发送成功，失败可由 UI 恢复草稿
+        await ctx.agentHost.openSession(p.sessionId);
         await ctx.agentHost.prompt(p.sessionId, {
           turnId: newId("t"),
           text: p.text,
           assetIds: p.assetIds,
-          assetMeta,
+          assetMeta: assetMetaFor(p.assetIds),
         });
+        ctx.sessionStore.autoTitle(p.sessionId, p.text);
         return {};
       }
       case "session.abort": {
         await ctx.agentHost.abort((params as { sessionId: string }).sessionId);
+        return {};
+      }
+      case "session.regenerate": {
+        const p = params as { sessionId: string; turnId: string };
+        if (!ctx.agentHost.isReady()) throw new Error("诊断服务尚未就绪，请稍候");
+        if (ctx.sessionStore.getStatus(p.sessionId) === "streaming") {
+          throw new Error("当前会话正在生成，请先停止或等待完成");
+        }
+        const target = ctx.sessionStore.rows(p.sessionId).find((r) => r.turnId === p.turnId && r.kind === "userInput");
+        if (!target || target.kind !== "userInput") throw new Error("找不到可重新生成的用户消息");
+        // 关掉旧运行时 → 截断该回合及之后的行 → 重开（从截断后的历史重建上下文并推送快照）→ 用原消息重新提问
+        await ctx.agentHost.closeSession(p.sessionId);
+        ctx.sessionStore.truncateFromTurn(p.sessionId, p.turnId);
+        await ctx.agentHost.openSession(p.sessionId);
+        await ctx.agentHost.prompt(p.sessionId, {
+          turnId: newId("t"),
+          text: target.text,
+          assetIds: target.assetIds,
+          assetMeta: assetMetaFor(target.assetIds),
+        });
         return {};
       }
       case "session.export": {
@@ -172,6 +218,7 @@ export function createHandlers(ctx: MainContext) {
       }
       case "memory.create": {
         const p = params as { workspaceId: string | null; crop: string; title: string; brief: string; body: unknown; sourceSessionId?: string };
+        if (!p.workspaceId) throw new Error("默认区不保存长期记忆（记忆按工作区隔离）");
         const id = newId("m");
         ctx.db.raw
           .prepare("INSERT INTO memory (id, workspace_id, crop, created_at, title, brief, body, source_session_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")

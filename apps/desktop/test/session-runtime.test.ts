@@ -268,4 +268,35 @@ describe("SessionRuntime（回合流）", () => {
     expect(rows.filter((d) => d.op === "appended").map((d) => d.row.rowId)).toEqual([5, 6]);
     expect(JSON.stringify(seen[0])).toContain("上次回答");
   });
+
+  it("运行中重复 prompt 拒绝且不产生新行；close 中止在飞轮次且收尾增量已落盘", async () => {
+    let calls = 0;
+    const { promise: entered, resolve: markEntered } = Promise.withResolvers<void>();
+    const slowStream: StreamFn = (_model, _context, options) =>
+      (async function* () {
+        calls += 1;
+        yield { type: "start" as const };
+        yield { type: "text_delta" as const, text: "半句" };
+        markEntered();
+        const { promise: aborted, reject: rejectAbort } = Promise.withResolvers<never>();
+        if (options.signal?.aborted) throw new DOMException("aborted", "AbortError");
+        options.signal?.addEventListener("abort", () => rejectAbort(new DOMException("aborted", "AbortError")), { once: true });
+        await aborted;
+      })();
+    const { events, rows } = collectEvents();
+    const runtime = new SessionRuntime(baseInit(), bridge, events, { streamFn: slowStream });
+    const p1 = runtime.prompt({ turnId: "t1", text: "第一问", assetIds: [], assetMeta: [] });
+    await entered;
+    await expect(runtime.prompt({ turnId: "t2", text: "第二问", assetIds: [], assetMeta: [] })).rejects.toThrow("正在生成");
+    expect(runtime.isRunning()).toBe(true);
+    await runtime.close();
+    await p1;
+    expect(runtime.isRunning()).toBe(false);
+    expect(calls).toBe(1);
+    // close 返回前 finally 已同步 flushNow：assistant 行已以 interrupted 落盘，不残留 streaming
+    const assistantRows = runtime.rowsSnapshot().filter((r) => r.kind === "assistantText");
+    expect(assistantRows.length).toBe(1);
+    expect(assistantRows[0]).toMatchObject({ kind: "assistantText", status: "interrupted", text: "半句" });
+    expect(rows.some((d) => d.op === "upserted" && d.row.kind === "assistantText" && d.row.status === "interrupted")).toBe(true);
+  });
 });

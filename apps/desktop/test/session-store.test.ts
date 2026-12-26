@@ -146,6 +146,36 @@ describe("SessionStore（会话生命周期）", () => {
     expect(usage).toEqual({ model: "m1", prompt_tokens: 10, completion_tokens: 5 });
   });
 
+  it("truncateFromTurn 删除该回合及之后行并清理对应 model_usage；getStatus 返回真实状态", () => {
+    resetDb();
+    addWorkspace("w1", "东田");
+    const { id } = store.create({ workspaceId: "w1", cropPackId: "builtin-rice" });
+    const t = (rowId: number, turnId: string): ConversationRow => ({
+      kind: "userInput",
+      rowId,
+      turnId,
+      createdAt: rowId,
+      text: `m${rowId}`,
+      assetIds: [],
+    });
+    store.persistRows(id, [
+      { op: "appended", row: t(1, "t1") },
+      { op: "appended", row: t(2, "t1") },
+      { op: "appended", row: t(3, "t2") },
+      { op: "appended", row: t(4, "t3") },
+    ]);
+    store.persistUsage(id, "t1", { promptTokens: 10, completionTokens: 5 });
+    store.persistUsage(id, "t2", { promptTokens: 20, completionTokens: 5 });
+    store.persistUsage(id, "t3", { promptTokens: 30, completionTokens: 5 });
+    store.setStatus(id, "streaming");
+    expect(store.getStatus(id)).toBe("streaming");
+
+    store.truncateFromTurn(id, "t2");
+    expect(store.rows(id).map((r) => r.rowId)).toEqual([1, 2]);
+    const usages = db.raw.prepare("SELECT turn_id FROM model_usage WHERE session_id = ? ORDER BY turn_id").all(id) as Array<{ turn_id: string }>;
+    expect(usages.map((u) => u.turn_id)).toEqual(["t1"]);
+  });
+
   it("recallMemory 按工作区隔离；默认区没有记忆", () => {
     resetDb();
     addWorkspace("w1", "东田");

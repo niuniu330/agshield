@@ -63,6 +63,47 @@ export async function exportSession(ctx: MainContext, sessionId: string, title: 
           "",
         );
         break;
+      case "preventionPlan":
+        lines.push(
+          `## ${row.title}${row.redLineSummary ? `（${row.redLineSummary}）` : ""}`,
+          ...row.plans.map((t) => {
+            const parts = [t.timing ? `（${t.timing}）` : "", t.dosage ? ` ${t.dosage}` : "", t.phiDays ? ` · 安全间隔期 ${t.phiDays} 天` : "", t.redLineChecked ? " · 已核对禁限用名录" : "", t.citationIds.length > 0 ? ` [${t.citationIds.join(",")}]` : "", t.note ? ` · ${t.note}` : ""].filter(Boolean);
+            return `  - ${t.name}${parts.join("")}`;
+          }),
+          "",
+        );
+        break;
+      case "imageEvidence": {
+        const p = saveImage(imagesDir, row.assetId, imageCount + 1);
+        if (p) {
+          imageCount += 1;
+          lines.push(`![图像证据 ${imageCount}](./${path.basename(imagesDir)}/${path.basename(p)})`, "");
+        }
+        lines.push(
+          `**图像证据**：${row.title}${row.description ? ` —— ${row.description}` : ""}`,
+          ...row.notes.map((n) => `- ${n}`),
+          ...(row.boxes.length > 0 ? [`- 标注：${row.boxes.map((b) => `${b.label || "区域"}（x=${b.x.toFixed(2)}, y=${b.y.toFixed(2)}, w=${b.w.toFixed(2)}, h=${b.h.toFixed(2)}）`).join("；")}`] : []),
+          "",
+        );
+        break;
+      }
+      case "askUser":
+        lines.push(`**追问**：${row.question}`, ...row.options.map((o) => `- ${o.label}`), "");
+        break;
+      case "degrade":
+        lines.push(
+          `## ${row.title}`,
+          ...row.candidates.map((c) => `- **${c.name}**${c.fits ? ` · 符合：${c.fits}` : ""}${c.need ? ` · 待确认：${c.need}` : ""}`),
+          row.lacks ? `- 还缺什么依据：${row.lacks}` : "",
+          "",
+        );
+        break;
+      case "notice":
+        lines.push(`> ${row.tone === "warn" ? "⚠️ " : ""}${row.text}`, "");
+        break;
+      case "sources":
+        lines.push("**来源**", ...row.items.map((it, i) => `- [${it.id ?? i + 1}] ${it.title}${it.ref ? ` — ${it.ref}` : ""}`), "");
+        break;
       case "imageAsset":
       case "reasoning":
       default:

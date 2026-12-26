@@ -1,350 +1,31 @@
 /**
- * 中栏对话区（原型 1:1）：标题栏（田/作物 chip）+ 7 种行 + 悬浮输入条 v2
- * （locked 作物 chip / + 菜单 / 上下文圆环 / 模型两级弹层 / 发送-停止）。
+ * 中栏对话区（对齐原型 prototype-ui-shell.html 的「聊天区 · 回合动效与交互」）：
+ * - 回合流：用户消息（从输入框飞入）→ 随文过程（思考/工具行/流式正文/特殊组件）→ 操作条
+ * - 输入条：附件缩略图条、运行中排队条、发送/停止同一颗键形变接力、上下文圆环、模型两级弹层
+ * - 吸底跟随 + 「有新内容」跳转按钮；引用出处浮层；图片大图浮层
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useStore } from "../store";
+import { ArrowDown } from "lucide-react";
+import { useStore, type Attachment, type QueuedMessage } from "../store";
 import { request } from "../rpc";
-import { renderMarkdown } from "../lib/markdown";
-import type { ConversationRow, DiagnosisCard, SensorFields, ModelSettings, ProviderConfig } from "@agri/domain";
-import { ChevR, FileIcon, Sun, PaneOpen, ImageIcon, SensorIcon, CameraIcon, Bookmark, SendArrow, StopIcon, Check, Plus, X, Back, Leaf } from "./icons";
+import { assetUrl } from "../lib/assets";
+import type { Citation, ConversationRow, ModelSettings, ProviderConfig } from "@agri/domain";
+import { ChevR, FileIcon, Sun, PaneOpen, ImageIcon, SensorIcon, CameraIcon, Plus, X, Back, Check, Leaf } from "./icons";
 import { WindowControls } from "./WindowControls";
-
-const SENSOR_LABELS: Array<[keyof SensorFields, string]> = [
-  ["airTempC", "气温 ℃"],
-  ["airHumidityPct", "空气湿度 %"],
-  ["leafWetnessPct", "叶面湿度 %"],
-  ["lightUmol", "光照 μmol"],
-  ["soilTempC", "土壤温度 ℃"],
-  ["soilHumidityPct", "土壤湿度 %"],
-];
-
-function assetUrl(assetId: string): string {
-  return `agri-asset://${assetId}/${assetId}`;
-}
-
-function fmtBytes(n: number | undefined): string {
-  if (!n) return "";
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(0)} KB`;
-  return `${(n / 1024 / 1024).toFixed(1)} MB`;
-}
-
-// ---------------------------------------------------------------------------
-// 7 种行
-// ---------------------------------------------------------------------------
-
-function RowView({ row }: { row: ConversationRow }): React.ReactNode {
-  switch (row.kind) {
-    case "userInput":
-      return (
-        <div className="row-user">
-          <div className="bubble">{row.text}</div>
-        </div>
-      );
-    case "assistantText": {
-      const streaming = row.status === "streaming";
-      const error = row.status === "error" || row.status === "interrupted";
-      return (
-        <div className="md">
-          <div dangerouslySetInnerHTML={{ __html: renderMarkdown(row.text) + (streaming ? '<span class="caret"></span>' : "") }} />
-          {error && (
-            <p style={{ fontSize: 12, marginTop: 4, color: row.status === "interrupted" ? "var(--fg-3)" : "var(--danger)" }}>
-              {row.status === "interrupted" ? "（已被中断）" : `出错：${row.errorMessage ?? "未知错误"}`}
-              {row.errorMessage?.includes("context_length_exceeded") ? " —— 建议新开会话（历史已完整保存）" : ""}
-            </p>
-          )}
-        </div>
-      );
-    }
-    case "reasoning": {
-      const show = localStorage.getItem("agri.ui.showReasoning") !== "off";
-      if (!show) return null;
-      return (
-        <Strip
-          label="思考过程"
-          meta={<><span>{row.durationMs ? `${(row.durationMs / 1000).toFixed(1)} 秒` : `${row.text.length} 字`}</span><span className="dot" /></>}
-          body={row.text}
-        />
-      );
-    }
-    case "toolCall": {
-      if (row.toolName === "propose_memory") return <MemCardRow row={row} />;
-      const running = row.status === "running";
-      const interrupted = row.status === "interrupted";
-      const failed = row.status === "error";
-      const meta = running ? (
-        <><span>运行中</span><span className="spin" /></>
-      ) : interrupted ? (
-        <><span style={{ color: "var(--danger)" }}>已中断</span><span className="dot" style={{ background: "var(--danger)" }} /></>
-      ) : failed ? (
-        <><span style={{ color: "var(--danger)" }}>失败</span><span className="dot" style={{ background: "var(--danger)" }} /></>
-      ) : (
-        <MetaDone row={row} />
-      );
-      const desc = toolDesc(row);
-      return (
-        <Strip
-          label={row.label}
-          desc={desc}
-          meta={meta}
-          body={row.output ?? ""}
-          bodyClass="tool-out"
-          defaultOpen={failed}
-        />
-      );
-    }
-    case "imageAsset": {
-      return (
-        <div className="asset">
-          <div className="asset-head">
-            <ImageIcon size={13} />
-            图像
-            <span className="tag">{row.source === "camera" ? "摄像头抓帧" : "用户上传"}</span>
-            <span className="right">
-              {fmtBytes(row.sizeBytes)}
-              {row.width ? `${fmtBytes(row.sizeBytes) ? " · " : ""}${row.width}×${row.height}` : ""}
-            </span>
-          </div>
-          <img src={assetUrl(row.assetId)} className="block" style={{ display: "block", width: "100%", maxHeight: 420, objectFit: "contain", background: "var(--photo-bg)" }} alt="会话图像" />
-        </div>
-      );
-    }
-    case "sensorSnapshot":
-      return (
-        <div className="sensor">
-          <div className="sensor-head">
-            <SensorIcon size={13} />
-            当前田块环境 · 传感器快照
-            <span className="tag">agent 引用</span>
-            <span className="right">{new Date(row.capturedAt).toLocaleString("zh-CN")}</span>
-          </div>
-          <div className="sensor-grid">
-            {SENSOR_LABELS.map(([key, label]) => (
-              <div key={key} className="cell">
-                <b>{row.fields[key] ?? "-"}</b>
-                <small>{label}</small>
-              </div>
-            ))}
-          </div>
-        </div>
-      );
-    case "diagnosis":
-      return <DiagnosisCardView card={row.card} />;
-    default:
-      return null;
-  }
-}
-
-function MetaDone({ row }: { row: ConversationRow & { kind: "toolCall" } }): React.ReactNode {
-  let text = row.durationMs ? `${(row.durationMs / 1000).toFixed(1)} 秒` : "";
-  if (row.toolName === "archive_search" && Array.isArray(row.structured)) text = `命中 ${(row.structured as unknown[]).length} 条${text ? " · " + text : ""}`;
-  return (
-    <>
-      {text ? <span>{text}</span> : null}
-      <span className="dot" />
-    </>
-  );
-}
-
-function toolDesc(row: ConversationRow & { kind: "toolCall" }): string {
-  const args = row.args as Record<string, unknown>;
-  if (row.toolName === "archive_search") return `知识库检索 · “${String(args["query"] ?? "")}”`;
-  if (row.toolName === "web_search") return `联网搜索 · “${String(args["query"] ?? "")}”`;
-  if (row.toolName === "get_sensor_data") return "读取传感器快照";
-  if (row.toolName === "memory_recall") return "读取长期记忆";
-  if (row.toolName?.startsWith("mcp__")) return `MCP · ${row.toolName.split("__")[1] ?? ""}`;
-  return "";
-}
-
-function DiagnosisCardView({ card }: { card: DiagnosisCard }): React.ReactNode {
-  return (
-    <div className="card">
-      <div className="card-head">
-        <h4>{card.entity}</h4>
-        <span className={`badge ${card.refused ? "warn" : ""}`}>{card.refused ? "降级输出" : `置信度 ${card.confidence}`}</span>
-        <span className="kind">诊断结论</span>
-      </div>
-      <dl className="kv">
-        <dt>作物</dt>
-        <dd>{card.crop}</dd>
-        {card.site ? (
-          <>
-            <dt>危害部位</dt>
-            <dd>{card.site}</dd>
-          </>
-        ) : null}
-        {card.severity ? (
-          <>
-            <dt>严重程度</dt>
-            <dd className="hl">{card.severity}</dd>
-          </>
-        ) : null}
-        {card.evidence.length > 0 ? (
-          <>
-            <dt>依据</dt>
-            <dd>{card.evidence.join("；")}</dd>
-          </>
-        ) : null}
-        {card.differentials.length > 0 ? (
-          <>
-            <dt>鉴别要点</dt>
-            <dd>
-              {card.differentials.map((d) => (
-                <div key={d.name}>
-                  vs {d.name}：{d.keyPoint}
-                </div>
-              ))}
-            </dd>
-          </>
-        ) : null}
-        {card.citations.length > 0 ? (
-          <>
-            <dt>关联知识库</dt>
-            <dd>
-              {card.citations.map((x) => (
-                <div key={x.id}>
-                  [{x.id}] {x.title}（{x.ref}）
-                  {x.url ? (
-                    <a href={x.url} target="_blank" rel="noreferrer" style={{ marginLeft: 4 }}>
-                      链接
-                    </a>
-                  ) : null}
-                </div>
-              ))}
-            </dd>
-          </>
-        ) : null}
-        {card.caveats.length > 0 ? (
-          <>
-            <dt>说明</dt>
-            <dd>{card.caveats.join("；")}</dd>
-          </>
-        ) : null}
-      </dl>
-      {card.prevention ? <PreventionBlockView block={card.prevention} /> : null}
-    </div>
-  );
-}
-
-/** 防治决策块（与诊断结论分块，2026-12-22 新框架）：每条方案带出处 + 安全间隔期 + 红线核对声明。 */
-function PreventionBlockView({ block }: { block: NonNullable<DiagnosisCard["prevention"]> }): React.ReactNode {
-  return (
-    <div className="prevention">
-      <div className="card-head">
-        <h4>防治决策</h4>
-        {block.redLineSummary ? <span className="kind">{block.redLineSummary}</span> : null}
-      </div>
-      {block.plans.length > 0 ? (
-        <dl className="kv">
-          <dt>方案</dt>
-          <dd className="hl">
-            {block.plans.map((p, i) => (
-              <div key={i}>
-                {p.name}
-                {p.timing ? `（${p.timing}）` : ""}
-                {p.dosage ? ` ${p.dosage}` : ""}
-                {p.phiDays ? ` · 安全间隔期 ${p.phiDays} 天` : ""}
-                {p.redLineChecked ? " · 已核对禁限用名录" : " · 未核对名录"}
-                {p.citationIds.length > 0 ? ` [${p.citationIds.join(",")}]` : ""}
-                {p.note ? <div className="snote">{p.note}</div> : null}
-              </div>
-            ))}
-          </dd>
-        </dl>
-      ) : (
-        <p className="snote">无合法依据给出具体防治方案（缺依据），已说明缺少的依据。</p>
-      )}
-    </div>
-  );
-}
-
-/** 记忆确认卡（票 34：行内卡，点击才落库；宿主介导写入）。 */
-function MemCardRow({ row }: { row: ConversationRow & { kind: "toolCall" } }): React.ReactNode {
-  const memCards = useStore((s) => s.memCards);
-  const setMemCard = useStore((s) => s.setMemCard);
-  const showToast = useStore((s) => s.showToast);
-  const sessions = useStore((s) => s.sessions);
-  const packs = useStore((s) => s.packs);
-  const workspaces = useStore((s) => s.workspaces);
-  const state = memCards[row.rowId];
-  const p = (row.structured ?? {}) as { title?: string; brief?: string; body?: unknown };
-  const session = sessions.find((s) => s.id === useStore.getState().activeSessionId);
-  const ws = workspaces.find((w) => w.id === session?.workspaceId);
-  const pack = packs.find((x) => x.id === session?.cropPackId);
-
-  if (state === "dismissed") return null;
-
-  const save = async (): Promise<void> => {
-    try {
-      await request("memory.create", {
-        workspaceId: session?.workspaceId ?? null,
-        crop: pack?.crop ?? "水稻",
-        title: p.title ?? "",
-        brief: p.brief ?? "",
-        body: p.body ?? {},
-        sourceSessionId: session?.id,
-      });
-      setMemCard(row.rowId, "saved");
-      showToast(ws ? `记忆已存入「${ws.name}」` : "默认区没有记忆——未保存");
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : String(err));
-    }
-  };
-
-  return (
-    <div className="memcard">
-      <div className="mem-head">
-        <span style={{ color: "var(--accent)", display: "flex" }}>
-          <Bookmark size={14} />
-        </span>
-        <h4>保存为记忆？</h4>
-        <span className={`badge ${state === "saved" ? "" : "mute"}`}>{state === "saved" ? "已保存" : "待确认"}</span>
-        <span className="kind">存入 {ws?.name ?? "默认区"}</span>
-      </div>
-      <div className="mem-body">
-        <b>{p.title}</b>
-        <p>{p.brief}</p>
-        <small>记忆按工作区（田）存储，新会话按作物过滤注入；本会话存下的记忆本会话不回灌。</small>
-      </div>
-      <div className="mem-foot">
-        {state === "saved" ? (
-          <span className="mem-done">已存入「{ws?.name ?? "默认区"}」的长期记忆 · 设置 → 记忆 可管理</span>
-        ) : (
-          <>
-            <button className="mem-save" onClick={() => void save()}>
-              保存记忆
-            </button>
-            <button className="mem-skip" onClick={() => setMemCard(row.rowId, "dismissed")}>
-              忽略
-            </button>
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function Strip({ label, desc, meta, body, bodyClass, defaultOpen }: { label: string; desc?: string; meta?: React.ReactNode; body: string; bodyClass?: string; defaultOpen?: boolean }): React.ReactNode {
-  const [open, setOpen] = useState(defaultOpen ?? false);
-  return (
-    <div className={`strip ${open ? "open" : ""}`}>
-      <button className="strip-head" onClick={() => setOpen((v) => !v)}>
-        <ChevR size={12} />
-        <span className="lbl">{label}</span>
-        {desc ? <span style={{ color: "var(--fg-3)" }}>{desc}</span> : null}
-        <span className="meta">{meta}</span>
-      </button>
-      <div className={`strip-body ${bodyClass ?? ""}`}>{body}</div>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// 对话区 + 输入条
-// ---------------------------------------------------------------------------
+import { Lightbox } from "./chat/FlowComponents";
+import { groupTurns, TurnView, type FlySource } from "./chat/TurnView";
 
 /** 稳定空数组引用：zustand v5 选择器返回新 [] 会导致无限重渲染（React #185） */
 const EMPTY_ROWS: ConversationRow[] = [];
+const EMPTY_QUEUE: QueuedMessage[] = [];
+
+const LIBRARY_LABELS: Record<Citation["library"], string> = {
+  shared: "官方知识库 · 共享分区",
+  pack: "官方知识库 · 作物分区",
+  "user-archive": "本地知识库",
+  web: "联网搜索",
+  memory: "长期记忆",
+};
 
 export function Chat(): React.ReactNode {
   const activeId = useStore((s) => s.activeSessionId);
@@ -355,6 +36,11 @@ export function Chat(): React.ReactNode {
   const workspaces = useStore((s) => s.workspaces);
   const send = useStore((s) => s.send);
   const abort = useStore((s) => s.abort);
+  const regenerate = useStore((s) => s.regenerate);
+  const enqueue = useStore((s) => s.enqueue);
+  const removeQueued = useStore((s) => s.removeQueued);
+  const shiftQueued = useStore((s) => s.shiftQueued);
+  const queue = useStore((s) => (activeId ? s.queues[activeId] ?? EMPTY_QUEUE : EMPTY_QUEUE));
   const renameSession = useStore((s) => s.renameSession);
   const settings = useStore((s) => s.settings);
   const paneCollapsed = useStore((s) => s.paneCollapsed);
@@ -366,32 +52,57 @@ export function Chat(): React.ReactNode {
   const removeAttachment = useStore((s) => s.removeAttachment);
   const clearAttachments = useStore((s) => s.clearAttachments);
   const lastUsage = useStore((s) => (activeId ? s.lastUsage[activeId] : undefined));
+  const showToast = useStore((s) => s.showToast);
+
   const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
   const [plusOpen, setPlusOpen] = useState(false);
   const [ctxPop, setCtxPop] = useState(false);
   const [modelPop, setModelPop] = useState<"closed" | "providers" | "models">("closed");
   const [modelPopProvider, setModelPopProvider] = useState(0);
+  const [jumpVisible, setJumpVisible] = useState(false);
+  const [lightbox, setLightbox] = useState<{ src: string; caption?: string } | null>(null);
+  const [citePop, setCitePop] = useState<{ x: number; y: number; below: boolean; citation: Citation } | null>(null);
+  const [endedAtByTurn, setEndedAtByTurn] = useState<Record<string, number>>({});
+  const prevRunRef = useRef({ sessionId: activeId, status });
+  const [awaitingStream, setAwaitingStream] = useState(false);
+
   const chatRef = useRef<HTMLDivElement>(null);
+  const threadRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
   const composerRef = useRef<HTMLDivElement>(null);
+  const attRef = useRef<HTMLDivElement>(null);
+  const stickRef = useRef(true);
+  const pendingFlyRef = useRef<FlySource | null>(null);
+  const sendingRef = useRef(false);
 
   const session = sessions.find((s) => s.id === activeId);
   const modelSettings = settings?.model;
   const modelConfigured = Boolean(activeModel(modelSettings));
-
-  useEffect(() => {
-    chatRef.current?.scrollTo({ top: chatRef.current.scrollHeight });
-  }, [rows.length, rows[rows.length - 1]]);
+  const streaming = status === "streaming";
 
   const activePack = useMemo(() => packs.find((p) => p.id === session?.cropPackId), [packs, session]);
   const activeWs = useMemo(() => workspaces.find((w) => w.id === session?.workspaceId), [workspaces, session]);
+  const turns = useMemo(() => groupTurns(rows), [rows]);
+  const lastTurnId = turns[turns.length - 1]?.id;
 
-  // 中断恢复条：会话空闲且存在 interrupted 的工具调用行
-  const interruptedRow = useMemo(
-    () => rows.some((r) => r.kind === "toolCall" && r.status === "interrupted") && status === "idle",
-    [rows, status],
-  );
+  // 记录每个回合的结束时刻（操作条的「用时」）；只在同一会话内 streaming→非 streaming 转换时记录，切会话不误记
+  useEffect(() => {
+    const prev = prevRunRef.current;
+    prevRunRef.current = { sessionId: activeId, status };
+    if (prev.sessionId === activeId && prev.status === "streaming" && status !== "streaming" && lastTurnId) {
+      setEndedAtByTurn((m) => ({ ...m, [lastTurnId]: Date.now() }));
+    }
+  }, [activeId, status, lastTurnId]);
+
+  // 草稿态：无选中会话，或会话还没有任何行（ZCode isDraft = sessionId === null；我们把 0 行的新会话也并入）
+  const draft = !activeId || rows.length === 0;
+
+  const fitTextarea = (): void => {
+    const ta = taRef.current;
+    if (!ta) return;
+    ta.style.height = "auto";
+    ta.style.height = `${Math.min(ta.scrollHeight, 132)}px`;
+  };
 
   // 点击输入条外部关闭弹层
   useEffect(() => {
@@ -406,31 +117,151 @@ export function Chat(): React.ReactNode {
     return () => document.removeEventListener("click", onDoc);
   }, []);
 
-  const doSend = async (): Promise<void> => {
-    // 没有会话时发消息：store.send 会静默 no-op，然后这里清空输入——改为打开新建会话浮层
+  // 吸底跟随：用户滚离底部后不再自动追，改出「有新内容」按钮
+  const scrollToBottom = (behavior: ScrollBehavior = "auto"): void => {
+    const el = chatRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior });
+  };
+
+  const onChatScroll = (): void => {
+    const el = chatRef.current;
+    if (!el) return;
+    const near = el.scrollHeight - el.scrollTop - el.clientHeight < 72;
+    stickRef.current = near;
+    setJumpVisible(!near);
+    setCitePop(null);
+  };
+
+  useEffect(() => {
+    if (!stickRef.current) return;
+    const raf = requestAnimationFrame(() => scrollToBottom("auto"));
+    return () => cancelAnimationFrame(raf);
+  }, [rows, activeId]);
+
+  useEffect(() => {
+    stickRef.current = true;
+    setJumpVisible(false);
+    setCitePop(null);
+    const raf = requestAnimationFrame(() => scrollToBottom("auto"));
+    return () => cancelAnimationFrame(raf);
+  }, [activeId]);
+
+  // 流式文本逐短语揭示会持续撑高内容：吸底时随高度增长跟随
+  useEffect(() => {
+    const thread = threadRef.current;
+    const chat = chatRef.current;
+    if (!thread || !chat) return;
+    const ro = new ResizeObserver(() => {
+      if (stickRef.current) chat.scrollTop = chat.scrollHeight;
+    });
+    ro.observe(thread);
+    return () => ro.disconnect();
+  }, [draft]);
+
+  // 运行中 Esc 停止（设置页/大图打开时不抢）
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key !== "Escape" || !streaming || lightbox) return;
+      if (useStore.getState().settingsOpen) return;
+      void abort();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [streaming, abort, lightbox]);
+
+  // 排队消息：本轮结束（idle）后自动发下一条；awaitingStream 等 streaming 落地或超时兜底释放，避免极快结束的回合卡死队列
+  useEffect(() => {
+    if (status === "streaming" || status === "error") setAwaitingStream(false);
+  }, [status]);
+  useEffect(() => {
+    if (!awaitingStream) return;
+    const t = setTimeout(() => setAwaitingStream(false), 1500);
+    return () => clearTimeout(t);
+  }, [awaitingStream]);
+  useEffect(() => {
+    if (!activeId || status !== "idle" || queue.length === 0 || !modelConfigured || awaitingStream) return;
+    const timer = setTimeout(() => {
+      const st = useStore.getState();
+      if (sendingRef.current || st.sessionStatus[activeId] !== "idle") return;
+      const next = shiftQueued(activeId);
+      if (!next) return;
+      setAwaitingStream(true);
+      stickRef.current = true;
+      st.send(next.text, next.assetIds).catch((err) => {
+        setAwaitingStream(false);
+        st.showToast(err instanceof Error ? err.message : String(err));
+      });
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [activeId, status, queue.length, modelConfigured, shiftQueued, awaitingStream]);
+
+  const captureFly = (textValue: string, assetIds: string[]): FlySource | null => {
+    const ta = taRef.current;
+    const bubbleRect = ta?.getBoundingClientRect();
+    const chipRects: Record<string, DOMRect> = {};
+    const strip = attRef.current;
+    if (strip) {
+      for (const id of assetIds) {
+        const el = strip.querySelector<HTMLElement>(`[data-asset-id="${id}"]`);
+        if (el) chipRects[id] = el.getBoundingClientRect();
+      }
+    }
+    return { text: textValue, assetIds, bubbleRect: bubbleRect ?? undefined, chipRects };
+  };
+
+  /** 发送/排队统一入口：override 传值时来自快捷回答/继续对话/队列（不飞入、不清输入框）。 */
+  const submit = async (overrideText?: string, overrideAssetIds?: string[]): Promise<void> => {
     if (!activeId) {
       setFlyout("session");
       return;
     }
-    if (status === "streaming") {
-      await abort();
+    const fromComposer = overrideText === undefined;
+    const rawText = overrideText !== undefined ? overrideText : text;
+    const msgText = rawText.trim();
+    const assetIds = overrideAssetIds ?? attachments.map((a) => a.assetId);
+    if (!msgText && assetIds.length === 0) return;
+
+    if (streaming || awaitingStream) {
+      enqueue(activeId, msgText, assetIds);
+      if (fromComposer) {
+        setText("");
+        clearAttachments();
+        fitTextarea();
+      }
       return;
     }
-    if (sending || (!text.trim() && attachments.length === 0)) return;
+    if (sendingRef.current) return;
     if (!modelConfigured) {
       openSettings("model");
       return;
     }
-    setSending(true);
-    try {
-      await send(text.trim(), attachments.map((a) => a.assetId));
+
+    const prevAtts: Attachment[] = attachments;
+    const fly = fromComposer ? captureFly(msgText, assetIds) : null;
+    if (fromComposer) {
       setText("");
       clearAttachments();
-      if (taRef.current) taRef.current.style.height = "auto";
+      fitTextarea();
+    }
+    stickRef.current = true;
+    setJumpVisible(false);
+    setCitePop(null);
+    sendingRef.current = true;
+    setAwaitingStream(true);
+    try {
+      pendingFlyRef.current = fly;
+      await send(msgText, assetIds);
     } catch (err) {
-      useStore.getState().showToast(err instanceof Error ? err.message : String(err));
+      pendingFlyRef.current = null;
+      setAwaitingStream(false);
+      if (fromComposer) {
+        setText(rawText);
+        for (const a of prevAtts) addAttachment(a);
+      }
+      showToast(err instanceof Error ? err.message : String(err));
     } finally {
-      setSending(false);
+      sendingRef.current = false;
     }
   };
 
@@ -441,7 +272,7 @@ export function Chat(): React.ReactNode {
         addAttachment({ assetId: p.assetId, mimeType: p.mimeType, kind: "image" });
       }
     } catch (err) {
-      useStore.getState().showToast(err instanceof Error ? err.message : String(err));
+      showToast(err instanceof Error ? err.message : String(err));
     }
   };
 
@@ -449,12 +280,12 @@ export function Chat(): React.ReactNode {
     try {
       const r = await request<{ assetId: string; mimeType: string } | { error: string }>("device.cameraFrame");
       if ("error" in r) {
-        useStore.getState().showToast(r.error);
+        showToast(r.error);
         return;
       }
       addAttachment({ assetId: r.assetId, mimeType: r.mimeType, kind: "camera" });
     } catch (err) {
-      useStore.getState().showToast(err instanceof Error ? err.message : String(err));
+      showToast(err instanceof Error ? err.message : String(err));
     }
   };
 
@@ -462,13 +293,50 @@ export function Chat(): React.ReactNode {
     setText((t) => (t ? `${t}\n（请读取当前田块传感器数据，结合它分析）` : "（请读取当前田块传感器数据，结合它分析）"));
   };
 
+  const showCite = (el: HTMLElement, citation: Citation): void => {
+    const r = el.getBoundingClientRect();
+    const w = 252;
+    const below = r.top < 150;
+    const x = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 8));
+    const y = below ? r.bottom : r.top;
+    setCitePop({ x, y, below, citation });
+  };
+
+  const handleContinue = (): void => {
+    void submit("请继续刚才中断的回答。", []);
+  };
+
+  const handleRegenerate = (turnId: string): void => {
+    if (streaming) return;
+    void regenerate(turnId).catch((err) => showToast(err instanceof Error ? err.message : String(err)));
+  };
+
   // 上下文圆环百分比
   const ctxPct = lastUsage && lastUsage.contextWindow > 0 ? Math.round((lastUsage.promptTokens / lastUsage.contextWindow) * 100) : 0;
   const ctxWan = lastUsage ? (lastUsage.promptTokens / 10000).toFixed(1) : "0";
   const ctxTotalWan = lastUsage && lastUsage.contextWindow > 0 ? (lastUsage.contextWindow / 10000).toFixed(1) : "?";
+  const canSend = Boolean(text.trim() || attachments.length > 0);
+  const modelId = activeModel(modelSettings)?.id ?? "模型";
 
-  // 草稿态：无选中会话，或会话还没有任何行（ZCode isDraft = sessionId === null；我们把 0 行的新会话也并入）
-  const draft = !activeId || rows.length === 0;
+  // 待飞入的用户消息：只对匹配的新回合传递一次
+  const flyPending = pendingFlyRef.current;
+  const flyTurnId =
+    flyPending && turns.length > 0
+      ? (() => {
+          const last = turns[turns.length - 1];
+          const u = last?.rows.find((r) => r.kind === "userInput");
+          if (
+            u &&
+            u.kind === "userInput" &&
+            u.text === flyPending.text &&
+            u.assetIds.length === flyPending.assetIds.length &&
+            u.assetIds.every((id, i) => id === flyPending.assetIds[i])
+          ) {
+            return last?.id ?? null;
+          }
+          return null;
+        })()
+      : null;
 
   return (
     <main className={draft ? "col-main at-draft" : "col-main"}>
@@ -482,7 +350,6 @@ export function Chat(): React.ReactNode {
               contentEditable
               suppressContentEditableWarning
               onKeyDown={(e) => {
-                // 标题内回车不换行：直接提交（失焦走 onBlur 保存）
                 if (e.key === "Enter") {
                   e.preventDefault();
                   e.currentTarget.blur();
@@ -525,20 +392,58 @@ export function Chat(): React.ReactNode {
       </header>
 
       {draft ? null : (
-      <div ref={chatRef} className="chat scroll">
-        <div className="thread">
-          {interruptedRow && (
-            <div className="resume">
-              <span className="dot" />
-              上次对话在此中断（工具调用未完成）
-              <button onClick={() => taRef.current?.focus()}>继续对话</button>
+        <div className="stage">
+          <div ref={chatRef} className="chat scroll" onScroll={onChatScroll}>
+            <div ref={threadRef} className="thread">
+              {turns.map((turn, i) => (
+                <TurnView
+                  key={turn.id}
+                  turn={turn}
+                  isLast={i === turns.length - 1}
+                  streaming={streaming && i === turns.length - 1}
+                  sessionStreaming={streaming}
+                  modelId={modelId}
+                  endedAt={endedAtByTurn[turn.id]}
+                  onAskReply={(reply) => void submit(reply, [])}
+                  onContinue={handleContinue}
+                  onRegenerate={handleRegenerate}
+                  onLightbox={(src, caption) => setLightbox({ src, caption })}
+                  onCite={showCite}
+                  onCiteHide={() => setCitePop(null)}
+                  fly={turn.id === flyTurnId ? flyPending : null}
+                  onFlyDone={() => {
+                    pendingFlyRef.current = null;
+                  }}
+                />
+              ))}
             </div>
-          )}
-          {rows.map((row) => (
-            <RowView key={row.rowId} row={row} />
-          ))}
+          </div>
+          {jumpVisible ? (
+            <button
+              className="jump"
+              type="button"
+              onClick={() => {
+                stickRef.current = true;
+                setJumpVisible(false);
+                scrollToBottom("smooth");
+              }}
+            >
+              <ArrowDown size={12} />
+              有新内容
+            </button>
+          ) : null}
+          {citePop ? (
+            <div
+              className={`cpop ${citePop.below ? "below" : ""} show`}
+              style={{ left: citePop.x, top: citePop.y }}
+              role="tooltip"
+            >
+              <b>{citePop.citation.title}</b>
+              <span>{citePop.citation.ref}</span>
+              <i>{LIBRARY_LABELS[citePop.citation.library]}</i>
+            </div>
+          ) : null}
         </div>
-      </div>
       )}
 
       <div className={`composer-wrap${draft ? " hero" : ""}`} ref={composerRef}>
@@ -548,16 +453,41 @@ export function Chat(): React.ReactNode {
           </div>
         )}
         <div className="composer">
-          <div className={`att ${attachments.length > 0 ? "has" : ""}`}>
-            {attachments.map((a) => (
-              <span key={a.assetId} className="attchip">
-                {a.kind === "camera" ? <CameraIcon size={13} /> : a.kind === "sensor" ? <SensorIcon size={13} /> : <ImageIcon size={13} />}
-                <span>{a.kind === "camera" ? "摄像头帧" : a.kind === "sensor" ? "传感器快照" : "图片"}</span>
-                <button className="x" onClick={() => removeAttachment(a.assetId)}>
-                  <X size={10} />
-                </button>
-              </span>
-            ))}
+          <div ref={attRef} className={`att ${attachments.length > 0 ? "has" : ""}`}>
+            {attachments.map((a) =>
+              a.kind === "sensor" ? (
+                <span key={a.assetId} className="attchip" data-asset-id={a.assetId}>
+                  <span className="ati">
+                    <SensorIcon size={15} />
+                  </span>
+                  <span>传感器快照</span>
+                  <button type="button" className="x" aria-label="移除附件" onClick={() => removeAttachment(a.assetId)}>
+                    <X size={10} />
+                  </button>
+                </span>
+              ) : (
+                <span
+                  key={a.assetId}
+                  className="attchip img"
+                  data-asset-id={a.assetId}
+                  title="查看大图"
+                  onClick={() => setLightbox({ src: assetUrl(a.assetId) })}
+                >
+                  <img src={assetUrl(a.assetId)} alt="" />
+                  <button
+                    type="button"
+                    className="x"
+                    aria-label="移除附件"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeAttachment(a.assetId);
+                    }}
+                  >
+                    <X size={10} />
+                  </button>
+                </span>
+              ),
+            )}
           </div>
           <textarea
             ref={taRef}
@@ -570,13 +500,32 @@ export function Chat(): React.ReactNode {
               e.currentTarget.style.height = `${Math.min(e.currentTarget.scrollHeight, 132)}px`;
             }}
             onKeyDown={(e) => {
-              // IME 组合中的回车（中文选词确认）不算发送
+              // IME 组合中的回车（中文选词确认）不算发送；运行中回车 = 排队到本轮之后
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
-                void doSend();
+                void submit();
               }
             }}
           />
+          {queue.length > 0 ? (
+            <div className="qbar">
+              <span>排队中，本轮结束后发送</span>
+              {queue.map((q) => (
+                <span key={q.id} className="qc">
+                  <span>{q.text || "（图片）"}</span>
+                  <button
+                    type="button"
+                    aria-label="取消排队"
+                    onClick={() => {
+                      if (activeId) removeQueued(activeId, q.id);
+                    }}
+                  >
+                    <X size={10} />
+                  </button>
+                </span>
+              ))}
+            </div>
+          ) : null}
           <div className="composer-bar">
             <button className="chip ghost locked" title="作物包在「新建会话」时选定，一个会话一个作物（票 33）；中途不切换。要换作物请新建会话。">
               <span className="dot" />
@@ -626,7 +575,7 @@ export function Chat(): React.ReactNode {
                 </button>
               </div>
             </div>
-            <div className="bar-right" style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 6 }}>
+            <div className="bar-right">
               <div className="rel">
                 <button
                   className="chip ghost"
@@ -707,8 +656,23 @@ export function Chat(): React.ReactNode {
                   ) : null}
                 </div>
               </div>
-              <button className={`send ${status === "streaming" ? "stop" : ""}`} title={status === "streaming" ? "停止" : "发送"} data-flyout-trigger onClick={() => void doSend()}>
-                {status === "streaming" ? <StopIcon size={12} /> : <SendArrow size={14} />}
+              <button
+                className={`send ${streaming ? "stop" : ""}`}
+                title={streaming ? "停止（Esc）" : "发送（Enter）"}
+                aria-label={streaming ? "停止" : "发送"}
+                disabled={!streaming && !canSend}
+                data-flyout-trigger
+                onClick={() => {
+                  if (streaming) void abort();
+                  else void submit();
+                }}
+              >
+                <svg className="ic-up" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 19V5M5 12l7-7 7 7" />
+                </svg>
+                <svg className="ic-stop" width="14" height="14" viewBox="0 0 24 24">
+                  <rect x="6" y="6" width="12" height="12" rx="3" fill="currentColor" />
+                </svg>
               </button>
             </div>
           </div>
@@ -747,6 +711,7 @@ export function Chat(): React.ReactNode {
         )}
         <div className="hintline">诊断结论仅供参考，用药请以标签登记与当地植保部门指导为准</div>
       </div>
+      {lightbox ? <Lightbox src={lightbox.src} caption={lightbox.caption} onClose={() => setLightbox(null)} /> : null}
     </main>
   );
 }

@@ -149,6 +149,10 @@ export function executeKbSearch(
 export class AgentHost {
   private child: ChildProcessWithoutNullStreams | null = null;
   private pendingBridges = new Map<number, (v: unknown) => void>();
+  private pendingCmds = new Map<
+    number,
+    { resolve: (v: unknown) => void; reject: (e: Error) => void; timer: ReturnType<typeof setTimeout> }
+  >();
   private reqId = 1;
   private ready = false;
   private starting = false;
@@ -196,13 +200,19 @@ export class AgentHost {
       appendAgentLog(chunk);
     });
 
-    child.on("exit", (code) => {
+    child.on("exit", (code, signal) => {
+      appendAgentLog(`[exit] agent 子进程退出 code=${String(code)} signal=${String(signal)} stopped=${String(this.stopped)}\n`);
       const unexpected = !this.stopped;
       this.child = null;
       this.ready = false;
       // 在飞桥请求随连接一起丢：不与新进程重放（票 03 §7）
       for (const [, resolve] of this.pendingBridges) resolve({ __bridgeLost: true });
       this.pendingBridges.clear();
+      for (const [, w] of this.pendingCmds) {
+        clearTimeout(w.timer);
+        w.reject(new Error("agent 进程退出"));
+      }
+      this.pendingCmds.clear();
       if (!unexpected) return;
       this.failTimes.push(Date.now());
       this.failTimes = this.failTimes.filter((t) => Date.now() - t < 5 * 60_000);
@@ -252,6 +262,16 @@ export class AgentHost {
       this.handleEvent(e.evt as Record<string, unknown>);
       return;
     }
+    if (e.t === "res") {
+      const w = this.pendingCmds.get(e.id);
+      if (w) {
+        this.pendingCmds.delete(e.id);
+        clearTimeout(w.timer);
+        if (e.ok) w.resolve(e.result);
+        else w.reject(new Error(e.error.message));
+      }
+      return;
+    }
     if (e.t === "req") {
       // agent → main 的桥请求
       this.handleBridge(e.id, e.cmd, e.params).catch((err) => {
@@ -259,7 +279,6 @@ export class AgentHost {
       });
       return;
     }
-    // res（agent 对 main 命令的响应）：当前命令面均 fire-and-forget，忽略
   }
 
   private handleEvent(evt: Record<string, unknown>): void {
@@ -371,8 +390,29 @@ export class AgentHost {
     });
   }
 
-  private async send(cmd: string, params: unknown): Promise<void> {
-    await this.write({ t: "req", id: this.reqId++, cmd, params });
+  private async send(cmd: string, params: unknown, opts: { ack?: boolean } = {}): Promise<unknown> {
+    const id = this.reqId++;
+    const env = { t: "req", id, cmd, params };
+    if (!opts.ack) {
+      await this.write(env);
+      return undefined;
+    }
+    if (!this.child) throw new Error("诊断服务进程未运行");
+    const { promise, resolve, reject } = Promise.withResolvers<unknown>();
+    const timer = setTimeout(() => {
+      this.pendingCmds.delete(id);
+      reject(new Error(`agent 命令超时：${cmd}`));
+    }, 15_000);
+    this.pendingCmds.set(id, { resolve, reject, timer });
+    void this.write(env).catch((err: unknown) => {
+      const w = this.pendingCmds.get(id);
+      if (w) {
+        this.pendingCmds.delete(id);
+        clearTimeout(w.timer);
+        w.reject(err instanceof Error ? err : new Error(String(err)));
+      }
+    });
+    return promise;
   }
 
   // ---------------------------------------------------------------------------
@@ -380,9 +420,12 @@ export class AgentHost {
   // ---------------------------------------------------------------------------
 
   async openSession(sessionId: string): Promise<void> {
+    // 幂等：已在 agent 中打开的会话只是切换视图，绝不重开运行时、不归一化中断在飞轮次
+    if (this.openSessions.has(sessionId)) return;
     this.openSessions.add(sessionId);
-    // 先归一化中断残留再重建 init，history 才不含 running/streaming（重启/重开后不自动续跑）
+    // 首次打开：先归一化进程重启/崩溃遗留的中断行，再重建 init 与运行时
     this.markInterrupted(sessionId);
+    if (this.store.getStatus(sessionId) === "streaming") this.store.setStatus(sessionId, "idle");
     let init: SessionInit;
     try {
       init = this.store.init(sessionId);
@@ -392,7 +435,13 @@ export class AgentHost {
       throw err;
     }
     this.sessionPacks.set(sessionId, init.cropPack);
-    await this.send("session.open", { init });
+    try {
+      await this.send("session.open", { init }, { ack: true });
+    } catch (err) {
+      this.openSessions.delete(sessionId);
+      this.sessionPacks.delete(sessionId);
+      throw err;
+    }
   }
 
   private async reopenSession(sessionId: string): Promise<void> {
@@ -411,11 +460,12 @@ export class AgentHost {
   async closeSession(sessionId: string): Promise<void> {
     this.openSessions.delete(sessionId);
     this.sessionPacks.delete(sessionId);
-    await this.send("session.close", { sessionId });
+    if (!this.child) return;
+    await this.send("session.close", { sessionId }, { ack: true });
   }
 
   async prompt(sessionId: string, params: { turnId: string; text: string; assetIds: string[]; assetMeta: Array<Record<string, unknown>> }): Promise<void> {
-    await this.send("prompt", { sessionId, ...params });
+    await this.send("prompt", { sessionId, ...params }, { ack: true });
   }
 
   async steer(sessionId: string, text: string): Promise<void> {

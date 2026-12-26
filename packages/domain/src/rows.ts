@@ -77,9 +77,49 @@ export const diagnosisCardSchema = z.object({
   caveats: z.array(z.string()).default([]),
   /** true 表示这是一张「拒答卡」（超范围/无法判断）。 */
   refused: z.boolean().default(false),
+  /** 数据版本语境（官方库构建 / 禁限用名录生效日期等），显示在卡底；缺省由 UI 用当前知识库元数据兜底。 */
+  dataVersion: z.string().optional(),
 });
 export type DiagnosisCard = z.infer<typeof diagnosisCardSchema>;
 export type Citation = z.infer<typeof citationSchema>;
+
+// ---------------------------------------------------------------------------
+// 界面组件行（agent 决定何时调出的结构化展示组件；由对应工具的结构化结果派生）
+// ---------------------------------------------------------------------------
+
+/** 图像证据的标注框：归一化坐标（0–1，相对整张图，x/y 为左上角）。 */
+export const imageEvidenceBoxSchema = z.object({
+  label: z.string().default(""),
+  x: z.number().min(0).max(1),
+  y: z.number().min(0).max(1),
+  w: z.number().min(0).max(1),
+  h: z.number().min(0).max(1),
+});
+export type ImageEvidenceBox = z.infer<typeof imageEvidenceBoxSchema>;
+
+/** 追问的快捷回答选项。 */
+export const askOptionSchema = z.object({
+  label: z.string(),
+  reply: z.string(),
+});
+export type AskOption = z.infer<typeof askOptionSchema>;
+
+/** 降级输出的候选方向。 */
+export const degradeCandidateSchema = z.object({
+  name: z.string(),
+  fits: z.string().default(""),
+  need: z.string().default(""),
+});
+export type DegradeCandidate = z.infer<typeof degradeCandidateSchema>;
+
+/** 来源列表条目。 */
+export const sourceItemSchema = z.object({
+  id: z.string().optional(),
+  title: z.string(),
+  ref: z.string().default(""),
+  url: z.string().optional(),
+});
+export type SourceItem = z.infer<typeof sourceItemSchema>;
 
 // ---------------------------------------------------------------------------
 // 传感器六字段（票 22：仅数值+单位，字段名固定）
@@ -107,6 +147,8 @@ export const conversationRowSchema = z.discriminatedUnion("kind", [
     text: z.string(),
     status: z.enum(["streaming", "done", "interrupted", "error"]),
     errorMessage: z.string().optional(),
+    /** 正文流式耗时（message_end 写入；历史回合估算用时用）。 */
+    durationMs: z.number().optional(),
   }),
   z.object({
     ...rowBase,
@@ -145,6 +187,46 @@ export const conversationRowSchema = z.discriminatedUnion("kind", [
     fields: sensorFieldsSchema,
     capturedAt: z.number(),
   }),
+  z.object({
+    ...rowBase,
+    kind: z.literal("imageEvidence"),
+    assetId: z.string(),
+    title: z.string().default(""),
+    description: z.string().default(""),
+    notes: z.array(z.string()).default([]),
+    boxes: z.array(imageEvidenceBoxSchema).default([]),
+  }),
+  z.object({
+    ...rowBase,
+    kind: z.literal("preventionPlan"),
+    title: z.string().default("防治建议"),
+    plans: z.array(preventionPlanSchema).default([]),
+    redLineSummary: z.string().optional(),
+  }),
+  z.object({
+    ...rowBase,
+    kind: z.literal("askUser"),
+    question: z.string(),
+    options: z.array(askOptionSchema).default([]),
+  }),
+  z.object({
+    ...rowBase,
+    kind: z.literal("degrade"),
+    title: z.string().default("依据不足，先给方向"),
+    candidates: z.array(degradeCandidateSchema).default([]),
+    lacks: z.string().default(""),
+  }),
+  z.object({
+    ...rowBase,
+    kind: z.literal("notice"),
+    tone: z.enum(["info", "warn"]).default("info"),
+    text: z.string(),
+  }),
+  z.object({
+    ...rowBase,
+    kind: z.literal("sources"),
+    items: z.array(sourceItemSchema).default([]),
+  }),
 ]);
 export type ConversationRow = z.infer<typeof conversationRowSchema>;
 export type RowKind = ConversationRow["kind"];
@@ -174,4 +256,10 @@ export const ROW_KINDS: readonly RowKind[] = [
   "diagnosis",
   "imageAsset",
   "sensorSnapshot",
+  "imageEvidence",
+  "preventionPlan",
+  "askUser",
+  "degrade",
+  "notice",
+  "sources",
 ] as const;

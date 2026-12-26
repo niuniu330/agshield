@@ -320,6 +320,8 @@ export const r2mCommands = {
   "session.rename": z.object({ id: z.string(), title: z.string().min(1).max(80) }).strict(),
   "session.send": z.object({ sessionId: z.string(), text: z.string().default(""), assetIds: z.array(z.string()).default([]) }).strict(),
   "session.abort": z.object({ sessionId: z.string() }).strict(),
+  /** 重新生成：删除该回合及之后的全部行，重开会话上下文，并用原用户消息重新提问。 */
+  "session.regenerate": z.object({ sessionId: z.string(), turnId: z.string() }).strict(),
   "session.export": z.object({ id: z.string() }).strict(),
   "workspace.list": z.object({}).strict(),
   "workspace.create": z.object({ name: z.string().min(1).max(40), province: z.string(), address: z.string().max(120).optional() }).strict(),

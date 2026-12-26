@@ -167,7 +167,42 @@ describe("历史重建（票 40：行本身就是存下来的投影结果）", (
     const msgs = await rowsToMessages(rows, async () => null);
     const last = msgs[msgs.length - 1];
     if (last && last.role === "assistant") {
-      expect(last.content[0]).toMatchObject({ type: "text", text: expect.stringContaining("被用户中断") });
+      expect(last.content[0]).toMatchObject({ type: "text", text: expect.stringContaining("被中断") });
+    }
+  });
+
+  it("同批并行 toolCall 合并为一条 assistant + 顺序 toolResult；组件行不打断分组；interrupted 标 isError", async () => {
+    const rows = [
+      { kind: "userInput", rowId: 1, turnId: "t1", createdAt: 1, text: "看图查药", assetIds: [] },
+      { kind: "reasoning", rowId: 2, turnId: "t1", createdAt: 2, text: "想想", status: "done" },
+      { kind: "toolCall", rowId: 3, turnId: "t1", createdAt: 3, toolName: "archive_search", label: "知识库检索", args: { query: "a" }, status: "done", output: "命中A" },
+      { kind: "toolCall", rowId: 4, turnId: "t1", createdAt: 4, toolName: "get_sensor_data", label: "读取传感器", args: {}, status: "done", output: "读数" },
+      {
+        kind: "sensorSnapshot",
+        rowId: 5,
+        turnId: "t1",
+        createdAt: 5,
+        fields: { airTempC: 20, airHumidityPct: 60, leafWetnessPct: 10, lightUmol: 100, soilTempC: 18, soilHumidityPct: 40 },
+        capturedAt: 5,
+      },
+      { kind: "diagnosis", rowId: 6, turnId: "t1", createdAt: 6, card: {} },
+      { kind: "reasoning", rowId: 7, turnId: "t1", createdAt: 7, text: "再想", status: "done" },
+      { kind: "toolCall", rowId: 8, turnId: "t1", createdAt: 8, toolName: "archive_search", label: "知识库检索", args: { query: "b" }, status: "interrupted", output: "" },
+      { kind: "assistantText", rowId: 9, turnId: "t1", createdAt: 9, text: "继续回答", status: "done" },
+    ] as unknown as ConversationRow[];
+    const msgs = await rowsToMessages(rows, async () => null);
+    expect(msgs.map((m) => m.role)).toEqual(["user", "assistant", "toolResult", "toolResult", "assistant", "toolResult", "assistant"]);
+    const a1 = msgs[1];
+    if (a1?.role === "assistant") {
+      expect(a1.content.filter((c) => c.type === "toolCall")).toHaveLength(2);
+    }
+    const trOk = msgs[3];
+    expect(trOk?.role === "toolResult" ? trOk.isError : null).toBe(false);
+    const trInterrupt = msgs[5];
+    expect(trInterrupt?.role === "toolResult" ? trInterrupt.isError : null).toBe(true);
+    const aLast = msgs[6];
+    if (aLast?.role === "assistant") {
+      expect(aLast.content).toEqual([{ type: "text", text: "继续回答" }]);
     }
   });
 });

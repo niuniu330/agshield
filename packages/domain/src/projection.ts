@@ -136,6 +136,14 @@ export function createProjection(seed: ConversationRow[] = []): Projection {
           }
           if (delta.kind === "text") {
             if (delta.text.length === 0) return;
+            // 正文开始 ⇒ 思考段即时收口（不等 message_end：UI 折叠思考并开始流式正文）
+            const rId = assistantRefs.reasoningRowId;
+            const rRow = rId !== undefined ? (byId.get(rId) as ConversationRow | undefined) : undefined;
+            if (rRow && rRow.kind === "reasoning" && rRow.status === "streaming") {
+              rRow.status = "done";
+              if (rRow.durationMs === undefined) rRow.durationMs = Math.max(0, Date.now() - rRow.createdAt);
+              upsert(rRow);
+            }
             let rowId = assistantRefs.textRowId;
             let row = rowId !== undefined ? (byId.get(rowId) as ConversationRow | undefined) : undefined;
             if (!row || row.kind !== "assistantText") {
@@ -181,6 +189,7 @@ export function createProjection(seed: ConversationRow[] = []): Projection {
             } else {
               row.status = "done";
             }
+            if (row.durationMs === undefined) row.durationMs = Math.max(0, Date.now() - row.createdAt);
             upsert(row);
           }
           // reasoning 行收口
@@ -188,6 +197,7 @@ export function createProjection(seed: ConversationRow[] = []): Projection {
           const rRow = rId !== undefined ? (byId.get(rId) as ConversationRow | undefined) : undefined;
           if (rRow && rRow.kind === "reasoning" && rRow.status === "streaming") {
             rRow.status = "done";
+            if (rRow.durationMs === undefined) rRow.durationMs = Math.max(0, Date.now() - rRow.createdAt);
             upsert(rRow);
           }
           assistantRefs = {};

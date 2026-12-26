@@ -36,6 +36,13 @@ process.on("uncaughtException", (err) => {
 `, "utf8");
   } catch { /* 忽略 */ }
 });
+process.on("unhandledRejection", (reason) => {
+  mainLog(`unhandledRejection: ${reason instanceof Error ? (reason.stack ?? reason.message) : String(reason)}`);
+});
+// 优雅/主动退出会触发 exit（被外部 TerminateProcess 强杀则不触发：main.log 无 exit 行 + 无 before-quit 即可判定为外部终止）
+process.on("exit", (code) => {
+  mainLog(`process exit code=${code}`);
+});
 let rendererPort: Electron.MessagePortMain | null = null;
 
 const gotLock = app.requestSingleInstanceLock();
@@ -135,13 +142,24 @@ function createWindow(dirs: AppDirs): BrowserWindow {
   win.webContents.on("did-fail-load", (_e, code, desc, url) => {
     mainLog(`renderer did-fail-load code=${code} desc=${desc} url=${url}`);
   });
-  win.webContents.on("console-message", (_e, level, message, line, source) => {
-    mainLog(`renderer console[${level}] ${message} (${source}:${line})`);
+  win.webContents.on("console-message", (ev) => {
+    const e = ev as unknown as { level?: unknown; message?: unknown; sourceId?: unknown; lineNumber?: unknown };
+    mainLog(`renderer console[${String(e.level ?? "")}] ${String(e.message ?? "")} (${String(e.sourceId ?? "")}:${String(e.lineNumber ?? "")})`);
   });
   win.webContents.on("render-process-gone", (_e, details) => {
     mainLog(`renderer gone: ${JSON.stringify(details)}`);
   });
+  win.webContents.on("unresponsive", () => {
+    mainLog("renderer unresponsive");
+  });
+  win.webContents.on("responsive", () => {
+    mainLog("renderer responsive");
+  });
+  win.on("close", () => {
+    mainLog("window close event");
+  });
   win.on("closed", () => {
+    mainLog("window closed event");
     win = null;
   });
   // 最大化状态广播（自绘按钮的 □/❐ 图标切换）
@@ -331,10 +349,12 @@ app.whenReady().then(async () => {
 });
 
 app.on("window-all-closed", () => {
+  mainLog("window-all-closed → app.quit()");
   app.quit();
 });
 
 app.on("before-quit", (e) => {
+  mainLog("before-quit");
   // 优雅退出：MCP 子进程树回收（票 03 §7）+ db 关闭
   e.preventDefault();
   try {

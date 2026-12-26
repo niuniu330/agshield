@@ -9,60 +9,58 @@ export interface AssetReader {
   (assetId: string): Promise<{ data: string; mimeType: string } | null>;
 }
 
-/** 把持久化的行重建为 AgentMessage 序列（顺序保持；同轮 assistant 文本与工具调用合并为一条 assistant 消息）。 */
+/**
+ * 把持久化的行重建为 AgentMessage 序列：
+ * - 同一批连续 toolCall 行合并为一条 assistant(tool_calls…) + 依次排列的 toolResult 消息（与 OpenAI 协议及原回合结构一致）；
+ * - diagnosis / sensorSnapshot / imageAsset 等派生组件行不进入上下文，也不打断同批工具分组；
+ * - reasoning / userInput / 下一条 assistantText 到来时收束当前工具批。
+ */
 export async function rowsToMessages(rows: ConversationRow[], readAsset: AssetReader): Promise<AgentMessage[]> {
   const out: AgentMessage[] = [];
   let pendingAssistant: AssistantMessage | null = null;
-  let pendingImageUser: { images: Array<{ type: "image"; data: string; mimeType: string }> } | null = null;
+  let pendingToolResults: ToolResultMessage[] = [];
 
-  const flushAssistant = () => {
+  const flushBatch = (): void => {
     if (pendingAssistant) {
       out.push(pendingAssistant);
       pendingAssistant = null;
     }
-  };
-  const flushImageUser = () => {
-    if (pendingImageUser && pendingImageUser.images.length > 0) {
-      out.push({
-        role: "user",
-        content: [
-          { type: "text", text: "（用户上传的图像）" },
-          ...pendingImageUser.images,
-        ],
-        timestamp: Date.now(),
-      });
-    }
-    pendingImageUser = null;
+    for (const tr of pendingToolResults) out.push(tr);
+    pendingToolResults = [];
   };
 
   for (const row of rows) {
     switch (row.kind) {
       case "userInput": {
-        flushAssistant();
-        flushImageUser();
-        out.push({
-          role: "user",
-          content: [{ type: "text", text: row.text || "（无文字）" }],
-          timestamp: row.createdAt,
-        });
-        // 上传的图像：跟在用户消息后（发给 LLM 时在同一轮上下文里）
+        flushBatch();
+        const content: Array<{ type: "text"; text: string } | { type: "image"; data: string; mimeType: string }> = [
+          { type: "text", text: row.text || "（请看图）" },
+        ];
         for (const assetId of row.assetIds) {
           const img = await readAsset(assetId);
-          if (img) {
-            if (!pendingImageUser) pendingImageUser = { images: [] };
-            pendingImageUser.images.push({ type: "image", data: img.data, mimeType: img.mimeType });
-          }
+          if (img) content.push({ type: "image", data: img.data, mimeType: img.mimeType });
         }
-        flushImageUser();
+        out.push({ role: "user", content, timestamp: row.createdAt });
         break;
       }
+      case "reasoning":
+        // 新一段思考 ⇒ 上一条 assistant 消息已结束
+        flushBatch();
+        break;
       case "assistantText": {
+        // 工具结果之后出现的正文属于下一条 assistant 消息
+        if (pendingToolResults.length > 0) flushBatch();
         if (row.status === "error" || row.status === "interrupted") {
           // 半截文本保留进上下文并带说明（中断轮不自动续跑，票 24）
-          flushAssistant();
+          flushBatch();
           out.push({
             role: "assistant",
-            content: [{ type: "text", text: row.text + (row.status === "interrupted" ? "\n（这一轮回答被用户中断）" : `\n（这一轮回答出错：${row.errorMessage ?? "未知错误"}）`) }],
+            content: [
+              {
+                type: "text",
+                text: row.text + (row.status === "interrupted" ? "\n（这一轮回答被中断，未完成）" : `\n（这一轮回答出错：${row.errorMessage ?? "未知错误"}）`),
+              },
+            ],
             timestamp: row.createdAt,
           });
           break;
@@ -84,38 +82,41 @@ export async function rowsToMessages(rows: ConversationRow[], readAsset: AssetRe
           name: row.toolName,
           arguments: row.args,
         });
-        // 工具结果（文本输出；摄像头帧的图像在下方补）
         const resultContent: Array<{ type: "text"; text: string } | { type: "image"; data: string; mimeType: string }> = [];
-        resultContent.push({ type: "text", text: row.output || "(无输出)" });
+        resultContent.push({
+          type: "text",
+          text: row.output || (row.status === "interrupted" ? "（工具调用已中断）" : "(无输出)"),
+        });
         // 工具结果里的资产引用（如摄像头帧）统一按 structured.assetId 取图，不按 toolName 特判
         const structured = row.structured;
-        const assetId = structured && typeof structured === "object" && "assetId" in structured && typeof structured.assetId === "string" ? structured.assetId : null;
+        const assetId =
+          structured && typeof structured === "object" && "assetId" in structured && typeof structured.assetId === "string"
+            ? structured.assetId
+            : null;
         if (assetId) {
           const img = await readAsset(assetId);
           if (img) resultContent.push({ type: "image", data: img.data, mimeType: img.mimeType });
         }
-        flushAssistant();
-        const tr: ToolResultMessage = {
+        pendingToolResults.push({
           role: "toolResult",
           toolCallId: `rebuild_${row.rowId}`,
           toolName: row.toolName,
           content: resultContent,
-          isError: row.status === "error",
+          isError: row.status !== "done",
           timestamp: row.createdAt + 1,
-        };
-        out.push(tr);
+        });
         break;
       }
-      case "diagnosis": {
-        // 诊断卡由 report_diagnosis 工具行承载；此处冗余行不重建（避免重复上下文）
+      case "diagnosis":
+      case "sensorSnapshot":
+      case "imageAsset":
+        // 派生展示行：由对应 toolCall 行承载上下文，且不打断同批工具分组
         break;
-      }
       default:
-        // reasoning / imageAsset / sensorSnapshot 不进上下文
+        flushBatch();
         break;
     }
   }
-  flushAssistant();
-  flushImageUser();
+  flushBatch();
   return out;
 }

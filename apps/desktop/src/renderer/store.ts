@@ -57,6 +57,13 @@ export interface Attachment {
   kind: "image" | "camera" | "sensor";
 }
 
+/** 运行中排队的下一条消息（本轮结束后自动发送）。 */
+export interface QueuedMessage {
+  id: string;
+  text: string;
+  assetIds: string[];
+}
+
 interface Store {
   booted: boolean;
   appInfo: AppInfo | null;
@@ -92,8 +99,10 @@ interface Store {
   paneCollapsed: boolean;
   /** composer 附件条（摄像头抓帧与右栏共用）。 */
   attachments: Attachment[];
-  /** 记忆确认卡状态（rowId → saved / dismissed）。 */
-  memCards: Record<number, "saved" | "dismissed">;
+  /** 运行中排队的消息（按会话隔离；本轮结束后自动发送）。 */
+  queues: Record<string, QueuedMessage[]>;
+  /** 记忆确认卡状态（`${sessionId}:${rowId}` → saved / dismissed；rowId 跨会话与重新生成后会复用，必须带会话前缀）。 */
+  memCards: Record<string, "saved" | "dismissed">;
   /** 右栏打开的标签与当前标签（折叠右栏会卸载组件，状态放 store 以便恢复）。 */
   paneTabs: string[];
   paneActive: string;
@@ -107,6 +116,12 @@ interface Store {
   newSession(workspaceId: string | null, cropPackId: string): Promise<void>;
   send(text: string, assetIds: string[]): Promise<void>;
   abort(): Promise<void>;
+  /** 删除该回合及之后的行并用原消息重新生成。 */
+  regenerate(turnId: string): Promise<void>;
+  enqueue(sessionId: string, text: string, assetIds: string[]): void;
+  removeQueued(sessionId: string, id: string): void;
+  /** 取出队首消息（没有则返回 null）。 */
+  shiftQueued(sessionId: string): QueuedMessage | null;
   renameSession(id: string, title: string): Promise<void>;
   deleteSession(id: string): Promise<void>;
   setView(v: View): void;
@@ -117,7 +132,7 @@ interface Store {
   addAttachment(a: Attachment): void;
   removeAttachment(assetId: string): void;
   clearAttachments(): void;
-  setMemCard(rowId: number, state: "saved" | "dismissed"): void;
+  setMemCard(key: string, state: "saved" | "dismissed"): void;
   setPaneTabs(tabs: string[]): void;
   setPaneActive(a: string): void;
   pingSessionSearch(): void;
@@ -136,6 +151,8 @@ interface Store {
 
 /** toast 计时器（模块级：连续 toast 时旧计时器不能提前清掉新 toast）。 */
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
+/** openSession 竞态序号：快速连点 A→B 时，晚到的 A 响应不能把 activeSessionId 抢回 A。 */
+let openSessionSeq = 0;
 
 /** 界面偏好（字号/显示开关）：localStorage 持久化，不走后端。 */
 export const uiPrefs = {
@@ -185,6 +202,7 @@ export const useStore = create<Store>((set, get) => ({
   // 右栏看板默认收起：点标题栏的「展开右栏」键才拉出（ZCode 侧栏同理）
   paneCollapsed: true,
   attachments: [],
+  queues: {},
   memCards: {},
   paneTabs: ["dash", "kb"],
   paneActive: "dash",
@@ -208,13 +226,24 @@ export const useStore = create<Store>((set, get) => ({
     set({ sessions: await request<SessionSummary[]>("session.list") });
   },
   async openSession(id: string) {
-    const res = await request<{ meta: SessionSummary; rows: ConversationRow[] }>("session.open", { id });
-    set((s) => ({
-      activeSessionId: id,
-      rows: { ...s.rows, [id]: res.rows },
-      view: "chat",
-      sessionStatus: { ...s.sessionStatus, [id]: "idle" },
-    }));
+    const seq = ++openSessionSeq;
+    const res = await request<{
+      meta: SessionSummary;
+      rows: ConversationRow[];
+      status?: "idle" | "streaming" | "error";
+      lastUsage?: { promptTokens: number; contextWindow: number } | null;
+    }>("session.open", { id });
+    set((s) => {
+      const lastUsage = { ...s.lastUsage };
+      if (res.lastUsage) lastUsage[id] = res.lastUsage;
+      else delete lastUsage[id];
+      return {
+        ...(seq === openSessionSeq ? { activeSessionId: id, view: "chat" as const } : {}),
+        rows: { ...s.rows, [id]: res.rows },
+        sessionStatus: { ...s.sessionStatus, [id]: res.status ?? s.sessionStatus[id] ?? "idle" },
+        lastUsage,
+      };
+    });
     get().refreshSessions().catch(() => undefined);
   },
   async newSession(workspaceId: string | null, cropPackId: string) {
@@ -226,11 +255,33 @@ export const useStore = create<Store>((set, get) => ({
     const sessionId = get().activeSessionId;
     if (!sessionId) return;
     await request("session.send", { sessionId, text, assetIds });
+    // autoTitle 在 main 落库；刷新列表让侧栏立刻显示新标题与 updated_at 排序
+    get().refreshSessions().catch(() => undefined);
   },
   async abort() {
     const sessionId = get().activeSessionId;
     if (!sessionId) return;
     await request("session.abort", { sessionId });
+  },
+  async regenerate(turnId) {
+    const sessionId = get().activeSessionId;
+    if (!sessionId) return;
+    await request("session.regenerate", { sessionId, turnId });
+    get().refreshSessions().catch(() => undefined);
+  },
+  enqueue(sessionId, text, assetIds) {
+    const item: QueuedMessage = { id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, text, assetIds };
+    set((s) => ({ queues: { ...s.queues, [sessionId]: [...(s.queues[sessionId] ?? []), item] } }));
+  },
+  removeQueued(sessionId, id) {
+    set((s) => ({ queues: { ...s.queues, [sessionId]: (s.queues[sessionId] ?? []).filter((q) => q.id !== id) } }));
+  },
+  shiftQueued(sessionId) {
+    const first = get().queues[sessionId]?.[0] ?? null;
+    if (first) {
+      set((s) => ({ queues: { ...s.queues, [sessionId]: (s.queues[sessionId] ?? []).slice(1) } }));
+    }
+    return first;
   },
   async renameSession(id: string, title: string) {
     await request("session.rename", { id, title });
@@ -241,7 +292,9 @@ export const useStore = create<Store>((set, get) => ({
     set((s) => {
       const rows = { ...s.rows };
       delete rows[id];
-      return { rows, activeSessionId: s.activeSessionId === id ? null : s.activeSessionId };
+      const queues = { ...s.queues };
+      delete queues[id];
+      return { rows, queues, activeSessionId: s.activeSessionId === id ? null : s.activeSessionId };
     });
     get().refreshSessions().catch(() => undefined);
   },
@@ -271,8 +324,8 @@ export const useStore = create<Store>((set, get) => ({
   clearAttachments() {
     set({ attachments: [] });
   },
-  setMemCard(rowId, state) {
-    set((s) => ({ memCards: { ...s.memCards, [rowId]: state } }));
+  setMemCard(key, state) {
+    set((s) => ({ memCards: { ...s.memCards, [key]: state } }));
   },
   setPaneTabs(tabs) {
     set({ paneTabs: tabs });
@@ -340,16 +393,24 @@ export const useStore = create<Store>((set, get) => ({
       case "rows": {
         const { sessionId, transport } = evt;
         set((s) => {
-          let current = s.rows[sessionId] ?? [];
           if (transport.mode === "snapshot") {
-            current = transport.rows;
-          } else {
-            for (const d of transport.deltas) {
-              if (d.op === "appended") {
-                current = [...current, d.row];
-              } else {
-                current = current.map((r) => (r.rowId === d.row.rowId ? d.row : r));
-              }
+            return { rows: { ...s.rows, [sessionId]: transport.rows } };
+          }
+          const current = [...(s.rows[sessionId] ?? [])];
+          const indexById = new Map<number, number>();
+          current.forEach((r, i) => indexById.set(r.rowId, i));
+          for (const d of transport.deltas) {
+            const idx = indexById.get(d.row.rowId);
+            if (d.op === "appended") {
+              // 已存在的 rowId 不重复追加（避免快照/重连后重复行），保留当前版本
+              if (idx !== undefined) continue;
+              indexById.set(d.row.rowId, current.length);
+              current.push(d.row);
+            } else if (idx !== undefined) {
+              current[idx] = d.row;
+            } else {
+              indexById.set(d.row.rowId, current.length);
+              current.push(d.row);
             }
           }
           return { rows: { ...s.rows, [sessionId]: current } };

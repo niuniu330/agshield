@@ -43,8 +43,11 @@ export interface SessionStore {
   workspaceSessionIds(workspaceId: string): string[];
   deleteWorkspace(workspaceId: string): void;
   persistRows(sessionId: string, deltas: RowDelta[]): void;
+  /** 删除指定回合及之后的所有行（重新生成用；按 row_id 顺序截断，后续回合一并丢弃）。 */
+  truncateFromTurn(sessionId: string, turnId: string): void;
   persistUsage(sessionId: string, turnId: string, usage: { promptTokens: number; completionTokens: number }): void;
   setStatus(sessionId: string, status: "idle" | "streaming" | "error"): void;
+  getStatus(sessionId: string): "idle" | "streaming" | "error";
   sessionContext(sessionId: string): SessionContext | undefined;
   markInterrupted(sessionId: string): ConversationRow[];
   recallMemory(sessionId: string, memoryId: string): { title: string; brief: string; body: unknown; createdAt: number } | null;
@@ -260,6 +263,22 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
       db.raw.prepare("UPDATE session SET updated_at = ? WHERE id = ?").run(Date.now(), sessionId);
     },
 
+    truncateFromTurn(sessionId, turnId) {
+      inTx(db, () => {
+        const first = db.raw.prepare("SELECT MIN(row_id) AS id FROM session_row WHERE session_id = ? AND turn_id = ?").get(sessionId, turnId) as
+          | { id: number | null }
+          | undefined;
+        if (first?.id == null) return;
+        const turns = db.raw.prepare("SELECT DISTINCT turn_id FROM session_row WHERE session_id = ? AND row_id >= ?").all(sessionId, first.id) as Array<{
+          turn_id: string;
+        }>;
+        db.raw.prepare("DELETE FROM session_row WHERE session_id = ? AND row_id >= ?").run(sessionId, first.id);
+        const delUsage = db.raw.prepare("DELETE FROM model_usage WHERE session_id = ? AND turn_id = ?");
+        for (const t of turns) delUsage.run(sessionId, t.turn_id);
+        db.raw.prepare("UPDATE session SET updated_at = ? WHERE id = ?").run(Date.now(), sessionId);
+      });
+    },
+
     persistUsage(sessionId, turnId, usage) {
       const model = sessionContext(sessionId)?.model ?? "?";
       db.raw
@@ -269,6 +288,11 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
 
     setStatus(sessionId, status) {
       db.raw.prepare("UPDATE session SET status = ?, updated_at = ? WHERE id = ?").run(status, Date.now(), sessionId);
+    },
+
+    getStatus(sessionId) {
+      const r = db.raw.prepare("SELECT status FROM session WHERE id = ?").get(sessionId) as { status: string } | undefined;
+      return r?.status === "streaming" || r?.status === "error" ? r.status : "idle";
     },
 
     sessionContext,
