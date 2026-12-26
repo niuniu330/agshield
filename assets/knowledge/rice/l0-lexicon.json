@@ -9,6 +9,16 @@
       "status": "partial",
       "reason": "部分地方土话（如「坐蔸」「标葱」）仅有农户语料，无官方定义；已标 language-corpus 出处。",
       "fallbackRule": "语言事实类词条不冒充官方出处；若用户要求官方定义，转标准实体别名并引用实体卡出处。"
+    },
+    {
+      "status": "partial",
+      "reason": "按「非全国即地方」口径已移出 2 条仅含非全国来源的条目（l0-sym-hole-row, l0-alias-shuixiangjia）。",
+      "fallbackRule": "如需要该口径，请联网查询对应省级/地市农业农村部门原文并注明为地方口径；不得当作全国标准引用。"
+    },
+    {
+      "status": "partial",
+      "reason": "已按口径剔除 15 条地方/省级来源 citations，仅保留全国级来源（部委/标准平台/ICAMA/RiceData/农技中心）；本文件字段证据均以全国来源为准。",
+      "fallbackRule": "涉及属地差异时需联网核对部级原文。"
     }
   ],
   "entries": [
@@ -81,15 +91,6 @@
           "publishedAt": "2026-04-02",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        },
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(三)(9) 秧田期管理（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },
@@ -439,15 +440,6 @@
           "publishedAt": "2025-02-28",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        },
-        {
-          "title": "水稻秧苗期病虫害发生趋势及防治技术意见",
-          "ref": "水稻秧苗期病虫害发生趋势及防治技术意见 水稻秧苗期病虫害发生趋势及防治技术意见（发布日期 2025-06-06）",
-          "url": "https://snw.yancheng.gov.cn/art/2025/6/6/art_899_4328543.html",
-          "publisher": "盐城市农业农村局",
-          "publishedAt": "2025-06-06",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },
@@ -466,15 +458,6 @@
           "url": "https://www.ricedata.cn/reference/papers.aspx?id=21667",
           "publisher": "国家水稻数据中心文献数据库（犍为县农业局植保站）",
           "publishedAt": "1992",
-          "accessedAt": "2026-12-25",
-          "authority": "L4"
-        },
-        {
-          "title": "水稻被稻瘿蚊为害长葱管，严重发生会颗粒无收",
-          "ref": "水稻被稻瘿蚊为害长葱管，严重发生会颗粒无收 稻瘿蚊为害状科普条目（发布日期 2020-08-18）",
-          "url": "https://www.kepuchina.cn/zn/nyjs/202008/t20200818_2667131.shtml",
-          "publisher": "科普中国网（中国科协）",
-          "publishedAt": "2020-08-18",
           "accessedAt": "2026-12-25",
           "authority": "L4"
         }
@@ -546,15 +529,6 @@
           "publishedAt": "2026",
           "accessedAt": "2026-12-25",
           "authority": "L4"
-        },
-        {
-          "title": "都安县农作物病虫情报2026年第22期（水稻橙叶病）",
-          "ref": "都安县农作物病虫情报2026年第22期（水稻橙叶病） 第22期 水稻橙叶病条目（发布日期 2026）",
-          "url": "http://www.duan.gov.cn/ggfw/snfw/zhfz/t28237702.shtml",
-          "publisher": "广西河池市都安瑶族自治县人民政府",
-          "publishedAt": "2026",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },
@@ -762,45 +736,6 @@
           "publishedAt": "2025-02-28",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        },
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻秆潜蝇条目（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        }
-      ]
-    },
-    {
-      "id": "l0-sym-hole-row",
-      "surface": "烟斗状孔洞",
-      "kind": "症状词",
-      "mapsToEntityIds": [
-        "rice-weevil",
-        "rice-water-weevil"
-      ],
-      "note": "稻象甲成虫咬食叶片成排小孔；稻水象甲幼虫为害根。",
-      "citations": [
-        {
-          "title": "2024年病虫情报第5期（稻象甲、稻水象甲、福寿螺）",
-          "ref": "2024年病虫情报第5期（稻象甲、稻水象甲、福寿螺） 第5期 稻象甲、稻水象甲条目（发布日期 2024）",
-          "url": "https://www.xp.gov.cn/xp/c110417/202405/3a0acdc717b742daa5525a1b306562ba.shtml",
-          "publisher": "湖南省溆浦县人民政府",
-          "publishedAt": "2024",
-          "accessedAt": "2026-12-25",
-          "authority": "L2"
-        },
-        {
-          "title": "中国第二批外来入侵物种名单（稻水象甲 Lissorhoptrus oryzophilus）",
-          "ref": "中国第二批外来入侵物种名单（稻水象甲 Lissorhoptrus oryzophilus） 外来入侵物种名单（稻水象甲）（发布日期 2010-01）",
-          "url": "https://www.mee.gov.cn/gkml/hbb/bwj/201001/W020100126352898828162.pdf",
-          "publisher": "环境保护部（现生态环境部）",
-          "publishedAt": "2010-01",
-          "accessedAt": "2026-12-25",
-          "authority": "L2"
         }
       ]
     },
@@ -822,15 +757,6 @@
           "publishedAt": "2026-04-02",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        },
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻螟蛉条目（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },
@@ -852,15 +778,6 @@
           "publishedAt": "2026-04-02",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        },
-        {
-          "title": "黑尾叶蝉和水稻普通矮缩病测报调查规范",
-          "ref": "黑尾叶蝉和水稻普通矮缩病测报调查规范 黑尾叶蝉 测报调查规范（发布日期 2016-05-18）",
-          "url": "http://nynct.gxzf.gov.cn/gxzb/jsfw_85099/gfgc/t5496661.shtml",
-          "publisher": "广西壮族自治区农业农村厅",
-          "publishedAt": "2016-05-18",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },
@@ -914,15 +831,6 @@
           "publishedAt": "2009-03-18",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        },
-        {
-          "title": "水稻秧苗期病虫害发生趋势及防治技术意见",
-          "ref": "水稻秧苗期病虫害发生趋势及防治技术意见 水稻秧苗期病虫害条目（发布日期 2025-06-06）",
-          "url": "https://snw.yancheng.gov.cn/art/2025/6/6/art_899_4328543.html",
-          "publisher": "盐城市农业农村局",
-          "publishedAt": "2025-06-06",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },
@@ -1193,15 +1101,6 @@
           "publishedAt": "2025-02-28",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        },
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 五(四) 注意事项（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },
@@ -1315,15 +1214,6 @@
       ],
       "note": "两者为独立实体：黑条矮缩病由灰飞虱传播，南矮由白背飞虱传播且叶背有白色条瘤。",
       "citations": [
-        {
-          "title": "水稻秧苗期病虫害发生趋势及防治技术意见",
-          "ref": "水稻秧苗期病虫害发生趋势及防治技术意见 水稻秧苗期病虫害发生趋势及防治技术意见（发布日期 2025-06-06）",
-          "url": "https://snw.yancheng.gov.cn/art/2025/6/6/art_899_4328543.html",
-          "publisher": "盐城市农业农村局",
-          "publishedAt": "2025-06-06",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        },
         {
           "title": "2025年粮食作物重大病虫害防控技术方案",
           "ref": "2025年粮食作物重大病虫害防控技术方案 四(三)(2) 黑条矮缩病 条目（发布日期 2025-02-28）",
@@ -1511,35 +1401,6 @@
           "publishedAt": "2025-02-28",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        },
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻秆潜蝇条目（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        }
-      ]
-    },
-    {
-      "id": "l0-alias-shuixiangjia",
-      "surface": "稻水象甲",
-      "kind": "别名",
-      "mapsToEntityIds": [
-        "rice-water-weevil"
-      ],
-      "note": "外来入侵物种，与稻象甲不同种。",
-      "citations": [
-        {
-          "title": "中国第二批外来入侵物种名单（稻水象甲 Lissorhoptrus oryzophilus）",
-          "ref": "中国第二批外来入侵物种名单（稻水象甲 Lissorhoptrus oryzophilus） 中国第二批外来入侵物种名单（稻水象甲）（发布日期 2010-01）",
-          "url": "https://www.mee.gov.cn/gkml/hbb/bwj/201001/W020100126352898828162.pdf",
-          "publisher": "环境保护部（现生态环境部）",
-          "publishedAt": "2010-01",
-          "accessedAt": "2026-12-25",
-          "authority": "L2"
         }
       ]
     },
@@ -1659,15 +1520,6 @@
       ],
       "note": "标准实体名：黑条矮缩病，与南矮独立。",
       "citations": [
-        {
-          "title": "水稻秧苗期病虫害发生趋势及防治技术意见",
-          "ref": "水稻秧苗期病虫害发生趋势及防治技术意见 水稻秧苗期病虫害发生趋势及防治技术意见（发布日期 2025-06-06）",
-          "url": "https://snw.yancheng.gov.cn/art/2025/6/6/art_899_4328543.html",
-          "publisher": "盐城市农业农村局",
-          "publishedAt": "2025-06-06",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        },
         {
           "title": "2025年粮食作物重大病虫害防控技术方案",
           "ref": "2025年粮食作物重大病虫害防控技术方案 四(三)(2) 黑条矮缩病 条目（发布日期 2025-02-28）",

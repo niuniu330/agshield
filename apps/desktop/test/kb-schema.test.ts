@@ -438,39 +438,6 @@ function makePack(p: CropProfile): Record<string, unknown> {
         },
       ],
     },
-    "l5-fallback.json": {
-      schemaVersion: KB_SCHEMA_VERSION,
-      crop: p.crop,
-      version: VERSION,
-      versionDate: VERSION_DATE,
-      note: `${cropLabel} L5 降级输出合成夹具`,
-      gaps: [],
-      entries: [
-        {
-          id: `${p.crop}-fallback-1`,
-          scenario: "证据不足或鉴别不吻合",
-          consequenceTiers: [
-            { level: 1, consequence: "仅列候选", action: "说明依据不足" },
-            { level: 2, consequence: "禁止给无出处剂量", action: "给出补事实清单" },
-            { level: 3, consequence: "红线不确定时拦下用药", action: "提示核对现行名录" },
-          ],
-          candidates: [
-            {
-              entityId: p.entityA,
-              description: "候选 A",
-              matchPoints: ["病斑形状吻合"],
-              mismatchPoints: ["缺霉层证据"],
-            },
-          ],
-          postHocAttribution: ["建议留样送检并记录用药史"],
-          evidenceChecklist: ["病叶照片", "用药记录"],
-          degradationRules: [
-            { layer: "L3", when: "无登记范围依据", rule: "不给具体药剂与剂量，只说明需查标签" },
-          ],
-          citations: [],
-        },
-      ],
-    },
   };
 
   const files: Json[] = PACK_FILE_SPECS.map((spec) => {

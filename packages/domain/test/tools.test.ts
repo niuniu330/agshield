@@ -104,7 +104,7 @@ describe("archive_search 多作物检索契约", () => {
     };
     expect(params.required).toEqual(["library"]);
     expect(params.properties?.crop?.enum).toEqual(["rice", "wheat", "maize"]);
-    expect(params.properties?.layer?.enum).toEqual(["shared", "entities", "L0", "L1", "L2", "L3", "L4", "L5"]);
+    expect(params.properties?.layer?.enum).toEqual(["shared", "entities", "L0", "L1", "L2", "L3", "L4"]);
     expect(params.properties?.entityId).toBeDefined();
     expect(params.properties?.activeIngredient).toBeDefined();
     expect(params.properties?.registrationNumber).toBeDefined();

@@ -12,6 +12,16 @@
       "searchNotes": [
         "全国农技中心植保无人飞机施药指导意见；省农业农村厅通知"
       ]
+    },
+    {
+      "status": "partial",
+      "reason": "按「非全国即地方」口径已移出 6 条仅含非全国来源的条目（l3-maize-neighborhood-04, l3-maize-neighborhood-05, l3-maize-neighborhood-06, l3-maize-neighborhood-07, l3-maize-neighborhood-08, l3-maize-neighborhood-09）。",
+      "fallbackRule": "如需要该口径，请联网查询对应省级/地市农业农村部门原文并注明为地方口径；不得当作全国标准引用。"
+    },
+    {
+      "status": "partial",
+      "reason": "已按口径剔除 6 条地方/省级来源 citations，仅保留全国级来源（部委/标准平台/ICAMA/RiceData/农技中心）；本文件字段证据均以全国来源为准。",
+      "fallbackRule": "涉及属地差异时需联网核对部级原文。"
     }
   ],
   "entries": [
@@ -69,120 +79,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://ny.zibo.gov.cn/art/2026/6/22/art_5879_3007683.html"
-        }
-      ]
-    },
-    {
-      "id": "l3-maize-neighborhood-04",
-      "scene": "桑园/蜂场/水产养殖区及邻近区域",
-      "risk": "药剂飘移造成蚕蜂/水产中毒（戊唑醇、甲维盐、阿维菌素、氟虫腈、氧乐果、高效氯氰菊酯、杀扑磷、辛硫磷、马拉硫磷、二嗪磷、高效氯氟氰菊酯、S-氰戊菊酯、顺式氯氰菊酯、除虫菊酯成分、烟碱、联苯菊酯、三唑磷等对蚕蜂高毒）",
-      "constraintLevel": "warning",
-      "legalBasis": "none",
-      "guidance": "大面积统防统治/飞防前调查周边蜂场蚕场，提前互通信息、蜂群转场或蚕场封闭防护；选用低飘移剂型与助剂。",
-      "citations": [
-        {
-          "title": "关于预防蚕蜂农药中毒工作的通知",
-          "ref": "S44 三、紧盯重点药剂 关于预防蚕蜂农药中毒工作的通知（S44 原文条款/表行定位，发布 2026-06-04）",
-          "publisher": "黑龙江省农业农村厅（省蚕蜂业发展中心）",
-          "publishedAt": "2026-06-04",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nynct.hlj.gov.cn/nynct/c115397/202606/c00_31947387.shtml"
-        }
-      ]
-    },
-    {
-      "id": "l3-maize-neighborhood-05",
-      "scene": "飞防/大面积统防统治前排查蜂场蚕场",
-      "risk": "次生灾害（蚕蜂中毒）；需要提前互通信息、蜂群转场/蚕场封闭",
-      "constraintLevel": "warning",
-      "legalBasis": "none",
-      "guidance": "飞防前排查作业区周边蜂场蚕场，通知并督促转场/封闭防护。",
-      "citations": [
-        {
-          "title": "关于预防蚕蜂农药中毒工作的通知",
-          "ref": "S44 四、部门联动 关于预防蚕蜂农药中毒工作的通知（S44 原文条款/表行定位，发布 2026-06-04）",
-          "publisher": "黑龙江省农业农村厅（省蚕蜂业发展中心）",
-          "publishedAt": "2026-06-04",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nynct.hlj.gov.cn/nynct/c115397/202606/c00_31947387.shtml"
-        }
-      ]
-    },
-    {
-      "id": "l3-maize-neighborhood-06",
-      "scene": "邻近麦田的玉米（灰飞虱迁入期）",
-      "risk": "麦收前后 3 天灰飞虱集中迁入传毒（粗缩病）；邻近麦田玉米优先防治",
-      "constraintLevel": "warning",
-      "legalBasis": "none",
-      "guidance": "麦收前后 3 天为灰飞虱集中迁入期，邻近麦田的玉米优先打药；苗期 3–5 叶是敏感期。",
-      "citations": [
-        {
-          "title": "病虫情报（第七期）|警惕灰飞虱大发生，预防玉米粗缩病",
-          "ref": "S37b 三、关键提醒 病虫情报（第七期）|警惕灰飞虱大发生，预防玉米粗缩病（S37b 原文条款/表行定位，发布 2026-06-05）",
-          "publisher": "威海市农业农村局",
-          "publishedAt": "2026-06-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nyj.weihai.gov.cn/art/2026/6/5/art_24103_6403775.html"
-        }
-      ]
-    },
-    {
-      "id": "l3-maize-neighborhood-07",
-      "scene": "玉米与豆类间作套种（叶螨重发区）",
-      "risk": "叶螨发生重；避免玉米与大豆间作套种可减轻叶螨",
-      "constraintLevel": "warning",
-      "legalBasis": "none",
-      "guidance": "叶螨重发区避免玉米与大豆间作套种；高温干旱年份加强叶螨监测。",
-      "citations": [
-        {
-          "title": "玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）",
-          "ref": "S23 三、玉米叶螨 玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）（S23 原文条款/表行定位，发布 2021-11-25）",
-          "publisher": "通辽市农业技术推广中心 / 内蒙古自治区农牧厅",
-          "publishedAt": "2021-11-25",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202111/t20211125_1962037.html"
-        }
-      ]
-    },
-    {
-      "id": "l3-maize-neighborhood-08",
-      "scene": "甜/糯玉米、制种田",
-      "risk": "烟嘧磺隆等苗后除草剂药害/品种禁忌；烟嘧磺隆与有机磷间隔≥7 天；>35℃ 不施药",
-      "constraintLevel": "warning",
-      "legalBasis": "none",
-      "guidance": "甜/糯玉米与制种田禁用烟嘧磺隆；烟嘧磺隆与有机磷间隔≥7 天；>35℃ 不施药。",
-      "citations": [
-        {
-          "title": "玉米田杂草化除技术 / 夏玉米田化学除草技术要点（省级）",
-          "ref": "S46 二、品种用药禁忌/三、注意事项 玉米田杂草化除技术 / 夏玉米田化学除草技术要点（省级）（S46 原文条款/表行定位，发布 2026-06-17）",
-          "publisher": "陕西省农业农村厅",
-          "publishedAt": "2026-06-17",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202606/t20260617_3648387.html"
-        }
-      ]
-    },
-    {
-      "id": "l3-maize-neighborhood-09",
-      "scene": "大豆玉米带状复合种植",
-      "risk": "除草剂残留/邻作药害风险",
-      "constraintLevel": "warning",
-      "legalBasis": "none",
-      "guidance": "带状复合种植按带状复合种植除草剂使用指导意见选药，避免烟嘧磺隆等对大豆残留药害。",
-      "citations": [
-        {
-          "title": "玉米田杂草化除技术 / 夏玉米田化学除草技术要点（省级）",
-          "ref": "S46 大豆玉米带状复合种植除草剂使用指导意见 玉米田杂草化除技术 / 夏玉米田化学除草技术要点（省级）（S46 原文条款/表行定位，发布 2026-06-17）",
-          "publisher": "陕西省农业农村厅",
-          "publishedAt": "2026-06-17",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202606/t20260617_3648387.html"
         }
       ]
     },

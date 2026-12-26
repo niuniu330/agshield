@@ -42,8 +42,8 @@ export const KB_CROPS = ["rice", "wheat", "maize"] as const;
 export const kbCropSchema = z.enum(KB_CROPS);
 export type KbCrop = z.infer<typeof kbCropSchema>;
 
-/** 官方知识库层（schema.ts LAYERS：shared + entities + L0–L5）。 */
-export const KB_LAYERS = ["shared", "entities", "L0", "L1", "L2", "L3", "L4", "L5"] as const;
+/** 官方知识库层（schema.ts LAYERS：shared + entities + L0–L4）。 */
+export const KB_LAYERS = ["shared", "entities", "L0", "L1", "L2", "L3", "L4"] as const;
 export const kbLayerSchema = z.enum(KB_LAYERS);
 export type KbLayer = z.infer<typeof kbLayerSchema>;
 
@@ -513,7 +513,7 @@ export const kbEntitySchema = z.object({
         title: z.string(),
         ref: z.string(),
         /** 出处权威等级；旧负载可缺省。 */
-        authority: z.enum(["L0", "L1", "L1'", "L2", "L3", "L4", "L5", "language-corpus"]).optional(),
+        authority: z.enum(["L0", "L1", "L1'", "L2", "L3", "L4", "language-corpus"]).optional(),
       }),
     )
     .default([]),

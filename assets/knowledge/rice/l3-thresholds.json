@@ -3,7 +3,7 @@
   "crop": "rice",
   "version": "2026.12",
   "versionDate": "2026-12-25",
-  "note": "L3 防治阈值 38 条：2026 部级方案（全国）12 条、2025 部级方案（全国）6 条、湖南 2023（省级）11 条、江苏 DB32/T 4715—2024 表1（省级）9 条。每条带 region + stage + indicator + comparator + value + unit + version。DB32 表1 已按 PDF 原件核对（表1 列对应关系无错位：纹枯病拔节期前/后病穴率、二化螟穴枯鞘率、稻纵卷叶螟百穴虫卵量、白背/褐飞虱百穴虫量、条纹叶枯病和黑条矮缩病带毒灰飞虱百穴虫量）。",
+  "note": "L3 防治阈值 27 条：2026 部级方案 12 条（全国农技中心方案，农机网转载件）、2025 部级方案 6 条、江苏 DB32/T 4715—2024 表1 9 条（经标准平台发布的地方标准，按口径保留）。每条带 region + stage + indicator + comparator + value + unit + version。DB32 表1 已按 PDF 原件核对（表1 列对应关系无错位：纹枯病拔节期前/后病穴率、二化螟穴枯鞘率、稻纵卷叶螟百穴虫卵量、白背/褐飞虱百穴虫量、条纹叶枯病和黑条矮缩病带毒灰飞虱百穴虫量）。",
   "gaps": [
     {
       "status": "not-applicable",
@@ -14,6 +14,30 @@
       "status": "partial",
       "reason": "DB32/T 4715—2024 表1 中苗叶稻瘟病、白叶枯病、穗稻瘟、稻曲病行为事件型/窗口型指标（发病中心、破口初期、破口前 7 天左右），无数值；2026 版方案未列条纹叶枯病/黑条矮缩病带毒虫量阈值（仅 2025 版列），按版本分别记录。",
       "fallbackRule": "跨年份/跨地区使用时并列展示版本并注明口径；不合并不同年份数值。"
+    },
+    {
+      "status": "partial",
+      "reason": "按「非全国即地方」口径已移出 11 条仅含非全国来源的条目（thr-striped-borer-hn2023-plant, thr-striped-borer-hn2023-cluster, thr-striped-borer-hn2023-residual, thr-striped-borer-hn2023-eggs, thr-planthopper-hn2023-early, thr-planthopper-hn2023-midlate, thr-planthopper-hn2023-heading, thr-planthopper-hn2023-heading-hybrid, thr-leaf-folder-hn2023-heading, thr-whorl-hn2023-nursery, thr-whorl-hn2023-field）。",
+      "fallbackRule": "如需要该口径，请联网查询对应省级/地市农业农村部门原文并注明为地方口径；不得当作全国标准引用。"
+    },
+    {
+      "status": "partial",
+      "reason": "已按口径剔除 11 条地方/省级来源 citations，仅保留全国级来源（部委/标准平台/ICAMA/RiceData/农技中心）；本文件字段证据均以全国来源为准。",
+      "fallbackRule": "涉及属地差异时需联网核对部级原文。"
+    },
+    {
+      "status": "not-applicable",
+      "reason": "本表 9 条 DB32/T 4715—2024（江苏省地方标准，经标准信息平台 dbba.sacinfo.org.cn 发布）阈值予以保留，理由同 l3-doses：「非全国即地方」口径针对地方自编的动态信息/方案/病虫情报，经标准平台发布的正式标准属包分区允许内容。",
+      "fallbackRule": "引用 DB32/T 4715 阈值必须写明「江苏省地方标准 DB32/T 4715—2024」及表1 行定位，不得表述为全国指标；需要全国口径时改引部级防控技术方案。"
+    },
+    {
+      "status": "partial",
+      "reason": "12 条 2026 年水稻阈值引用的是全国农技中心《2026 年水稻重大病虫害防控技术方案》在农机网（www.nongjx.com）的转载件；部级/全国农技中心原发页未取得（缓存中 plan_rice.html、gx_rice2026.html 均为反爬壳页，无正文）。",
+      "fallbackRule": "引用这 12 条时须注明「全国农技中心方案（农机网转载件，2026-04-02）」，不得当作部级原发页引用；取得原发页后应换直链并重核本表出处。",
+      "searchNotes": [
+        "全国农技中心 natesc.agri.cn 方案发布页",
+        "中国农业农村信息网 www.agri.cn 病虫害防控技术方案栏目"
+      ]
     }
   ],
   "entries": [
@@ -428,259 +452,6 @@
           "publishedAt": "2025-02-28",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        }
-      ]
-    },
-    {
-      "id": "thr-striped-borer-hn2023-plant",
-      "entityId": "striped-rice-borer",
-      "region": "湖南",
-      "stage": "分蘖期",
-      "indicator": "枯鞘株率",
-      "comparator": ">=",
-      "value": 3,
-      "unit": "%",
-      "action": "分蘖期枯鞘株率 3% 时防治",
-      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
-      "citations": [
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 二化螟条目「枯鞘株率3%」（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        }
-      ]
-    },
-    {
-      "id": "thr-striped-borer-hn2023-cluster",
-      "entityId": "striped-rice-borer",
-      "region": "湖南",
-      "stage": "分蘖期",
-      "indicator": "枯鞘丛率",
-      "comparator": ">=",
-      "value": 5,
-      "unit": "%",
-      "action": "分蘖期枯鞘丛率 5% 时防治",
-      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
-      "citations": [
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 二化螟条目「枯鞘丛率5%」（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        }
-      ]
-    },
-    {
-      "id": "thr-striped-borer-hn2023-residual",
-      "entityId": "striped-rice-borer",
-      "region": "湖南",
-      "stage": "穗期",
-      "indicator": "上代亩平残留虫量",
-      "comparator": ">=",
-      "value": 500,
-      "unit": "头/亩",
-      "action": "穗期上代亩平残留虫量 500 头时重点防治",
-      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
-      "citations": [
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 二化螟条目「上代亩平残留虫量500头」（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        }
-      ]
-    },
-    {
-      "id": "thr-striped-borer-hn2023-eggs",
-      "entityId": "striped-rice-borer",
-      "region": "湖南",
-      "stage": "穗期",
-      "indicator": "每亩卵块数",
-      "comparator": ">=",
-      "value": 50,
-      "unit": "块/亩",
-      "action": "穗期每亩卵块数 50 块时重点防治",
-      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
-      "citations": [
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 二化螟条目「每亩卵块数50块」（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        }
-      ]
-    },
-    {
-      "id": "thr-planthopper-hn2023-early",
-      "entityId": "rice-planthopper",
-      "region": "湖南",
-      "stage": "早稻孕穗至抽穗前",
-      "indicator": "百丛虫量",
-      "comparator": ">=",
-      "value": 1000,
-      "unit": "头/百丛",
-      "action": "早稻孕穗至抽穗前百丛虫量 1000 头时防治",
-      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
-      "citations": [
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻飞虱条目「早稻孕穗至抽穗前百丛虫量1000头」（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        }
-      ]
-    },
-    {
-      "id": "thr-planthopper-hn2023-midlate",
-      "entityId": "rice-planthopper",
-      "region": "湖南",
-      "stage": "中晚稻分蘖期",
-      "indicator": "百丛虫量",
-      "comparator": ">=",
-      "value": 500,
-      "unit": "头/百丛",
-      "action": "中晚稻分蘖期百丛虫量 500 头时防治",
-      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
-      "citations": [
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻飞虱条目「中晚稻分蘖期百丛虫量500头」（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        }
-      ]
-    },
-    {
-      "id": "thr-planthopper-hn2023-heading",
-      "entityId": "rice-planthopper",
-      "region": "湖南",
-      "stage": "穗期（常规稻）",
-      "indicator": "百丛虫量",
-      "comparator": ">=",
-      "value": 1000,
-      "unit": "头/百丛",
-      "action": "穗期常规稻百丛虫量 1000 头（杂交稻 1500 头）时防治",
-      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
-      "citations": [
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻飞虱条目「穗期常规稻1000头、杂交稻1500头」（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        }
-      ]
-    },
-    {
-      "id": "thr-planthopper-hn2023-heading-hybrid",
-      "entityId": "rice-planthopper",
-      "region": "湖南",
-      "stage": "穗期（杂交稻）",
-      "indicator": "百丛虫量",
-      "comparator": ">=",
-      "value": 1500,
-      "unit": "头/百丛",
-      "action": "穗期杂交稻百丛虫量 1500 头时防治",
-      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
-      "citations": [
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻飞虱条目「穗期杂交稻1500头」（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        }
-      ]
-    },
-    {
-      "id": "thr-leaf-folder-hn2023-heading",
-      "entityId": "rice-leaf-folder",
-      "region": "湖南",
-      "stage": "穗期",
-      "indicator": "亩平幼虫",
-      "comparator": ">=",
-      "value": 10000,
-      "unit": "头/亩",
-      "action": "穗期亩平幼虫 10000 头时防治",
-      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
-      "citations": [
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻纵卷叶螟条目「穗期亩平幼虫10000头」（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        }
-      ]
-    },
-    {
-      "id": "thr-whorl-hn2023-nursery",
-      "entityId": "rice-whorl-maggot",
-      "region": "湖南",
-      "stage": "秧田期",
-      "indicator": "被害株率",
-      "comparator": ">=",
-      "value": 1,
-      "unit": "%",
-      "action": "秧田期被害株率 1% 时防治",
-      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
-      "citations": [
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻秆潜蝇条目「秧田期被害株率1%」（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        }
-      ]
-    },
-    {
-      "id": "thr-whorl-hn2023-field",
-      "entityId": "rice-whorl-maggot",
-      "region": "湖南",
-      "stage": "大田",
-      "indicator": "被害株率",
-      "comparator": ">=",
-      "value": 3,
-      "unit": "%",
-      "action": "大田被害株率 3%—5% 时防治（原文区间下限 3，上界 5）",
-      "version": "2023（2023年湖南省水稻重大病虫害防控技术方案）",
-      "citations": [
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻秆潜蝇条目「大田被害株率3%—5%」（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },

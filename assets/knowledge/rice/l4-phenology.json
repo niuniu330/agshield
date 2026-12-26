@@ -9,6 +9,11 @@
       "status": "partial",
       "reason": "生育期划分与各地栽培制度（双季/单季/再生稻）的官方对应表未取得；regionalDifferences 仅按已核文本中的稻区口径记录。",
       "fallbackRule": "按当地当年度植保方案与栽培制度调整生育期对应；不以本表替代本地物候观测。"
+    },
+    {
+      "status": "partial",
+      "reason": "已按口径剔除 5 条地方/省级来源 citations，仅保留全国级来源（部委/标准平台/ICAMA/RiceData/农技中心）；本文件字段证据均以全国来源为准。",
+      "fallbackRule": "涉及属地差异时需联网核对部级原文。"
     }
   ],
   "entries": [
@@ -161,15 +166,6 @@
           "publishedAt": "2025-02-28",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        },
-        {
-          "title": "象州县病虫情报第十三期（晚稻种子消毒和水稻病毒病防控）",
-          "ref": "象州县病虫情报第十三期（晚稻种子消毒和水稻病毒病防控） 象州县病虫情报 种子消毒（发布日期 2022）",
-          "url": "http://nynct.gxzf.gov.cn/xwdt/gxlb/lb/t22072470.shtml",
-          "publisher": "广西壮族自治区农业农村厅（象州县）",
-          "publishedAt": "2022",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },
@@ -274,15 +270,6 @@
           "publishedAt": "2024-03-25",
           "accessedAt": "2026-12-25",
           "authority": "L1'"
-        },
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(三)(9) 秧田期管理（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },
@@ -366,15 +353,6 @@
           "publishedAt": "2025-02-28",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        },
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(三) 水稻线虫病 浸根处理（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },
@@ -457,15 +435,6 @@
           "publishedAt": "2026-04-02",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        },
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 湖南 2023 年分蘖期指标（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         },
         {
           "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
@@ -690,15 +659,6 @@
           "authority": "L2"
         },
         {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 湖南穗期指标（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        },
-        {
           "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
           "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 表1 稻曲病行（发布日期 2024-03-25）",
           "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
@@ -742,13 +702,6 @@
           "startStage": "齐穗灌浆期",
           "endStage": "齐穗灌浆期",
           "note": "穗期百丛虫量 1000—1500 头，齐穗后仍需监测。"
-        },
-        {
-          "targetEntityId": "rice-stinkbug",
-          "target": "稻蝽",
-          "startStage": "齐穗灌浆期",
-          "endStage": "齐穗灌浆期",
-          "note": "灌浆期谷粒受害窗口，按湖南/广西病虫情报表述。"
         },
         {
           "targetEntityId": "rice-armyworm",
@@ -825,15 +778,7 @@
           "note": "档案记录与防控过程留档不少于 2 年（DB32 第 6 章）。"
         }
       ],
-      "controlWindows": [
-        {
-          "targetEntityId": "rice-stinkbug",
-          "target": "稻蝽",
-          "startStage": "成熟收获期",
-          "endStage": "成熟收获期",
-          "note": "收获前仍可取食为害，达到防治指标需防治并注意安全间隔期。"
-        }
-      ],
+      "controlWindows": [],
       "disasterTimeline": [
         {
           "event": "成熟期连阴雨",

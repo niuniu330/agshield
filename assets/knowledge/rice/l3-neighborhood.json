@@ -14,6 +14,16 @@
       "status": "partial",
       "reason": "种养区、养蚕区、鱼塘等邻域约束的法定依据不在本包内（需引用 shared 红线分区与部级公告原文）。",
       "fallbackRule": "输出邻域约束时注明为技术方案提示（warning），非法定禁用；法定禁限用查 shared。"
+    },
+    {
+      "status": "partial",
+      "reason": "按「非全国即地方」口径已移出 2 条仅含非全国来源的条目（l3-rice-nb-03, l3-rice-nb-12）。",
+      "fallbackRule": "如需要该口径，请联网查询对应省级/地市农业农村部门原文并注明为地方口径；不得当作全国标准引用。"
+    },
+    {
+      "status": "partial",
+      "reason": "已按口径剔除 5 条地方/省级来源 citations，仅保留全国级来源（部委/标准平台/ICAMA/RiceData/农技中心）；本文件字段证据均以全国来源为准。",
+      "fallbackRule": "涉及属地差异时需联网核对部级原文。"
     }
   ],
   "entries": [
@@ -61,43 +71,6 @@
           "publishedAt": "2026-04-02",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        },
-        {
-          "title": "「稻虾」绿色优质高效种养模式",
-          "ref": "「稻虾」绿色优质高效种养模式 「稻虾」绿色优质高效种养模式（省级技术文件）（发布日期 2021-05-07）",
-          "url": "http://nyt.hubei.gov.cn/bmdt/mtksn/202105/t20210507_3521795.shtml",
-          "publisher": "湖北省农业农村厅",
-          "publishedAt": "2021-05-07",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        }
-      ]
-    },
-    {
-      "id": "l3-rice-nb-03",
-      "scene": "稻虾（省级模式用药红线）",
-      "risk": "禁用有机磷、菊酯类高毒高残留杀虫剂、氰氟草酯等除草剂",
-      "constraintLevel": "warning",
-      "legalBasis": "provincial",
-      "guidance": "省级技术文件措辞，不得升格为法定禁用；稻虾田按当地种养技术文件与登记标签选药。",
-      "citations": [
-        {
-          "title": "「稻虾」绿色优质高效种养模式",
-          "ref": "「稻虾」绿色优质高效种养模式 「稻虾」绿色优质高效种养模式（禁用有机磷/菊酯类/氰氟草酯等除草剂）（发布日期 2021-05-07）",
-          "url": "http://nyt.hubei.gov.cn/bmdt/mtksn/202105/t20210507_3521795.shtml",
-          "publisher": "湖北省农业农村厅",
-          "publishedAt": "2021-05-07",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        },
-        {
-          "title": "稻-虾-鳝生态综合种养技术问答",
-          "ref": "稻-虾-鳝生态综合种养技术问答 稻-虾-鳝生态综合种养技术问答（发布日期 2025-04-15）",
-          "url": "http://nyt.hubei.gov.cn/bmdt/ztzl/zxzt/zcwd/202504/t20250415_5616622.shtml",
-          "publisher": "湖北省农业农村厅",
-          "publishedAt": "2025-04-15",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },
@@ -260,15 +233,6 @@
           "authority": "L2"
         },
         {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 五(四) 注意事项（稻田禁用含拟除虫菊酯类）（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        },
-        {
           "title": "2026年水稻重大病虫害防控技术方案",
           "ref": "2026年水稻重大病虫害防控技术方案 四(三) 注意事项（2026 版未列该条）（发布日期 2026-04-02）",
           "url": "https://www.nongjx.com/news/detail/103032.html",
@@ -304,25 +268,6 @@
           "publishedAt": "2025-02-28",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        }
-      ]
-    },
-    {
-      "id": "l3-rice-nb-12",
-      "scene": "飞防作业参数",
-      "risk": "药液量不足、施药时间不当或遇雨导致药效下降",
-      "constraintLevel": "warning",
-      "legalBasis": "none",
-      "guidance": "每亩药液量 2 L 以上；施药时间上午 9 点前或下午 4 点后；施药后遇雨及时补治。",
-      "citations": [
-        {
-          "title": "2026年水稻重大病虫害防控技术要点",
-          "ref": "2026年水稻重大病虫害防控技术要点 四(六) 飞防作业参数条目（发布日期 2026-05-26）",
-          "url": "https://nyncj.wuhan.gov.cn/bmfucx/njykt/202605/t20260526_2769378.html",
-          "publisher": "武汉市农业技术推广中心（武汉市农业农村局）",
-          "publishedAt": "2026-05-26",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },

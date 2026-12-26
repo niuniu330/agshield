@@ -8,7 +8,7 @@
     {
       "status": "partial",
       "reason": "2025 年报告麦田杂草抗性（节节麦、雀麦、多花黑麦草、菵草）无对应病虫害实体；schema resistanceSchema 要求 entityId 为已建实体，故未入表。",
-      "fallbackRule": "杂草抗性仅在 L5/共享除草剂区作提示，不写入 l3-resistance 的 entityId；需要时按 S09 原文查询。",
+      "fallbackRule": "杂草抗性仅在降级提示与共享除草剂区作提示，不写入 l3-resistance 的 entityId；需要时按 S09 原文查询。",
       "searchNotes": [
         "S09 一(三) 麦田杂草；S10 二(三) 麦田杂草"
       ]

@@ -12,6 +12,16 @@
       "searchNotes": [
         "省级植保站科普页；田间访谈语料"
       ]
+    },
+    {
+      "status": "partial",
+      "reason": "按「非全国即地方」口径已移出 15 条仅含非全国来源的条目（l0-maize-022, l0-maize-023, l0-maize-050, l0-maize-051, l0-maize-052, l0-maize-053, l0-maize-054, l0-maize-055, l0-maize-056, l0-maize-060, l0-maize-062, l0-maize-064...）。",
+      "fallbackRule": "如需要该口径，请联网查询对应省级/地市农业农村部门原文并注明为地方口径；不得当作全国标准引用。"
+    },
+    {
+      "status": "partial",
+      "reason": "已按口径剔除 32 条地方/省级来源 citations，仅保留全国级来源（部委/标准平台/ICAMA/RiceData/农技中心）；本文件字段证据均以全国来源为准。",
+      "fallbackRule": "涉及属地差异时需联网核对部级原文。"
     }
   ],
   "entries": [
@@ -137,15 +147,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "http://www.moa.gov.cn/govpublic/ZZYGLS/202303/P020230314351559144694.docx"
-        },
-        {
-          "title": "玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）",
-          "ref": "S23 〔一、玉米螟（症状/发生/防治/阈值10%/20%/10%/50头）〕 玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）（S23 原文条款/表行定位，发布 2021-11-25）",
-          "publisher": "通辽市农业技术推广中心 / 内蒙古自治区农牧厅",
-          "publishedAt": "2021-11-25",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202111/t20211125_1962037.html"
         }
       ]
     },
@@ -261,15 +262,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "http://www.moa.gov.cn/govpublic/ZZYGLS/202303/P020230314351559144694.docx"
-        },
-        {
-          "title": "玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）",
-          "ref": "S23 〔一、玉米螟（症状/发生/防治/阈值10%/20%/10%/50头）〕 玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）（S23 原文条款/表行定位，发布 2021-11-25）",
-          "publisher": "通辽市农业技术推广中心 / 内蒙古自治区农牧厅",
-          "publishedAt": "2021-11-25",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202111/t20211125_1962037.html"
         }
       ]
     },
@@ -441,58 +433,6 @@
           "publishedAt": "2026-12-25",
           "accessedAt": "2026-12-25",
           "authority": "language-corpus"
-        }
-      ]
-    },
-    {
-      "id": "l0-maize-022",
-      "surface": "双斑长跗萤叶甲",
-      "kind": "别名",
-      "mapsToEntityIds": [
-        "maize-double-spot-leaf-beetle"
-      ],
-      "note": "标准名。",
-      "citations": [
-        {
-          "title": "鄠邑：玉米病虫害防治技术指导意见",
-          "ref": "S33 〔甜菜夜蛾（指标10/5/5%）〕 鄠邑：玉米病虫害防治技术指导意见（S33 原文条款/表行定位，发布 2025-08-04）",
-          "publisher": "陕西省农业农村厅",
-          "publishedAt": "2025-08-04",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202508/t20250804_3550902.html"
-        },
-        {
-          "title": "彬州：玉米双斑萤叶甲综合防治技术",
-          "ref": "S34 〔成虫形态（3.6–4.8mm、两鞘翅基部淡黄斑）〕 彬州：玉米双斑萤叶甲综合防治技术（S34 原文条款/表行定位，发布 2024-06-25）",
-          "publisher": "陕西省农业农村厅",
-          "publishedAt": "2024-06-25",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202406/t20240625_3451167.html"
-        }
-      ]
-    },
-    {
-      "id": "l0-maize-023",
-      "surface": "玉米穗虫",
-      "kind": "土话",
-      "mapsToEntityIds": [
-        "maize-asian-corn-borer",
-        "maize-cotton-bollworm",
-        "maize-peach-borer",
-        "maize-armyworm"
-      ],
-      "note": "穗期钻蛀性害虫混合称（棉铃虫/玉米螟/粘虫/桃蛀螟/高粱条螟）。",
-      "citations": [
-        {
-          "title": "2026年植物保护情报第九期：注意防治玉米穗虫",
-          "ref": "S40 〔穗虫组成（棉铃虫/玉米螟/粘虫/桃蛀螟/高粱条螟）〕 2026年植物保护情报第九期：注意防治玉米穗虫（S40 原文条款/表行定位，发布 2026-08-19）",
-          "publisher": "临沂市农业农村局",
-          "publishedAt": "2026-08-19",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nyj.linyi.gov.cn/info/1070/59430.htm"
         }
       ]
     },
@@ -995,173 +935,6 @@
       ]
     },
     {
-      "id": "l0-maize-050",
-      "surface": "四饼",
-      "kind": "症状词",
-      "mapsToEntityIds": [
-        "maize-fall-armyworm"
-      ],
-      "note": "草地贪夜蛾幼虫腹末 4 个黑点正方形排列的俗称。",
-      "citations": [
-        {
-          "title": "商州：草地贪夜蛾识别与应急防控技术",
-          "ref": "S22 〔一、形态特征〕 商州：草地贪夜蛾识别与应急防控技术（S22 原文条款/表行定位，发布 2024-06-12）",
-          "publisher": "陕西省农业农村厅",
-          "publishedAt": "2024-06-12",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202406/t20240612_3451112.html"
-        }
-      ]
-    },
-    {
-      "id": "l0-maize-051",
-      "surface": "四个黑点",
-      "kind": "症状词",
-      "mapsToEntityIds": [
-        "maize-fall-armyworm"
-      ],
-      "note": "草地贪夜蛾幼虫腹末 4 黑点呈正方形。",
-      "citations": [
-        {
-          "title": "商州：草地贪夜蛾识别与应急防控技术",
-          "ref": "S22 〔一、形态特征〕 商州：草地贪夜蛾识别与应急防控技术（S22 原文条款/表行定位，发布 2024-06-12）",
-          "publisher": "陕西省农业农村厅",
-          "publishedAt": "2024-06-12",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202406/t20240612_3451112.html"
-        }
-      ]
-    },
-    {
-      "id": "l0-maize-052",
-      "surface": "倒Y纹",
-      "kind": "症状词",
-      "mapsToEntityIds": [
-        "maize-fall-armyworm"
-      ],
-      "note": "3–4 龄后头部倒 Y 形纹。",
-      "citations": [
-        {
-          "title": "商州：草地贪夜蛾识别与应急防控技术",
-          "ref": "S22 〔一、形态特征〕 商州：草地贪夜蛾识别与应急防控技术（S22 原文条款/表行定位，发布 2024-06-12）",
-          "publisher": "陕西省农业农村厅",
-          "publishedAt": "2024-06-12",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202406/t20240612_3451112.html"
-        }
-      ]
-    },
-    {
-      "id": "l0-maize-053",
-      "surface": "窗孔",
-      "kind": "症状词",
-      "mapsToEntityIds": [
-        "maize-fall-armyworm"
-      ],
-      "note": "1–3 龄取食叶肉留下半透明薄膜窗孔；甜菜夜蛾低龄也有天窗，需结合虫体。",
-      "citations": [
-        {
-          "title": "商州：草地贪夜蛾识别与应急防控技术",
-          "ref": "S22 〔一、形态特征〕 商州：草地贪夜蛾识别与应急防控技术（S22 原文条款/表行定位，发布 2024-06-12）",
-          "publisher": "陕西省农业农村厅",
-          "publishedAt": "2024-06-12",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202406/t20240612_3451112.html"
-        },
-        {
-          "title": "加强夏播作物虫害监测与防治",
-          "ref": "S30 〔一（一）甜菜夜蛾〕 加强夏播作物虫害监测与防治（S30 原文条款/表行定位，发布 2024-07-05）",
-          "publisher": "北京市农业农村局",
-          "publishedAt": "2024-07-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/543356464/index.html"
-        }
-      ]
-    },
-    {
-      "id": "l0-maize-054",
-      "surface": "排孔花叶",
-      "kind": "症状词",
-      "mapsToEntityIds": [
-        "maize-asian-corn-borer"
-      ],
-      "note": "玉米螟低龄幼虫蛀食未展开心叶，展开后叶片整齐排孔。",
-      "citations": [
-        {
-          "title": "玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）",
-          "ref": "S23 〔一、玉米螟（症状/发生/防治/阈值10%/20%/10%/50头）〕 玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）（S23 原文条款/表行定位，发布 2021-11-25）",
-          "publisher": "通辽市农业技术推广中心 / 内蒙古自治区农牧厅",
-          "publishedAt": "2021-11-25",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202111/t20211125_1962037.html"
-        },
-        {
-          "title": "鄠邑：玉米病虫害防治技术指导意见",
-          "ref": "S33 〔甜菜夜蛾（指标10/5/5%）〕 鄠邑：玉米病虫害防治技术指导意见（S33 原文条款/表行定位，发布 2025-08-04）",
-          "publisher": "陕西省农业农村厅",
-          "publishedAt": "2025-08-04",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202508/t20250804_3550902.html"
-        }
-      ]
-    },
-    {
-      "id": "l0-maize-055",
-      "surface": "天窗",
-      "kind": "症状词",
-      "mapsToEntityIds": [
-        "maize-beet-armyworm"
-      ],
-      "note": "甜菜夜蛾 1–2 龄啃食叶肉留表皮形成天窗（草地贪夜蛾低龄也有窗孔）。",
-      "citations": [
-        {
-          "title": "加强夏播作物虫害监测与防治",
-          "ref": "S30 〔一（一）甜菜夜蛾〕 加强夏播作物虫害监测与防治（S30 原文条款/表行定位，发布 2024-07-05）",
-          "publisher": "北京市农业农村局",
-          "publishedAt": "2024-07-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/543356464/index.html"
-        },
-        {
-          "title": "鄠邑：玉米病虫害防治技术指导意见",
-          "ref": "S33 〔甜菜夜蛾（指标10/5/5%）〕 鄠邑：玉米病虫害防治技术指导意见（S33 原文条款/表行定位，发布 2025-08-04）",
-          "publisher": "陕西省农业农村厅",
-          "publishedAt": "2025-08-04",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202508/t20250804_3550902.html"
-        }
-      ]
-    },
-    {
-      "id": "l0-maize-056",
-      "surface": "戴帽",
-      "kind": "症状词",
-      "mapsToEntityIds": [
-        "maize-cotton-bollworm"
-      ],
-      "note": "棉铃虫穗期咬断花丝造成「戴帽」。",
-      "citations": [
-        {
-          "title": "加强夏播作物虫害监测与防治",
-          "ref": "S30 〔一（一）甜菜夜蛾〕 加强夏播作物虫害监测与防治（S30 原文条款/表行定位，发布 2024-07-05）",
-          "publisher": "北京市农业农村局",
-          "publishedAt": "2024-07-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/543356464/index.html"
-        }
-      ]
-    },
-    {
       "id": "l0-maize-057",
       "surface": "大小斑病",
       "kind": "症状词",
@@ -1202,24 +975,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://www.agri.cn/sc/zxjc/zwbch/202311/t20231129_8129067.htm"
-        },
-        {
-          "title": "玉米常见病害及防治措施（七）—玉米灰斑病",
-          "ref": "S23b 〔一、症状特征〕 玉米常见病害及防治措施（七）—玉米灰斑病（S23b 原文条款/表行定位，发布 2022-07-18）",
-          "publisher": "通辽市农业技术推广中心 / 内蒙古自治区农牧厅",
-          "publishedAt": "2022-07-18",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202207/t20220718_2089558.html"
-        },
-        {
-          "title": "夏玉米田谨防弯孢叶斑病",
-          "ref": "S24 〔一、发病症状〕 夏玉米田谨防弯孢叶斑病（S24 原文条款/表行定位，发布 2023-08-30）",
-          "publisher": "北京市农业农村局",
-          "publishedAt": "2023-08-30",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/436217251/index.html"
         }
       ]
     },
@@ -1231,17 +986,8 @@
         "maize-double-spot-leaf-beetle",
         "maize-curvularia-leaf-spot"
       ],
-      "note": "双斑萤叶甲取食残留网斑，或白斑病；白斑病不建卡，走 L5。",
+      "note": "双斑萤叶甲取食残留网斑，或白斑病；白斑病不建卡，按降级红线处理。",
       "citations": [
-        {
-          "title": "彬州：玉米双斑萤叶甲综合防治技术",
-          "ref": "S34 〔成虫形态（3.6–4.8mm、两鞘翅基部淡黄斑）〕 彬州：玉米双斑萤叶甲综合防治技术（S34 原文条款/表行定位，发布 2024-06-25）",
-          "publisher": "陕西省农业农村厅",
-          "publishedAt": "2024-06-25",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202406/t20240625_3451167.html"
-        },
         {
           "title": "警惕玉米白斑病在西南东北扩散流行",
           "ref": "S36 〔症状（豌豆大小水渍状褪绿→白/灰白，误认药害斑，正反面一致）〕 警惕玉米白斑病在西南东北扩散流行（S36 原文条款/表行定位，发布 2025-08-11）",
@@ -1250,35 +996,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://www.agri.cn/sc/zxjc/zwbch/202508/t20250811_8757876.htm"
-        }
-      ]
-    },
-    {
-      "id": "l0-maize-060",
-      "surface": "黄白点连片",
-      "kind": "症状词",
-      "mapsToEntityIds": [
-        "maize-spider-mite"
-      ],
-      "note": "叶螨叶背针尖黄白点连片成失绿斑块。",
-      "citations": [
-        {
-          "title": "玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）",
-          "ref": "S23 〔一、玉米螟（症状/发生/防治/阈值10%/20%/10%/50头）〕 玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）（S23 原文条款/表行定位，发布 2021-11-25）",
-          "publisher": "通辽市农业技术推广中心 / 内蒙古自治区农牧厅",
-          "publishedAt": "2021-11-25",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202111/t20211125_1962037.html"
-        },
-        {
-          "title": "府谷：玉米红蜘蛛发生及防治",
-          "ref": "S35 〔分类（蜱螨目叶螨科）〕 府谷：玉米红蜘蛛发生及防治（S35 原文条款/表行定位，发布 2025-07-21）",
-          "publisher": "陕西省农业农村厅",
-          "publishedAt": "2025-07-21",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202507/t20250721_3545074.html"
         }
       ]
     },
@@ -1298,45 +1015,6 @@
           "publishedAt": "2026-12-25",
           "accessedAt": "2026-12-25",
           "authority": "language-corpus"
-        }
-      ]
-    },
-    {
-      "id": "l0-maize-062",
-      "surface": "玉米螟＝草地贪夜蛾",
-      "kind": "错误说法",
-      "mapsToEntityIds": [
-        "maize-fall-armyworm",
-        "maize-asian-corn-borer"
-      ],
-      "note": "二者不同：草地贪夜蛾窗孔+腹末四黑点/倒Y；玉米螟排孔+蛀茎。",
-      "citations": [
-        {
-          "title": "商州：草地贪夜蛾识别与应急防控技术",
-          "ref": "S22 〔一、形态特征〕 商州：草地贪夜蛾识别与应急防控技术（S22 原文条款/表行定位，发布 2024-06-12）",
-          "publisher": "陕西省农业农村厅",
-          "publishedAt": "2024-06-12",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202406/t20240612_3451112.html"
-        },
-        {
-          "title": "玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）",
-          "ref": "S23 〔一、玉米螟（症状/发生/防治/阈值10%/20%/10%/50头）〕 玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）（S23 原文条款/表行定位，发布 2021-11-25）",
-          "publisher": "通辽市农业技术推广中心 / 内蒙古自治区农牧厅",
-          "publishedAt": "2021-11-25",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202111/t20211125_1962037.html"
-        },
-        {
-          "title": "礼泉：抓住关键时期 做好二代玉米螟防治",
-          "ref": "S31 〔玉米螟为害症状〕 礼泉：抓住关键时期 做好二代玉米螟防治（S31 原文条款/表行定位，发布 2025-07-25）",
-          "publisher": "陕西省农业农村厅",
-          "publishedAt": "2025-07-25",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202507/t20250725_3547413.html"
         }
       ]
     },
@@ -1364,33 +1042,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
-        }
-      ]
-    },
-    {
-      "id": "l0-maize-064",
-      "surface": "苗期",
-      "kind": "生育期词",
-      "mapsToStage": "苗期（出苗–拔节前）",
-      "note": "出苗–拔节前；3–5 叶敏感（粗缩病）。",
-      "citations": [
-        {
-          "title": "病虫情报（第七期）|警惕灰飞虱大发生，预防玉米粗缩病",
-          "ref": "S37b 〔灰飞虱调查〕 病虫情报（第七期）|警惕灰飞虱大发生，预防玉米粗缩病（S37b 原文条款/表行定位，发布 2026-06-05）",
-          "publisher": "威海市农业农村局",
-          "publishedAt": "2026-06-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nyj.weihai.gov.cn/art/2026/6/5/art_24103_6403775.html"
-        },
-        {
-          "title": "兴平：玉米矮花叶病毒病识别与防控",
-          "ref": "S28 〔症状〕 兴平：玉米矮花叶病毒病识别与防控（S28 原文条款/表行定位，发布 2026-05-19）",
-          "publisher": "陕西省农业农村厅",
-          "publishedAt": "2026-05-19",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202605/t20260519_3639541.html"
         }
       ]
     },
@@ -1445,42 +1096,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
-        },
-        {
-          "title": "玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）",
-          "ref": "S23 〔一、玉米螟（症状/发生/防治/阈值10%/20%/10%/50头）〕 玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）（S23 原文条款/表行定位，发布 2021-11-25）",
-          "publisher": "通辽市农业技术推广中心 / 内蒙古自治区农牧厅",
-          "publishedAt": "2021-11-25",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202111/t20211125_1962037.html"
-        }
-      ]
-    },
-    {
-      "id": "l0-maize-067",
-      "surface": "心叶末期",
-      "kind": "生育期词",
-      "mapsToStage": "大喇叭口期/心叶末期",
-      "note": "心叶末期，玉米螟/草地贪夜蛾关键窗口。",
-      "citations": [
-        {
-          "title": "玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）",
-          "ref": "S23 〔一、玉米螟（症状/发生/防治/阈值10%/20%/10%/50头）〕 玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）（S23 原文条款/表行定位，发布 2021-11-25）",
-          "publisher": "通辽市农业技术推广中心 / 内蒙古自治区农牧厅",
-          "publishedAt": "2021-11-25",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202111/t20211125_1962037.html"
-        },
-        {
-          "title": "鄠邑：玉米病虫害防治技术指导意见",
-          "ref": "S33 〔甜菜夜蛾（指标10/5/5%）〕 鄠邑：玉米病虫害防治技术指导意见（S33 原文条款/表行定位，发布 2025-08-04）",
-          "publisher": "陕西省农业农村厅",
-          "publishedAt": "2025-08-04",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202508/t20250804_3550902.html"
         }
       ]
     },
@@ -1535,15 +1150,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "http://nynct.gxzf.gov.cn/xwdt/syjs/t27430999.shtml"
-        },
-        {
-          "title": "玉米穗腐病的识别与防治",
-          "ref": "S25 〔一、危害特征〕 玉米穗腐病的识别与防治（S25 原文条款/表行定位，发布 2026-10-12）",
-          "publisher": "通辽市农牧业发展中心 / 内蒙古自治区农牧厅",
-          "publishedAt": "2026-10-12",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202610/t20261012_2963806.html"
         }
       ]
     },
@@ -1616,15 +1222,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "http://nynct.gxzf.gov.cn/xwdt/syjs/t27430999.shtml"
-        },
-        {
-          "title": "玉米常见病害及防治措施（一）（同页含二、玉米小斑病与玉米茎腐病）",
-          "ref": "S18b 〔二、玉米小斑病 1 症状特征 2 发生规律〕 玉米常见病害及防治措施（一）（同页含二、玉米小斑病与玉米茎腐病）（S18b 原文条款/表行定位，发布 2021-11-25）",
-          "publisher": "通辽市农业技术推广中心 / 内蒙古自治区农牧厅",
-          "publishedAt": "2021-11-25",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202111/t20211125_1962033.html"
         }
       ]
     },
@@ -1780,47 +1377,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://www.agri.cn/sc/zxjc/zwbch/202311/t20231129_8129067.htm"
-        }
-      ]
-    },
-    {
-      "id": "l0-maize-079",
-      "surface": "白苗/紫苗",
-      "kind": "症状词",
-      "mapsToEntityIds": [
-        "maize-dwarf-mosaic",
-        "maize-rough-dwarf"
-      ],
-      "note": "白苗/紫苗多为缺素（缺锌/缺磷）生理问题，非必是病毒病；走 L1 排除。",
-      "citations": [
-        {
-          "title": "玉米养分供应不足的症状及防治",
-          "ref": "S38 〔缺氮/缺磷/缺钾/缺锌/缺硼/缺钼症状〕 玉米养分供应不足的症状及防治（S38 原文条款/表行定位，发布 2016-06-16）",
-          "publisher": "内蒙古自治区农牧厅",
-          "publishedAt": "2016-06-16",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/syjs/nyyzb/201606/t20160616_1569488.html"
-        }
-      ]
-    },
-    {
-      "id": "l0-maize-080",
-      "surface": "眼斑病",
-      "kind": "别名",
-      "mapsToEntityIds": [
-        "maize-curvularia-leaf-spot"
-      ],
-      "note": "弯孢叶斑病别称「拟眼斑病」；北方炭疽病眼斑为候选（未建卡）。",
-      "citations": [
-        {
-          "title": "夏玉米田谨防弯孢叶斑病",
-          "ref": "S24 〔一、发病症状〕 夏玉米田谨防弯孢叶斑病（S24 原文条款/表行定位，发布 2023-08-30）",
-          "publisher": "北京市农业农村局",
-          "publishedAt": "2023-08-30",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nyncj.beijing.gov.cn/nyj/zwgk/ztgk/zwbhxx/436217251/index.html"
         }
       ]
     }

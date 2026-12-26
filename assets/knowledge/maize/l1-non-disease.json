@@ -3,7 +3,7 @@
   "crop": "maize",
   "version": "2026.12",
   "versionDate": "2026-12-25",
-  "note": "玉米 L1 非病害排除层（15 条）：缺素 6 + 药害 + 冷害/干旱/雹/热害/涝/倒伏 + 苗枯 + 生理性统称。数值项均带省级/部级具体出处。",
+  "note": "玉米 L1 非病害排除层本轮 4 条：除草剂/农药药害、高温热害、涝害/渍涝、倒伏（原 15 条中的缺素 6 条与冷害/干旱/雹/苗枯等按「非全国即地方」口径移出）。numericCriteria 为空（未取得满足 concreteCitation 的官方定量指标）。",
   "gaps": [
     {
       "status": "partial",
@@ -20,176 +20,24 @@
       "searchNotes": [
         "全国农技中心科学安全用药指导意见；省级药害鉴定"
       ]
+    },
+    {
+      "status": "partial",
+      "reason": "按「非全国即地方」口径已移出 11 条仅含非全国来源的条目（l1-nitrogen-deficiency, l1-phosphorus-deficiency, l1-potassium-deficiency, l1-zinc-deficiency, l1-boron-deficiency, l1-molybdenum-deficiency, l1-cold-injury, l1-drought, l1-hail-injury, l1-seedling-blight-fusarium, l1-physiological-general）。",
+      "fallbackRule": "如需要该口径，请联网查询对应省级/地市农业农村部门原文并注明为地方口径；不得当作全国标准引用。"
+    },
+    {
+      "status": "partial",
+      "reason": "已按口径剔除 13 条地方/省级来源 citations，仅保留全国级来源（部委/标准平台/ICAMA/RiceData/农技中心）；本文件字段证据均以全国来源为准。",
+      "fallbackRule": "涉及属地差异时需联网核对部级原文。"
+    },
+    {
+      "status": "partial",
+      "reason": "本轮 L1 非病害排除层剩 4 条；原 15 条中的缺素 6 条与冷害/干旱/雹/苗枯等按「非全国即地方」口径移出，numericCriteria 为空。",
+      "fallbackRule": "未建判据的排除问题走降级红线：给排除候选与缺少的判据（土壤检测、施肥记录、天气与积水），不给补肥或打药剂量；严重度按零星观察 / 局部送检或请当地植保站确认 / 大面积上报县级植保机构分级处置。"
     }
   ],
   "entries": [
-    {
-      "id": "l1-nitrogen-deficiency",
-      "name": "缺氮",
-      "kind": "缺素",
-      "criteria": "苗期生长缓慢、植株矮瘦、叶色黄绿；叶片发黄从下部老叶开始，叶尖先黄，沿中脉扩展呈楔形（V形），叶脉略带红色；后期叶鞘变红、叶片黄褐枯死。全田较均匀，无病斑霉层，无虫体。",
-      "numericCriteria": [],
-      "action": "按缺素处置：追施氮肥或叶面喷肥补氮，不盲目喷杀菌剂。",
-      "diagnosticGap": "缺氮与根系损伤/涝害/低温导致的黄化田间难以单凭叶片区分，需结合施肥记录与土壤检测。",
-      "followUp": [
-        "补拍全田长势与叶色分布照片",
-        "询问近期施肥与追肥记录",
-        "查土壤墒情/根系是否发褐"
-      ],
-      "relatedEntityIds": [
-        "maize-aphid",
-        "maize-spider-mite"
-      ],
-      "citations": [
-        {
-          "title": "玉米养分供应不足的症状及防治",
-          "ref": "S38 〔缺氮/缺磷/缺钾/缺锌/缺硼/缺钼症状；预防和矫正〕 玉米养分供应不足的症状及防治（S38 原文条款/表行定位，发布 2016-06-16）",
-          "publisher": "内蒙古自治区农牧厅",
-          "publishedAt": "2016-06-16",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/syjs/nyyzb/201606/t20160616_1569488.html"
-        }
-      ]
-    },
-    {
-      "id": "l1-phosphorus-deficiency",
-      "name": "缺磷",
-      "kind": "缺素",
-      "criteria": "幼苗期叶尖和叶缘呈紫红色、其余部分绿色/灰绿色、叶片无光泽；叶缘卷曲、叶尖暗紫褐枯死；花丝抽出慢、果穗短小弯曲、秃尖、成熟延迟。",
-      "numericCriteria": [],
-      "action": "按缺磷处置：补磷（底肥/叶面喷施），不按病害用药。",
-      "diagnosticGap": "紫红色还可能来自低温冷害或根系受阻，需结合气温记录和土壤磷素检测。",
-      "followUp": [
-        "补拍叶尖叶缘紫红照片",
-        "查近期气温是否偏低",
-        "查土壤磷素与施磷记录"
-      ],
-      "relatedEntityIds": [],
-      "citations": [
-        {
-          "title": "玉米养分供应不足的症状及防治",
-          "ref": "S38 〔缺氮/缺磷/缺钾/缺锌/缺硼/缺钼症状；预防和矫正〕 玉米养分供应不足的症状及防治（S38 原文条款/表行定位，发布 2016-06-16）",
-          "publisher": "内蒙古自治区农牧厅",
-          "publishedAt": "2016-06-16",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/syjs/nyyzb/201606/t20160616_1569488.html"
-        }
-      ]
-    },
-    {
-      "id": "l1-potassium-deficiency",
-      "name": "缺钾",
-      "kind": "缺素",
-      "criteria": "下部老叶叶尖黄化、叶缘似火红焦枯，沿叶脉棕色条纹，灼烧状坏死，上部叶片仍绿；易感病易倒折；果穗发育不良、秃尖、籽粒瘪小。",
-      "numericCriteria": [],
-      "action": "按缺钾处置：补钾或叶面喷施，不按病害用药；叶背无螨体时排除叶螨。",
-      "diagnosticGap": "叶缘焦枯与叶螨为害、除草剂灼伤相似，需查叶背有无螨体和施药记录。",
-      "followUp": [
-        "翻看叶背有无螨体/丝网",
-        "查施药记录",
-        "查土壤钾素与追肥记录"
-      ],
-      "relatedEntityIds": [
-        "maize-spider-mite",
-        "maize-aphid"
-      ],
-      "citations": [
-        {
-          "title": "玉米养分供应不足的症状及防治",
-          "ref": "S38 〔缺氮/缺磷/缺钾/缺锌/缺硼/缺钼症状；预防和矫正〕 玉米养分供应不足的症状及防治（S38 原文条款/表行定位，发布 2016-06-16）",
-          "publisher": "内蒙古自治区农牧厅",
-          "publishedAt": "2016-06-16",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/syjs/nyyzb/201606/t20160616_1569488.html"
-        }
-      ]
-    },
-    {
-      "id": "l1-zinc-deficiency",
-      "name": "缺锌（白化苗）",
-      "kind": "缺素",
-      "criteria": "出苗后两周内出现；3–5 叶期白色幼苗、新生幼叶淡黄至白、叶基部 2/3 明显、中脉和边缘仍绿、有时叶缘叶鞘褐色或红色；严重时老龄叶白色小斑。无叶背蜡白色条状突起。",
-      "numericCriteria": [],
-      "action": "按缺锌处置：补锌或叶面喷肥，不按病毒病用药。",
-      "diagnosticGap": "白化苗与粗缩病/矮花叶病初期易混，需看叶背有无蜡白条突、节间是否粗肿。",
-      "followUp": [
-        "查是否 3–5 叶期集中出现",
-        "翻看叶背与节间",
-        "查土壤/叶面补锌记录"
-      ],
-      "relatedEntityIds": [
-        "maize-rough-dwarf",
-        "maize-dwarf-mosaic"
-      ],
-      "citations": [
-        {
-          "title": "玉米养分供应不足的症状及防治",
-          "ref": "S38 〔缺氮/缺磷/缺钾/缺锌/缺硼/缺钼症状；预防和矫正〕 玉米养分供应不足的症状及防治（S38 原文条款/表行定位，发布 2016-06-16）",
-          "publisher": "内蒙古自治区农牧厅",
-          "publishedAt": "2016-06-16",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/syjs/nyyzb/201606/t20160616_1569488.html"
-        }
-      ]
-    },
-    {
-      "id": "l1-boron-deficiency",
-      "name": "缺硼",
-      "kind": "缺素",
-      "criteria": "植株矮小、嫩叶叶脉间不规则白色斑点融合成条纹、生长点受抑制；节间伸长受抑、雌雄穗发育不良、果穗畸形、皱缩缺粒。",
-      "numericCriteria": [],
-      "action": "按缺硼处置：补硼或叶面喷施。",
-      "diagnosticGap": "果穗畸形需与粗缩病、穗腐病、授粉期高温区分；缺硼无霉层无虫体。",
-      "followUp": [
-        "查雌雄穗发育与果穗畸形形态",
-        "查是否花期雨后授粉不良",
-        "查土壤硼素"
-      ],
-      "relatedEntityIds": [
-        "maize-gibberella-ear-rot",
-        "maize-rough-dwarf"
-      ],
-      "citations": [
-        {
-          "title": "玉米养分供应不足的症状及防治",
-          "ref": "S38 〔缺氮/缺磷/缺钾/缺锌/缺硼/缺钼症状；预防和矫正〕 玉米养分供应不足的症状及防治（S38 原文条款/表行定位，发布 2016-06-16）",
-          "publisher": "内蒙古自治区农牧厅",
-          "publishedAt": "2016-06-16",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/syjs/nyyzb/201606/t20160616_1569488.html"
-        }
-      ]
-    },
-    {
-      "id": "l1-molybdenum-deficiency",
-      "name": "缺钼",
-      "kind": "缺素",
-      "criteria": "老叶失绿或黄斑、叶尖易焦枯、严重根系生长受抑制。",
-      "numericCriteria": [],
-      "action": "按缺钼处置：叶面喷施补钼。",
-      "diagnosticGap": "缺钼症状与缺氮黄化相似，需土壤/植株检测确认。",
-      "followUp": [
-        "补拍老叶黄斑照片",
-        "查土壤检测记录"
-      ],
-      "relatedEntityIds": [],
-      "citations": [
-        {
-          "title": "玉米养分供应不足的症状及防治",
-          "ref": "S38 〔缺氮/缺磷/缺钾/缺锌/缺硼/缺钼症状；预防和矫正〕 玉米养分供应不足的症状及防治（S38 原文条款/表行定位，发布 2016-06-16）",
-          "publisher": "内蒙古自治区农牧厅",
-          "publishedAt": "2016-06-16",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/syjs/nyyzb/201606/t20160616_1569488.html"
-        }
-      ]
-    },
     {
       "id": "l1-herbicide-injury",
       "name": "除草剂/农药药害",
@@ -208,15 +56,6 @@
         "maize-dwarf-mosaic"
       ],
       "citations": [
-        {
-          "title": "玉米田杂草化除技术 / 夏玉米田化学除草技术要点（省级）",
-          "ref": "S46 〔甜/糯玉米、制种田禁用烟嘧磺隆；烟嘧磺隆与有机磷间隔≥7天〕 玉米田杂草化除技术 / 夏玉米田化学除草技术要点（省级）（S46 原文条款/表行定位，发布 2026-06-17）",
-          "publisher": "陕西省农业农村厅",
-          "publishedAt": "2026-06-17",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202606/t20260617_3648387.html"
-        },
         {
           "title": "2026年玉米重大病虫害防控技术方案",
           "ref": "S01 〔2 防控对象（四区）；3 防控措施（一）–（三）〕 2026年玉米重大病虫害防控技术方案（S01 原文条款/表行定位，发布 2026-04-04）",
@@ -243,183 +82,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://www.agri.cn/sc/zxjc/zwbch/202508/t20250811_8757876.htm"
-        }
-      ]
-    },
-    {
-      "id": "l1-cold-injury",
-      "name": "低温冷害/倒春寒",
-      "kind": "冷害",
-      "criteria": "苗期 2–3℃ 影响生长、-1℃ 短时受伤、受冻死亡指标 -2~-4℃；日均温≤10℃ 持续 3–4 天幼苗叶尖枯萎；日均温降至 8℃ 以下持续 3–4 天烂种/死苗，5–6 天死苗率 30–40%，7 天以上 60%；开花期日均温 18℃ 授粉不良；灌浆期日均温 16℃ 停止灌浆。",
-      "numericCriteria": [
-        {
-          "indicator": "受冻死亡温度",
-          "comparator": "<=",
-          "value": -1,
-          "unit": "℃",
-          "citation": {
-            "title": "玉米应对气象灾害技术指导意见",
-            "ref": "S39 〔一、低温冷害（-1℃ 短时受伤）〕 玉米应对气象灾害技术指导意见（S39 原文条款/表行定位，发布 2021-04-19）",
-            "publisher": "承德市农业农村局（承德冷凉区春玉米综合试验站、承德市农业技术推广站）",
-            "publishedAt": "2021-04-19",
-            "accessedAt": "2026-12-25",
-            "authority": "L3",
-            "url": "https://nyncj.chengde.gov.cn/art/2021/4/19/art_717_721647.html"
-          }
-        },
-        {
-          "indicator": "苗期死苗率（日均温≤8℃持续5–6天）",
-          "comparator": ">=",
-          "value": 30,
-          "unit": "%",
-          "citation": {
-            "title": "玉米应对气象灾害技术指导意见",
-            "ref": "S39 〔一、低温冷害（5–6天死苗率30–40%）〕 玉米应对气象灾害技术指导意见（S39 原文条款/表行定位，发布 2021-04-19）",
-            "publisher": "承德市农业农村局（承德冷凉区春玉米综合试验站、承德市农业技术推广站）",
-            "publishedAt": "2021-04-19",
-            "accessedAt": "2026-12-25",
-            "authority": "L3",
-            "url": "https://nyncj.chengde.gov.cn/art/2021/4/19/art_717_721647.html"
-          }
-        },
-        {
-          "indicator": "开花期授粉不良温度",
-          "comparator": "<=",
-          "value": 18,
-          "unit": "℃",
-          "citation": {
-            "title": "玉米应对气象灾害技术指导意见",
-            "ref": "S39 〔一、低温冷害（开花期日均温18℃授粉不良）〕 玉米应对气象灾害技术指导意见（S39 原文条款/表行定位，发布 2021-04-19）",
-            "publisher": "承德市农业农村局（承德冷凉区春玉米综合试验站、承德市农业技术推广站）",
-            "publishedAt": "2021-04-19",
-            "accessedAt": "2026-12-25",
-            "authority": "L3",
-            "url": "https://nyncj.chengde.gov.cn/art/2021/4/19/art_717_721647.html"
-          }
-        }
-      ],
-      "action": "低温后查苗补苗：轻度常规管理，中度剪去卷曲叶，严重（死苗>40%）毁种重播。",
-      "diagnosticGap": "冷害与药害、缺磷紫苗易混，需气温记录与施药记录。",
-      "followUp": [
-        "查近 7 天气温记录",
-        "查田间死苗比例与分布",
-        "查是否同期施药"
-      ],
-      "relatedEntityIds": [
-        "maize-rough-dwarf",
-        "maize-dwarf-mosaic"
-      ],
-      "citations": [
-        {
-          "title": "玉米应对气象灾害技术指导意见",
-          "ref": "S39 〔一、低温冷害（数值）；二、干旱（数值）〕 玉米应对气象灾害技术指导意见（S39 原文条款/表行定位，发布 2021-04-19）",
-          "publisher": "承德市农业农村局（承德冷凉区春玉米综合试验站、承德市农业技术推广站）",
-          "publishedAt": "2021-04-19",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nyncj.chengde.gov.cn/art/2021/4/19/art_717_721647.html"
-        }
-      ]
-    },
-    {
-      "id": "l1-drought",
-      "name": "干旱",
-      "kind": "生理性",
-      "criteria": "播种–出苗：干土层≥5cm 推迟播种、土壤湿度≤50% 出苗不利；抽雄前 10 天至后 20 天为水分临界期；拔节–成熟土壤湿度占田间持水量 ≤40% 极旱、40–50% 重旱、50–60% 轻旱、70–85% 适宜、花期<60% 受旱、<40% 严重受旱。",
-      "numericCriteria": [
-        {
-          "indicator": "播种–出苗土壤湿度（出苗不利）",
-          "comparator": "<=",
-          "value": 50,
-          "unit": "%",
-          "citation": {
-            "title": "玉米应对气象灾害技术指导意见",
-            "ref": "S39 〔二、干旱（土壤湿度≤50%出苗不利）〕 玉米应对气象灾害技术指导意见（S39 原文条款/表行定位，发布 2021-04-19）",
-            "publisher": "承德市农业农村局（承德冷凉区春玉米综合试验站、承德市农业技术推广站）",
-            "publishedAt": "2021-04-19",
-            "accessedAt": "2026-12-25",
-            "authority": "L3",
-            "url": "https://nyncj.chengde.gov.cn/art/2021/4/19/art_717_721647.html"
-          }
-        },
-        {
-          "indicator": "拔节–成熟土壤湿度占田间持水量（极旱）",
-          "comparator": "<=",
-          "value": 40,
-          "unit": "%",
-          "citation": {
-            "title": "玉米应对气象灾害技术指导意见",
-            "ref": "S39 〔二、干旱（≤40%极旱）〕 玉米应对气象灾害技术指导意见（S39 原文条款/表行定位，发布 2021-04-19）",
-            "publisher": "承德市农业农村局（承德冷凉区春玉米综合试验站、承德市农业技术推广站）",
-            "publishedAt": "2021-04-19",
-            "accessedAt": "2026-12-25",
-            "authority": "L3",
-            "url": "https://nyncj.chengde.gov.cn/art/2021/4/19/art_717_721647.html"
-          }
-        },
-        {
-          "indicator": "花期土壤湿度（受旱）",
-          "comparator": "<",
-          "value": 60,
-          "unit": "%",
-          "citation": {
-            "title": "玉米应对气象灾害技术指导意见",
-            "ref": "S39 〔二、干旱（花期<60%受旱）〕 玉米应对气象灾害技术指导意见（S39 原文条款/表行定位，发布 2021-04-19）",
-            "publisher": "承德市农业农村局（承德冷凉区春玉米综合试验站、承德市农业技术推广站）",
-            "publishedAt": "2021-04-19",
-            "accessedAt": "2026-12-25",
-            "authority": "L3",
-            "url": "https://nyncj.chengde.gov.cn/art/2021/4/19/art_717_721647.html"
-          }
-        }
-      ],
-      "action": "早灌勤灌；抽雄前 10 天至后 20 天水分临界期优先保水。",
-      "diagnosticGap": "干旱与缺钾/叶螨黄枯相似，需查土壤墒情、叶背螨体与降雨记录。",
-      "followUp": [
-        "查土壤墒情/近期降雨",
-        "翻看叶背有无螨体",
-        "查灌溉记录"
-      ],
-      "relatedEntityIds": [
-        "maize-spider-mite"
-      ],
-      "citations": [
-        {
-          "title": "玉米应对气象灾害技术指导意见",
-          "ref": "S39 〔一、低温冷害（数值）；二、干旱（数值）〕 玉米应对气象灾害技术指导意见（S39 原文条款/表行定位，发布 2021-04-19）",
-          "publisher": "承德市农业农村局（承德冷凉区春玉米综合试验站、承德市农业技术推广站）",
-          "publishedAt": "2021-04-19",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nyncj.chengde.gov.cn/art/2021/4/19/art_717_721647.html"
-        }
-      ]
-    },
-    {
-      "id": "l1-hail-injury",
-      "name": "雹灾",
-      "kind": "其他",
-      "criteria": "叶片斑点状/线状破损撕裂；幼苗砸烂、心叶展开受阻；植株淹水窒息。",
-      "numericCriteria": [],
-      "action": "按雹灾处置：清理破损叶、追肥促恢复；按生育期与受害程度判断是否毁种。",
-      "diagnosticGap": "雹灾损伤与虫咬缺刻、病斑撕裂易混，需查天气记录。",
-      "followUp": [
-        "查近期冰雹/强对流天气记录",
-        "拍照叶片破损形态",
-        "查心叶是否受阻"
-      ],
-      "relatedEntityIds": [
-        "maize-stalk-rot"
-      ],
-      "citations": [
-        {
-          "title": "玉米应对气象灾害技术指导意见",
-          "ref": "S39 〔一、低温冷害（数值）；二、干旱（数值）〕 玉米应对气象灾害技术指导意见（S39 原文条款/表行定位，发布 2021-04-19）",
-          "publisher": "承德市农业农村局（承德冷凉区春玉米综合试验站、承德市农业技术推广站）",
-          "publishedAt": "2021-04-19",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nyncj.chengde.gov.cn/art/2021/4/19/art_717_721647.html"
         }
       ]
     },
@@ -548,67 +210,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://www.moa.gov.cn/gk/nszd_1/2026n/202607/t20260714_6485795.htm"
-        }
-      ]
-    },
-    {
-      "id": "l1-seedling-blight-fusarium",
-      "name": "苗枯病（镰孢等）",
-      "kind": "其他",
-      "criteria": "出苗至三叶期幼苗基部 1–2 叶发黄、叶鞘褐色撕裂状、心叶卷曲易折、根系黑褐、基部水渍状腐烂；湿度大时产生白霉。",
-      "numericCriteria": [],
-      "action": "按苗期复合病害处置：查种子包衣/拌种记录，必要时苗期用药（以登记标签为准）。",
-      "diagnosticGap": "苗枯病与根腐病、地下害虫为害、低温烂种易混，需挖根看根系。",
-      "followUp": [
-        "挖根看根系是否黑褐腐烂",
-        "查种子包衣/拌种记录",
-        "查是否低温/积水"
-      ],
-      "relatedEntityIds": [],
-      "citations": [
-        {
-          "title": "承德市玉米主要病害防控技术指导意见（苗枯病/叶斑病/粗缩病/纹枯病/丝黑穗/穗腐/锈病）",
-          "ref": "S37 〔3 粗缩病；4 纹枯病〕 承德市玉米主要病害防控技术指导意见（苗枯病/叶斑病/粗缩病/纹枯病/丝黑穗/穗腐/锈病）（S37 原文条款/表行定位，发布 2022-05-09）",
-          "publisher": "承德市农业农村局（承德冷凉区春玉米综合试验站等）",
-          "publishedAt": "2022-05-09",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nyncj.chengde.gov.cn/art/2022/5/9/art_667_851920.html"
-        }
-      ]
-    },
-    {
-      "id": "l1-physiological-general",
-      "name": "生理性病害（统称）",
-      "kind": "生理性",
-      "criteria": "全田均匀、无病原无虫体无传染扩展、与环境胁迫相关。",
-      "numericCriteria": [],
-      "action": "先查环境与施肥/施药记录，再查虫体/病斑；不按病害盲目用药。",
-      "diagnosticGap": "生理性缺素与病害在单叶上难以区分，需全田分布+环境记录+土壤检测。",
-      "followUp": [
-        "补拍全田分布照片",
-        "查施肥/施药/天气记录",
-        "查土样检测"
-      ],
-      "relatedEntityIds": [],
-      "citations": [
-        {
-          "title": "玉米养分供应不足的症状及防治",
-          "ref": "S38 〔缺氮/缺磷/缺钾/缺锌/缺硼/缺钼症状；预防和矫正〕 玉米养分供应不足的症状及防治（S38 原文条款/表行定位，发布 2016-06-16）",
-          "publisher": "内蒙古自治区农牧厅",
-          "publishedAt": "2016-06-16",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/syjs/nyyzb/201606/t20160616_1569488.html"
-        },
-        {
-          "title": "玉米应对气象灾害技术指导意见",
-          "ref": "S39 〔一、低温冷害（数值）；二、干旱（数值）〕 玉米应对气象灾害技术指导意见（S39 原文条款/表行定位，发布 2021-04-19）",
-          "publisher": "承德市农业农村局（承德冷凉区春玉米综合试验站、承德市农业技术推广站）",
-          "publishedAt": "2021-04-19",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nyncj.chengde.gov.cn/art/2021/4/19/art_717_721647.html"
         }
       ]
     }

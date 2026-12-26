@@ -9,6 +9,16 @@
       "status": "partial",
       "reason": "部分鉴别特征（如幼虫体色、枯心断面）来自文献/索引条目，非部级方案原文；已在对应实体与 L2 citations 中注明来源。",
       "fallbackRule": "对无官方症状全文的实体，鉴别判据仅列已核验特征并提示送检确认。"
+    },
+    {
+      "status": "partial",
+      "reason": "按「非全国即地方」口径已移出 1 条仅含非全国来源的条目（l2-rice-pair-17）。",
+      "fallbackRule": "如需要该口径，请联网查询对应省级/地市农业农村部门原文并注明为地方口径；不得当作全国标准引用。"
+    },
+    {
+      "status": "partial",
+      "reason": "已按口径剔除 13 条地方/省级来源 citations，仅保留全国级来源（部委/标准平台/ICAMA/RiceData/农技中心）；本文件字段证据均以全国来源为准。",
+      "fallbackRule": "涉及属地差异时需联网核对部级原文。"
     }
   ],
   "entries": [
@@ -418,15 +428,6 @@
           "authority": "L2"
         },
         {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻螟蛉条目（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        },
-        {
           "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
           "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 表 B.1 稻纵卷叶螟行（发布日期 2024-03-25）",
           "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
@@ -476,15 +477,6 @@
           "publishedAt": "2026-04-02",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        },
-        {
-          "title": "黑尾叶蝉和水稻普通矮缩病测报调查规范",
-          "ref": "黑尾叶蝉和水稻普通矮缩病测报调查规范 黑尾叶蝉 测报调查规范（发布日期 2016-05-18）",
-          "url": "http://nynct.gxzf.gov.cn/gxzb/jsfw_85099/gfgc/t5496661.shtml",
-          "publisher": "广西壮族自治区农业农村厅",
-          "publishedAt": "2016-05-18",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },
@@ -557,15 +549,6 @@
       "decisionNote": "看孔洞排列与田间痕迹：成排整齐小孔 + 象甲成虫 = 稻象甲；不规则大片缺刻 + 粉红色卵块 = 福寿螺。",
       "citations": [
         {
-          "title": "2024年病虫情报第5期（稻象甲、稻水象甲、福寿螺）",
-          "ref": "2024年病虫情报第5期（稻象甲、稻水象甲、福寿螺） 第5期 稻象甲/稻水象甲/福寿螺条目（发布日期 2024）",
-          "url": "https://www.xp.gov.cn/xp/c110417/202405/3a0acdc717b742daa5525a1b306562ba.shtml",
-          "publisher": "湖南省溆浦县人民政府",
-          "publishedAt": "2024",
-          "accessedAt": "2026-12-25",
-          "authority": "L2"
-        },
-        {
           "title": "2026年水稻重大病虫害防控技术方案",
           "ref": "2026年水稻重大病虫害防控技术方案 四(二)(11) 福寿螺条目（发布日期 2026-04-02）",
           "url": "https://www.nongjx.com/news/detail/103032.html",
@@ -617,15 +600,6 @@
           "publishedAt": "2025-02-28",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        },
-        {
-          "title": "黑尾叶蝉和水稻普通矮缩病测报调查规范",
-          "ref": "黑尾叶蝉和水稻普通矮缩病测报调查规范 测报调查规范（发布日期 2016-05-18）",
-          "url": "http://nynct.gxzf.gov.cn/gxzb/jsfw_85099/gfgc/t5496661.shtml",
-          "publisher": "广西壮族自治区农业农村厅",
-          "publishedAt": "2016-05-18",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },
@@ -739,15 +713,6 @@
           "authority": "L4"
         },
         {
-          "title": "水稻被稻瘿蚊为害长葱管，严重发生会颗粒无收",
-          "ref": "水稻被稻瘿蚊为害长葱管，严重发生会颗粒无收 稻瘿蚊为害状科普条目（发布日期 2020-08-18）",
-          "url": "https://www.kepuchina.cn/zn/nyjs/202008/t20200818_2667131.shtml",
-          "publisher": "科普中国网（中国科协）",
-          "publishedAt": "2020-08-18",
-          "accessedAt": "2026-12-25",
-          "authority": "L4"
-        },
-        {
           "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
           "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 5.1 农业防治（杂草稻清除）（发布日期 2024-03-25）",
           "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
@@ -806,15 +771,6 @@
           "publishedAt": "2026-04-02",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        },
-        {
-          "title": "象州县病虫情报第十三期（晚稻种子消毒和水稻病毒病防控）",
-          "ref": "象州县病虫情报第十三期（晚稻种子消毒和水稻病毒病防控） 瘤矮病与橙叶病传毒介体条目（发布日期 2022）",
-          "url": "http://nynct.gxzf.gov.cn/xwdt/gxlb/lb/t22072470.shtml",
-          "publisher": "广西壮族自治区农业农村厅（象州县）",
-          "publishedAt": "2022",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },
@@ -857,15 +813,6 @@
           "publishedAt": "2025-02-28",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        },
-        {
-          "title": "水稻秧苗期病虫害发生趋势及防治技术意见",
-          "ref": "水稻秧苗期病虫害发生趋势及防治技术意见 水稻秧苗期病虫害发生趋势及防治技术意见（发布日期 2025-06-06）",
-          "url": "https://snw.yancheng.gov.cn/art/2025/6/6/art_899_4328543.html",
-          "publisher": "盐城市农业农村局",
-          "publishedAt": "2025-06-06",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },
@@ -923,73 +870,6 @@
       ]
     },
     {
-      "id": "l2-rice-pair-17",
-      "entityIds": [
-        "rice-weevil",
-        "rice-water-weevil"
-      ],
-      "features": [
-        {
-          "term": "头部形态",
-          "observations": {
-            "rice-weevil": "成虫具喙管（象鼻不延长为特征性长喙）",
-            "rice-water-weevil": "头部延长成象鼻状"
-          }
-        },
-        {
-          "term": "前胸背板/鞘翅颜色",
-          "observations": {
-            "rice-weevil": "体色较均一，无中部黑色斑",
-            "rice-water-weevil": "前胸背板与鞘翅中部黑色"
-          }
-        },
-        {
-          "term": "体长",
-          "observations": {
-            "rice-weevil": "体长约 3—4 毫米，文献口径",
-            "rice-water-weevil": "体长 2.5—3.8 毫米"
-          }
-        },
-        {
-          "term": "幼虫环境与为害",
-          "observations": {
-            "rice-weevil": "幼虫在土中食害稻根，秧田期为害",
-            "rice-water-weevil": "幼虫水生，在稻根/泥中为害，秧田期为害"
-          }
-        }
-      ],
-      "decisionNote": "看头部与前胸黑斑：头部延长成象鼻状 + 前胸背板与鞘翅中部黑色 + 体长 2.5—3.8 毫米 = 稻水象甲（外来入侵）；无上述特征、体长 3—4 毫米 = 稻象甲。两者不得合并。",
-      "citations": [
-        {
-          "title": "中国第二批外来入侵物种名单（稻水象甲 Lissorhoptrus oryzophilus）",
-          "ref": "中国第二批外来入侵物种名单（稻水象甲 Lissorhoptrus oryzophilus） 中国第二批外来入侵物种名单（稻水象甲）（发布日期 2010-01）",
-          "url": "https://www.mee.gov.cn/gkml/hbb/bwj/201001/W020100126352898828162.pdf",
-          "publisher": "环境保护部（现生态环境部）",
-          "publishedAt": "2010-01",
-          "accessedAt": "2026-12-25",
-          "authority": "L2"
-        },
-        {
-          "title": "2024年病虫情报第5期（稻象甲、稻水象甲、福寿螺）",
-          "ref": "2024年病虫情报第5期（稻象甲、稻水象甲、福寿螺） 第5期 稻象甲/稻水象甲条目（发布日期 2024）",
-          "url": "https://www.xp.gov.cn/xp/c110417/202405/3a0acdc717b742daa5525a1b306562ba.shtml",
-          "publisher": "湖南省溆浦县人民政府",
-          "publishedAt": "2024",
-          "accessedAt": "2026-12-25",
-          "authority": "L2"
-        },
-        {
-          "title": "洞口县病虫情报2026年第14期（中稻中后期病虫发生趋势及防治意见）",
-          "ref": "洞口县病虫情报2026年第14期（中稻中后期病虫发生趋势及防治意见） 洞口县病虫情报（稻水象甲）（发布日期 2026）",
-          "url": "https://www.hnppi.cn/web/hnzbzj/9803/9804/9807/9810/content_343564.html",
-          "publisher": "湖南省植物保护站（洞口县）",
-          "publishedAt": "2026",
-          "accessedAt": "2026-12-25",
-          "authority": "L2"
-        }
-      ]
-    },
-    {
       "id": "l2-rice-pair-18",
       "entityIds": [
         "rice-gall-midge",
@@ -1028,24 +908,6 @@
           "publishedAt": "1992",
           "accessedAt": "2026-12-25",
           "authority": "L4"
-        },
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 稻秆潜蝇条目（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        },
-        {
-          "title": "水稻被稻瘿蚊为害长葱管，严重发生会颗粒无收",
-          "ref": "水稻被稻瘿蚊为害长葱管，严重发生会颗粒无收 稻瘿蚊科普条目（发布日期 2020-08-18）",
-          "url": "https://www.kepuchina.cn/zn/nyjs/202008/t20200818_2667131.shtml",
-          "publisher": "科普中国网（中国科协）",
-          "publishedAt": "2020-08-18",
-          "accessedAt": "2026-12-25",
-          "authority": "L4"
         }
       ]
     },
@@ -1080,15 +942,6 @@
       ],
       "decisionNote": "先排除生理性失水青枯（揭膜/高温后迅速青枯、无霉层、可恢复）：有霉层腐臭按绵腐病处置（揭膜晾床、换水，必要时咪鲜胺）；无霉层、成片枯死按立枯病用药。",
       "citations": [
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(三)(9)(1) 绵腐病条目（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        },
         {
           "title": "2025年粮食作物重大病虫害防控技术方案",
           "ref": "2025年粮食作物重大病虫害防控技术方案 四(三)(11) 立枯病条目（发布日期 2025-02-28）",

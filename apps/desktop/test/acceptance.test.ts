@@ -24,7 +24,7 @@ describe("票 08 总验收", () => {
   });
 
   it("三作物实体分区齐全且互不混入", () => {
-    expect(kb.entities("rice").length).toBe(36);
+    expect(kb.entities("rice").length).toBe(35);
     expect(kb.entities("wheat").length).toBe(19);
     expect(kb.entities("maize").length).toBe(20);
     expect(kb.entities("wheat").every((e) => e.crop === "wheat")).toBe(true);

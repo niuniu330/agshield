@@ -1,12 +1,12 @@
 /** kb 官方库替身 + 用户资料库的 FTS5 层测试（node:sqlite 在系统 Node 24 可用）。 */
-import { describe, expect, it, beforeEach, afterAll } from "vitest";
+import { describe, expect, it, afterAll } from "vitest";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { kbSearchParamsSchema } from "@agri/domain";
-import { initOfficialKb } from "../src/main/kb/official.js";
+import { initOfficialKb, type OfficialKb } from "../src/main/kb/official.js";
 import { UserArchive } from "../src/main/kb/user.js";
 import { executeKbSearch } from "../src/main/agent-host.js";
 import { openDb, type Db } from "../src/main/db.js";
@@ -17,14 +17,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 const dirs = resolveDirs(tmp, join(root, "assets"));
 const db: Db = openDb(dirs);
 
-let kb: ReturnType<typeof initOfficialKb>;
-let archive: UserArchive;
-
-beforeEach(() => {
-  db.raw.exec("DELETE FROM kb_official_fts; DELETE FROM kb_user_fts; DELETE FROM user_doc; DELETE FROM kv;");
-  kb = initOfficialKb(join(root, "assets/knowledge"), db);
-  archive = new UserArchive(db, undefined);
-});
+// 测试只读官方库，不需要每个用例重载（initOfficialKb 加载三作物全部文件需数秒，会撞 10s 钩子超时）。
+db.raw.exec("DELETE FROM kb_official_fts; DELETE FROM kb_user_fts; DELETE FROM user_doc; DELETE FROM kv;");
+const kb: OfficialKb = initOfficialKb(join(root, "assets/knowledge"), db);
+const archive: UserArchive = new UserArchive(db, undefined);
 
 afterAll(() => {
   db.close();
@@ -50,8 +46,8 @@ describe("官方知识库替身（ADR-0006/0009：接口即缝）", () => {
     expect(hits.length).toBeGreaterThan(0);
   });
 
-  it("实体清单可枚举（右栏知识库页）：水稻 36 个实体", () => {
-    expect(kb.entities().length).toBe(36);
+  it("实体清单可枚举（右栏知识库页）：水稻 35 个实体", () => {
+    expect(kb.entities().length).toBe(35);
     expect(kb.entityById("rice-blast")?.name).toBe("稻瘟病");
     expect(kb.entityById("rice-planthopper")?.name).toBe("稻飞虱");
   });
@@ -59,7 +55,7 @@ describe("官方知识库替身（ADR-0006/0009：接口即缝）", () => {
   it("三作物分区按 manifest 加载：wheat/maize 不再为空", () => {
     expect(kb.entityById("rice", "rice-blast")?.name).toBe("稻瘟病");
     expect(kb.entityById("wheat", "rice-blast")).toBeNull();
-    expect(kb.entities("rice").length).toBe(36);
+    expect(kb.entities("rice").length).toBe(35);
     expect(kb.entities("wheat").length).toBe(19);
     expect(kb.entities("maize").length).toBe(20);
   });

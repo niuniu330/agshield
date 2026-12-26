@@ -419,39 +419,6 @@ function makePack(p: CropProfile): Record<string, Json> {
         },
       ],
     },
-    "l5-fallback.json": {
-      schemaVersion: KB_SCHEMA_VERSION,
-      crop: p.crop,
-      version: VERSION,
-      versionDate: VERSION_DATE,
-      note: `${p.label} L5 降级输出合成夹具`,
-      gaps: [],
-      entries: [
-        {
-          id: `${p.crop}-fallback-1`,
-          scenario: "证据不足或鉴别不吻合",
-          consequenceTiers: [
-            { level: 1, consequence: "仅列候选", action: "说明依据不足" },
-            { level: 2, consequence: "禁止给无出处剂量", action: "给出补事实清单" },
-            { level: 3, consequence: "红线不确定时拦下用药", action: "提示核对现行名录" },
-          ],
-          candidates: [
-            {
-              entityId: p.entityA,
-              description: "候选 A",
-              matchPoints: ["病斑形状吻合"],
-              mismatchPoints: ["缺霉层证据"],
-            },
-          ],
-          postHocAttribution: ["建议留样送检并记录用药史"],
-          evidenceChecklist: ["病叶照片", "用药记录"],
-          degradationRules: [
-            { layer: "L3", when: "无登记范围依据", rule: "不给具体药剂与剂量，只说明需查标签" },
-          ],
-          citations: [],
-        },
-      ],
-    },
   };
   return layerFiles;
 }
@@ -697,7 +664,7 @@ describe("官方知识库加载器：新布局 v2（合成三作物目录）", (
 describe("官方知识库加载器：真实仓库分区（legacy 已删除，严格 v2）", () => {
   it("三作物分区齐全：实体枚举 + 单参兼容 + shared 检索", () => {
     const repo = initOfficialKb(join(root, "assets/knowledge"), db);
-    expect(repo.entities().length).toBe(36);
+    expect(repo.entities().length).toBe(35);
     expect(repo.entities("wheat").length).toBe(19);
     expect(repo.entities("maize").length).toBe(20);
     expect(repo.entityById("rice-blast")?.name).toBe("稻瘟病");

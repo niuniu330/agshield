@@ -13,46 +13,19 @@
         "农业农村部水稻标准化生产技术规程",
         "省级土肥站官方资料"
       ]
+    },
+    {
+      "status": "partial",
+      "reason": "按「非全国即地方」口径已移出 5 条仅含非全国来源的条目（l1-nutrient-k, l1-cold-rice-seedling, l1-root-asphyxia, l1-salt, l1-toxic-h2s）。",
+      "fallbackRule": "如需要该口径，请联网查询对应省级/地市农业农村部门原文并注明为地方口径；不得当作全国标准引用。"
+    },
+    {
+      "status": "partial",
+      "reason": "已按口径剔除 13 条地方/省级来源 citations，仅保留全国级来源（部委/标准平台/ICAMA/RiceData/农技中心）；本文件字段证据均以全国来源为准。",
+      "fallbackRule": "涉及属地差异时需联网核对部级原文。"
     }
   ],
   "entries": [
-    {
-      "id": "l1-nutrient-k",
-      "name": "缺钾（赤枯）",
-      "kind": "缺素",
-      "criteria": "稻株老叶先发，叶尖、叶缘焦枯呈赤褐色或褐色，叶面散生褐斑；根系变黑、白根少；全田低洼冷浸或砂性漏水田成片发生。",
-      "numericCriteria": [],
-      "action": "补施钾肥、增施有机肥，改善排灌、避免长期深水；已出现赤枯时结合叶面补钾。",
-      "diagnosticGap": "未取得省级以上标准中「缺钾诊断」的数值化指标（土壤速效钾/叶片钾含量），不能与胡麻叶斑病、稻瘟病仅凭病斑形状区分，须看是否全田成片、老叶先发、无病斑扩展与霉层。",
-      "followUp": [
-        "核对土壤养分检测与近期施肥记录",
-        "观察白根恢复情况",
-        "若为成片老叶焦枯可排除侵染性病害"
-      ],
-      "relatedEntityIds": [
-        "brown-spot"
-      ],
-      "citations": [
-        {
-          "title": "缺钾后表现的答复（政务信件回复）",
-          "ref": "缺钾后表现的答复（政务信件回复） 缺钾后表现的答复（叶尖叶缘焦枯、白根少）（发布日期 2023-08-14）",
-          "url": "https://ssl.huaian.gov.cn/letterClientController/info.do?letterId=2c94938e89d3a6b20189f2e857052062",
-          "publisher": "淮安市农业农村局",
-          "publishedAt": "2023-08-14",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        },
-        {
-          "title": "浦城县开展水稻田间诊断，指导农户科学施肥用药",
-          "ref": "浦城县开展水稻田间诊断，指导农户科学施肥用药 浦城县水稻田间诊断施肥指导（发布日期 2024-08-02）",
-          "url": "https://nynct.fujian.gov.cn/ztzl/dltsxd/gzdt/202408/t20240807_6498289.htm",
-          "publisher": "福建省农业农村厅",
-          "publishedAt": "2024-08-02",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        }
-      ]
-    },
     {
       "id": "l1-nutrient-zn",
       "name": "缺锌僵苗",
@@ -107,44 +80,6 @@
           "publishedAt": "2024-03-18",
           "accessedAt": "2026-12-25",
           "authority": "L4"
-        },
-        {
-          "title": "水稻防「寒露风」夺丰收技术指导意见",
-          "ref": "水稻防「寒露风」夺丰收技术指导意见 水稻防「寒露风」夺丰收技术指导意见（发布日期 2023-09-15）",
-          "url": "http://nyt.hubei.gov.cn/bmdt/yw/ywtz/snyjstgzz_9001/202309/t20230915_4841245.shtml",
-          "publisher": "湖北省农业农村厅（省农业技术推广总站）",
-          "publishedAt": "2023-09-15",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        }
-      ]
-    },
-    {
-      "id": "l1-cold-rice-seedling",
-      "name": "秧苗期低温冷害",
-      "kind": "冷害",
-      "criteria": "育秧期遇低温阴雨或寒潮，秧苗生长缓慢、叶色浓绿或发黄、卷叶，严重时烂秧死苗。",
-      "numericCriteria": [],
-      "action": "调节温湿度、加强秧田水分管理，必要时补种；寒潮前做好保温。",
-      "diagnosticGap": "未取得冷害与立枯病/绵腐病区分所需的官方诊断流程文本，需结合病原霉层与是否可恢复判断。",
-      "followUp": [
-        "检查秧床是否发生霉层与腐臭",
-        "对比温度记录",
-        "若不可逆死亡按烂秧排除线处理"
-      ],
-      "relatedEntityIds": [
-        "rice-seedling-blight",
-        "rice-damping-off"
-      ],
-      "citations": [
-        {
-          "title": "水稻秧苗期病虫害发生趋势及防治技术意见",
-          "ref": "水稻秧苗期病虫害发生趋势及防治技术意见 水稻秧苗期病虫害发生趋势及防治技术意见（发布日期 2025-06-06）",
-          "url": "https://snw.yancheng.gov.cn/art/2025/6/6/art_899_4328543.html",
-          "publisher": "盐城市农业农村局",
-          "publishedAt": "2025-06-06",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },
@@ -195,40 +130,6 @@
           "publishedAt": "2022-08-30",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        }
-      ]
-    },
-    {
-      "id": "l1-root-asphyxia",
-      "name": "沤根（缺氧烂根）",
-      "kind": "沤根",
-      "criteria": "长期深水淹灌、低洼排水不良，根系发黑腐烂、白根稀少，地上部僵苗或叶片发黄，无病斑霉层。",
-      "numericCriteria": [],
-      "action": "排水搁田、浅水灌溉、增施有机肥与磷钾肥促根。",
-      "diagnosticGap": "未取得官方关于沤根的定量判据，只能依靠排水条件与白根数量判断；需与赤枯、缺钾区分。",
-      "followUp": [
-        "排水后观察新根",
-        "检查是否长期深水"
-      ],
-      "relatedEntityIds": [],
-      "citations": [
-        {
-          "title": "缺钾后表现的答复（政务信件回复）",
-          "ref": "缺钾后表现的答复（政务信件回复） 缺钾后表现的答复（白根少）（发布日期 2023-08-14）",
-          "url": "https://ssl.huaian.gov.cn/letterClientController/info.do?letterId=2c94938e89d3a6b20189f2e857052062",
-          "publisher": "淮安市农业农村局",
-          "publishedAt": "2023-08-14",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        },
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 水分管理条目（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },
@@ -285,15 +186,6 @@
           "publishedAt": "2026-04-02",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        },
-        {
-          "title": "2026年水稻重大病虫害防控技术要点",
-          "ref": "2026年水稻重大病虫害防控技术要点 四(六) 飞防作业注意事项（发布日期 2026-05-26）",
-          "url": "https://nyncj.wuhan.gov.cn/bmfucx/njykt/202605/t20260526_2769378.html",
-          "publisher": "武汉市农业技术推广中心（武汉市农业农村局）",
-          "publishedAt": "2026-05-26",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },
@@ -316,15 +208,6 @@
       ],
       "citations": [
         {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(三)(9)(1) 绵腐病条目（含生理性失水青枯鉴别口径）（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        },
-        {
           "title": "水稻苗期四大病害防治措施要点",
           "ref": "水稻苗期四大病害防治措施要点 水稻苗期四大病害防治措施要点（发布日期 2025-12-05）",
           "url": "https://www.agri.cn/sc/scdt/202512/t20251205_8792088.htm",
@@ -332,31 +215,6 @@
           "publishedAt": "2025-12-05",
           "accessedAt": "2026-12-25",
           "authority": "L2"
-        }
-      ]
-    },
-    {
-      "id": "l1-salt",
-      "name": "盐害/盐渍化",
-      "kind": "生理性",
-      "criteria": "盐碱或设施育秧土壤表层返盐，秧苗矮小、叶尖焦枯、出苗不齐；成片按地块分布，无霉层。",
-      "numericCriteria": [],
-      "action": "灌溉洗盐、选用抗盐品种、增施有机肥与磷肥。",
-      "diagnosticGap": "未取得官方盐害诊断文本与土壤含盐量门槛（G10），不得给出数值判据。",
-      "followUp": [
-        "查看土壤起盐霜与灌溉条件",
-        "对比地块分布"
-      ],
-      "relatedEntityIds": [],
-      "citations": [
-        {
-          "title": "2026年吉林省水稻重大病虫害防控技术方案",
-          "ref": "2026年吉林省水稻重大病虫害防控技术方案 2026年吉林省水稻重大病虫害防控技术方案（育秧管理）（发布日期 2026-04-14）",
-          "url": "https://agri.jl.gov.cn/yw/zlaq/202604/t20260414_3623297.html",
-          "publisher": "吉林省农业农村厅",
-          "publishedAt": "2026-04-14",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },
@@ -416,42 +274,6 @@
       ]
     },
     {
-      "id": "l1-toxic-h2s",
-      "name": "有毒物质中毒（硫化氢/亚铁/有机酸）",
-      "kind": "中毒",
-      "criteria": "长期深水、施用未腐熟有机肥的烂泥田，根系发黑、有臭鸡蛋味（硫化氢）或蓝黑色（亚铁），叶片赤枯；全田成片。",
-      "numericCriteria": [],
-      "action": "开沟排水晾田、增施石灰或磷肥、避免施用未腐熟有机肥，改善通气。",
-      "diagnosticGap": "未取得官方关于中毒诊断的文本与含量指标，只能依田块水分条件与根色气味判读。",
-      "followUp": [
-        "闻根臭与观察根色",
-        "检查是否长期淹水与未腐熟有机肥"
-      ],
-      "relatedEntityIds": [
-        "brown-spot"
-      ],
-      "citations": [
-        {
-          "title": "缺钾后表现的答复（政务信件回复）",
-          "ref": "缺钾后表现的答复（政务信件回复） 缺钾后表现的答复（根系发黑）（发布日期 2023-08-14）",
-          "url": "https://ssl.huaian.gov.cn/letterClientController/info.do?letterId=2c94938e89d3a6b20189f2e857052062",
-          "publisher": "淮安市农业农村局",
-          "publishedAt": "2023-08-14",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        },
-        {
-          "title": "2023年湖南省水稻重大病虫害防控技术方案",
-          "ref": "2023年湖南省水稻重大病虫害防控技术方案 四(二) 肥水管理条目（发布日期 2023-05-05）",
-          "url": "https://nyncj.changde.gov.cn/zhdt/ztzl/nszd/content_991293",
-          "publisher": "湖南省植保（常德市农业农村局转载）",
-          "publishedAt": "2023-05-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
-        }
-      ]
-    },
-    {
       "id": "l1-herbicide-residue",
       "name": "除草剂残留药害",
       "kind": "药害",
@@ -476,15 +298,6 @@
           "publishedAt": "2024-03-25",
           "accessedAt": "2026-12-25",
           "authority": "L1'"
-        },
-        {
-          "title": "2025年广西水稻重大病虫害防控方案",
-          "ref": "2025年广西水稻重大病虫害防控方案 2025年广西水稻重大病虫害防控方案（发布日期 2025）",
-          "url": "http://nynct.gxzf.gov.cn/gxzb/jsfw_85099/zbjs_88066/t19748221.shtml",
-          "publisher": "广西壮族自治区农业农村厅",
-          "publishedAt": "2025",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },
@@ -513,15 +326,6 @@
           "publishedAt": "2026",
           "accessedAt": "2026-12-25",
           "authority": "L4"
-        },
-        {
-          "title": "浦城县开展水稻田间诊断，指导农户科学施肥用药",
-          "ref": "浦城县开展水稻田间诊断，指导农户科学施肥用药 浦城县水稻田间诊断（发布日期 2024-08-02）",
-          "url": "https://nynct.fujian.gov.cn/ztzl/dltsxd/gzdt/202408/t20240807_6498289.htm",
-          "publisher": "福建省农业农村厅",
-          "publishedAt": "2024-08-02",
-          "accessedAt": "2026-12-25",
-          "authority": "L3"
         }
       ]
     },

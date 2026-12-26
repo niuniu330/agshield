@@ -53,8 +53,8 @@ describe("kb.entities（按 crop 分区）", () => {
   it("无参数 / 空对象默认 rice（迁移期兼容旧调用），返回 rice 实体并保留 crop 字段", async () => {
     const byEmpty = (await handle("kb.entities", {})) as KbEntity[];
     const byMissing = (await handle("kb.entities", undefined)) as KbEntity[];
-    expect(byEmpty.length).toBe(36);
-    expect(byMissing.length).toBe(36);
+    expect(byEmpty.length).toBe(35);
+    expect(byMissing.length).toBe(35);
     expect(byEmpty.every((e) => e.crop === "rice")).toBe(true);
     expect(byEmpty.find((e) => e.id === "rice-blast")).toMatchObject({ name: "稻瘟病", crop: "rice", partition: "pack", docCount: 1 });
     const blast = byEmpty.find((e) => e.id === "rice-blast");
@@ -69,7 +69,7 @@ describe("kb.entities（按 crop 分区）", () => {
     const rice = (await handle("kb.entities", { crop: "rice" })) as KbEntity[];
     const wheat = (await handle("kb.entities", { crop: "wheat" })) as KbEntity[];
     const maize = (await handle("kb.entities", { crop: "maize" })) as KbEntity[];
-    expect(new Set(rice.map((e) => e.id)).size).toBe(36);
+    expect(new Set(rice.map((e) => e.id)).size).toBe(35);
     expect(rice.every((e) => e.crop === "rice")).toBe(true);
     expect(new Set(wheat.map((e) => e.id)).size).toBe(19);
     expect(wheat.every((e) => e.crop === "wheat")).toBe(true);

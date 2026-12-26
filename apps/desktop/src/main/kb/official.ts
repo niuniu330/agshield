@@ -4,7 +4,7 @@
  *
  * 2026-12-25 多作物（schema.ts KB_SCHEMA_VERSION = 2.0）：
  *   shared 分区 assets/knowledge/shared/ = 禁限用名录 + 法律禁止性条款 + 药名归一化 + IRAC/FRAC + 权威源目录；
- *   作物包 assets/knowledge/{rice,wheat,maize}/ = 实体卡 + L0–L5（含 L3 八张表）+ manifest.json；
+ *   作物包 assets/knowledge/{rice,wheat,maize}/ = 实体卡 + L0–L4（含 L3 八张表）+ manifest.json；
  *   每个分区由 manifest 驱动，所有文件经 validateKnowledgeBundle 严格校验（错误定位到文件+记录路径），
  *   seedVersion 覆盖全部文件内容与 manifest 的 sha256。
  *
@@ -37,7 +37,6 @@ import {
   l1FileSchema,
   l2FileSchema,
   l4FileSchema,
-  l5FileSchema,
   legalProhibitionsFileSchema,
   mrlFileSchema,
   neighborhoodFileSchema,
@@ -66,7 +65,7 @@ export interface KbEntity {
   symptoms: string;
   conditions: string;
   differentials: string;
-  citations: Array<{ title: string; ref: string; authority?: "L0" | "L1" | "L1'" | "L2" | "L3" | "L4" | "L5" | "language-corpus" }>;
+  citations: Array<{ title: string; ref: string; authority?: "L0" | "L1" | "L1'" | "L2" | "L3" | "L4" | "language-corpus" }>;
   gaps: string[];
   doseAvailable: boolean;
 }
@@ -184,7 +183,7 @@ function joinEntityIds(raw: ReadonlyArray<string | undefined>): string {
   return [...seen].join(",");
 }
 
-/** 把记录值拍平成可检索文本（键：值），供 L2–L5 与共享分区通用。 */
+/** 把记录值拍平成可检索文本（键：值），供 L2–L4 与共享分区通用。 */
 function flattenText(value: unknown, key: string, out: string[]): void {
   if (value === null || value === undefined) return;
   if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
@@ -792,20 +791,6 @@ function pushCropRows(
     });
   }
 
-  // L5 降级输出
-  const l5 = read("l5-fallback.json", l5FileSchema);
-  for (const entry of l5.entries) {
-    packRow({
-      id: `l5:${crop}:${entry.id}`,
-      title: `降级输出：${entry.scenario}`,
-      text: recordText(entry),
-      ref: entry.citations[0]?.ref ?? `降级规则 ${l5.version}（非知识主张）`,
-      partition: `l5:${crop}`,
-      layer: "L5",
-      entityId: joinEntityIds(entry.candidates.map((c) => c.entityId)),
-      versionDate: l5.versionDate,
-    });
-  }
 }
 
 /** seedVersion（v2）：shared + 三作物全部已读文件（含各 manifest）canonical JSON 的 sha256。 */

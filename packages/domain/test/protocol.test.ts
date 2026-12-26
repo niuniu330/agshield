@@ -123,8 +123,8 @@ describe("kb.search 严格 schema（多作物检索参数透传）", () => {
     expect(a2mBridgeCommands["kb.search"].safeParse({ sessionId: "s1", library: "pack", query: "" }).success).toBe(false);
   });
 
-  it("kb.layer 枚举覆盖 shared/entities/L0–L5（与 schema.ts LAYERS 对齐），结果保留 ref/versionDate/crop/layer", () => {
-    for (const layer of ["shared", "entities", "L0", "L1", "L2", "L3", "L4", "L5"]) {
+  it("kb.layer 枚举覆盖 shared/entities/L0–L4（与 schema.ts LAYERS 对齐），结果保留 ref/versionDate/crop/layer", () => {
+    for (const layer of ["shared", "entities", "L0", "L1", "L2", "L3", "L4"]) {
       expect(kbSearchParamsSchema.safeParse({ library: "pack", query: "x", layer }).success).toBe(true);
     }
     const hit = kbSearchResultSchema.parse({

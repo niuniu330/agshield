@@ -12,6 +12,11 @@
       "searchNotes": [
         "全国农技中心年度方案；省级植保站技术意见"
       ]
+    },
+    {
+      "status": "partial",
+      "reason": "已按口径剔除 10 条地方/省级来源 citations，仅保留全国级来源（部委/标准平台/ICAMA/RiceData/农技中心）；本文件字段证据均以全国来源为准。",
+      "fallbackRule": "涉及属地差异时需联网核对部级原文。"
     }
   ],
   "entries": [
@@ -166,24 +171,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
-        },
-        {
-          "title": "病虫情报（第七期）|警惕灰飞虱大发生，预防玉米粗缩病",
-          "ref": "S37b 〔一、灰飞虱迁入/关键提醒〕 病虫情报（第七期）|警惕灰飞虱大发生，预防玉米粗缩病（S37b 原文条款/表行定位，发布 2026-06-05）",
-          "publisher": "威海市农业农村局",
-          "publishedAt": "2026-06-05",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nyj.weihai.gov.cn/art/2026/6/5/art_24103_6403775.html"
-        },
-        {
-          "title": "兴平：玉米矮花叶病毒病识别与防控",
-          "ref": "S28 〔症状/传播〕 兴平：玉米矮花叶病毒病识别与防控（S28 原文条款/表行定位，发布 2026-05-19）",
-          "publisher": "陕西省农业农村厅",
-          "publishedAt": "2026-05-19",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202605/t20260519_3639541.html"
         }
       ]
     },
@@ -261,15 +248,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://www.moa.gov.cn/gk/nszd_1/2026n/202607/t20260714_6485795.htm"
-        },
-        {
-          "title": "蒲城：玉米细菌性茎腐病的识别与防治",
-          "ref": "S32 〔发生规律〕 蒲城：玉米细菌性茎腐病的识别与防治（S32 原文条款/表行定位，发布 2024-07-23）",
-          "publisher": "陕西省农业农村厅",
-          "publishedAt": "2024-07-23",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202407/t20240723_3451267.html"
         }
       ]
     },
@@ -350,15 +328,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://www.moa.gov.cn/gk/nszd_1/nszd_2/202403/t20240308_6450963.htm"
-        },
-        {
-          "title": "玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）",
-          "ref": "S23 〔一、玉米螟〕 玉米常见虫害防治技术（玉米螟/粘虫/叶螨/双斑萤叶甲/草地螟/玉米蚜/地下害虫）（S23 原文条款/表行定位，发布 2021-11-25）",
-          "publisher": "通辽市农业技术推广中心 / 内蒙古自治区农牧厅",
-          "publishedAt": "2021-11-25",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202111/t20211125_1962037.html"
         }
       ]
     },
@@ -441,15 +410,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://ny.zibo.gov.cn/art/2026/6/22/art_5879_3007683.html"
-        },
-        {
-          "title": "玉米穗腐病的识别与防治",
-          "ref": "S25 〔化学防治（两个窗口期）〕 玉米穗腐病的识别与防治（S25 原文条款/表行定位，发布 2026-10-12）",
-          "publisher": "通辽市农牧业发展中心 / 内蒙古自治区农牧厅",
-          "publishedAt": "2026-10-12",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202610/t20261012_2963806.html"
         }
       ]
     },
@@ -522,15 +482,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://ny.zibo.gov.cn/art/2026/6/22/art_5879_3007683.html"
-        },
-        {
-          "title": "玉米穗腐病的识别与防治",
-          "ref": "S25 〔化学防治（两个窗口期）〕 玉米穗腐病的识别与防治（S25 原文条款/表行定位，发布 2026-10-12）",
-          "publisher": "通辽市农牧业发展中心 / 内蒙古自治区农牧厅",
-          "publishedAt": "2026-10-12",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202610/t20261012_2963806.html"
         }
       ]
     },
@@ -594,24 +545,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
-        },
-        {
-          "title": "玉米常见病害及防治措施（一）（同页含二、玉米小斑病与玉米茎腐病）",
-          "ref": "S18b 〔玉米茎腐病 症状〕 玉米常见病害及防治措施（一）（同页含二、玉米小斑病与玉米茎腐病）（S18b 原文条款/表行定位，发布 2021-11-25）",
-          "publisher": "通辽市农业技术推广中心 / 内蒙古自治区农牧厅",
-          "publishedAt": "2021-11-25",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202111/t20211125_1962033.html"
-        },
-        {
-          "title": "玉米穗腐病的识别与防治",
-          "ref": "S25 〔化学防治〕 玉米穗腐病的识别与防治（S25 原文条款/表行定位，发布 2026-10-12）",
-          "publisher": "通辽市农牧业发展中心 / 内蒙古自治区农牧厅",
-          "publishedAt": "2026-10-12",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202610/t20261012_2963806.html"
         }
       ]
     },
@@ -656,15 +589,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://www.moa.gov.cn/xw/zxfb/202502/t20250228_6470753.htm"
-        },
-        {
-          "title": "玉米穗腐病的识别与防治",
-          "ref": "S25 〔农业防治〕 玉米穗腐病的识别与防治（S25 原文条款/表行定位，发布 2026-10-12）",
-          "publisher": "通辽市农牧业发展中心 / 内蒙古自治区农牧厅",
-          "publishedAt": "2026-10-12",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "http://nmt.nmg.gov.cn/yw/nszd/tl/202610/t20261012_2963806.html"
         }
       ]
     },
@@ -789,15 +713,6 @@
         }
       ],
       "citations": [
-        {
-          "title": "玉米应对气象灾害技术指导意见",
-          "ref": "S39 〔一、低温冷害/二、干旱〕 玉米应对气象灾害技术指导意见（S39 原文条款/表行定位，发布 2021-04-19）",
-          "publisher": "承德市农业农村局（承德冷凉区春玉米综合试验站、承德市农业技术推广站）",
-          "publishedAt": "2021-04-19",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nyncj.chengde.gov.cn/art/2021/4/19/art_717_721647.html"
-        },
         {
           "title": "玉米防台风降渍涝促生长技术意见",
           "ref": "S42 〔一、倒伏分类处置/二、排涝降渍〕 玉米防台风降渍涝促生长技术意见（S42 原文条款/表行定位，发布 2026-07-14）",

@@ -18,6 +18,11 @@
       "status": "partial",
       "reason": "部分原文阈值单位为「头/百穗」「头/33cm行长」「头/尺行」「头/10复网」「小时」「比例」，schema THRESHOLD_UNITS 未收录；本层 controlWindows.note 保留原文并提示，数值表见 research/wheat-pending-schema.json。",
       "fallbackRule": "执行时按原文单位与阈值提示，不换算；能入 l3-thresholds 的合规单值以该表为准。"
+    },
+    {
+      "status": "partial",
+      "reason": "已按口径剔除 11 条地方/省级来源 citations，仅保留全国级来源（部委/标准平台/ICAMA/RiceData/农技中心）；本文件字段证据均以全国来源为准。",
+      "fallbackRule": "涉及属地差异时需联网核对部级原文。"
     }
   ],
   "entries": [
@@ -135,33 +140,6 @@
           "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
         },
         {
-          "title": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治",
-          "ref": "抓住有利时机 做好小麦播种期及秋苗期病虫草害防治 L4 生育期与窗口依据（2025-09-22 发布）",
-          "publisher": "郑州市动植物防疫检疫中心 / 郑州市农业农村局",
-          "publishedAt": "2025-09-22",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://zzny.zhengzhou.gov.cn/dwybyf/9628419.jhtml"
-        },
-        {
-          "title": "小麦田间管理技术（生育期划分）",
-          "ref": "小麦田间管理技术（生育期划分） L4 生育期与窗口依据（2022-11-08 发布）",
-          "publisher": "济源产城融合示范区农业农村局",
-          "publishedAt": "2022-11-08",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nmj.jiyuan.gov.cn/xmjs/t870578.html"
-        },
-        {
-          "title": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌",
-          "ref": "盐城市农作外来入侵病虫害科普宣传（六）小麦全蚀病菌 L4 生育期与窗口依据（2023-08-17 发布）",
-          "publisher": "盐城市农业农村局",
-          "publishedAt": "2023-08-17",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://snw.yancheng.gov.cn/art/2023/8/17/art_901_4043995.html"
-        },
-        {
           "title": "DB63/T 1295—2014《小麦孢囊线虫病综合控制技术规程》",
           "ref": "DB63/T 1295—2014《小麦孢囊线虫病综合控制技术规程》 L4 生育期与窗口依据（2014-06-09 发布）",
           "publisher": "青海省质量技术监督局",
@@ -169,15 +147,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L1'",
           "url": "https://dbba.sacinfo.org.cn/portal/download/815c29780a8aa04e1f5221e4a6d8dfb6"
-        },
-        {
-          "title": "小麦腥黑穗病",
-          "ref": "小麦腥黑穗病 L4 生育期与窗口依据（2021-02-09 发布）",
-          "publisher": "沈阳市农业农村局（来源：中国农业信息网）",
-          "publishedAt": "2021-02-09",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nyncj.shenyang.gov.cn/ztzl/njfw/202201/t20220119_2535297.html"
         }
       ]
     },
@@ -269,15 +238,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://nyncj.pds.gov.cn/contents/47376/722089.html"
-        },
-        {
-          "title": "小麦田间管理技术（生育期划分）",
-          "ref": "小麦田间管理技术（生育期划分） L4 生育期与窗口依据（2022-11-08 发布）",
-          "publisher": "济源产城融合示范区农业农村局",
-          "publishedAt": "2022-11-08",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nmj.jiyuan.gov.cn/xmjs/t870578.html"
         }
       ]
     },
@@ -382,15 +342,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://www.moa.gov.cn/nybgb/2023/202310/202311/t20231101_6439584.htm"
-        },
-        {
-          "title": "小麦田间管理技术（生育期划分）",
-          "ref": "小麦田间管理技术（生育期划分） L4 生育期与窗口依据（2022-11-08 发布）",
-          "publisher": "济源产城融合示范区农业农村局",
-          "publishedAt": "2022-11-08",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nmj.jiyuan.gov.cn/xmjs/t870578.html"
         }
       ]
     },
@@ -502,24 +453,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://www.agri.cn/sc/zxjc/zwbch/202604/t20260428_8832031.htm"
-        },
-        {
-          "title": "小麦赤霉病的发生与防治",
-          "ref": "小麦赤霉病的发生与防治 L4 生育期与窗口依据（2020-03-20 发布）",
-          "publisher": "中国农业科学院植物保护研究所（张昊、陈云）",
-          "publishedAt": "2020-03-20",
-          "accessedAt": "2026-12-25",
-          "authority": "L4",
-          "url": "https://ipp.caas.cn/kpzs/229566.htm"
-        },
-        {
-          "title": "小麦田间管理技术（生育期划分）",
-          "ref": "小麦田间管理技术（生育期划分） L4 生育期与窗口依据（2022-11-08 发布）",
-          "publisher": "济源产城融合示范区农业农村局",
-          "publishedAt": "2022-11-08",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nmj.jiyuan.gov.cn/xmjs/t870578.html"
         }
       ]
     },
@@ -603,15 +536,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://www.moa.gov.cn/nybgb/2023/202310/202311/t20231101_6439584.htm"
-        },
-        {
-          "title": "小麦田间管理技术（生育期划分）",
-          "ref": "小麦田间管理技术（生育期划分） L4 生育期与窗口依据（2022-11-08 发布）",
-          "publisher": "济源产城融合示范区农业农村局",
-          "publishedAt": "2022-11-08",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nmj.jiyuan.gov.cn/xmjs/t870578.html"
         }
       ]
     },
@@ -651,24 +575,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://www.moa.gov.cn/xw/zxfb/202310/t20231013_6438199.htm"
-        },
-        {
-          "title": "小麦赤霉病的发生与防治",
-          "ref": "小麦赤霉病的发生与防治 L4 生育期与窗口依据（2020-03-20 发布）",
-          "publisher": "中国农业科学院植物保护研究所（张昊、陈云）",
-          "publishedAt": "2020-03-20",
-          "accessedAt": "2026-12-25",
-          "authority": "L4",
-          "url": "https://ipp.caas.cn/kpzs/229566.htm"
-        },
-        {
-          "title": "小麦田间管理技术（生育期划分）",
-          "ref": "小麦田间管理技术（生育期划分） L4 生育期与窗口依据（2022-11-08 发布）",
-          "publisher": "济源产城融合示范区农业农村局",
-          "publishedAt": "2022-11-08",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nmj.jiyuan.gov.cn/xmjs/t870578.html"
         },
         {
           "title": "农药登记标签 PD20210035（氟唑菌酰羟胺 200 克/升 悬浮剂）",

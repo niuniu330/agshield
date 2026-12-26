@@ -30,10 +30,10 @@ export const CROP_LABELS: Record<Crop, string> = {
   maize: "玉米",
 };
 
-export const AUTHORITY_LEVELS = ["L0", "L1", "L1'", "L2", "L3", "L4", "L5", "language-corpus"] as const;
+export const AUTHORITY_LEVELS = ["L0", "L1", "L1'", "L2", "L3", "L4", "language-corpus"] as const;
 export type AuthorityLevel = (typeof AUTHORITY_LEVELS)[number];
 
-export const LAYERS = ["shared", "entities", "L0", "L1", "L2", "L3", "L4", "L5"] as const;
+export const LAYERS = ["shared", "entities", "L0", "L1", "L2", "L3", "L4"] as const;
 export type Layer = (typeof LAYERS)[number];
 
 export const L3_TABLES = [
@@ -1191,74 +1191,6 @@ export const l4FileSchema = z
 export type L4File = z.infer<typeof l4FileSchema>;
 
 // ---------------------------------------------------------------------------
-// L5 降级输出（spec §4.4）
-// ---------------------------------------------------------------------------
-
-export const l5TierSchema = z.strictObject({
-  level: z.union([z.literal(1), z.literal(2), z.literal(3)]),
-  consequence: z.string().min(1),
-  action: z.string().min(1),
-});
-export type L5Tier = z.infer<typeof l5TierSchema>;
-
-export const l5CandidateSchema = z.strictObject({
-  entityId: slugLike.optional(),
-  description: z.string().min(1),
-  matchPoints: z.array(z.string().min(1)).min(1),
-  mismatchPoints: z.array(z.string().min(1)).min(1),
-});
-export type L5Candidate = z.infer<typeof l5CandidateSchema>;
-
-export const l5DegradationSchema = z.strictObject({
-  layer: z.enum(["L0", "L1", "L2", "L3", "L4", "L5"]),
-  when: z.string().min(1),
-  rule: z.string().min(1),
-});
-export type L5Degradation = z.infer<typeof l5DegradationSchema>;
-
-export const l5EntrySchema = z
-  .strictObject({
-    id: slugLike,
-    scenario: z.string().min(1),
-    consequenceTiers: z.array(l5TierSchema).length(3),
-    candidates: z.array(l5CandidateSchema).min(1),
-    postHocAttribution: z.array(z.string().min(1)).min(1),
-    evidenceChecklist: z.array(z.string().min(1)).min(1),
-    degradationRules: z.array(l5DegradationSchema).min(1),
-    citations: z.array(citationSchema).default([]),
-  })
-  .superRefine((e, ctx) => {
-    const levels = new Set(e.consequenceTiers.map((t) => t.level));
-    if (levels.size !== 3 || !levels.has(1) || !levels.has(2) || !levels.has(3)) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["consequenceTiers"],
-        message: "三级后果必须恰好包含 level 1、2、3 各一条",
-      });
-    }
-  });
-export type L5Entry = z.infer<typeof l5EntrySchema>;
-
-export const l5FileSchema = z
-  .strictObject({
-    ...cropMetaShape,
-    entries: z.array(l5EntrySchema),
-  })
-  .superRefine((f, ctx) => {
-    requireGapIfEmpty(f.entries, f.gaps, ctx);
-    const seen = new Map<string, number>();
-    f.entries.forEach((e, i) => {
-      const first = seen.get(e.id);
-      if (first !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["entries", i, "id"], message: `L5 id「${e.id}」重复（首次出现于 entries[${first}]）` });
-      } else {
-        seen.set(e.id, i);
-      }
-    });
-  });
-export type L5File = z.infer<typeof l5FileSchema>;
-
-// ---------------------------------------------------------------------------
 // 共享分区文件（spec §4）
 // ---------------------------------------------------------------------------
 
@@ -1473,7 +1405,6 @@ export const PACK_FILE_SPECS = [
   { path: "l3-tank-mix.json", layer: "L3", table: "tank-mix" },
   { path: "l3-cultivar-resistance.json", layer: "L3", table: "cultivar-resistance" },
   { path: "l4-phenology.json", layer: "L4" },
-  { path: "l5-fallback.json", layer: "L5" },
 ] as const;
 export type PackFilePath = (typeof PACK_FILE_SPECS)[number]["path"];
 export const OPTIONAL_PACK_FILE_SPECS = [
@@ -1507,7 +1438,6 @@ const PACK_SCHEMAS: Record<string, z.ZodType> = {
   "l3-tank-mix.json": tankMixFileSchema,
   "l3-cultivar-resistance.json": cultivarResistanceFileSchema,
   "l4-phenology.json": l4FileSchema,
-  "l5-fallback.json": l5FileSchema,
 };
 
 const SHARED_SCHEMAS: Record<string, z.ZodType> = {
@@ -1899,16 +1829,6 @@ function crossCheckCrop(
     });
   }
 
-  const l5 = parsed.get("l5-fallback.json") as L5File | undefined;
-  if (l5) {
-    l5.entries.forEach((e, i) => {
-      e.candidates.forEach((c, j) => {
-        if (c.entityId) {
-          requireEntity(entityIds, label, "l5-fallback.json", `entries[${i}].candidates[${j}].entityId`, c.entityId, errors);
-        }
-      });
-    });
-  }
 }
 
 // ---------------------------------------------------------------------------

@@ -3,7 +3,7 @@
   "crop": "wheat",
   "version": "2026.12",
   "versionDate": "2026-12-25",
-  "note": "L1 非病害排除层 5 条：除草剂药害、冻害、渍涝、干热风/早衰、缺素。numericCriteria 为空（未取得满足 concreteCitation 的官方定量指标）；缺素/渍涝/干热风以已核官方定性依据+明确 diagnosticGap 呈现。",
+  "note": "L1 非病害排除层本轮 2 条：渍涝、干热风/早衰（原 5 条中的除草剂药害、冻害、缺素按「非全国即地方」口径移出）。numericCriteria 为空（未取得满足 concreteCitation 的官方定量指标）；以已核官方定性依据 + 明确 diagnosticGap 呈现。",
   "gaps": [
     {
       "status": "not-available",
@@ -22,79 +22,24 @@
         "2026 年冬小麦春季管理技术意见全文",
         "省植保站渍害/干热风专题"
       ]
+    },
+    {
+      "status": "partial",
+      "reason": "按「非全国即地方」口径已移出 3 条仅含非全国来源的条目（l1-herbicide-injury, l1-cold-injury, l1-nutrient-deficiency）。",
+      "fallbackRule": "如需要该口径，请联网查询对应省级/地市农业农村部门原文并注明为地方口径；不得当作全国标准引用。"
+    },
+    {
+      "status": "partial",
+      "reason": "已按口径剔除 4 条地方/省级来源 citations，仅保留全国级来源（部委/标准平台/ICAMA/RiceData/农技中心）；本文件字段证据均以全国来源为准。",
+      "fallbackRule": "涉及属地差异时需联网核对部级原文。"
+    },
+    {
+      "status": "partial",
+      "reason": "本轮 L1 非病害排除层剩 2 条；原 5 条中的除草剂药害、冻害、缺素按「非全国即地方」口径移出，其官方症状全文与定量判据未取得。",
+      "fallbackRule": "药害/冻害/缺素类疑问走降级红线：给排除候选与缺少的判据（施药记录、土壤检测、天气与积水），只作排除候选与田管建议，不给补肥或打药剂量。"
     }
   ],
   "entries": [
-    {
-      "id": "l1-herbicide-injury",
-      "name": "除草剂药害",
-      "kind": "药害",
-      "criteria": "小麦使用除草剂后叶片叶肉部分褪绿、黄化、畸形、叶尖干枯；一般轻者 10–15 天后恢复正常生长；成因包括触杀型除草剂（唑草酮等）致褪绿、田间干旱、未二次稀释或亩兑水量少于 30 公斤、超剂量或重喷；另有叶片发黄、干枯、卷曲、生长点受抑制、根系发育不良，轻微（仅叶片发黄、心叶正常）7–10 天可恢复、中度（植株矮化、部分分蘖枯死）。",
-      "numericCriteria": [],
-      "action": "立即停止用药，清水喷淋；严重时小水漫灌或喷灌稀释土壤残留、亩追速效氮肥（尿素）10–15 斤；叶面喷施芸苔素内酯/氨基酸叶面肥/0.3% 磷酸二氢钾溶液，5–7 天一次连 2 次；不得与唑类杀菌剂混配，间隔 5–7 天。",
-      "diagnosticGap": "无官方定量阈值（仅「亩兑水量少于 30 公斤」为成因条件），不能与病毒病/冻害仅凭黄化区分，须结合施药记录（用药时间、剂量、器械、重喷）判断。",
-      "followUp": [
-        "核对近期施药时间、药剂、剂量与器械记录",
-        "观察田间黄化是否与施药轨迹一致",
-        "区分点片花叶（病毒病）与全田/条带黄化（药害）",
-        "必要时请当地植保站确认"
-      ],
-      "relatedEntityIds": [
-        "wheat-yellow-dwarf",
-        "wheat-yellow-mosaic",
-        "wheat-stripe-rust"
-      ],
-      "citations": [
-        {
-          "title": "小麦病毒病、冻害和药害怎么区别？怎么补救？一文说透！",
-          "ref": "小麦病毒病、冻害和药害怎么区别？怎么补救？一文说透！ 第1节 3 除草剂药害（症状、恢复、成因）",
-          "publisher": "昌都市农业技术推广总站",
-          "publishedAt": "2023-11-25",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202312/98df8bd5b79644f9bb08df9d437ca5c0.shtml"
-        },
-        {
-          "title": "渭南/礼泉：小麦除草剂药害补救措施",
-          "ref": "渭南/礼泉：小麦除草剂药害补救措施 第1节 药害症状与补救措施",
-          "publisher": "陕西省农业农村厅",
-          "publishedAt": "2026-03-24",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nynct.shaanxi.gov.cn/zt/snzbxx/zbjs/202603/t20260324_3624398.html"
-        }
-      ]
-    },
-    {
-      "id": "l1-cold-injury",
-      "name": "冻害（倒春寒/低温冻害）",
-      "kind": "冷害",
-      "criteria": "叶尖发黄、尖部扭曲、卷起，少数麦田叶片发白干枯；密度大、群体大、长势好、水肥合理麦田冻害轻；密度小、长势弱、肥力低、低洼田块冻害较重。",
-      "numericCriteria": [],
-      "action": "加强田间管理，及时灌水与叶面喷肥（0.004% 云大120 水剂 1000 倍 + 2% 尿素溶液缓解）；受冻麦田结合墒情追肥。",
-      "diagnosticGap": "官方未给冻害的定量温度/生育期阈值；与黄矮病（叶尖向叶基黄化+条纹+蚜虫）、黄花叶病（点片花叶+拔节后隐退）需靠田间分布、虫量、土壤环境区分。",
-      "followUp": [
-        "核对近期最低气温与倒春寒过程",
-        "查田间密度、肥力与低洼积水",
-        "观察是否有条纹、蚜虫与点片扩展",
-        "与黄矮病/黄花叶病/药害对比 L2 判据"
-      ],
-      "relatedEntityIds": [
-        "wheat-yellow-dwarf",
-        "wheat-yellow-mosaic"
-      ],
-      "citations": [
-        {
-          "title": "小麦病毒病、冻害和药害怎么区别？怎么补救？一文说透！",
-          "ref": "小麦病毒病、冻害和药害怎么区别？怎么补救？一文说透！ 第1节 1 冻害（症状、轻重与补救）",
-          "publisher": "昌都市农业技术推广总站",
-          "publishedAt": "2023-11-25",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://ntz.changdu.gov.cn/nyjstgzz/c102335/202312/98df8bd5b79644f9bb08df9d437ca5c0.shtml"
-        }
-      ]
-    },
     {
       "id": "l1-waterlogging",
       "name": "渍涝危害",
@@ -169,35 +114,6 @@
           "accessedAt": "2026-12-25",
           "authority": "L2",
           "url": "https://nyncj.wuhan.gov.cn/bmfucx/njykt/202604/t20260427_2757949.html"
-        }
-      ]
-    },
-    {
-      "id": "l1-nutrient-deficiency",
-      "name": "缺素（氮/磷/钾/锌等）",
-      "kind": "缺素",
-      "criteria": "本轮未取得小麦缺素官方全文（检索路径见 research/wheat-sources.md G3）；不得移用其他作物页。常见田间表现为全田或成片均匀黄化、叶色变淡、矮化，无病斑与霉层。",
-      "numericCriteria": [],
-      "action": "按土壤检测与叶面诊断补施对应养分；缺氮追施速效氮肥、缺磷钾补磷钾、缺锌叶面喷锌；结合施肥记录与土壤检测确认。",
-      "diagnosticGap": "缺素诊断的官方症状与土壤/叶片临界值未取得；不能与病毒病/渍害仅凭黄化区分，须查施肥记录与土壤检测。",
-      "followUp": [
-        "核对近期施肥记录与土壤检测报告",
-        "观察黄化是否全田均匀、从老叶或新叶先发",
-        "排除条锈病、黄花叶病、黄矮病、药害"
-      ],
-      "relatedEntityIds": [
-        "wheat-yellow-mosaic",
-        "wheat-yellow-dwarf"
-      ],
-      "citations": [
-        {
-          "title": "小麦黄花叶病毒病的发生与防治",
-          "ref": "小麦黄花叶病毒病的发生与防治 第1节 黄花叶病（与缺素/渍害的田间表现区分）",
-          "publisher": "南阳市农业农村局（镇平县）",
-          "publishedAt": "2025-02-25",
-          "accessedAt": "2026-12-25",
-          "authority": "L3",
-          "url": "https://nyj.nanyang.gov.cn/2025/02-25/943138.html"
         }
       ]
     }

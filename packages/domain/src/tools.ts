@@ -86,7 +86,7 @@ export function makeArchiveSearchTool(deps: ToolDeps): AgentTool {
         l === "shared"
           ? `"shared"（官方·共享分区：禁限用名录、药名归一化、机理分组等国标判据）`
           : l === "pack"
-            ? `"pack"（官方·作物分区：病虫害实体卡、L0–L5 诊断与防治要点）`
+            ? `"pack"（官方·作物分区：病虫害实体卡、L0–L4 诊断与防治要点）`
             : `"user-archive"（本地知识库：用户自存资料全文）`,
       ).join("；")}。可附加 crop/layer 与结构化键（entityId/activeIngredient/registrationNumber/foodCategory）精确检索；query 与结构化键至少给一个。官方 pack 查询由当前会话作物包限定，不能跨作物；shared/user-archive 不需要 crop。检索结果带出处（ref/title），引用时必须标注出处。注意区分 L3 各表性质：l3-doses=标准剂量，l3-registrations=登记标签剂量（带证号/PHI），l3-recommendations=年度方案推荐通用名（不含剂量，不能直接当用量），l3-mrl=残留限量（严禁当作用药剂量）；返回中的「红线判定（L1）」卡优先级高于一切推荐（PROHIBITED 即禁用），「数据缺口：l3-doses」表示库内无剂量底本。`,
     parameters: {
@@ -103,7 +103,7 @@ export function makeArchiveSearchTool(deps: ToolDeps): AgentTool {
         layer: {
           type: "string",
           enum: [...KB_LAYERS],
-          description: "知识层：shared / entities / L0 / L1 / L2 / L3 / L4 / L5",
+          description: "知识层：shared / entities / L0 / L1 / L2 / L3 / L4",
         },
         entityId: { type: "string", description: "实体 id（如 rice-blast）精确检索" },
         activeIngredient: { type: "string", description: "有效成分通用名（匹配剂量/登记/方案推荐通用名记录，并自动前置 L1 禁限用红线判定）" },
