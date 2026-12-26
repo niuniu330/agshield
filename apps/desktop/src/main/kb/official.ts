@@ -28,7 +28,6 @@ import {
   authoritySourcesFileSchema,
   banlistFileSchema,
   canonicalStringify,
-  cultivarResistanceFileSchema,
   dosesFileSchema,
   entitiesFileSchema,
   gapSchema,
@@ -45,7 +44,6 @@ import {
   registrationsFileSchema,
   resistanceFileSchema,
   sharedManifestSchema,
-  tankMixFileSchema,
   thresholdsFileSchema,
   validateKnowledgeBundle,
   type BanlistFile,
@@ -480,7 +478,7 @@ function loadV2(knowledgeDir: string): Snapshot {
 }
 
 /**
- * 显式缺口（gaps）也进入 FTS：官方来源无答案/空表（如桶混、品种抗性）时，
+ * 显式缺口（gaps）也进入 FTS：官方来源无答案或某文件只有缺口声明时，
  * 检索必须能返回「无可用条目 + 缺口原因 + 降级规则」，而不是静默 0 命中。
  */
 function pushGapRows(
@@ -521,7 +519,7 @@ function pushCropRows(
   const packRow = (p: Partial<FtsRow> & Pick<FtsRow, "id" | "title" | "text" | "ref" | "partition" | "layer">) =>
     pushRow({ ...p, library: "pack", crop });
 
-  // 先读剂量与登记，按真实命中记录实算 doseAvailable（不轻信 entities.json 手填布尔值）。
+  // 先读剂量与登记，按真实命中记录实算 doseAvailable。
   const doses = read("l3-doses.json", dosesFileSchema);
   const registrations = read("l3-registrations.json", registrationsFileSchema);
   const entitiesFile = read("entities.json", entitiesFileSchema);
@@ -729,33 +727,6 @@ function pushCropRows(
       versionDate: neighborhood.versionDate,
     });
   }
-  const tankMix = read("l3-tank-mix.json", tankMixFileSchema);
-  for (const entry of tankMix.entries) {
-    packRow({
-      id: `l3:${crop}:tank-mix:${entry.id}`,
-      title: `桶混：${entry.pesticides.join(" + ")}（${entry.compatibility}）`,
-      text: recordText(entry),
-      ref: firstCitationRef(entry),
-      partition: `l3-tank-mix:${crop}`,
-      layer: "L3",
-      entityId: entry.entityId,
-      versionDate: tankMix.versionDate,
-    });
-  }
-  const cultivar = read("l3-cultivar-resistance.json", cultivarResistanceFileSchema);
-  for (const entry of cultivar.entries) {
-    packRow({
-      id: `l3:${crop}:cultivar-resistance:${entry.id}`,
-      title: `品种抗性：${entry.cultivar}（${entry.resistanceLevel}）`,
-      text: recordText(entry),
-      ref: firstCitationRef(entry),
-      partition: `l3-cultivar-resistance:${crop}`,
-      layer: "L3",
-      entityId: entry.entityId,
-      versionDate: cultivar.versionDate,
-    });
-  }
-
   // L4 生育期与窗口
   const recRaw = partitions.packs[crop]["l3-recommendations.json"];
   if (recRaw !== undefined) {

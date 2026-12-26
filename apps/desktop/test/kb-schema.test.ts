@@ -129,7 +129,6 @@ function makeEntity(p: CropProfile, id: string, name: string): Json {
     negativeExamples: [{ name: `${name}相似症状`, reason: "缺少典型病斑与霉层" }],
     citations: [citation(`${p.region} ${name} 2024年防控技术方案 第3页`)],
     gaps: [],
-    doseAvailable: true,
   };
 }
 
@@ -263,7 +262,6 @@ function makePack(p: CropProfile): Record<string, unknown> {
       entries: [
         {
           id: `${p.crop}-dose-1`,
-          crop: p.crop,
           activeIngredient: "三环唑",
           content: "75%",
           formulation: "可湿性粉剂",
@@ -349,7 +347,6 @@ function makePack(p: CropProfile): Record<string, unknown> {
       entries: [
         {
           id: `${p.crop}-registration-1`,
-          crop: p.crop,
           registrationNo: "PD20101234",
           approvalDate: "2010-05-10",
           registrant: "示例农药有限公司",
@@ -391,24 +388,6 @@ function makePack(p: CropProfile): Record<string, unknown> {
           citations: [corpusCitation(`${p.corpusRef} 邻域访谈`)],
         },
       ],
-    },
-    "l3-tank-mix.json": {
-      schemaVersion: KB_SCHEMA_VERSION,
-      crop: p.crop,
-      version: VERSION,
-      versionDate: VERSION_DATE,
-      note: `${cropLabel} L3 桶混结构性缺口夹具`,
-      gaps: [gap("未检索到可核验的部级桶混官方依据", "不输出肯定性桶混推荐；建议分别施用并遵守标签间隔")],
-      entries: [],
-    },
-    "l3-cultivar-resistance.json": {
-      schemaVersion: KB_SCHEMA_VERSION,
-      crop: p.crop,
-      version: VERSION,
-      versionDate: VERSION_DATE,
-      note: `${cropLabel} L3 品种抗性结构性缺口夹具`,
-      gaps: [gap("未检索到可核验的官方品种抗性名录", "不输出肯定性品种抗性结论；建议结合当地植保部门抗性监测")],
-      entries: [],
     },
     "l4-phenology.json": {
       schemaVersion: KB_SCHEMA_VERSION,
@@ -455,7 +434,6 @@ function makePack(p: CropProfile): Record<string, unknown> {
     note: `${cropLabel}合成夹具 manifest`,
     files,
     sources: [citation(`${p.region} 2024年防控技术方案 第1页`, { title: "2024年农作物病虫害防控技术方案", publishedAt: "2024" })],
-    gaps: [],
     build: { checksum: computeFilesChecksum(layerFiles), generatedAt: VERSION_DATE },
   };
 
@@ -553,7 +531,6 @@ function makeShared(): Record<string, unknown> {
     note: "共享分区合成夹具 manifest",
     files,
     sources: [citation("农业农村部公告第1039号 附件", { authority: "L3", title: "农业农村部公告第1039号", publisher: "农业农村部", publishedAt: "2026-07-13" })],
-    gaps: [],
     build: { checksum: computeFilesChecksum(layerFiles), generatedAt: VERSION_DATE },
   };
   return { ...layerFiles, "manifest.json": manifest };
@@ -611,13 +588,12 @@ describe("官方知识库 schema：三作物合法夹具", () => {
     }
   });
 
-  it("显式缺口空表（桶混/品种抗性）合法", () => {
+  it("显式缺口空表合法", () => {
     const pack = makePack(PROFILES.rice);
-    const tank = asRecord(pack["l3-tank-mix.json"]);
-    const cultivar = asRecord(pack["l3-cultivar-resistance.json"]);
-    expect(Array.isArray(tank.entries) && tank.entries.length === 0).toBe(true);
-    expect(Array.isArray(cultivar.entries) && cultivar.entries.length === 0).toBe(true);
-    expect(validateCropPack("rice", pack).ok).toBe(true);
+    const doses = asRecord(pack["l3-doses.json"]);
+    doses.entries = [];
+    doses.gaps = [gap("未检索到可核验的剂量依据", "按登记标签与当地植保部门指导")];
+    expect(validateCropPack("rice", resign(pack)).ok).toBe(true);
   });
 
   it("剂量底本：DB32/T 4715—2024 附录B/表B 定位合法，缺附录B定位非法，ICAMA 标签不冒充剂量出处", () => {
@@ -735,11 +711,11 @@ describe("官方知识库 schema：典型坏数据定位到文件 + 记录路径
 
   it("无缺口空表：entries 为空且 gaps 为空", () => {
     const files = structuredClone(makePack(PROFILES.rice));
-    const tank = asRecord(files["l3-tank-mix.json"]);
-    tank.entries = [];
-    tank.gaps = [];
+    const doses = asRecord(files["l3-doses.json"]);
+    doses.entries = [];
+    doses.gaps = [];
     const result = validateCropPack("rice", resign(files));
-    const err = result.errors.find((e) => e.file === "rice/l3-tank-mix.json" && e.path === "entries");
+    const err = result.errors.find((e) => e.file === "rice/l3-doses.json" && e.path === "entries");
     expect(err).toBeDefined();
     expect(err?.message).toContain("gaps");
   });

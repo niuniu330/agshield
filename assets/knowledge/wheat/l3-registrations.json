@@ -31,7 +31,6 @@
   "entries": [
     {
       "id": "l3-wheat-reg-pd20210035-headblight",
-      "crop": "wheat",
       "registrationNo": "PD20210035",
       "approvalDate": "2021-01-14",
       "activeIngredient": "氟唑菌酰羟胺",
@@ -40,9 +39,9 @@
       "target": "赤霉病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 50.0,
+        "value": 50,
         "unit": "毫升/亩",
-        "valueMax": 65.0
+        "valueMax": 65
       },
       "phiDays": 14,
       "stageOrCondition": "标签施药时期（原文）：「防治小麦赤霉病建议在小麦扬花初期喷雾，可间隔7天左右再施药1次」。标签使用范围表原行：「小麦赤霉病50-65毫升/亩喷雾」。标签安全间隔期 14 天、每季最多 2 次。",
@@ -62,7 +61,6 @@
     },
     {
       "id": "l3-wheat-reg-pd20170759-powdery",
-      "crop": "wheat",
       "registrationNo": "PD20170759",
       "approvalDate": "2017-04-10",
       "activeIngredient": "戊唑醇",
@@ -71,9 +69,9 @@
       "target": "白粉病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 15.0,
+        "value": 15,
         "unit": "毫升/亩",
-        "valueMax": 20.0
+        "valueMax": 20
       },
       "phiDays": 28,
       "stageOrCondition": "标签施药时期（原文）：「于小麦白粉病发病初期喷雾施药，间隔7—10天再次施药」。标签使用范围表原行：「小麦白粉病15-20毫升/亩喷雾」。标签安全间隔期 28 天、每季最多 2 次。",
@@ -93,7 +91,6 @@
     },
     {
       "id": "l3-wheat-reg-pd20170759-crownrot",
-      "crop": "wheat",
       "registrationNo": "PD20170759",
       "approvalDate": "2017-04-10",
       "activeIngredient": "戊唑醇",
@@ -102,9 +99,9 @@
       "target": "茎基腐病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 20.0,
+        "value": 20,
         "unit": "毫升/亩",
-        "valueMax": 25.0
+        "valueMax": 25
       },
       "phiDays": 28,
       "stageOrCondition": "标签施药时期（原文）：「于小麦返青后起身期进行喷雾施药，重点喷施茎基部，连续施药2次，间隔7—10天」。标签使用范围表原行：「小麦茎基腐病20-25毫升/亩喷雾」。标签安全间隔期 28 天、每季最多 2 次。",

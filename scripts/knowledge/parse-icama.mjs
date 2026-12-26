@@ -210,7 +210,6 @@ export function toRegistrationEntries(detail, label, { clue = "rice", sourceId =
     const rowNo = n;
     out.push({
       id: `${clue}-reg-${regNo.toLowerCase()}-${rowNo}`,
-      crop: clue,
       registrationNo: regNo,
       approvalDate,
       validUntil: detail?.validUntil ?? undefined,

@@ -43,8 +43,6 @@ export const L3_TABLES = [
   "resistance",
   "registrations",
   "neighborhood",
-  "tank-mix",
-  "cultivar-resistance",
   "recommendations",
 ] as const;
 export type L3Table = (typeof L3_TABLES)[number];
@@ -424,15 +422,6 @@ export const negativeExampleSchema = z.strictObject({
 });
 export type NegativeExample = z.infer<typeof negativeExampleSchema>;
 
-const ENTITY_FIELD_CITATION_KEYS: Record<string, true> = lookupKeys([
-  "aliases",
-  "pathogenOrTaxon",
-  "symptoms",
-  "conditions",
-  "atomicFeatures",
-  "negativeExamples",
-]);
-
 export const entitySchema = z
   .strictObject({
     id: slugLike,
@@ -445,9 +434,7 @@ export const entitySchema = z
     atomicFeatures: z.array(atomicFeatureSchema).min(1),
     negativeExamples: z.array(negativeExampleSchema).min(1),
     citations: z.array(citationSchema).min(1),
-    fieldCitations: z.record(z.string(), z.array(citationSchema).min(1)).optional(),
     gaps: z.array(z.string().min(1)),
-    doseAvailable: z.boolean(),
   })
   .superRefine((e, ctx) => {
     const terms = new Set<string>();
@@ -467,17 +454,6 @@ export const entitySchema = z
         path: ["pathogenOrTaxon"],
         message: "病原/分类未知（null）时必须在 gaps 中说明缺口",
       });
-    }
-    if (e.fieldCitations) {
-      for (const key of Object.keys(e.fieldCitations)) {
-        if (ENTITY_FIELD_CITATION_KEYS[key] !== true) {
-          ctx.addIssue({
-            code: "custom",
-            path: ["fieldCitations", key],
-            message: `fieldCitations 键「${key}」不是允许的实体字段（允许：${Object.keys(ENTITY_FIELD_CITATION_KEYS).join("、")}）`,
-          });
-        }
-      }
     }
   });
 export type Entity = z.infer<typeof entitySchema>;
@@ -746,7 +722,6 @@ const DB32_4715_LOCATOR_RE = /(附录\s*B|表\s*B(?:\.\d+)?)/i;
 export const doseSchema = z
   .strictObject({
     id: slugLike,
-    crop: z.enum(CROPS),
     activeIngredient: z.string().min(1),
     content: z.string().min(1),
     formulation: z.string().min(1),
@@ -788,13 +763,6 @@ export const dosesFileSchema = z
         ctx.addIssue({ code: "custom", path: ["entries", i, "id"], message: `剂量 id「${e.id}」重复（首次出现于 entries[${first}]）` });
       } else {
         seen.set(e.id, i);
-      }
-      if (e.crop !== f.crop) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["entries", i, "crop"],
-          message: `剂量记录 crop=${e.crop} 与文件 crop=${f.crop} 不一致`,
-        });
       }
     });
   });
@@ -952,7 +920,6 @@ const REGISTRATION_NO_RE = /^(PD|WP|LS|WL|EX)\d{4,}$/i;
 export const registrationSchema = z
   .strictObject({
     id: slugLike,
-    crop: z.enum(CROPS),
     registrationNo: z.string().regex(REGISTRATION_NO_RE, "登记证号格式应如 PD20101234 / WP20100001 / LS2010001"),
     approvalDate: dateSchema,
     validUntil: dateSchema.optional(),
@@ -995,13 +962,6 @@ export const registrationsFileSchema = z
         ctx.addIssue({ code: "custom", path: ["entries", i, "id"], message: `登记 id「${e.id}」重复（首次出现于 entries[${first}]）` });
       } else {
         seen.set(e.id, i);
-      }
-      if (e.crop !== f.crop) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["entries", i, "crop"],
-          message: `登记记录 crop=${e.crop} 与文件 crop=${f.crop} 不一致`,
-        });
       }
     });
   });
@@ -1058,71 +1018,6 @@ export const neighborhoodFileSchema = z
     });
   });
 export type NeighborhoodFile = z.infer<typeof neighborhoodFileSchema>;
-
-export const tankMixSchema = z
-  .strictObject({
-    id: slugLike,
-    entityId: slugLike,
-    pesticides: z.array(z.string().min(1)).min(2),
-    compatibility: z.enum(["compatible", "caution", "incompatible"]),
-    condition: z.string().min(1),
-    citations: z.array(concreteCitationSchema).min(1),
-  })
-  .superRefine((t, ctx) => {
-    if (new Set(t.pesticides).size !== t.pesticides.length) {
-      ctx.addIssue({ code: "custom", path: ["pesticides"], message: "桶混药剂不得重复" });
-    }
-  });
-export type TankMix = z.infer<typeof tankMixSchema>;
-
-export const tankMixFileSchema = z
-  .strictObject({
-    ...cropMetaShape,
-    entries: z.array(tankMixSchema),
-  })
-  .superRefine((f, ctx) => {
-    requireGapIfEmpty(f.entries, f.gaps, ctx);
-    const seen = new Map<string, number>();
-    f.entries.forEach((e, i) => {
-      const first = seen.get(e.id);
-      if (first !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["entries", i, "id"], message: `桶混 id「${e.id}」重复（首次出现于 entries[${first}]）` });
-      } else {
-        seen.set(e.id, i);
-      }
-    });
-  });
-export type TankMixFile = z.infer<typeof tankMixFileSchema>;
-
-export const cultivarResistanceSchema = z.strictObject({
-  id: slugLike,
-  entityId: slugLike,
-  cultivar: z.string().min(1),
-  resistanceLevel: z.enum(["抗", "中抗", "感", "高感"]),
-  region: z.string().min(1).optional(),
-  year: z.number().int().min(1990).max(2100).optional(),
-  citations: z.array(concreteCitationSchema).min(1),
-});
-export type CultivarResistance = z.infer<typeof cultivarResistanceSchema>;
-
-export const cultivarResistanceFileSchema = z
-  .strictObject({
-    ...cropMetaShape,
-    entries: z.array(cultivarResistanceSchema),
-  })
-  .superRefine((f, ctx) => {
-    requireGapIfEmpty(f.entries, f.gaps, ctx);
-    const seen = new Map<string, number>();
-    f.entries.forEach((e, i) => {
-      const first = seen.get(e.id);
-      if (first !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["entries", i, "id"], message: `品种抗性 id「${e.id}」重复（首次出现于 entries[${first}]` });
-      } else {
-        seen.set(e.id, i);
-      }
-    });
-  });
-export type CultivarResistanceFile = z.infer<typeof cultivarResistanceFileSchema>;
 
 // ---------------------------------------------------------------------------
 // L4 生育期与窗口（spec §4.4）
@@ -1356,7 +1251,6 @@ const manifestBaseShape = {
   note: z.string().min(1),
   files: z.array(manifestFileSchema).min(1),
   sources: z.array(citationSchema).min(1),
-  gaps: z.array(gapSchema),
   build: buildInfoSchema,
 };
 
@@ -1402,8 +1296,6 @@ export const PACK_FILE_SPECS = [
   { path: "l3-resistance.json", layer: "L3", table: "resistance" },
   { path: "l3-registrations.json", layer: "L3", table: "registrations" },
   { path: "l3-neighborhood.json", layer: "L3", table: "neighborhood" },
-  { path: "l3-tank-mix.json", layer: "L3", table: "tank-mix" },
-  { path: "l3-cultivar-resistance.json", layer: "L3", table: "cultivar-resistance" },
   { path: "l4-phenology.json", layer: "L4" },
 ] as const;
 export type PackFilePath = (typeof PACK_FILE_SPECS)[number]["path"];
@@ -1435,8 +1327,6 @@ const PACK_SCHEMAS: Record<string, z.ZodType> = {
   "l3-resistance.json": resistanceFileSchema,
   "l3-registrations.json": registrationsFileSchema,
   "l3-neighborhood.json": neighborhoodFileSchema,
-  "l3-tank-mix.json": tankMixFileSchema,
-  "l3-cultivar-resistance.json": cultivarResistanceFileSchema,
   "l4-phenology.json": l4FileSchema,
 };
 
@@ -1814,21 +1704,6 @@ function crossCheckCrop(
       requireEntity(entityIds, label, "l3-resistance.json", `entries[${i}].entityId`, e.entityId, errors);
     });
   }
-
-  const tankMix = parsed.get("l3-tank-mix.json") as TankMixFile | undefined;
-  if (tankMix) {
-    tankMix.entries.forEach((e, i) => {
-      requireEntity(entityIds, label, "l3-tank-mix.json", `entries[${i}].entityId`, e.entityId, errors);
-    });
-  }
-
-  const cultivarResistance = parsed.get("l3-cultivar-resistance.json") as CultivarResistanceFile | undefined;
-  if (cultivarResistance) {
-    cultivarResistance.entries.forEach((e, i) => {
-      requireEntity(entityIds, label, "l3-cultivar-resistance.json", `entries[${i}].entityId`, e.entityId, errors);
-    });
-  }
-
 }
 
 // ---------------------------------------------------------------------------

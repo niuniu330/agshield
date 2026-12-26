@@ -8,3 +8,4 @@ dist/
 *.pdf
 # 知识库参考资料原文本地归档（不入仓，ADR-0019；本地保留供核对）
 kb-reference/
+reference/

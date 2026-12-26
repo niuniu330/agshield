@@ -28,7 +28,6 @@
   "entries": [
     {
       "id": "l3-rice-reg-01-pd20083077",
-      "crop": "rice",
       "registrationNo": "PD20083077",
       "approvalDate": "2008-12-10",
       "activeIngredient": "三环唑",
@@ -37,9 +36,9 @@
       "target": "稻瘟病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 20.0,
+        "value": 20,
         "unit": "克/亩",
-        "valueMax": 27.0
+        "valueMax": 27
       },
       "phiDays": 21,
       "stageOrCondition": "标签施药时期（原文）：「防治水稻苗瘟、叶瘟，可在有急性病斑出现或有发病中心；防治穗颈瘟一般在水稻破口期和齐穗期施药；视病情发展间隔7-10天，连续喷药2次」。标签使用范围表原行：「水稻稻瘟病20-27克/亩喷雾」。标签安全间隔期 21 天、每季最多 2 次。",
@@ -59,7 +58,6 @@
     },
     {
       "id": "l3-rice-reg-02-pd20120659",
-      "crop": "rice",
       "registrationNo": "PD20120659",
       "approvalDate": "2012-04-18",
       "activeIngredient": "吡虫啉",
@@ -68,9 +66,9 @@
       "target": "稻飞虱",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 3.0,
+        "value": 3,
         "unit": "克/亩",
-        "valueMax": 4.0
+        "valueMax": 4
       },
       "phiDays": 14,
       "stageOrCondition": "标签施药时期（原文）：「稻飞虱低龄若虫盛发期用药」。标签使用范围表原行：「水稻稻飞虱3-4克/亩喷雾」。标签安全间隔期 14 天、每季最多 2 次。",
@@ -90,7 +88,6 @@
     },
     {
       "id": "l3-rice-reg-03-pd20210035",
-      "crop": "rice",
       "registrationNo": "PD20210035",
       "approvalDate": "2021-01-14",
       "activeIngredient": "氟唑菌酰羟胺",
@@ -99,9 +96,9 @@
       "target": "稻曲病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 20.0,
+        "value": 20,
         "unit": "毫升/亩",
-        "valueMax": 25.0
+        "valueMax": 25
       },
       "phiDays": 21,
       "stageOrCondition": "标签施药时期（原文）：「防治水稻稻曲病建议在水稻破口前5—7天喷雾施药1次」。标签使用范围表原行：「水稻稻曲病20-25毫升/亩喷雾」。标签安全间隔期 21 天、每季最多 1 次。",
@@ -121,7 +118,6 @@
     },
     {
       "id": "l3-rice-reg-04-pd20170759",
-      "crop": "rice",
       "registrationNo": "PD20170759",
       "approvalDate": "2017-04-10",
       "activeIngredient": "戊唑醇",
@@ -130,9 +126,9 @@
       "target": "稻曲病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 10.0,
+        "value": 10,
         "unit": "毫升/亩",
-        "valueMax": 15.0
+        "valueMax": 15
       },
       "phiDays": 30,
       "stageOrCondition": "标签施药时期（原文）：「于水稻破口前5—-7天第一次施药，7—10天后再次施药」。标签使用范围表原行：「水稻稻曲病10-15毫升/亩喷雾」。标签安全间隔期 30 天、每季最多 2 次。",
@@ -152,7 +148,6 @@
     },
     {
       "id": "l3-rice-reg-05-pd20171751",
-      "crop": "rice",
       "registrationNo": "PD20171751",
       "approvalDate": "2017-08-31",
       "activeIngredient": "四氯虫酰胺",
@@ -161,9 +156,9 @@
       "target": "稻纵卷叶螟",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 10.0,
+        "value": 10,
         "unit": "毫升/亩",
-        "valueMax": 20.0
+        "valueMax": 20
       },
       "phiDays": 21,
       "stageOrCondition": "标签施药时期（原文）：「水稻稻纵卷叶螟卵孵高峰期至2龄幼虫期施药1次」。标签使用范围表原行：「水稻稻纵卷叶螟10-20毫升/亩喷雾」。标签安全间隔期 21 天、每季最多 1 次。",
@@ -183,7 +178,6 @@
     },
     {
       "id": "l3-rice-reg-06-pd20110229",
-      "crop": "rice",
       "registrationNo": "PD20110229",
       "approvalDate": "2011-02-28",
       "activeIngredient": "烯啶虫胺",
@@ -192,9 +186,9 @@
       "target": "稻飞虱",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 2.0,
+        "value": 2,
         "unit": "克/亩",
-        "valueMax": 4.0
+        "valueMax": 4
       },
       "phiDays": 21,
       "stageOrCondition": "标签施药时期（原文）：「水稻稻飞虱低龄若虫盛发期均匀喷雾，药后稻田保持3-5厘米水层1周左右」。标签使用范围表原行：「水稻稻飞虱2-4克/亩喷雾」。标签安全间隔期 21 天、每季最多 2 次。",
@@ -214,7 +208,6 @@
     },
     {
       "id": "l3-rice-reg-07-pd20171740",
-      "crop": "rice",
       "registrationNo": "PD20171740",
       "approvalDate": "2017-08-31",
       "activeIngredient": "三氟苯嘧啶",
@@ -223,9 +216,9 @@
       "target": "稻飞虱",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 10.0,
+        "value": 10,
         "unit": "毫升/亩",
-        "valueMax": 16.0
+        "valueMax": 16
       },
       "phiDays": 21,
       "stageOrCondition": "标签施药时期（原文）：「在水稻营养生长期（分蘖期至幼穗分化期前）于水稻飞虱低龄若虫始盛期喷雾一次；每季水稻使用本品一次」。标签使用范围表原行：「水稻稻飞虱10-16毫升/亩喷雾」。标签安全间隔期 21 天、每季最多 1 次。",
@@ -245,7 +238,6 @@
     },
     {
       "id": "l3-rice-reg-08-pd20263351",
-      "crop": "rice",
       "registrationNo": "PD20263351",
       "approvalDate": "2026-07-29",
       "activeIngredient": "吡蚜酮",
@@ -254,9 +246,9 @@
       "target": "稻飞虱",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 20.0,
+        "value": 20,
         "unit": "毫升/亩",
-        "valueMax": 24.0
+        "valueMax": 24
       },
       "phiDays": 21,
       "stageOrCondition": "标签施药时期（原文）：「于水稻稻飞虱低龄若虫发生始盛期喷雾施药；重点喷施水稻中下部」。标签使用范围表原行：「水稻稻飞虱20-24毫升/亩喷雾」。标签安全间隔期 21 天、每季最多 1 次。",
@@ -276,7 +268,6 @@
     },
     {
       "id": "l3-rice-reg-09-pd20120238",
-      "crop": "rice",
       "registrationNo": "PD20120238",
       "approvalDate": "2012-02-13",
       "activeIngredient": "丙硫唑",
@@ -285,9 +276,9 @@
       "target": "稻瘟病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 70.0,
+        "value": 70,
         "unit": "毫升/亩",
-        "valueMax": 80.0
+        "valueMax": 80
       },
       "phiDays": 21,
       "stageOrCondition": "标签施药时期（原文）：「防治水稻叶瘟、香蕉叶斑病在发病初期用药，防治穗瘟在水稻破口初期用药」。标签使用范围表原行：「水稻稻瘟病70-80毫升/亩喷雾」。标签安全间隔期 21 天、每季最多 2 次。",
@@ -307,7 +298,6 @@
     },
     {
       "id": "l3-rice-reg-09-pd20120238-10",
-      "crop": "rice",
       "registrationNo": "PD20120238",
       "approvalDate": "2012-02-13",
       "activeIngredient": "丙硫唑",
@@ -316,9 +306,9 @@
       "target": "纹枯病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 70.0,
+        "value": 70,
         "unit": "毫升/亩",
-        "valueMax": 80.0
+        "valueMax": 80
       },
       "phiDays": 21,
       "stageOrCondition": "标签施药时期（原文）：「防治水稻纹枯病、水稻细菌性条斑病在发病前或发病初期用药」。标签使用范围表原行：「水稻纹枯病70-80毫升/亩喷雾」。标签安全间隔期 21 天、每季最多 2 次。",
@@ -338,7 +328,6 @@
     },
     {
       "id": "l3-rice-reg-09-pd20120238-11",
-      "crop": "rice",
       "registrationNo": "PD20120238",
       "approvalDate": "2012-02-13",
       "activeIngredient": "丙硫唑",
@@ -347,9 +336,9 @@
       "target": "细菌性条斑病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 90.0,
+        "value": 90,
         "unit": "毫升/亩",
-        "valueMax": 100.0
+        "valueMax": 100
       },
       "phiDays": 21,
       "stageOrCondition": "标签施药时期（原文）：「防治水稻纹枯病、水稻细菌性条斑病在发病前或发病初期用药」。标签使用范围表原行：「水稻细菌性条斑病90-100毫升/亩喷雾」。标签安全间隔期 21 天、每季最多 2 次。",
@@ -369,7 +358,6 @@
     },
     {
       "id": "l3-rice-reg-10-pd20160656",
-      "crop": "rice",
       "registrationNo": "PD20160656",
       "approvalDate": "2016-05-04",
       "activeIngredient": "三环唑",
@@ -378,9 +366,9 @@
       "target": "稻瘟病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 50.0,
+        "value": 50,
         "unit": "毫升/亩",
-        "valueMax": 70.0
+        "valueMax": 70
       },
       "phiDays": 28,
       "stageOrCondition": "标签施药时期（原文）：「在水稻稻瘟病发病前或初期开始施药」。标签使用范围表原行：「水稻稻瘟病50-70毫升/亩喷雾」。标签安全间隔期 28 天、每季最多 2 次。",
@@ -400,7 +388,6 @@
     },
     {
       "id": "l3-rice-reg-11-pd20170128",
-      "crop": "rice",
       "registrationNo": "PD20170128",
       "approvalDate": "2017-01-07",
       "activeIngredient": "稻瘟酰胺",
@@ -411,7 +398,7 @@
       "dosage": {
         "value": 52.5,
         "unit": "毫升/亩",
-        "valueMax": 70.0
+        "valueMax": 70
       },
       "phiDays": 21,
       "stageOrCondition": "标签施药时期（原文）：「在稻瘟病发病初期施药」。标签使用范围表原行：「水稻稻瘟病52.5～70.0毫升/亩喷雾」。标签安全间隔期 21 天、每季最多 3 次。",
@@ -431,7 +418,6 @@
     },
     {
       "id": "l3-rice-reg-12-pd20170508",
-      "crop": "rice",
       "registrationNo": "PD20170508",
       "approvalDate": "2021-11-10",
       "activeIngredient": "噻呋酰胺",
@@ -440,9 +426,9 @@
       "target": "纹枯病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 14.0,
+        "value": 14,
         "unit": "毫升/亩",
-        "valueMax": 24.0
+        "valueMax": 24
       },
       "phiDays": 21,
       "stageOrCondition": "标签施药时期（原文）：「水稻分蘖末期或纹枯病发病初期」。标签使用范围表原行：「水稻纹枯病14-24毫升/亩喷雾」。标签安全间隔期 21 天、每季最多 1 次。",
@@ -462,7 +448,6 @@
     },
     {
       "id": "l3-rice-reg-13-pd20160801",
-      "crop": "rice",
       "registrationNo": "PD20160801",
       "approvalDate": "2016-06-21",
       "activeIngredient": "氟环唑",
@@ -471,9 +456,9 @@
       "target": "稻曲病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 48.0,
+        "value": 48,
         "unit": "毫升/亩",
-        "valueMax": 59.0
+        "valueMax": 59
       },
       "phiDays": 14,
       "stageOrCondition": "标签施药时期（原文）：「建议在水稻破口前5～7天施药一次」。标签使用范围表原行：「水稻稻曲病48-59毫升/亩喷雾」。标签安全间隔期 14 天、每季最多 2 次。",
@@ -493,7 +478,6 @@
     },
     {
       "id": "l3-rice-reg-14-pd20161595",
-      "crop": "rice",
       "registrationNo": "PD20161595",
       "approvalDate": "2016-12-16",
       "activeIngredient": "甲氧虫酰肼",
@@ -502,9 +486,9 @@
       "target": "二化螟",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 20.0,
+        "value": 20,
         "unit": "毫升/亩",
-        "valueMax": 30.0
+        "valueMax": 30
       },
       "phiDays": 45,
       "stageOrCondition": "标签施药时期（原文）：「防治水稻二化螟，推荐在水稻孕穗期，二化螟达到防治指标时施药」。标签使用范围表原行：「水稻二化螟20-30毫升/亩喷雾」。标签安全间隔期 45 天、每季最多 2 次。",
@@ -524,7 +508,6 @@
     },
     {
       "id": "l3-rice-reg-15-pd20121670",
-      "crop": "rice",
       "registrationNo": "PD20121670",
       "approvalDate": "2012-11-05",
       "activeIngredient": "氰烯菌酯",
@@ -533,9 +516,9 @@
       "target": "恶苗病",
       "applicationMethod": "浸种",
       "dosage": {
-        "value": 2000.0,
+        "value": 2000,
         "unit": "倍液",
-        "valueMax": 3000.0
+        "valueMax": 3000
       },
       "phiDays": 0,
       "stageOrCondition": "标签施药时期（原文）：「在水稻催芽前做浸种处理，预防恶苗病发生」。标签使用范围表原行：「水稻恶苗病2000-3000倍液浸种」。注意：标签仅规定「本品在小麦上的安全间隔期为28天，每个作物周期的最多使用次数为2次」（见使用技术要求4），未规定水稻浸种的收获安全间隔期与每季次数；本条 phiDays=0 仅作「标签未给水稻浸种 PHI」的 schema 占位（必填非负整数），严禁理解为「收获前0天可施药」，maxApplicationsPerSeason 留空。",
@@ -554,7 +537,6 @@
     },
     {
       "id": "l3-rice-reg-16-pd20211922",
-      "crop": "rice",
       "registrationNo": "PD20211922",
       "approvalDate": "2021-09-29",
       "activeIngredient": "吡唑醚菌酯",
@@ -563,9 +545,9 @@
       "target": "稻瘟病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 50.0,
+        "value": 50,
         "unit": "毫升/亩",
-        "valueMax": 70.0
+        "valueMax": 70
       },
       "phiDays": 28,
       "stageOrCondition": "标签施药时期（原文）：「防治水稻稻瘟病应于破口期、齐穗期分别喷雾施药1次，施药间隔期7-10天，共用药2次」。标签使用范围表原行：「水稻稻瘟病50-70毫升/亩喷雾」。标签安全间隔期 28 天、每季最多 2 次。",
@@ -585,7 +567,6 @@
     },
     {
       "id": "l3-rice-reg-17-pd20160584",
-      "crop": "rice",
       "registrationNo": "PD20160584",
       "approvalDate": "2016-04-26",
       "activeIngredient": "咪铜·氟环唑",
@@ -594,9 +575,9 @@
       "target": "稻曲病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 20.0,
+        "value": 20,
         "unit": "克/亩",
-        "valueMax": 30.0
+        "valueMax": 30
       },
       "phiDays": 20,
       "stageOrCondition": "标签施药时期（原文）：「在水稻孕穗期至始穗期第一次施药，间隔7天进行第二次施药」。标签使用范围表原行：「水稻稻曲病20-30克/亩喷雾」。标签安全间隔期 20 天、每季最多 2 次。",
@@ -616,7 +597,6 @@
     },
     {
       "id": "l3-rice-reg-17-pd20160584-20",
-      "crop": "rice",
       "registrationNo": "PD20160584",
       "approvalDate": "2016-04-26",
       "activeIngredient": "咪铜·氟环唑",
@@ -625,9 +605,9 @@
       "target": "稻瘟病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 15.0,
+        "value": 15,
         "unit": "克/亩",
-        "valueMax": 25.0
+        "valueMax": 25
       },
       "phiDays": 20,
       "stageOrCondition": "标签施药时期（原文）：「在水稻作物破口初期施药；视病害发生情况，在抽穗后期还可施药一次，可连续用药1-2次」。标签使用范围表原行：「水稻稻瘟病15-25克/亩喷雾」。标签安全间隔期 20 天、每季最多 2 次。",
@@ -647,7 +627,6 @@
     },
     {
       "id": "l3-rice-reg-17-pd20160584-21",
-      "crop": "rice",
       "registrationNo": "PD20160584",
       "approvalDate": "2016-04-26",
       "activeIngredient": "咪铜·氟环唑",
@@ -656,9 +635,9 @@
       "target": "纹枯病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 15.0,
+        "value": 15,
         "unit": "克/亩",
-        "valueMax": 25.0
+        "valueMax": 25
       },
       "phiDays": 20,
       "stageOrCondition": "标签施药时期（原文）：「在水稻分蘖盛期至末期第一次施药，间隔7天进行第二次施药」。标签使用范围表原行：「水稻纹枯病15-25克/亩喷雾」。标签安全间隔期 20 天、每季最多 2 次。",
@@ -678,7 +657,6 @@
     },
     {
       "id": "l3-rice-reg-18-pd20211524",
-      "crop": "rice",
       "registrationNo": "PD20211524",
       "approvalDate": "2021-08-25",
       "activeIngredient": "多杀霉素",
@@ -687,9 +665,9 @@
       "target": "稻纵卷叶螟",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 25.0,
+        "value": 25,
         "unit": "毫升/亩",
-        "valueMax": 30.0
+        "valueMax": 30
       },
       "phiDays": 14,
       "stageOrCondition": "标签施药时期（原文）：「于水稻稻纵卷叶螟低龄幼虫盛期施药」。标签使用范围表原行：「水稻稻纵卷叶螟25—30毫升/亩喷雾」。标签安全间隔期 14 天、每季最多 1 次。",
@@ -709,7 +687,6 @@
     },
     {
       "id": "l3-rice-reg-19-pd20120240",
-      "crop": "rice",
       "registrationNo": "PD20120240",
       "approvalDate": "2021-11-10",
       "activeIngredient": "乙基多杀菌素",
@@ -718,9 +695,9 @@
       "target": "稻纵卷叶螟",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 20.0,
+        "value": 20,
         "unit": "毫升/亩",
-        "valueMax": 30.0
+        "valueMax": 30
       },
       "phiDays": 14,
       "stageOrCondition": "标签施药时期（原文）：「防治稻纵卷叶螟应在1—2龄幼虫盛发期施药1—2次」。标签使用范围表原行：「水稻稻纵卷叶螟20-30毫升/亩喷雾」。标签安全间隔期 14 天、每季最多 3 次。",
@@ -740,7 +717,6 @@
     },
     {
       "id": "l3-rice-reg-20-pd20150856",
-      "crop": "rice",
       "registrationNo": "PD20150856",
       "approvalDate": "2015-05-18",
       "activeIngredient": "敌敌畏",
@@ -751,7 +727,7 @@
       "dosage": {
         "value": 33.3,
         "unit": "克/亩",
-        "valueMax": 40.0
+        "valueMax": 40
       },
       "phiDays": 7,
       "stageOrCondition": "标签施药时期（原文）：「水稻蚜虫刺吸式口器害虫在低龄若虫期施药效果最佳，亩剂量兑水50公斤，均匀喷雾」。标签使用范围表原行：「水稻稻飞虱33.3-40克/亩喷雾」。标签安全间隔期 7 天、每季最多 2 次取自标签使用技术要求1及注意事项。注意：标签使用范围表登记靶标为稻飞虱，而使用技术要求第1条原文写作「水稻蚜虫刺吸式口器害虫…」（标签原文混写），实际防治对象与适用性须以实物标签和登记信息核对。",
@@ -771,7 +747,6 @@
     },
     {
       "id": "l3-rice-reg-21-pd20161448",
-      "crop": "rice",
       "registrationNo": "PD20161448",
       "approvalDate": "2016-10-14",
       "activeIngredient": "噻虫嗪",
@@ -780,9 +755,9 @@
       "target": "稻飞虱",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 2.0,
+        "value": 2,
         "unit": "克/亩",
-        "valueMax": 3.0
+        "valueMax": 3
       },
       "phiDays": 28,
       "stageOrCondition": "标签施药时期（原文）：「水稻在低龄若虫期施药；水稻重点喷施稻株中下部」。标签使用范围表原行：「水稻稻飞虱2-3克/亩喷雾」。标签安全间隔期 28 天、每季最多 2 次。",
@@ -802,7 +777,6 @@
     },
     {
       "id": "l3-rice-reg-22-pd20184275",
-      "crop": "rice",
       "registrationNo": "PD20184275",
       "approvalDate": "2018-09-26",
       "activeIngredient": "噻呋·嘧菌酯",
@@ -811,9 +785,9 @@
       "target": "纹枯病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 30.0,
+        "value": 30,
         "unit": "毫升/亩",
-        "valueMax": 40.0
+        "valueMax": 40
       },
       "phiDays": 30,
       "stageOrCondition": "标签施药时期（原文）：「本品应于水稻抽穗前20天或发病初期施药」。标签使用范围表原行：「水稻纹枯病30-40毫升/亩喷雾」。标签安全间隔期 30 天、每季最多 2 次。",
@@ -833,7 +807,6 @@
     },
     {
       "id": "l3-rice-reg-23-pd20184296",
-      "crop": "rice",
       "registrationNo": "PD20184296",
       "approvalDate": "2018-09-26",
       "activeIngredient": "戊唑·嘧菌酯",
@@ -842,9 +815,9 @@
       "target": "稻曲病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 10.0,
+        "value": 10,
         "unit": "克/亩",
-        "valueMax": 15.0
+        "valueMax": 15
       },
       "phiDays": 21,
       "stageOrCondition": "标签施药时期（原文）：「稻曲病：在水稻破口前5-7天」。标签使用范围表原行：「水稻稻曲病10-15克/亩喷雾」。标签安全间隔期 21 天、每季最多 2 次。",
@@ -864,7 +837,6 @@
     },
     {
       "id": "l3-rice-reg-23-pd20184296-28",
-      "crop": "rice",
       "registrationNo": "PD20184296",
       "approvalDate": "2018-09-26",
       "activeIngredient": "戊唑·嘧菌酯",
@@ -873,9 +845,9 @@
       "target": "纹枯病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 10.0,
+        "value": 10,
         "unit": "克/亩",
-        "valueMax": 15.0
+        "valueMax": 15
       },
       "phiDays": 21,
       "stageOrCondition": "标签施药时期（原文）：「纹枯病：在水稻纹枯病发病初期」。标签使用范围表原行：「水稻纹枯病10-15克/亩喷雾」。标签安全间隔期 21 天、每季最多 2 次。",
@@ -895,7 +867,6 @@
     },
     {
       "id": "l3-rice-reg-24-pd20161505",
-      "crop": "rice",
       "registrationNo": "PD20161505",
       "approvalDate": "2016-11-14",
       "activeIngredient": "氟环·咪鲜胺",
@@ -904,9 +875,9 @@
       "target": "稻瘟病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 40.0,
+        "value": 40,
         "unit": "克/亩",
-        "valueMax": 45.0
+        "valueMax": 45
       },
       "phiDays": 28,
       "stageOrCondition": "标签施药时期（原文）：「水稻纹枯病、稻瘟病发病初期，每隔7～10天左右施药一次，连续施药2次左右为宜」。标签使用范围表原行：「水稻稻瘟病40-45克/亩喷雾」。标签安全间隔期 28 天、每季最多 2 次。",
@@ -926,7 +897,6 @@
     },
     {
       "id": "l3-rice-reg-24-pd20161505-30",
-      "crop": "rice",
       "registrationNo": "PD20161505",
       "approvalDate": "2016-11-14",
       "activeIngredient": "氟环·咪鲜胺",
@@ -935,9 +905,9 @@
       "target": "纹枯病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 40.0,
+        "value": 40,
         "unit": "克/亩",
-        "valueMax": 45.0
+        "valueMax": 45
       },
       "phiDays": 28,
       "stageOrCondition": "标签施药时期（原文）：「水稻纹枯病、稻瘟病发病初期，每隔7～10天左右施药一次，连续施药2次左右为宜」。标签使用范围表原行：「水稻纹枯病40-45克/亩喷雾」。标签安全间隔期 28 天、每季最多 2 次。",
@@ -957,7 +927,6 @@
     },
     {
       "id": "l3-rice-reg-25-pd20170438",
-      "crop": "rice",
       "registrationNo": "PD20170438",
       "approvalDate": "2017-03-09",
       "activeIngredient": "肟菌·戊唑醇",
@@ -966,9 +935,9 @@
       "target": "纹枯病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 10.0,
+        "value": 10,
         "unit": "克/亩",
-        "valueMax": 15.0
+        "valueMax": 15
       },
       "phiDays": 28,
       "stageOrCondition": "标签施药时期（原文）：「水稻纹枯病发病前或发病初期，间隔7—10天施药1次」。标签使用范围表原行：「水稻纹枯病10-15克/亩喷雾」。标签安全间隔期 28 天、每季最多 2 次。",
@@ -988,7 +957,6 @@
     },
     {
       "id": "l3-rice-reg-26-pd20152318",
-      "crop": "rice",
       "registrationNo": "PD20152318",
       "approvalDate": "2015-10-21",
       "activeIngredient": "噻呋·戊唑醇",
@@ -997,9 +965,9 @@
       "target": "纹枯病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 12.0,
+        "value": 12,
         "unit": "毫升/亩",
-        "valueMax": 16.0
+        "valueMax": 16
       },
       "phiDays": 35,
       "stageOrCondition": "标签施药时期（原文）：「水稻纹枯病发病初期（稻棵分蘖盛期封行后）施药」。标签使用范围表原行：「水稻纹枯病12-16毫升/亩喷雾」。标签安全间隔期 35 天、每季最多 1 次。",
@@ -1019,7 +987,6 @@
     },
     {
       "id": "l3-rice-reg-27-pd20160831",
-      "crop": "rice",
       "registrationNo": "PD20160831",
       "approvalDate": "2016-07-26",
       "activeIngredient": "丙环·咪鲜胺",
@@ -1028,9 +995,9 @@
       "target": "纹枯病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 50.0,
+        "value": 50,
         "unit": "毫升/亩",
-        "valueMax": 60.0
+        "valueMax": 60
       },
       "phiDays": 30,
       "stageOrCondition": "标签施药时期（原文）：「防治水稻纹枯病应在田间初发病期施药，水稻的生育期为分蘖初或盛期；一般连续施药两次，施药间隔期为10-12天」。标签使用范围表原行：「水稻纹枯病50-60毫升/亩喷雾」。标签安全间隔期 30 天、每季最多 2 次。",
@@ -1050,7 +1017,6 @@
     },
     {
       "id": "l3-rice-reg-28-pd20253201",
-      "crop": "rice",
       "registrationNo": "PD20253201",
       "approvalDate": "2025-10-30",
       "activeIngredient": "啶氧菌酯·井冈霉素",
@@ -1059,9 +1025,9 @@
       "target": "稻曲病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 40.0,
+        "value": 40,
         "unit": "毫升/亩",
-        "valueMax": 50.0
+        "valueMax": 50
       },
       "phiDays": 14,
       "stageOrCondition": "标签施药时期（原文）：「于水稻破口前5—7天，稻曲病发病前或发病初期喷雾施药，可施药2次，间隔7—10天」。标签使用范围表原行：「水稻稻曲病40—50毫升/亩喷雾」。标签安全间隔期 14 天、每季最多 2 次。",
@@ -1081,7 +1047,6 @@
     },
     {
       "id": "l3-rice-reg-28-pd20253201-35",
-      "crop": "rice",
       "registrationNo": "PD20253201",
       "approvalDate": "2025-10-30",
       "activeIngredient": "啶氧菌酯·井冈霉素",
@@ -1090,9 +1055,9 @@
       "target": "纹枯病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 40.0,
+        "value": 40,
         "unit": "毫升/亩",
-        "valueMax": 50.0
+        "valueMax": 50
       },
       "phiDays": 14,
       "stageOrCondition": "标签施药时期（原文）：「于水稻分蘖末期，纹枯病发病前或发病初期喷雾施药，间隔7—10天」。标签使用范围表原行：「水稻纹枯病40—50毫升/亩喷雾」。标签安全间隔期 14 天、每季最多 2 次。",
@@ -1112,7 +1077,6 @@
     },
     {
       "id": "l3-rice-reg-29-pd20160650",
-      "crop": "rice",
       "registrationNo": "PD20160650",
       "approvalDate": "2016-04-27",
       "activeIngredient": "噻霉酮",
@@ -1121,9 +1085,9 @@
       "target": "细菌性条斑病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 60.0,
+        "value": 60,
         "unit": "毫升/亩",
-        "valueMax": 100.0
+        "valueMax": 100
       },
       "phiDays": 14,
       "stageOrCondition": "标签施药时期（原文）：「于水稻细菌性条斑病发病初期兑水茎叶喷雾，间隔7—15天施药1次」。标签使用范围表原行：「水稻细菌性条斑病60-100毫升/亩喷雾」。标签安全间隔期 14 天、每季最多 3 次。",
@@ -1143,7 +1107,6 @@
     },
     {
       "id": "l3-rice-reg-30-pd20096932",
-      "crop": "rice",
       "registrationNo": "PD20096932",
       "approvalDate": "2009-09-25",
       "activeIngredient": "噻唑锌",
@@ -1152,9 +1115,9 @@
       "target": "细菌性条斑病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 100.0,
+        "value": 100,
         "unit": "毫升/亩",
-        "valueMax": 125.0
+        "valueMax": 125
       },
       "phiDays": 21,
       "stageOrCondition": "标签施药时期（原文）：「喷雾使用时，于细菌性条斑病发病前或发病初期用药，一般间隔7—10天使用1次，连续2—3次」。标签使用范围表原行：「水稻细菌性条斑病100-125毫升/亩喷雾」。标签安全间隔期 21 天、每季最多 3 次。",
@@ -1174,7 +1137,6 @@
     },
     {
       "id": "l3-rice-reg-31-pd20170477",
-      "crop": "rice",
       "registrationNo": "PD20170477",
       "approvalDate": "2017-03-09",
       "activeIngredient": "噻呋酰胺",
@@ -1183,9 +1145,9 @@
       "target": "纹枯病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 10.0,
+        "value": 10,
         "unit": "毫升/亩",
-        "valueMax": 20.0
+        "valueMax": 20
       },
       "phiDays": 30,
       "stageOrCondition": "标签施药时期（原文）：「在水稻纹枯病发病初期施药」。标签使用范围表原行：「水稻纹枯病10-20毫升/亩喷雾」。标签安全间隔期 30 天、每季最多 3 次。",
@@ -1205,7 +1167,6 @@
     },
     {
       "id": "l3-rice-reg-32-pd20170379",
-      "crop": "rice",
       "registrationNo": "PD20170379",
       "approvalDate": "2021-11-10",
       "activeIngredient": "噻呋酰胺",
@@ -1214,9 +1175,9 @@
       "target": "纹枯病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 14.0,
+        "value": 14,
         "unit": "毫升/亩",
-        "valueMax": 18.0
+        "valueMax": 18
       },
       "phiDays": 30,
       "stageOrCondition": "标签施药时期（原文）：「在病害发病初期施药」。标签使用范围表原行：「水稻纹枯病14-18毫升/亩喷雾」。标签安全间隔期 30 天、每季最多 3 次。",
@@ -1236,7 +1197,6 @@
     },
     {
       "id": "l3-rice-reg-pd20161000-40-40",
-      "crop": "rice",
       "registrationNo": "PD20161000",
       "approvalDate": "2016-08-30",
       "activeIngredient": "噻虫·吡蚜酮",
@@ -1245,9 +1205,9 @@
       "target": "稻飞虱",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 12.0,
+        "value": 12,
         "unit": "克/亩",
-        "valueMax": 16.0
+        "valueMax": 16
       },
       "phiDays": 14,
       "stageOrCondition": "标签施药时期（原文）：「本品用于水稻稻飞虱盛发初期施药」。标签使用范围表原行：「水稻稻飞虱12-16克/亩喷雾」。标签安全间隔期 14 天、每季最多 1 次。",
@@ -1267,7 +1227,6 @@
     },
     {
       "id": "l3-rice-reg-pd20170701-41-41",
-      "crop": "rice",
       "registrationNo": "PD20170701",
       "approvalDate": "2017-04-10",
       "activeIngredient": "噻虫嗪",
@@ -1276,9 +1235,9 @@
       "target": "稻飞虱",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 3.0,
+        "value": 3,
         "unit": "克/亩",
-        "valueMax": 4.0
+        "valueMax": 4
       },
       "phiDays": 28,
       "stageOrCondition": "标签施药时期（原文）：「稻飞虱卵孵化盛期至低龄若虫盛发期」。标签使用范围表原行：「水稻稻飞虱3-4克/亩喷雾」。标签安全间隔期 28 天、每季最多 2 次。",
@@ -1298,7 +1257,6 @@
     },
     {
       "id": "l3-rice-reg-30-pd20096932-42",
-      "crop": "rice",
       "registrationNo": "PD20096932",
       "approvalDate": "2009-09-25",
       "activeIngredient": "噻唑锌",
@@ -1307,9 +1265,9 @@
       "target": "细菌性条斑病",
       "applicationMethod": "浸种",
       "dosage": {
-        "value": 200.0,
+        "value": 200,
         "unit": "倍液",
-        "valueMax": 400.0
+        "valueMax": 400
       },
       "phiDays": 21,
       "stageOrCondition": "标签施药时期（原文）：「浸种使用时，按推荐浓度配置药液，于播种前浸种处理，药液没过种子3—5厘米，常温浸种36—48小时」。标签使用范围表原行：「水稻细菌性条斑病200-400倍液浸种」。标签安全间隔期 21 天、每季最多 3 次。",

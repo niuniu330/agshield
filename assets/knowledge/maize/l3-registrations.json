@@ -35,7 +35,6 @@
   "entries": [
     {
       "id": "l3-maize-reg-pd20171751-1-1",
-      "crop": "maize",
       "registrationNo": "PD20171751",
       "approvalDate": "2017-08-31",
       "activeIngredient": "四氯虫酰胺",
@@ -44,9 +43,9 @@
       "target": "玉米螟",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 20.0,
+        "value": 20,
         "unit": "毫升/亩",
-        "valueMax": 40.0
+        "valueMax": 40
       },
       "phiDays": 14,
       "stageOrCondition": "标签施药时期（原文）：「玉米玉米螟、草地贪夜蛾卵孵化高峰期至低龄幼虫期喷雾施药1次」。标签使用范围表原行：「玉米玉米螟20-40毫升/亩喷雾」。标签安全间隔期 14 天、每季最多 1 次。",
@@ -66,7 +65,6 @@
     },
     {
       "id": "l3-maize-reg-pd20171751-2-2",
-      "crop": "maize",
       "registrationNo": "PD20171751",
       "approvalDate": "2017-08-31",
       "activeIngredient": "四氯虫酰胺",
@@ -75,9 +73,9 @@
       "target": "草地贪夜蛾",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 30.0,
+        "value": 30,
         "unit": "毫升/亩",
-        "valueMax": 40.0
+        "valueMax": 40
       },
       "phiDays": 14,
       "stageOrCondition": "标签施药时期（原文）：「玉米玉米螟、草地贪夜蛾卵孵化高峰期至低龄幼虫期喷雾施药1次」。标签使用范围表原行：「玉米草地贪夜蛾30-40毫升/亩喷雾」。标签安全间隔期 14 天、每季最多 1 次。",
@@ -97,7 +95,6 @@
     },
     {
       "id": "l3-maize-reg-pd20210035-3-3",
-      "crop": "maize",
       "registrationNo": "PD20210035",
       "approvalDate": "2021-01-14",
       "activeIngredient": "氟唑菌酰羟胺",
@@ -106,9 +103,9 @@
       "target": "玉米大斑病",
       "applicationMethod": "喷雾",
       "dosage": {
-        "value": 25.0,
+        "value": 25,
         "unit": "毫升/亩",
-        "valueMax": 55.0
+        "valueMax": 55
       },
       "phiDays": 30,
       "stageOrCondition": "标签施药时期（原文）：「防治玉米大斑病，在发病前或发病初期兑水均匀喷雾；连续施药2次，施药间隔7天左右」。标签使用范围表原行：「玉米大斑病25-55毫升/亩喷雾」。标签安全间隔期 30 天、每季最多 2 次。",

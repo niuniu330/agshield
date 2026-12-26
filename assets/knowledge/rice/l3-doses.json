@@ -1,1839 +1,1786 @@
 {
- "schemaVersion": "2.0",
- "crop": "rice",
- "version": "2026.12",
- "versionDate": "2026-12-25",
- "note": "水稻 L3 标准来源剂量 53 条：DB32/T 4715—2024 附录B 表B.1 16 条（剂量区间 value~valueMax 取 DB32 原表，每667 m²≈每亩；PHI 与每季最多次数取对应 ICAMA 登记标签，并在 stageOrCondition 逐条说明 DB32 与标签的区间/单位差异）+ GB/T 8321 十册 OCR 解析 37 条（剂量区间、安全间隔期、每季次数三字段齐全且经原图复核的单剂行）。",
- "gaps": [
-  {
-   "status": "partial",
-   "reason": "DB32/T 4715—2024 附录B 表B.1 覆盖的是江苏省推荐药剂；部分表列药剂（如甲氧·茚虫威、阿维·氯苯酰、氰虫·甲虫肼等复配剂）本轮未取得对应 ICAMA 登记标签的 PHI/每季次数，未生成剂量记录。",
-   "fallbackRule": "未生成剂量记录的药剂：以 ICAMA 登记标签（l3-registrations 或查询入口）用量与 PHI 为准；不得用其他含量/剂型数值外推。"
-  },
-  {
-   "status": "partial",
-   "reason": "表 B.1 用量为「每 667 m²」计量，schema 剂量单位白名单无「/667 m²」，本表按 1 亩≈667 m² 记为毫升/亩、克/亩，并在每条 stageOrCondition 与 citation 中保留原文「每 667 m²」口径。",
-   "fallbackRule": "使用时按 1 亩≈667 m² 换算；如当地亩制不同，以标签「每亩」用量为准。"
-  },
-  {
-   "reason": "GB/T 8321 十册扫描件经 OCR 解析，仅收录可完整核验（制剂剂量区间+安全间隔期+每季次数三字段齐全且经原图复核）的单剂行 37 条；复配剂条目（如阿维菌素·毒死蜱等「XX十XX」行）、种子处理按药种比/倍液计且未印安全间隔期的行（如三唑酮拌种、咪鲜胺浸种等）未内置剂量，需按原表逐行核对后另行补充。",
-   "fallbackRule": "查询未命中的水稻剂量：GB/T 8321 对应分册原表仍为准（assets 外的标准原文不入库，按 ADR-0019 只存字段级数据）；登记标签剂量见 l3-registrations.json。",
-   "status": "partial"
-  },
-  {
-   "status": "not-applicable",
-   "reason": "本表 16 条 DB32/T 4715—2024（江苏省地方标准，经标准信息平台 dbba.sacinfo.org.cn 发布）来源记录予以保留：「非全国即地方」口径针对的是地方自编的动态信息/方案/病虫情报，经标准平台发布的正式标准属包分区允许内容（GLOSSARY「作物最小诊断框架」明确含「省级标准剂量/安全间隔期/每季次数」），故不按地方来源剔除。",
-   "fallbackRule": "引用 DB32/T 4715 记录必须写明「江苏省地方标准 DB32/T 4715—2024」及附录B 表B.1 行定位，不得表述为全国标准；需要全国口径时改引 GB/T 8321 或部级防控技术方案。",
-   "searchNotes": [
-    "全国标准信息公共服务平台 dbba.sacinfo.org.cn"
-   ]
-  }
- ],
- "entries": [
-  {
-   "id": "dose-rice-tricyclazole-30sc-blast",
-   "crop": "rice",
-   "activeIngredient": "三环唑",
-   "content": "30%",
-   "formulation": "悬浮剂",
-   "target": "稻瘟病",
-   "targetEntityIds": [
-    "rice-blast"
-   ],
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 50,
-    "unit": "毫升/亩",
-    "valueMax": 70
-   },
-   "phiDays": 28,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "施药时期：DB32 表B.1 稻瘟病行注「预防穗瘟，在孕穗末期和齐穗期各施药1次」（每667 m² 用水量30L~50L），标签 PD20160656 为稻瘟病发病前或初期开始施药（亩兑水30—45公斤）；本条剂量区间取 DB32 表B.1 的 50~70 毫升/亩（与标签 50-70毫升/亩 一致），PHI 28 天、每季最多 2 次取自标签 PD20160656。",
-   "citations": [
+  "schemaVersion": "2.0",
+  "crop": "rice",
+  "version": "2026.12",
+  "versionDate": "2026-12-25",
+  "note": "水稻 L3 标准来源剂量 53 条：DB32/T 4715—2024 附录B 表B.1 16 条（剂量区间 value~valueMax 取 DB32 原表，每667 m²≈每亩；PHI 与每季最多次数取对应 ICAMA 登记标签，并在 stageOrCondition 逐条说明 DB32 与标签的区间/单位差异）+ GB/T 8321 十册 OCR 解析 37 条（剂量区间、安全间隔期、每季次数三字段齐全且经原图复核的单剂行）。",
+  "gaps": [
     {
-     "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
-     "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 稻瘟病行（每667 m²用量 30%三环唑悬浮剂 50 mL~70 mL）（发布日期 2024-03-25）",
-     "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
-     "publisher": "江苏省市场监督管理局",
-     "publishedAt": "2024-03-25",
-     "accessedAt": "2026-12-25",
-     "authority": "L1'"
+      "status": "partial",
+      "reason": "DB32/T 4715—2024 附录B 表B.1 覆盖的是江苏省推荐药剂；部分表列药剂（如甲氧·茚虫威、阿维·氯苯酰、氰虫·甲虫肼等复配剂）本轮未取得对应 ICAMA 登记标签的 PHI/每季次数，未生成剂量记录。",
+      "fallbackRule": "未生成剂量记录的药剂：以 ICAMA 登记标签（l3-registrations 或查询入口）用量与 PHI 为准；不得用其他含量/剂型数值外推。"
     },
     {
-     "title": "农药登记标签 PD20160656（三环唑 30% 悬浮剂）",
-     "ref": "农药登记标签 PD20160656 三环唑 30% 悬浮剂 核准日期 2016-05-04 使用范围和使用方法 水稻 稻瘟病行（50-70毫升/亩）；使用技术要求 3（安全间隔期28天、每季最多2次）",
-     "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20160656",
-     "publisher": "农业农村部农药检定所（ICAMA）",
-     "publishedAt": "2016-05-04",
-     "accessedAt": "2026-12-25",
-     "authority": "L2"
-    }
-   ]
-  },
-  {
-   "id": "dose-rice-prothioconazole-10sc-blast",
-   "crop": "rice",
-   "activeIngredient": "丙硫唑",
-   "content": "10%",
-   "formulation": "悬浮剂",
-   "target": "稻瘟病",
-   "targetEntityIds": [
-    "rice-blast"
-   ],
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 70,
-    "unit": "毫升/亩",
-    "valueMax": 80
-   },
-   "phiDays": 21,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "施药时期：DB32 表B.1 稻瘟病行注「预防穗瘟，在孕穗末期和齐穗期各施药1次」，标签 PD20120238 为叶瘟发病初期、穗瘟破口初期用药；本条剂量区间取 DB32 表B.1 的 70~80 毫升/亩（与标签稻瘟病行 70-80毫升/亩 一致），PHI 21 天、每季最多 2 次取自标签 PD20120238。",
-   "citations": [
-    {
-     "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
-     "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 稻瘟病行（每667 m²用量 10%丙硫唑悬浮剂 70 mL~80 mL）（发布日期 2024-03-25）",
-     "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
-     "publisher": "江苏省市场监督管理局",
-     "publishedAt": "2024-03-25",
-     "accessedAt": "2026-12-25",
-     "authority": "L1'"
+      "status": "partial",
+      "reason": "表 B.1 用量为「每 667 m²」计量，schema 剂量单位白名单无「/667 m²」，本表按 1 亩≈667 m² 记为毫升/亩、克/亩，并在每条 stageOrCondition 与 citation 中保留原文「每 667 m²」口径。",
+      "fallbackRule": "使用时按 1 亩≈667 m² 换算；如当地亩制不同，以标签「每亩」用量为准。"
     },
     {
-     "title": "农药登记标签 PD20120238（丙硫唑 10% 悬浮剂）",
-     "ref": "农药登记标签 PD20120238 丙硫唑 10% 悬浮剂 核准日期 2012-02-13 使用范围 水稻 稻瘟病行（70-80毫升/亩）；使用技术要求 1（叶瘟发病初期、穗瘟破口初期）与 4（每季最多2次、间隔21天收获）",
-     "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20120238",
-     "publisher": "农业农村部农药检定所（ICAMA）",
-     "publishedAt": "2012-02-13",
-     "accessedAt": "2026-12-25",
-     "authority": "L2"
-    }
-   ]
-  },
-  {
-   "id": "dose-rice-pyraclostrobin-9cs-blast",
-   "crop": "rice",
-   "activeIngredient": "吡唑醚菌酯",
-   "content": "9%",
-   "formulation": "微囊悬浮剂",
-   "target": "稻瘟病",
-   "targetEntityIds": [
-    "rice-blast"
-   ],
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 56,
-    "unit": "毫升/亩",
-    "valueMax": 73
-   },
-   "phiDays": 28,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "施药时期：DB32 表B.1 稻瘟病行注「预防穗瘟，在孕穗末期和齐穗期各施药1次」，标签 PD20211922 为破口期、齐穗期分别喷雾1次（间隔7-10天）；本条剂量区间取 DB32 表B.1 的 56~73 毫升/亩（标签 PD20211922 用量为 50-70毫升/亩，与 DB32 区间不同），PHI 28 天、每季最多 2 次取自标签 PD20211922。",
-   "citations": [
-    {
-     "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
-     "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 稻瘟病行（每667 m²用量 9%吡唑醚菌酯微囊悬浮剂 56 mL~73 mL）（发布日期 2024-03-25）",
-     "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
-     "publisher": "江苏省市场监督管理局",
-     "publishedAt": "2024-03-25",
-     "accessedAt": "2026-12-25",
-     "authority": "L1'"
+      "reason": "GB/T 8321 十册扫描件经 OCR 解析，仅收录可完整核验（制剂剂量区间+安全间隔期+每季次数三字段齐全且经原图复核）的单剂行 37 条；复配剂条目（如阿维菌素·毒死蜱等「XX十XX」行）、种子处理按药种比/倍液计且未印安全间隔期的行（如三唑酮拌种、咪鲜胺浸种等）未内置剂量，需按原表逐行核对后另行补充。",
+      "fallbackRule": "查询未命中的水稻剂量：GB/T 8321 对应分册原表仍为准（assets 外的标准原文不入库，按 ADR-0019 只存字段级数据）；登记标签剂量见 l3-registrations.json。",
+      "status": "partial"
     },
     {
-     "title": "农药登记标签 PD20211922（吡唑醚菌酯 9% 微囊悬浮剂）",
-     "ref": "农药登记标签 PD20211922 吡唑醚菌酯 9% 微囊悬浮剂 核准日期 2021-09-29 使用技术要求 3（水稻每季最多2次、安全间隔期28天）",
-     "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20211922",
-     "publisher": "农业农村部农药检定所（ICAMA）",
-     "publishedAt": "2021-09-29",
-     "accessedAt": "2026-12-25",
-     "authority": "L2"
+      "status": "not-applicable",
+      "reason": "本表 16 条 DB32/T 4715—2024（江苏省地方标准，经标准信息平台 dbba.sacinfo.org.cn 发布）来源记录予以保留：「非全国即地方」口径针对的是地方自编的动态信息/方案/病虫情报，经标准平台发布的正式标准属包分区允许内容（GLOSSARY「作物最小诊断框架」明确含「省级标准剂量/安全间隔期/每季次数」），故不按地方来源剔除。",
+      "fallbackRule": "引用 DB32/T 4715 记录必须写明「江苏省地方标准 DB32/T 4715—2024」及附录B 表B.1 行定位，不得表述为全国标准；需要全国口径时改引 GB/T 8321 或部级防控技术方案。",
+      "searchNotes": [
+        "全国标准信息公共服务平台 dbba.sacinfo.org.cn"
+      ]
     }
-   ]
-  },
-  {
-   "id": "dose-rice-thifluzamide-240sc-sheath",
-   "crop": "rice",
-   "activeIngredient": "噻呋酰胺",
-   "content": "240克/升",
-   "formulation": "悬浮剂",
-   "target": "纹枯病",
-   "targetEntityIds": [
-    "sheath-blight"
-   ],
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 20,
-    "unit": "毫升/亩",
-    "valueMax": 25
-   },
-   "phiDays": 21,
-   "maxApplicationsPerSeason": 1,
-   "stageOrCondition": "施药时期：纹枯病发病初期（分蘖末期前后）喷雾；本条剂量区间取 DB32 表B.1 纹枯病行的 20~25 毫升/亩（标签 PD20170508 用量为 14-24毫升/亩，与 DB32 区间不同），PHI 21 天、每季最多 1 次取自标签 PD20170508。",
-   "citations": [
+  ],
+  "entries": [
     {
-     "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
-     "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 纹枯病行（每667 m²用量 240g/L噻呋酰胺悬浮剂 20 mL~25 mL）（发布日期 2024-03-25）",
-     "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
-     "publisher": "江苏省市场监督管理局",
-     "publishedAt": "2024-03-25",
-     "accessedAt": "2026-12-25",
-     "authority": "L1'"
+      "id": "dose-rice-tricyclazole-30sc-blast",
+      "activeIngredient": "三环唑",
+      "content": "30%",
+      "formulation": "悬浮剂",
+      "target": "稻瘟病",
+      "targetEntityIds": [
+        "rice-blast"
+      ],
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 50,
+        "unit": "毫升/亩",
+        "valueMax": 70
+      },
+      "phiDays": 28,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "施药时期：DB32 表B.1 稻瘟病行注「预防穗瘟，在孕穗末期和齐穗期各施药1次」（每667 m² 用水量30L~50L），标签 PD20160656 为稻瘟病发病前或初期开始施药（亩兑水30—45公斤）；本条剂量区间取 DB32 表B.1 的 50~70 毫升/亩（与标签 50-70毫升/亩 一致），PHI 28 天、每季最多 2 次取自标签 PD20160656。",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 稻瘟病行（每667 m²用量 30%三环唑悬浮剂 50 mL~70 mL）（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "农药登记标签 PD20160656（三环唑 30% 悬浮剂）",
+          "ref": "农药登记标签 PD20160656 三环唑 30% 悬浮剂 核准日期 2016-05-04 使用范围和使用方法 水稻 稻瘟病行（50-70毫升/亩）；使用技术要求 3（安全间隔期28天、每季最多2次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20160656",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2016-05-04",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
     },
     {
-     "title": "农药登记标签 PD20170508（噻呋酰胺 240克/升 悬浮剂）",
-     "ref": "农药登记标签 PD20170508 噻呋酰胺 240克/升 悬浮剂 核准日期 2021-11-10 使用范围 水稻 纹枯病行（14-24毫升/亩）；使用技术要求 2、4（分蘖末期或发病初期、推荐安全间隔期21天、每季最多1次）",
-     "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20170508",
-     "publisher": "农业农村部农药检定所（ICAMA）",
-     "publishedAt": "2021-11-10",
-     "accessedAt": "2026-12-25",
-     "authority": "L2"
-    }
-   ]
-  },
-  {
-   "id": "dose-rice-thifluzamide-tebuconazole-30sc-sheath",
-   "crop": "rice",
-   "activeIngredient": "噻呋·戊唑醇",
-   "content": "30%（噻呋酰胺25%+戊唑醇5%）",
-   "formulation": "悬浮剂",
-   "target": "纹枯病",
-   "targetEntityIds": [
-    "sheath-blight"
-   ],
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 12,
-    "unit": "毫升/亩",
-    "valueMax": 16
-   },
-   "phiDays": 35,
-   "maxApplicationsPerSeason": 1,
-   "stageOrCondition": "施药时期：纹枯病发病初期（稻棵分蘖盛期封行后）施药；本条剂量区间取 DB32 表B.1 纹枯病行的 12~16 毫升/亩（与标签 12-16毫升/亩 一致），PHI 35 天、每季最多 1 次取自标签 PD20152318。",
-   "citations": [
-    {
-     "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
-     "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 纹枯病行（每667 m²用量 30%噻呋·戊唑醇悬浮剂 12 mL~16 mL）（发布日期 2024-03-25）",
-     "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
-     "publisher": "江苏省市场监督管理局",
-     "publishedAt": "2024-03-25",
-     "accessedAt": "2026-12-25",
-     "authority": "L1'"
+      "id": "dose-rice-prothioconazole-10sc-blast",
+      "activeIngredient": "丙硫唑",
+      "content": "10%",
+      "formulation": "悬浮剂",
+      "target": "稻瘟病",
+      "targetEntityIds": [
+        "rice-blast"
+      ],
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 70,
+        "unit": "毫升/亩",
+        "valueMax": 80
+      },
+      "phiDays": 21,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "施药时期：DB32 表B.1 稻瘟病行注「预防穗瘟，在孕穗末期和齐穗期各施药1次」，标签 PD20120238 为叶瘟发病初期、穗瘟破口初期用药；本条剂量区间取 DB32 表B.1 的 70~80 毫升/亩（与标签稻瘟病行 70-80毫升/亩 一致），PHI 21 天、每季最多 2 次取自标签 PD20120238。",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 稻瘟病行（每667 m²用量 10%丙硫唑悬浮剂 70 mL~80 mL）（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "农药登记标签 PD20120238（丙硫唑 10% 悬浮剂）",
+          "ref": "农药登记标签 PD20120238 丙硫唑 10% 悬浮剂 核准日期 2012-02-13 使用范围 水稻 稻瘟病行（70-80毫升/亩）；使用技术要求 1（叶瘟发病初期、穗瘟破口初期）与 4（每季最多2次、间隔21天收获）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20120238",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2012-02-13",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
     },
     {
-     "title": "农药登记标签 PD20152318（噻呋·戊唑醇 30% 悬浮剂）",
-     "ref": "农药登记标签 PD20152318 噻呋·戊唑醇 30% 悬浮剂 核准日期 2015-10-21 使用范围 水稻 纹枯病行（12-16毫升/亩）；注意事项 1（安全间隔期35天、每季最多1次）",
-     "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20152318",
-     "publisher": "农业农村部农药检定所（ICAMA）",
-     "publishedAt": "2015-10-21",
-     "accessedAt": "2026-12-25",
-     "authority": "L2"
-    }
-   ]
-  },
-  {
-   "id": "dose-rice-trifloxystrobin-tebuconazole-75wg-sheath",
-   "crop": "rice",
-   "activeIngredient": "肟菌·戊唑醇",
-   "content": "75%（戊唑醇50%+肟菌酯25%）",
-   "formulation": "水分散粒剂",
-   "target": "纹枯病",
-   "targetEntityIds": [
-    "sheath-blight"
-   ],
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 10,
-    "unit": "克/亩",
-    "valueMax": 15
-   },
-   "phiDays": 28,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "施药时期：纹枯病发病前或发病初期，间隔7—10天施药1次（DB32 表B.1 每667 m² 用水量30L~50L）；本条剂量区间取 DB32 表B.1 纹枯病行的 10~15 克/亩（与标签 10-15克/亩 一致），PHI 28 天、每季最多 2 次取自标签 PD20170438。",
-   "citations": [
-    {
-     "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
-     "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 纹枯病行（每667 m²用量 75%肟菌·戊唑醇水分散粒剂 10 g~15 g）（发布日期 2024-03-25）",
-     "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
-     "publisher": "江苏省市场监督管理局",
-     "publishedAt": "2024-03-25",
-     "accessedAt": "2026-12-25",
-     "authority": "L1'"
+      "id": "dose-rice-pyraclostrobin-9cs-blast",
+      "activeIngredient": "吡唑醚菌酯",
+      "content": "9%",
+      "formulation": "微囊悬浮剂",
+      "target": "稻瘟病",
+      "targetEntityIds": [
+        "rice-blast"
+      ],
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 56,
+        "unit": "毫升/亩",
+        "valueMax": 73
+      },
+      "phiDays": 28,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "施药时期：DB32 表B.1 稻瘟病行注「预防穗瘟，在孕穗末期和齐穗期各施药1次」，标签 PD20211922 为破口期、齐穗期分别喷雾1次（间隔7-10天）；本条剂量区间取 DB32 表B.1 的 56~73 毫升/亩（标签 PD20211922 用量为 50-70毫升/亩，与 DB32 区间不同），PHI 28 天、每季最多 2 次取自标签 PD20211922。",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 稻瘟病行（每667 m²用量 9%吡唑醚菌酯微囊悬浮剂 56 mL~73 mL）（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "农药登记标签 PD20211922（吡唑醚菌酯 9% 微囊悬浮剂）",
+          "ref": "农药登记标签 PD20211922 吡唑醚菌酯 9% 微囊悬浮剂 核准日期 2021-09-29 使用技术要求 3（水稻每季最多2次、安全间隔期28天）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20211922",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2021-09-29",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
     },
     {
-     "title": "农药登记标签 PD20170438（肟菌·戊唑醇 75% 水分散粒剂）",
-     "ref": "农药登记标签 PD20170438 肟菌·戊唑醇 75% 水分散粒剂 核准日期 2017-03-09 使用范围 水稻 纹枯病行（10-15克/亩）；使用技术要求（安全间隔期28天、每季最多2次）",
-     "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20170438",
-     "publisher": "农业农村部农药检定所（ICAMA）",
-     "publishedAt": "2017-03-09",
-     "accessedAt": "2026-12-25",
-     "authority": "L2"
-    }
-   ]
-  },
-  {
-   "id": "dose-rice-thifluzamide-azoxystrobin-25sc-sheath",
-   "crop": "rice",
-   "activeIngredient": "噻呋·嘧菌酯",
-   "content": "25%（噻呋酰胺5%+嘧菌酯20%）",
-   "formulation": "悬浮剂",
-   "target": "稻曲病",
-   "targetEntityIds": [
-    "false-smut"
-   ],
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 30,
-    "unit": "毫升/亩",
-    "valueMax": 40
-   },
-   "phiDays": 30,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "DB32 表B.1 稻曲病行推荐 25%噻呋·嘧菌酯悬浮剂 30 mL~40 mL/667 m²（即 30~40 毫升/亩），DB32 稻曲病行施药适期为「在破口期前7d~10d和齐穗期各施1次药」。注意：所附 ICAMA 证号 PD20184275 使用范围表登记的靶标仅为纹枯病（30-40毫升/亩），其标签水稻通用条款为安全间隔期30天、每季最多2次；本条 phiDays=30、maxApplicationsPerSeason=2 取自该标签水稻通用条款，用于稻曲病必须另核对已登记稻曲病的证号标签。",
-   "citations": [
-    {
-     "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
-     "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 稻曲病行（每667 m²用量 25%噻呋·嘧菌酯悬浮剂 30 mL~40 mL）（发布日期 2024-03-25）",
-     "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
-     "publisher": "江苏省市场监督管理局",
-     "publishedAt": "2024-03-25",
-     "accessedAt": "2026-12-25",
-     "authority": "L1'"
+      "id": "dose-rice-thifluzamide-240sc-sheath",
+      "activeIngredient": "噻呋酰胺",
+      "content": "240克/升",
+      "formulation": "悬浮剂",
+      "target": "纹枯病",
+      "targetEntityIds": [
+        "sheath-blight"
+      ],
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 20,
+        "unit": "毫升/亩",
+        "valueMax": 25
+      },
+      "phiDays": 21,
+      "maxApplicationsPerSeason": 1,
+      "stageOrCondition": "施药时期：纹枯病发病初期（分蘖末期前后）喷雾；本条剂量区间取 DB32 表B.1 纹枯病行的 20~25 毫升/亩（标签 PD20170508 用量为 14-24毫升/亩，与 DB32 区间不同），PHI 21 天、每季最多 1 次取自标签 PD20170508。",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 纹枯病行（每667 m²用量 240g/L噻呋酰胺悬浮剂 20 mL~25 mL）（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "农药登记标签 PD20170508（噻呋酰胺 240克/升 悬浮剂）",
+          "ref": "农药登记标签 PD20170508 噻呋酰胺 240克/升 悬浮剂 核准日期 2021-11-10 使用范围 水稻 纹枯病行（14-24毫升/亩）；使用技术要求 2、4（分蘖末期或发病初期、推荐安全间隔期21天、每季最多1次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20170508",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2021-11-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
     },
     {
-     "title": "农药登记标签 PD20184275（噻呋·嘧菌酯 25% 悬浮剂）",
-     "ref": "农药登记标签 PD20184275 噻呋·嘧菌酯 25% 悬浮剂 核准日期 2018-09-26 使用范围 水稻 纹枯病行（30-40毫升/亩）；注意事项 3（安全间隔期30天、每季最多2次）",
-     "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20184275",
-     "publisher": "农业农村部农药检定所（ICAMA）",
-     "publishedAt": "2018-09-26",
-     "accessedAt": "2026-12-25",
-     "authority": "L2"
-    }
-   ]
-  },
-  {
-   "id": "dose-rice-miclobutanil-copper-fluxapyroxad-40sc-falsesmut",
-   "crop": "rice",
-   "activeIngredient": "咪铜·氟环唑",
-   "content": "40%（氟环唑10%+咪鲜胺铜盐30%）",
-   "formulation": "悬浮剂",
-   "target": "稻曲病",
-   "targetEntityIds": [
-    "false-smut"
-   ],
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 20,
-    "unit": "毫升/亩",
-    "valueMax": 30
-   },
-   "phiDays": 20,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "施药时期：稻曲病孕穗期至始穗期第一次施药、间隔7天第二次（标签 PD20160584 使用技术要求3）。本条 dosage 取 DB32 表B.1 稻曲病行的 20~30 毫升/亩（DB32 计量为悬浮剂体积 mL；标签 PD20160584 稻曲病行用量为 20-30克/亩，数值区间相同但计量单位不同，实际配药以所购制剂标签单位为准）；PHI 20 天、每季最多 2 次取自标签 PD20160584。",
-   "citations": [
-    {
-     "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
-     "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 稻曲病行（每667 m²用量 40%咪铜·氟环唑悬浮剂 20 mL~30 mL）（发布日期 2024-03-25）",
-     "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
-     "publisher": "江苏省市场监督管理局",
-     "publishedAt": "2024-03-25",
-     "accessedAt": "2026-12-25",
-     "authority": "L1'"
+      "id": "dose-rice-thifluzamide-tebuconazole-30sc-sheath",
+      "activeIngredient": "噻呋·戊唑醇",
+      "content": "30%（噻呋酰胺25%+戊唑醇5%）",
+      "formulation": "悬浮剂",
+      "target": "纹枯病",
+      "targetEntityIds": [
+        "sheath-blight"
+      ],
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 12,
+        "unit": "毫升/亩",
+        "valueMax": 16
+      },
+      "phiDays": 35,
+      "maxApplicationsPerSeason": 1,
+      "stageOrCondition": "施药时期：纹枯病发病初期（稻棵分蘖盛期封行后）施药；本条剂量区间取 DB32 表B.1 纹枯病行的 12~16 毫升/亩（与标签 12-16毫升/亩 一致），PHI 35 天、每季最多 1 次取自标签 PD20152318。",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 纹枯病行（每667 m²用量 30%噻呋·戊唑醇悬浮剂 12 mL~16 mL）（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "农药登记标签 PD20152318（噻呋·戊唑醇 30% 悬浮剂）",
+          "ref": "农药登记标签 PD20152318 噻呋·戊唑醇 30% 悬浮剂 核准日期 2015-10-21 使用范围 水稻 纹枯病行（12-16毫升/亩）；注意事项 1（安全间隔期35天、每季最多1次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20152318",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2015-10-21",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
     },
     {
-     "title": "农药登记标签 PD20160584（咪铜·氟环唑 40% 悬浮剂）",
-     "ref": "农药登记标签 PD20160584 咪铜·氟环唑 40% 悬浮剂 核准日期 2016-04-26 使用技术要求 3（稻曲病孕穗期至始穗期、间隔7天第二次）；注意事项 1（安全间隔期20天、每季最多2次）",
-     "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20160584",
-     "publisher": "农业农村部农药检定所（ICAMA）",
-     "publishedAt": "2016-04-26",
-     "accessedAt": "2026-12-25",
-     "authority": "L2"
-    }
-   ]
-  },
-  {
-   "id": "dose-rice-epoxiconazole-125sc-falsesmut",
-   "crop": "rice",
-   "activeIngredient": "氟环唑",
-   "content": "125克/升",
-   "formulation": "悬浮剂",
-   "target": "稻曲病",
-   "targetEntityIds": [
-    "false-smut"
-   ],
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 40,
-    "unit": "毫升/亩",
-    "valueMax": 50
-   },
-   "phiDays": 14,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "施药时期：DB32 表B.1 稻曲病行注「在破口期前7d~10d和齐穗期各施1次药」，标签 PD20160801 为破口前5～7天施药；本条剂量区间取 DB32 表B.1 的 40~50 毫升/亩（标签 PD20160801 用量为 48-59毫升/亩，与 DB32 区间不同），PHI 14 天、每季最多 2 次取自标签 PD20160801。",
-   "citations": [
-    {
-     "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
-     "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 稻曲病行（每667 m²用量 125g/L氟环唑悬浮剂 40 mL~50 mL）（发布日期 2024-03-25）",
-     "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
-     "publisher": "江苏省市场监督管理局",
-     "publishedAt": "2024-03-25",
-     "accessedAt": "2026-12-25",
-     "authority": "L1'"
+      "id": "dose-rice-trifloxystrobin-tebuconazole-75wg-sheath",
+      "activeIngredient": "肟菌·戊唑醇",
+      "content": "75%（戊唑醇50%+肟菌酯25%）",
+      "formulation": "水分散粒剂",
+      "target": "纹枯病",
+      "targetEntityIds": [
+        "sheath-blight"
+      ],
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 10,
+        "unit": "克/亩",
+        "valueMax": 15
+      },
+      "phiDays": 28,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "施药时期：纹枯病发病前或发病初期，间隔7—10天施药1次（DB32 表B.1 每667 m² 用水量30L~50L）；本条剂量区间取 DB32 表B.1 纹枯病行的 10~15 克/亩（与标签 10-15克/亩 一致），PHI 28 天、每季最多 2 次取自标签 PD20170438。",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 纹枯病行（每667 m²用量 75%肟菌·戊唑醇水分散粒剂 10 g~15 g）（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "农药登记标签 PD20170438（肟菌·戊唑醇 75% 水分散粒剂）",
+          "ref": "农药登记标签 PD20170438 肟菌·戊唑醇 75% 水分散粒剂 核准日期 2017-03-09 使用范围 水稻 纹枯病行（10-15克/亩）；使用技术要求（安全间隔期28天、每季最多2次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20170438",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2017-03-09",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
     },
     {
-     "title": "农药登记标签 PD20160801（氟环唑 125克/升 悬浮剂）",
-     "ref": "农药登记标签 PD20160801 氟环唑 125克/升 悬浮剂 核准日期 2016-06-21 使用范围 水稻 稻曲病行（48-59毫升/亩）；使用技术要求 3、5（破口前5~7天施药、每季最多2次）及安全间隔期14天",
-     "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20160801",
-     "publisher": "农业农村部农药检定所（ICAMA）",
-     "publishedAt": "2016-06-21",
-     "accessedAt": "2026-12-25",
-     "authority": "L2"
-    }
-   ]
-  },
-  {
-   "id": "dose-rice-zhongjunsu-3me-bls",
-   "crop": "rice",
-   "activeIngredient": "噻霉酮",
-   "content": "3%",
-   "formulation": "微乳剂",
-   "target": "细菌性条斑病",
-   "targetEntityIds": [
-    "bacterial-leaf-streak",
-    "bacterial-leaf-blight"
-   ],
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 60,
-    "unit": "毫升/亩",
-    "valueMax": 100
-   },
-   "phiDays": 14,
-   "maxApplicationsPerSeason": 3,
-   "stageOrCondition": "施药时期：DB32 表B.1「白叶枯病、细菌性条斑病」合并行列出（故 targetEntityIds 同时关联两病），注「发病初期使用，视病情5d后第二次防治」；标签 PD20160650 为细菌性条斑病发病初期茎叶喷雾、间隔7—15天1次。剂量区间取 DB32 与标签一致的 60~100 毫升/亩，PHI 14 天、每季最多 3 次取自标签 PD20160650。",
-   "citations": [
-    {
-     "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
-     "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 白叶枯病、细菌性条斑病行（每667 m²用量 3%噻霉酮微乳剂 60 mL~100 mL）（发布日期 2024-03-25）",
-     "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
-     "publisher": "江苏省市场监督管理局",
-     "publishedAt": "2024-03-25",
-     "accessedAt": "2026-12-25",
-     "authority": "L1'"
+      "id": "dose-rice-thifluzamide-azoxystrobin-25sc-sheath",
+      "activeIngredient": "噻呋·嘧菌酯",
+      "content": "25%（噻呋酰胺5%+嘧菌酯20%）",
+      "formulation": "悬浮剂",
+      "target": "稻曲病",
+      "targetEntityIds": [
+        "false-smut"
+      ],
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 30,
+        "unit": "毫升/亩",
+        "valueMax": 40
+      },
+      "phiDays": 30,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "DB32 表B.1 稻曲病行推荐 25%噻呋·嘧菌酯悬浮剂 30 mL~40 mL/667 m²（即 30~40 毫升/亩），DB32 稻曲病行施药适期为「在破口期前7d~10d和齐穗期各施1次药」。注意：所附 ICAMA 证号 PD20184275 使用范围表登记的靶标仅为纹枯病（30-40毫升/亩），其标签水稻通用条款为安全间隔期30天、每季最多2次；本条 phiDays=30、maxApplicationsPerSeason=2 取自该标签水稻通用条款，用于稻曲病必须另核对已登记稻曲病的证号标签。",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 稻曲病行（每667 m²用量 25%噻呋·嘧菌酯悬浮剂 30 mL~40 mL）（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "农药登记标签 PD20184275（噻呋·嘧菌酯 25% 悬浮剂）",
+          "ref": "农药登记标签 PD20184275 噻呋·嘧菌酯 25% 悬浮剂 核准日期 2018-09-26 使用范围 水稻 纹枯病行（30-40毫升/亩）；注意事项 3（安全间隔期30天、每季最多2次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20184275",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2018-09-26",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
     },
     {
-     "title": "农药登记标签 PD20160650（噻霉酮 3% 微乳剂）",
-     "ref": "农药登记标签 PD20160650 噻霉酮 3% 微乳剂 核准日期 2016-04-27 使用技术要求 2（水稻细菌性条斑病发病初期、间隔7—15天）；水稻安全间隔期14天、每季最多3次",
-     "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20160650",
-     "publisher": "农业农村部农药检定所（ICAMA）",
-     "publishedAt": "2016-04-27",
-     "accessedAt": "2026-12-25",
-     "authority": "L2"
-    }
-   ]
-  },
-  {
-   "id": "dose-rice-thiodiazole-20sc-bls",
-   "crop": "rice",
-   "activeIngredient": "噻唑锌",
-   "content": "20%",
-   "formulation": "悬浮剂",
-   "target": "细菌性条斑病",
-   "targetEntityIds": [
-    "bacterial-leaf-streak",
-    "bacterial-leaf-blight"
-   ],
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 100,
-    "unit": "毫升/亩",
-    "valueMax": 125
-   },
-   "phiDays": 21,
-   "maxApplicationsPerSeason": 3,
-   "stageOrCondition": "施药时期：DB32 表B.1「白叶枯病、细菌性条斑病」合并行列出（故 targetEntityIds 同时关联两病），DB32 注发病初期使用、视病情5d后第二次防治；标签 PD20096932 为细菌性条斑病发病前或发病初期用药、一般间隔7—10天使用1次、连续2—3次。剂量区间取 100~125 毫升/亩（DB32 与标签一致），PHI 21 天、每季最多 3 次取自标签 PD20096932。",
-   "citations": [
-    {
-     "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
-     "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 白叶枯病、细菌性条斑病行（每667 m²用量 20%噻唑锌悬浮剂 100 mL~125 mL）（发布日期 2024-03-25）",
-     "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
-     "publisher": "江苏省市场监督管理局",
-     "publishedAt": "2024-03-25",
-     "accessedAt": "2026-12-25",
-     "authority": "L1'"
+      "id": "dose-rice-miclobutanil-copper-fluxapyroxad-40sc-falsesmut",
+      "activeIngredient": "咪铜·氟环唑",
+      "content": "40%（氟环唑10%+咪鲜胺铜盐30%）",
+      "formulation": "悬浮剂",
+      "target": "稻曲病",
+      "targetEntityIds": [
+        "false-smut"
+      ],
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 20,
+        "unit": "毫升/亩",
+        "valueMax": 30
+      },
+      "phiDays": 20,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "施药时期：稻曲病孕穗期至始穗期第一次施药、间隔7天第二次（标签 PD20160584 使用技术要求3）。本条 dosage 取 DB32 表B.1 稻曲病行的 20~30 毫升/亩（DB32 计量为悬浮剂体积 mL；标签 PD20160584 稻曲病行用量为 20-30克/亩，数值区间相同但计量单位不同，实际配药以所购制剂标签单位为准）；PHI 20 天、每季最多 2 次取自标签 PD20160584。",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 稻曲病行（每667 m²用量 40%咪铜·氟环唑悬浮剂 20 mL~30 mL）（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "农药登记标签 PD20160584（咪铜·氟环唑 40% 悬浮剂）",
+          "ref": "农药登记标签 PD20160584 咪铜·氟环唑 40% 悬浮剂 核准日期 2016-04-26 使用技术要求 3（稻曲病孕穗期至始穗期、间隔7天第二次）；注意事项 1（安全间隔期20天、每季最多2次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20160584",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2016-04-26",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
     },
     {
-     "title": "农药登记标签 PD20096932（噻唑锌 20% 悬浮剂）",
-     "ref": "农药登记标签 PD20096932 噻唑锌 20% 悬浮剂 核准日期 2009-09-25 注意事项（安全间隔期和施药次数：水稻21天、每季最多3次）；使用范围 水稻 细菌性条斑病行（100-125毫升/亩）",
-     "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20096932",
-     "publisher": "农业农村部农药检定所（ICAMA）",
-     "publishedAt": "2009-09-25",
-     "accessedAt": "2026-12-25",
-     "authority": "L2"
-    }
-   ]
-  },
-  {
-   "id": "dose-rice-tetrachlorantraniliprole-10sc-leaffolder",
-   "crop": "rice",
-   "activeIngredient": "四氯虫酰胺",
-   "content": "10%",
-   "formulation": "悬浮剂",
-   "target": "稻纵卷叶螟",
-   "targetEntityIds": [
-    "rice-leaf-folder"
-   ],
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 10,
-    "unit": "毫升/亩",
-    "valueMax": 20
-   },
-   "phiDays": 21,
-   "maxApplicationsPerSeason": 1,
-   "stageOrCondition": "施药时期：标签 PD20171751 为稻纵卷叶螟卵孵高峰期至2龄幼虫期施药1次（DB32 表B.1 稻纵卷叶螟行每667 m² 用水量30L~50L）；剂量区间取 DB32 与标签一致的 10~20 毫升/亩，PHI 21 天、每季最多 1 次取自标签 PD20171751。",
-   "citations": [
-    {
-     "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
-     "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 稻纵卷叶螟行（每667 m²用量 10%四氯虫酰胺悬浮剂 10 mL~20 mL）（发布日期 2024-03-25）",
-     "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
-     "publisher": "江苏省市场监督管理局",
-     "publishedAt": "2024-03-25",
-     "accessedAt": "2026-12-25",
-     "authority": "L1'"
+      "id": "dose-rice-epoxiconazole-125sc-falsesmut",
+      "activeIngredient": "氟环唑",
+      "content": "125克/升",
+      "formulation": "悬浮剂",
+      "target": "稻曲病",
+      "targetEntityIds": [
+        "false-smut"
+      ],
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 40,
+        "unit": "毫升/亩",
+        "valueMax": 50
+      },
+      "phiDays": 14,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "施药时期：DB32 表B.1 稻曲病行注「在破口期前7d~10d和齐穗期各施1次药」，标签 PD20160801 为破口前5～7天施药；本条剂量区间取 DB32 表B.1 的 40~50 毫升/亩（标签 PD20160801 用量为 48-59毫升/亩，与 DB32 区间不同），PHI 14 天、每季最多 2 次取自标签 PD20160801。",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 稻曲病行（每667 m²用量 125g/L氟环唑悬浮剂 40 mL~50 mL）（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "农药登记标签 PD20160801（氟环唑 125克/升 悬浮剂）",
+          "ref": "农药登记标签 PD20160801 氟环唑 125克/升 悬浮剂 核准日期 2016-06-21 使用范围 水稻 稻曲病行（48-59毫升/亩）；使用技术要求 3、5（破口前5~7天施药、每季最多2次）及安全间隔期14天",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20160801",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2016-06-21",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
     },
     {
-     "title": "农药登记标签 PD20171751（四氯虫酰胺 10% 悬浮剂）",
-     "ref": "农药登记标签 PD20171751 四氯虫酰胺 10% 悬浮剂 核准日期 2017-08-31 使用范围 水稻 稻纵卷叶螟行（10-20毫升/亩）；使用技术要求 2（每季最多1次、安全间隔期21天）",
-     "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20171751",
-     "publisher": "农业农村部农药检定所（ICAMA）",
-     "publishedAt": "2017-08-31",
-     "accessedAt": "2026-12-25",
-     "authority": "L2"
-    }
-   ]
-  },
-  {
-   "id": "dose-rice-spinetoram-60sc-leaffolder",
-   "crop": "rice",
-   "activeIngredient": "乙基多杀菌素",
-   "content": "60克/升",
-   "formulation": "悬浮剂",
-   "target": "稻纵卷叶螟",
-   "targetEntityIds": [
-    "rice-leaf-folder"
-   ],
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 20,
-    "unit": "毫升/亩",
-    "valueMax": 30
-   },
-   "phiDays": 14,
-   "maxApplicationsPerSeason": 3,
-   "stageOrCondition": "施药时期：标签 PD20120240 为稻纵卷叶螟1—2龄幼虫盛发期施药1—2次（DB32 表B.1 将该药列于稻纵卷叶螟行生物源农药列）；剂量区间取 DB32 与标签一致的 20~30 毫升/亩，PHI 14 天、每季最多 3 次取自标签 PD20120240。",
-   "citations": [
-    {
-     "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
-     "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 稻纵卷叶螟行（每667 m²用量 60g/L乙基多杀菌素悬浮剂 20 mL~30 mL）（发布日期 2024-03-25）",
-     "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
-     "publisher": "江苏省市场监督管理局",
-     "publishedAt": "2024-03-25",
-     "accessedAt": "2026-12-25",
-     "authority": "L1'"
+      "id": "dose-rice-zhongjunsu-3me-bls",
+      "activeIngredient": "噻霉酮",
+      "content": "3%",
+      "formulation": "微乳剂",
+      "target": "细菌性条斑病",
+      "targetEntityIds": [
+        "bacterial-leaf-streak",
+        "bacterial-leaf-blight"
+      ],
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 60,
+        "unit": "毫升/亩",
+        "valueMax": 100
+      },
+      "phiDays": 14,
+      "maxApplicationsPerSeason": 3,
+      "stageOrCondition": "施药时期：DB32 表B.1「白叶枯病、细菌性条斑病」合并行列出（故 targetEntityIds 同时关联两病），注「发病初期使用，视病情5d后第二次防治」；标签 PD20160650 为细菌性条斑病发病初期茎叶喷雾、间隔7—15天1次。剂量区间取 DB32 与标签一致的 60~100 毫升/亩，PHI 14 天、每季最多 3 次取自标签 PD20160650。",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 白叶枯病、细菌性条斑病行（每667 m²用量 3%噻霉酮微乳剂 60 mL~100 mL）（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "农药登记标签 PD20160650（噻霉酮 3% 微乳剂）",
+          "ref": "农药登记标签 PD20160650 噻霉酮 3% 微乳剂 核准日期 2016-04-27 使用技术要求 2（水稻细菌性条斑病发病初期、间隔7—15天）；水稻安全间隔期14天、每季最多3次",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20160650",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2016-04-27",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
     },
     {
-     "title": "农药登记标签 PD20120240（乙基多杀菌素 60克/升 悬浮剂）",
-     "ref": "农药登记标签 PD20120240 乙基多杀菌素 60克/升 悬浮剂 核准日期 2021-11-10 使用技术要求 4（1—2龄幼虫盛发期）；注意事项 12（推荐安全间隔期14天、每季最多3次）",
-     "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20120240",
-     "publisher": "农业农村部农药检定所（ICAMA）",
-     "publishedAt": "2021-11-10",
-     "accessedAt": "2026-12-25",
-     "authority": "L2"
-    }
-   ]
-  },
-  {
-   "id": "dose-rice-triflumezopyrim-10sc-planthopper",
-   "crop": "rice",
-   "activeIngredient": "三氟苯嘧啶",
-   "content": "10%",
-   "formulation": "悬浮剂",
-   "target": "稻飞虱",
-   "targetEntityIds": [
-    "rice-planthopper"
-   ],
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 10,
-    "unit": "毫升/亩",
-    "valueMax": 16
-   },
-   "phiDays": 21,
-   "maxApplicationsPerSeason": 1,
-   "stageOrCondition": "施药时期：标签 PD20171740 为水稻营养生长期（分蘖期至幼穗分化期前）稻飞虱低龄若虫始盛期喷雾一次。DB32 表B.1 白背飞虱行与褐飞虱行均列 10%三氟苯嘧啶悬浮剂 10 mL~16 mL/667 m²（此处合并对应实体「稻飞虱」），剂量 10~16 毫升/亩（与标签一致）；PHI 21 天、每季最多 1 次取自标签 PD20171740。",
-   "citations": [
-    {
-     "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
-     "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 白背飞虱行/褐飞虱行（每667 m²用量 10%三氟苯嘧啶悬浮剂 10 mL~16 mL（白背飞虱行与褐飞虱行均列））（发布日期 2024-03-25）",
-     "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
-     "publisher": "江苏省市场监督管理局",
-     "publishedAt": "2024-03-25",
-     "accessedAt": "2026-12-25",
-     "authority": "L1'"
+      "id": "dose-rice-thiodiazole-20sc-bls",
+      "activeIngredient": "噻唑锌",
+      "content": "20%",
+      "formulation": "悬浮剂",
+      "target": "细菌性条斑病",
+      "targetEntityIds": [
+        "bacterial-leaf-streak",
+        "bacterial-leaf-blight"
+      ],
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 100,
+        "unit": "毫升/亩",
+        "valueMax": 125
+      },
+      "phiDays": 21,
+      "maxApplicationsPerSeason": 3,
+      "stageOrCondition": "施药时期：DB32 表B.1「白叶枯病、细菌性条斑病」合并行列出（故 targetEntityIds 同时关联两病），DB32 注发病初期使用、视病情5d后第二次防治；标签 PD20096932 为细菌性条斑病发病前或发病初期用药、一般间隔7—10天使用1次、连续2—3次。剂量区间取 100~125 毫升/亩（DB32 与标签一致），PHI 21 天、每季最多 3 次取自标签 PD20096932。",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 白叶枯病、细菌性条斑病行（每667 m²用量 20%噻唑锌悬浮剂 100 mL~125 mL）（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "农药登记标签 PD20096932（噻唑锌 20% 悬浮剂）",
+          "ref": "农药登记标签 PD20096932 噻唑锌 20% 悬浮剂 核准日期 2009-09-25 注意事项（安全间隔期和施药次数：水稻21天、每季最多3次）；使用范围 水稻 细菌性条斑病行（100-125毫升/亩）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20096932",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2009-09-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
     },
     {
-     "title": "农药登记标签 PD20171740（三氟苯嘧啶 10% 悬浮剂）",
-     "ref": "农药登记标签 PD20171740 三氟苯嘧啶 10% 悬浮剂 核准日期 2017-08-31 使用技术要求（每季水稻使用本品一次、安全间隔期21天）；使用范围 水稻 稻飞虱行（10-16毫升/亩）",
-     "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20171740",
-     "publisher": "农业农村部农药检定所（ICAMA）",
-     "publishedAt": "2017-08-31",
-     "accessedAt": "2026-12-25",
-     "authority": "L2"
-    }
-   ]
-  },
-  {
-   "id": "dose-rice-nitenpyram-50sg-planthopper",
-   "crop": "rice",
-   "activeIngredient": "烯啶虫胺",
-   "content": "50%",
-   "formulation": "可溶粒剂",
-   "target": "稻飞虱",
-   "targetEntityIds": [
-    "rice-planthopper"
-   ],
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 2,
-    "unit": "克/亩",
-    "valueMax": 4
-   },
-   "phiDays": 21,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "施药时期：标签 PD20110229 为稻飞虱低龄若虫盛发期均匀喷雾、药后稻田保持3-5厘米水层1周左右。DB32 表B.1 白背飞虱行与褐飞虱行均列 50%烯啶虫胺可溶粒剂 2 g~4 g/667 m²（合并对应实体「稻飞虱」），剂量 2~4 克/亩（与标签一致）；PHI 21 天、每季最多 2 次取自标签 PD20110229。",
-   "citations": [
-    {
-     "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
-     "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 白背飞虱行/褐飞虱行（每667 m²用量 50%烯啶虫胺可溶粒剂 2 g~4 g（白背飞虱行与褐飞虱行均列））（发布日期 2024-03-25）",
-     "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
-     "publisher": "江苏省市场监督管理局",
-     "publishedAt": "2024-03-25",
-     "accessedAt": "2026-12-25",
-     "authority": "L1'"
+      "id": "dose-rice-tetrachlorantraniliprole-10sc-leaffolder",
+      "activeIngredient": "四氯虫酰胺",
+      "content": "10%",
+      "formulation": "悬浮剂",
+      "target": "稻纵卷叶螟",
+      "targetEntityIds": [
+        "rice-leaf-folder"
+      ],
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 10,
+        "unit": "毫升/亩",
+        "valueMax": 20
+      },
+      "phiDays": 21,
+      "maxApplicationsPerSeason": 1,
+      "stageOrCondition": "施药时期：标签 PD20171751 为稻纵卷叶螟卵孵高峰期至2龄幼虫期施药1次（DB32 表B.1 稻纵卷叶螟行每667 m² 用水量30L~50L）；剂量区间取 DB32 与标签一致的 10~20 毫升/亩，PHI 21 天、每季最多 1 次取自标签 PD20171751。",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 稻纵卷叶螟行（每667 m²用量 10%四氯虫酰胺悬浮剂 10 mL~20 mL）（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "农药登记标签 PD20171751（四氯虫酰胺 10% 悬浮剂）",
+          "ref": "农药登记标签 PD20171751 四氯虫酰胺 10% 悬浮剂 核准日期 2017-08-31 使用范围 水稻 稻纵卷叶螟行（10-20毫升/亩）；使用技术要求 2（每季最多1次、安全间隔期21天）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20171751",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2017-08-31",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
     },
     {
-     "title": "农药登记标签 PD20110229（烯啶虫胺 50% 可溶粒剂）",
-     "ref": "农药登记标签 PD20110229 烯啶虫胺 50% 可溶粒剂 核准日期 2011-02-28 使用技术要求 1（低龄若虫盛发期、保持水层）；注意事项 3（水稻每季最多2次、安全间隔期21天）",
-     "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20110229",
-     "publisher": "农业农村部农药检定所（ICAMA）",
-     "publishedAt": "2011-02-28",
-     "accessedAt": "2026-12-25",
-     "authority": "L2"
-    }
-   ]
-  },
-  {
-   "id": "dose-rice-pymetrozine-25sc-planthopper",
-   "crop": "rice",
-   "activeIngredient": "吡蚜酮",
-   "content": "25%",
-   "formulation": "悬浮剂",
-   "target": "稻飞虱",
-   "targetEntityIds": [
-    "rice-planthopper"
-   ],
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 20,
-    "unit": "毫升/亩",
-    "valueMax": 24
-   },
-   "phiDays": 21,
-   "maxApplicationsPerSeason": 1,
-   "stageOrCondition": "施药时期：标签 PD20263351 为稻飞虱低龄若虫发生始盛期喷雾、重点喷施水稻中下部。DB32 表B.1 仅在白背飞虱行列 25%吡蚜酮悬浮剂 20 mL~24 mL/667 m²（褐飞虱行未列该药），剂量 20~24 毫升/亩（与标签一致）；PHI 21 天、每季最多 1 次取自标签 PD20263351。重要抗性提示：库内 l3-resistance 载 2025 年抗药性监测中吡蚜酮对褐飞虱、白背飞虱条目的结论均为「停用」，选用前必须先查 l3-resistance 核对抗性结论。",
-   "citations": [
-    {
-     "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
-     "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 白背飞虱行（每667 m²用量 25%吡蚜酮悬浮剂 20 mL~24 mL（仅白背飞虱行列出，褐飞虱行未列该药））（发布日期 2024-03-25）",
-     "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
-     "publisher": "江苏省市场监督管理局",
-     "publishedAt": "2024-03-25",
-     "accessedAt": "2026-12-25",
-     "authority": "L1'"
+      "id": "dose-rice-spinetoram-60sc-leaffolder",
+      "activeIngredient": "乙基多杀菌素",
+      "content": "60克/升",
+      "formulation": "悬浮剂",
+      "target": "稻纵卷叶螟",
+      "targetEntityIds": [
+        "rice-leaf-folder"
+      ],
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 20,
+        "unit": "毫升/亩",
+        "valueMax": 30
+      },
+      "phiDays": 14,
+      "maxApplicationsPerSeason": 3,
+      "stageOrCondition": "施药时期：标签 PD20120240 为稻纵卷叶螟1—2龄幼虫盛发期施药1—2次（DB32 表B.1 将该药列于稻纵卷叶螟行生物源农药列）；剂量区间取 DB32 与标签一致的 20~30 毫升/亩，PHI 14 天、每季最多 3 次取自标签 PD20120240。",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 稻纵卷叶螟行（每667 m²用量 60g/L乙基多杀菌素悬浮剂 20 mL~30 mL）（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "农药登记标签 PD20120240（乙基多杀菌素 60克/升 悬浮剂）",
+          "ref": "农药登记标签 PD20120240 乙基多杀菌素 60克/升 悬浮剂 核准日期 2021-11-10 使用技术要求 4（1—2龄幼虫盛发期）；注意事项 12（推荐安全间隔期14天、每季最多3次）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20120240",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2021-11-10",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
     },
     {
-     "title": "农药登记标签 PD20263351（吡蚜酮 25% 悬浮剂）",
-     "ref": "农药登记标签 PD20263351 吡蚜酮 25% 悬浮剂 核准日期 2026-07-29 使用技术要求 3（每作物周期最多1次、安全间隔期21天）；使用范围 水稻 稻飞虱行（20-24毫升/亩）",
-     "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20263351",
-     "publisher": "农业农村部农药检定所（ICAMA）",
-     "publishedAt": "2026-07-29",
-     "accessedAt": "2026-12-25",
-     "authority": "L2"
-    }
-   ]
-  },
-  {
-   "id": "dose-rice-carbofuran-1",
-   "crop": "rice",
-   "activeIngredient": "克百威",
-   "content": "3%",
-   "formulation": "颗粒剂",
-   "target": "螟虫及稻飞虱等",
-   "applicationMethod": "撒施",
-   "dosage": {
-    "value": 2000.0,
-    "valueMax": 3000.0,
-    "unit": "克/亩"
-   },
-   "phiDays": 60,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.1—2000 表1 行原文：适用作物「水稻」、防治对象「螟虫及稻飞虱等」、施用量「2 000--3 000g(60--90 g)」、施药方法「撒施」、每季最多 2 次、安全间隔期 60 天。 注：a.i. 60~90 g/亩（3%颗粒剂 2000~3000 g）",
-   "citations": [
+      "id": "dose-rice-triflumezopyrim-10sc-planthopper",
+      "activeIngredient": "三氟苯嘧啶",
+      "content": "10%",
+      "formulation": "悬浮剂",
+      "target": "稻飞虱",
+      "targetEntityIds": [
+        "rice-planthopper"
+      ],
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 10,
+        "unit": "毫升/亩",
+        "valueMax": 16
+      },
+      "phiDays": 21,
+      "maxApplicationsPerSeason": 1,
+      "stageOrCondition": "施药时期：标签 PD20171740 为水稻营养生长期（分蘖期至幼穗分化期前）稻飞虱低龄若虫始盛期喷雾一次。DB32 表B.1 白背飞虱行与褐飞虱行均列 10%三氟苯嘧啶悬浮剂 10 mL~16 mL/667 m²（此处合并对应实体「稻飞虱」），剂量 10~16 毫升/亩（与标签一致）；PHI 21 天、每季最多 1 次取自标签 PD20171740。",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 白背飞虱行/褐飞虱行（每667 m²用量 10%三氟苯嘧啶悬浮剂 10 mL~16 mL（白背飞虱行与褐飞虱行均列））（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "农药登记标签 PD20171740（三氟苯嘧啶 10% 悬浮剂）",
+          "ref": "农药登记标签 PD20171740 三氟苯嘧啶 10% 悬浮剂 核准日期 2017-08-31 使用技术要求（每季水稻使用本品一次、安全间隔期21天）；使用范围 水稻 稻飞虱行（10-16毫升/亩）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20171740",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2017-08-31",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
     {
-     "title": "GB/T 8321.1—2000 农药合理使用准则",
-     "ref": "GB/T 8321.1—2000 表1 「克百威 3%颗粒剂 × 水稻 × 螟虫及稻飞虱等」行（每667 m² 制剂施用量 2000~3000 克/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2000-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-planthopper",
-    "striped-rice-borer",
-    "yellow-rice-borer"
-   ]
-  },
-  {
-   "id": "dose-rice-fenitrothion-1",
-   "crop": "rice",
-   "activeIngredient": "杀螟硫磷",
-   "content": "50%",
-   "formulation": "乳油",
-   "target": "稻螟虫等",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 40.0,
-    "valueMax": 100.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 21,
-   "maxApplicationsPerSeason": 3,
-   "stageOrCondition": "GB/T 8321.1—2000 表1 行原文：适用作物「水稻」、防治对象「虫等」、施用量「40--100 g(20~50 g)」、施药方法「喷雾」、每季最多 3 次、安全间隔期 21 天。 注：a.i. 20~50 g/亩",
-   "citations": [
+      "id": "dose-rice-nitenpyram-50sg-planthopper",
+      "activeIngredient": "烯啶虫胺",
+      "content": "50%",
+      "formulation": "可溶粒剂",
+      "target": "稻飞虱",
+      "targetEntityIds": [
+        "rice-planthopper"
+      ],
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 2,
+        "unit": "克/亩",
+        "valueMax": 4
+      },
+      "phiDays": 21,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "施药时期：标签 PD20110229 为稻飞虱低龄若虫盛发期均匀喷雾、药后稻田保持3-5厘米水层1周左右。DB32 表B.1 白背飞虱行与褐飞虱行均列 50%烯啶虫胺可溶粒剂 2 g~4 g/667 m²（合并对应实体「稻飞虱」），剂量 2~4 克/亩（与标签一致）；PHI 21 天、每季最多 2 次取自标签 PD20110229。",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 白背飞虱行/褐飞虱行（每667 m²用量 50%烯啶虫胺可溶粒剂 2 g~4 g（白背飞虱行与褐飞虱行均列））（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "农药登记标签 PD20110229（烯啶虫胺 50% 可溶粒剂）",
+          "ref": "农药登记标签 PD20110229 烯啶虫胺 50% 可溶粒剂 核准日期 2011-02-28 使用技术要求 1（低龄若虫盛发期、保持水层）；注意事项 3（水稻每季最多2次、安全间隔期21天）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20110229",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2011-02-28",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
     {
-     "title": "GB/T 8321.1—2000 农药合理使用准则",
-     "ref": "GB/T 8321.1—2000 表1 「杀螟硫磷 50%乳油 × 水稻 × 虫等」行（每667 m² 制剂施用量 40~100 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2000-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "striped-rice-borer",
-    "yellow-rice-borer"
-   ],
-   "activeIngredientDosage": {
-    "value": 20.0,
-    "valueMax": 50.0,
-    "unit": "g a.i./亩"
-   }
-  },
-  {
-   "id": "dose-rice-quinalphos-1",
-   "crop": "rice",
-   "activeIngredient": "喹硫磷",
-   "content": "25%",
-   "formulation": "乳油",
-   "target": "稻瘿蚊、稻飞虱、蓟马、叶蝉等",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 150.0,
-    "valueMax": 200.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 14,
-   "maxApplicationsPerSeason": 3,
-   "stageOrCondition": "GB/T 8321.1—2000 表1 行原文：适用作物「水稻」、防治对象「稻飞虱、」、施用量「150-~200 mL(37.5~-50g)」、施药方法「喷雾」、每季最多 3 次、安全间隔期 14 天。 注：a.i. 37.5~50 g/亩",
-   "citations": [
+      "id": "dose-rice-pymetrozine-25sc-planthopper",
+      "activeIngredient": "吡蚜酮",
+      "content": "25%",
+      "formulation": "悬浮剂",
+      "target": "稻飞虱",
+      "targetEntityIds": [
+        "rice-planthopper"
+      ],
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 20,
+        "unit": "毫升/亩",
+        "valueMax": 24
+      },
+      "phiDays": 21,
+      "maxApplicationsPerSeason": 1,
+      "stageOrCondition": "施药时期：标签 PD20263351 为稻飞虱低龄若虫发生始盛期喷雾、重点喷施水稻中下部。DB32 表B.1 仅在白背飞虱行列 25%吡蚜酮悬浮剂 20 mL~24 mL/667 m²（褐飞虱行未列该药），剂量 20~24 毫升/亩（与标签一致）；PHI 21 天、每季最多 1 次取自标签 PD20263351。重要抗性提示：库内 l3-resistance 载 2025 年抗药性监测中吡蚜酮对褐飞虱、白背飞虱条目的结论均为「停用」，选用前必须先查 l3-resistance 核对抗性结论。",
+      "citations": [
+        {
+          "title": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程",
+          "ref": "DB32/T 4715—2024 水稻病虫害全程简约化绿色防控技术规程 附录B 表B.1 白背飞虱行（每667 m²用量 25%吡蚜酮悬浮剂 20 mL~24 mL（仅白背飞虱行列出，褐飞虱行未列该药））（发布日期 2024-03-25）",
+          "url": "https://dbba.sacinfo.org.cn/portal/raw/18bdf1595c51197efb1956dc29d96e52d0305f1d0b1b51976d0acca5881ae12e",
+          "publisher": "江苏省市场监督管理局",
+          "publishedAt": "2024-03-25",
+          "accessedAt": "2026-12-25",
+          "authority": "L1'"
+        },
+        {
+          "title": "农药登记标签 PD20263351（吡蚜酮 25% 悬浮剂）",
+          "ref": "农药登记标签 PD20263351 吡蚜酮 25% 悬浮剂 核准日期 2026-07-29 使用技术要求 3（每作物周期最多1次、安全间隔期21天）；使用范围 水稻 稻飞虱行（20-24毫升/亩）",
+          "url": "https://www.icama.cn/BasicdataSystem/pesticideRegistration/tagview.do?pdno=PD20263351",
+          "publisher": "农业农村部农药检定所（ICAMA）",
+          "publishedAt": "2026-07-29",
+          "accessedAt": "2026-12-25",
+          "authority": "L2"
+        }
+      ]
+    },
     {
-     "title": "GB/T 8321.1—2000 农药合理使用准则",
-     "ref": "GB/T 8321.1—2000 表1 「喹硫磷 25%乳油 × 水稻 × 稻飞虱、」行（每667 m² 制剂施用量 150~200 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2000-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-planthopper"
-   ]
-  },
-  {
-   "id": "dose-rice-fenobucarb-2",
-   "crop": "rice",
-   "activeIngredient": "仲丁威",
-   "content": "50%",
-   "formulation": "乳油",
-   "target": "稻叶蝉、飞虱等",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 80.0,
-    "valueMax": 160.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 21,
-   "maxApplicationsPerSeason": 1,
-   "stageOrCondition": "GB/T 8321.2—2000 表1 行原文：适用作物「水稻」、防治对象「叶蝉、」、施用量「80~160 ml.(40~80 g)」、施药方法「喷雾」、每季最多 1 次、安全间隔期 21 天。 注：a.i. 40~80 g/亩",
-   "citations": [
+      "id": "dose-rice-carbofuran-1",
+      "activeIngredient": "克百威",
+      "content": "3%",
+      "formulation": "颗粒剂",
+      "target": "螟虫及稻飞虱等",
+      "applicationMethod": "撒施",
+      "dosage": {
+        "value": 2000,
+        "valueMax": 3000,
+        "unit": "克/亩"
+      },
+      "phiDays": 60,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.1—2000 表1 行原文：适用作物「水稻」、防治对象「螟虫及稻飞虱等」、施用量「2 000--3 000g(60--90 g)」、施药方法「撒施」、每季最多 2 次、安全间隔期 60 天。 注：a.i. 60~90 g/亩（3%颗粒剂 2000~3000 g）",
+      "citations": [
+        {
+          "title": "GB/T 8321.1—2000 农药合理使用准则",
+          "ref": "GB/T 8321.1—2000 表1 「克百威 3%颗粒剂 × 水稻 × 螟虫及稻飞虱等」行（每667 m² 制剂施用量 2000~3000 克/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2000-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-planthopper",
+        "striped-rice-borer",
+        "yellow-rice-borer"
+      ]
+    },
     {
-     "title": "GB/T 8321.2—2000 农药合理使用准则",
-     "ref": "GB/T 8321.2—2000 表1 「仲丁威 50%乳油 × 水稻 × 叶蝉、」行（每667 m² 制剂施用量 80~160 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2000-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-planthopper"
-   ],
-   "activeIngredientDosage": {
-    "value": 40.0,
-    "valueMax": 80.0,
-    "unit": "g a.i./亩"
-   }
-  },
-  {
-   "id": "dose-rice-fenitrothion-2",
-   "crop": "rice",
-   "activeIngredient": "杀螟硫磷",
-   "content": "50%",
-   "formulation": "乳油",
-   "target": "稻纵卷叶螟等",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 50.0,
-    "valueMax": 100.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 21,
-   "maxApplicationsPerSeason": 1,
-   "stageOrCondition": "GB/T 8321.2—2000 表1 行原文：适用作物「水稻」、防治对象「稻纵卷叶」、施用量「50~100mL（25~50g）」、施药方法「喷雾」、每季最多 1 次、安全间隔期 21 天。 注：a.i. 25~50 g/亩",
-   "citations": [
+      "id": "dose-rice-fenitrothion-1",
+      "activeIngredient": "杀螟硫磷",
+      "content": "50%",
+      "formulation": "乳油",
+      "target": "稻螟虫等",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 40,
+        "valueMax": 100,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 21,
+      "maxApplicationsPerSeason": 3,
+      "stageOrCondition": "GB/T 8321.1—2000 表1 行原文：适用作物「水稻」、防治对象「虫等」、施用量「40--100 g(20~50 g)」、施药方法「喷雾」、每季最多 3 次、安全间隔期 21 天。 注：a.i. 20~50 g/亩",
+      "citations": [
+        {
+          "title": "GB/T 8321.1—2000 农药合理使用准则",
+          "ref": "GB/T 8321.1—2000 表1 「杀螟硫磷 50%乳油 × 水稻 × 虫等」行（每667 m² 制剂施用量 40~100 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2000-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "striped-rice-borer",
+        "yellow-rice-borer"
+      ],
+      "activeIngredientDosage": {
+        "value": 20,
+        "valueMax": 50,
+        "unit": "g a.i./亩"
+      }
+    },
     {
-     "title": "GB/T 8321.2—2000 农药合理使用准则",
-     "ref": "GB/T 8321.2—2000 表1 「杀螟硫磷 50%乳油 × 水稻 × 稻纵卷叶」行（每667 m² 制剂施用量 50~100 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2000-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-leaf-folder"
-   ],
-   "activeIngredientDosage": {
-    "value": 25.0,
-    "valueMax": 50.0,
-    "unit": "g a.i./亩"
-   }
-  },
-  {
-   "id": "dose-rice-isoprocarb-2",
-   "crop": "rice",
-   "activeIngredient": "异丙威",
-   "content": "10%",
-   "formulation": "乳油",
-   "target": "稻飞虱、叶蝉等",
-   "applicationMethod": "喷粉",
-   "dosage": {
-    "value": 1500.0,
-    "valueMax": 3000.0,
-    "unit": "克/亩"
-   },
-   "phiDays": 14,
-   "maxApplicationsPerSeason": 3,
-   "stageOrCondition": "GB/T 8321.2—2000 表1 行原文：适用作物「水稻」、防治对象「稻飞虱、叶蝉等」、施用量「1 500-~3 000g(30--60 g)」、施药方法「喷粉」、每季最多 3 次、安全间隔期 14 天。 注：a.i. 30~60 g/亩",
-   "citations": [
+      "id": "dose-rice-quinalphos-1",
+      "activeIngredient": "喹硫磷",
+      "content": "25%",
+      "formulation": "乳油",
+      "target": "稻瘿蚊、稻飞虱、蓟马、叶蝉等",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 150,
+        "valueMax": 200,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 14,
+      "maxApplicationsPerSeason": 3,
+      "stageOrCondition": "GB/T 8321.1—2000 表1 行原文：适用作物「水稻」、防治对象「稻飞虱、」、施用量「150-~200 mL(37.5~-50g)」、施药方法「喷雾」、每季最多 3 次、安全间隔期 14 天。 注：a.i. 37.5~50 g/亩",
+      "citations": [
+        {
+          "title": "GB/T 8321.1—2000 农药合理使用准则",
+          "ref": "GB/T 8321.1—2000 表1 「喹硫磷 25%乳油 × 水稻 × 稻飞虱、」行（每667 m² 制剂施用量 150~200 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2000-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-planthopper"
+      ]
+    },
     {
-     "title": "GB/T 8321.2—2000 农药合理使用准则",
-     "ref": "GB/T 8321.2—2000 表1 「异丙威 10%乳油 × 水稻 × 稻飞虱、叶蝉等」行（每667 m² 制剂施用量 1500~3000 克/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2000-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-planthopper"
-   ]
-  },
-  {
-   "id": "dose-rice-phenthoate-2",
-   "crop": "rice",
-   "activeIngredient": "稻丰散",
-   "content": "50%",
-   "formulation": "乳油",
-   "target": "稻叶蝉、飞虱等",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 66.0,
-    "valueMax": 132.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 7,
-   "maxApplicationsPerSeason": 3,
-   "stageOrCondition": "GB/T 8321.2—2000 表1 行原文：适用作物「水稻」、防治对象「稻叶蝉、飞虱等」、施用量「66-~132ml(33~66g)」、施药方法「喷雾」、每季最多 3 次、安全间隔期 7 天。 注：a.i. 33~66 g/亩",
-   "citations": [
+      "id": "dose-rice-fenobucarb-2",
+      "activeIngredient": "仲丁威",
+      "content": "50%",
+      "formulation": "乳油",
+      "target": "稻叶蝉、飞虱等",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 80,
+        "valueMax": 160,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 21,
+      "maxApplicationsPerSeason": 1,
+      "stageOrCondition": "GB/T 8321.2—2000 表1 行原文：适用作物「水稻」、防治对象「叶蝉、」、施用量「80~160 ml.(40~80 g)」、施药方法「喷雾」、每季最多 1 次、安全间隔期 21 天。 注：a.i. 40~80 g/亩",
+      "citations": [
+        {
+          "title": "GB/T 8321.2—2000 农药合理使用准则",
+          "ref": "GB/T 8321.2—2000 表1 「仲丁威 50%乳油 × 水稻 × 叶蝉、」行（每667 m² 制剂施用量 80~160 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2000-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-planthopper"
+      ],
+      "activeIngredientDosage": {
+        "value": 40,
+        "valueMax": 80,
+        "unit": "g a.i./亩"
+      }
+    },
     {
-     "title": "GB/T 8321.2—2000 农药合理使用准则",
-     "ref": "GB/T 8321.2—2000 表1 「稻丰散 50%乳油 × 水稻 × 稻叶蝉、飞虱等」行（每667 m² 制剂施用量 66~132 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2000-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-planthopper"
-   ],
-   "activeIngredientDosage": {
-    "value": 33.0,
-    "valueMax": 66.0,
-    "unit": "g a.i./亩"
-   }
-  },
-  {
-   "id": "dose-rice-thiocyclam-2",
-   "crop": "rice",
-   "activeIngredient": "杀虫环",
-   "content": "50%",
-   "formulation": "可湿性粉剂",
-   "target": "稻螟虫等",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 50.0,
-    "valueMax": 100.0,
-    "unit": "克/亩"
-   },
-   "phiDays": 15,
-   "maxApplicationsPerSeason": 3,
-   "stageOrCondition": "GB/T 8321.2—2000 表1 行原文：适用作物「水稻」、防治对象「稻螟虫等」、施用量「50~100g(2.5~5g)」、施药方法「喷雾」、每季最多 3 次、安全间隔期 15 天。 注：a.i. 2.5~5 g/亩",
-   "citations": [
+      "id": "dose-rice-fenitrothion-2",
+      "activeIngredient": "杀螟硫磷",
+      "content": "50%",
+      "formulation": "乳油",
+      "target": "稻纵卷叶螟等",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 50,
+        "valueMax": 100,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 21,
+      "maxApplicationsPerSeason": 1,
+      "stageOrCondition": "GB/T 8321.2—2000 表1 行原文：适用作物「水稻」、防治对象「稻纵卷叶」、施用量「50~100mL（25~50g）」、施药方法「喷雾」、每季最多 1 次、安全间隔期 21 天。 注：a.i. 25~50 g/亩",
+      "citations": [
+        {
+          "title": "GB/T 8321.2—2000 农药合理使用准则",
+          "ref": "GB/T 8321.2—2000 表1 「杀螟硫磷 50%乳油 × 水稻 × 稻纵卷叶」行（每667 m² 制剂施用量 50~100 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2000-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-leaf-folder"
+      ],
+      "activeIngredientDosage": {
+        "value": 25,
+        "valueMax": 50,
+        "unit": "g a.i./亩"
+      }
+    },
     {
-     "title": "GB/T 8321.2—2000 农药合理使用准则",
-     "ref": "GB/T 8321.2—2000 表1 「杀虫环 50%可湿性粉剂 × 水稻 × 稻螟虫等」行（每667 m² 制剂施用量 50~100 克/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2000-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "striped-rice-borer",
-    "yellow-rice-borer"
-   ],
-   "activeIngredientDosage": {
-    "value": 2.5,
-    "valueMax": 5.0,
-    "unit": "g a.i./亩"
-   }
-  },
-  {
-   "id": "dose-rice-edifenphos-2",
-   "crop": "rice",
-   "activeIngredient": "敌瘟磷",
-   "content": "30%",
-   "formulation": "乳油",
-   "target": "稻瘟病",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 75.0,
-    "valueMax": 100.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 21,
-   "maxApplicationsPerSeason": 3,
-   "stageOrCondition": "GB/T 8321.2—2000 表1 行原文：适用作物「水稻」、防治对象「稻瘟病」、施用量「75~-100mL(30~-40 g)」、施药方法「喷雾」、每季最多 3 次、安全间隔期 21 天。 注：a.i. 30~40 g/亩",
-   "citations": [
+      "id": "dose-rice-isoprocarb-2",
+      "activeIngredient": "异丙威",
+      "content": "10%",
+      "formulation": "乳油",
+      "target": "稻飞虱、叶蝉等",
+      "applicationMethod": "喷粉",
+      "dosage": {
+        "value": 1500,
+        "valueMax": 3000,
+        "unit": "克/亩"
+      },
+      "phiDays": 14,
+      "maxApplicationsPerSeason": 3,
+      "stageOrCondition": "GB/T 8321.2—2000 表1 行原文：适用作物「水稻」、防治对象「稻飞虱、叶蝉等」、施用量「1 500-~3 000g(30--60 g)」、施药方法「喷粉」、每季最多 3 次、安全间隔期 14 天。 注：a.i. 30~60 g/亩",
+      "citations": [
+        {
+          "title": "GB/T 8321.2—2000 农药合理使用准则",
+          "ref": "GB/T 8321.2—2000 表1 「异丙威 10%乳油 × 水稻 × 稻飞虱、叶蝉等」行（每667 m² 制剂施用量 1500~3000 克/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2000-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-planthopper"
+      ]
+    },
     {
-     "title": "GB/T 8321.2—2000 农药合理使用准则",
-     "ref": "GB/T 8321.2—2000 表1 「敌瘟磷 30%乳油 × 水稻 × 稻瘟病」行（每667 m² 制剂施用量 75~100 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2000-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-blast"
-   ]
-  },
-  {
-   "id": "dose-rice-kasugamycin-2",
-   "crop": "rice",
-   "activeIngredient": "春雷霉素",
-   "content": "2%",
-   "formulation": "水剂",
-   "target": "稻瘟病",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 80.0,
-    "valueMax": 100.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 21,
-   "maxApplicationsPerSeason": 3,
-   "stageOrCondition": "GB/T 8321.2—2000 表2 行原文：适用作物「水稻」、防治对象「稻瘟病」、施用量「80-100 mL(1.6~2g)」、施药方法「喷雾」、每季最多 3 次、安全间隔期 21 天。 注：a.i. 1.6~2 g/亩",
-   "citations": [
+      "id": "dose-rice-phenthoate-2",
+      "activeIngredient": "稻丰散",
+      "content": "50%",
+      "formulation": "乳油",
+      "target": "稻叶蝉、飞虱等",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 66,
+        "valueMax": 132,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 7,
+      "maxApplicationsPerSeason": 3,
+      "stageOrCondition": "GB/T 8321.2—2000 表1 行原文：适用作物「水稻」、防治对象「稻叶蝉、飞虱等」、施用量「66-~132ml(33~66g)」、施药方法「喷雾」、每季最多 3 次、安全间隔期 7 天。 注：a.i. 33~66 g/亩",
+      "citations": [
+        {
+          "title": "GB/T 8321.2—2000 农药合理使用准则",
+          "ref": "GB/T 8321.2—2000 表1 「稻丰散 50%乳油 × 水稻 × 稻叶蝉、飞虱等」行（每667 m² 制剂施用量 66~132 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2000-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-planthopper"
+      ],
+      "activeIngredientDosage": {
+        "value": 33,
+        "valueMax": 66,
+        "unit": "g a.i./亩"
+      }
+    },
     {
-     "title": "GB/T 8321.2—2000 农药合理使用准则",
-     "ref": "GB/T 8321.2—2000 表2 「春雷霉素 2%水剂 × 水稻 × 稻瘟病」行（每667 m² 制剂施用量 80~100 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2000-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-blast"
-   ],
-   "activeIngredientDosage": {
-    "value": 1.6,
-    "valueMax": 2.0,
-    "unit": "g a.i./亩"
-   }
-  },
-  {
-   "id": "dose-rice-buprofezin-3",
-   "crop": "rice",
-   "activeIngredient": "噻嗪酮",
-   "content": "25%",
-   "formulation": "可湿性粉剂",
-   "target": "稻飞虱等",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 20.0,
-    "valueMax": 30.0,
-    "unit": "克/亩"
-   },
-   "phiDays": 14,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.3—2000 表1 行原文：适用作物「水稻」、防治对象「稻飞虱等」、施用量「20~30 g(5~7.5 g)」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。 注：a.i. 5~7.5 g/亩",
-   "citations": [
+      "id": "dose-rice-thiocyclam-2",
+      "activeIngredient": "杀虫环",
+      "content": "50%",
+      "formulation": "可湿性粉剂",
+      "target": "稻螟虫等",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 50,
+        "valueMax": 100,
+        "unit": "克/亩"
+      },
+      "phiDays": 15,
+      "maxApplicationsPerSeason": 3,
+      "stageOrCondition": "GB/T 8321.2—2000 表1 行原文：适用作物「水稻」、防治对象「稻螟虫等」、施用量「50~100g(2.5~5g)」、施药方法「喷雾」、每季最多 3 次、安全间隔期 15 天。 注：a.i. 2.5~5 g/亩",
+      "citations": [
+        {
+          "title": "GB/T 8321.2—2000 农药合理使用准则",
+          "ref": "GB/T 8321.2—2000 表1 「杀虫环 50%可湿性粉剂 × 水稻 × 稻螟虫等」行（每667 m² 制剂施用量 50~100 克/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2000-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "striped-rice-borer",
+        "yellow-rice-borer"
+      ],
+      "activeIngredientDosage": {
+        "value": 2.5,
+        "valueMax": 5,
+        "unit": "g a.i./亩"
+      }
+    },
     {
-     "title": "GB/T 8321.3—2000 农药合理使用准则",
-     "ref": "GB/T 8321.3—2000 表1 「噻嗪酮 25%可湿性粉剂 × 水稻 × 稻飞虱等」行（每667 m² 制剂施用量 20~30 克/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2000-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-planthopper"
-   ],
-   "activeIngredientDosage": {
-    "value": 5.0,
-    "valueMax": 7.5,
-    "unit": "g a.i./亩"
-   }
-  },
-  {
-   "id": "dose-rice-flutolanil-3",
-   "crop": "rice",
-   "activeIngredient": "氟酰胺",
-   "content": "20%",
-   "formulation": "可湿性粉剂",
-   "target": "水稻纹枯病",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 100.0,
-    "valueMax": 125.0,
-    "unit": "克/亩"
-   },
-   "phiDays": 21,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.3—2000 表1 行原文：适用作物「水稻」、防治对象「纹枯病」、施用量「100-- 125g(20~25 g)」、施药方法「喷雾」、每季最多 2 次、安全间隔期 21 天。 注：a.i. 20~25 g/亩；苗床另列 3~6 mL/m² 浇施",
-   "citations": [
+      "id": "dose-rice-edifenphos-2",
+      "activeIngredient": "敌瘟磷",
+      "content": "30%",
+      "formulation": "乳油",
+      "target": "稻瘟病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 75,
+        "valueMax": 100,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 21,
+      "maxApplicationsPerSeason": 3,
+      "stageOrCondition": "GB/T 8321.2—2000 表1 行原文：适用作物「水稻」、防治对象「稻瘟病」、施用量「75~-100mL(30~-40 g)」、施药方法「喷雾」、每季最多 3 次、安全间隔期 21 天。 注：a.i. 30~40 g/亩",
+      "citations": [
+        {
+          "title": "GB/T 8321.2—2000 农药合理使用准则",
+          "ref": "GB/T 8321.2—2000 表1 「敌瘟磷 30%乳油 × 水稻 × 稻瘟病」行（每667 m² 制剂施用量 75~100 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2000-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-blast"
+      ]
+    },
     {
-     "title": "GB/T 8321.3—2000 农药合理使用准则",
-     "ref": "GB/T 8321.3—2000 表1 「氟酰胺 20%可湿性粉剂 × 水稻 × 纹枯病」行（每667 m² 制剂施用量 100~125 克/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2000-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "sheath-blight"
-   ],
-   "activeIngredientDosage": {
-    "value": 20.0,
-    "valueMax": 25.0,
-    "unit": "g a.i./亩"
-   }
-  },
-  {
-   "id": "dose-rice-mepronil-3",
-   "crop": "rice",
-   "activeIngredient": "灭锈胺",
-   "content": "20%",
-   "formulation": "可湿性粉剂",
-   "target": "水稻纹枯病",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 66.7,
-    "valueMax": 75.0,
-    "unit": "克/亩"
-   },
-   "phiDays": 30,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.3—2000 表2 行原文：适用作物「水稻」、防治对象「纹枯病」、施用量「66. 7~75 g(50~ 56. 25 g)」、施药方法「喷雾」、每季最多 2 次、安全间隔期 30 天。 注：a.i. 50~56.25 g/亩",
-   "citations": [
+      "id": "dose-rice-kasugamycin-2",
+      "activeIngredient": "春雷霉素",
+      "content": "2%",
+      "formulation": "水剂",
+      "target": "稻瘟病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 80,
+        "valueMax": 100,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 21,
+      "maxApplicationsPerSeason": 3,
+      "stageOrCondition": "GB/T 8321.2—2000 表2 行原文：适用作物「水稻」、防治对象「稻瘟病」、施用量「80-100 mL(1.6~2g)」、施药方法「喷雾」、每季最多 3 次、安全间隔期 21 天。 注：a.i. 1.6~2 g/亩",
+      "citations": [
+        {
+          "title": "GB/T 8321.2—2000 农药合理使用准则",
+          "ref": "GB/T 8321.2—2000 表2 「春雷霉素 2%水剂 × 水稻 × 稻瘟病」行（每667 m² 制剂施用量 80~100 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2000-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-blast"
+      ],
+      "activeIngredientDosage": {
+        "value": 1.6,
+        "valueMax": 2,
+        "unit": "g a.i./亩"
+      }
+    },
     {
-     "title": "GB/T 8321.3—2000 农药合理使用准则",
-     "ref": "GB/T 8321.3—2000 表2 「灭锈胺 20%可湿性粉剂 × 水稻 × 纹枯病」行（每667 m² 制剂施用量 66.7~75 克/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2000-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "sheath-blight"
-   ]
-  },
-  {
-   "id": "dose-rice-thiophanate-methyl-3",
-   "crop": "rice",
-   "activeIngredient": "甲基硫菌灵",
-   "content": "70%",
-   "formulation": "可湿性粉剂",
-   "target": "水稻纹枯病、稻瘟病等",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 100.0,
-    "valueMax": 143.0,
-    "unit": "克/亩"
-   },
-   "phiDays": 30,
-   "maxApplicationsPerSeason": 3,
-   "stageOrCondition": "GB/T 8321.3—2000 表2 行原文：适用作物「水稻」、防治对象「水稻纹枯病、稻瘟病等」、施用量「100~143 g(70~100 g)」、施药方法「喷雾」、每季最多 3 次、安全间隔期 30 天。 注：a.i. 70~100 g/亩",
-   "citations": [
+      "id": "dose-rice-buprofezin-3",
+      "activeIngredient": "噻嗪酮",
+      "content": "25%",
+      "formulation": "可湿性粉剂",
+      "target": "稻飞虱等",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 20,
+        "valueMax": 30,
+        "unit": "克/亩"
+      },
+      "phiDays": 14,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.3—2000 表1 行原文：适用作物「水稻」、防治对象「稻飞虱等」、施用量「20~30 g(5~7.5 g)」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。 注：a.i. 5~7.5 g/亩",
+      "citations": [
+        {
+          "title": "GB/T 8321.3—2000 农药合理使用准则",
+          "ref": "GB/T 8321.3—2000 表1 「噻嗪酮 25%可湿性粉剂 × 水稻 × 稻飞虱等」行（每667 m² 制剂施用量 20~30 克/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2000-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-planthopper"
+      ],
+      "activeIngredientDosage": {
+        "value": 5,
+        "valueMax": 7.5,
+        "unit": "g a.i./亩"
+      }
+    },
     {
-     "title": "GB/T 8321.3—2000 农药合理使用准则",
-     "ref": "GB/T 8321.3—2000 表2 「甲基硫菌灵 70%可湿性粉剂 × 水稻 × 水稻纹枯病、稻瘟病等」行（每667 m² 制剂施用量 100~143 克/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2000-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-blast",
-    "sheath-blight"
-   ],
-   "activeIngredientDosage": {
-    "value": 70.0,
-    "valueMax": 100.0,
-    "unit": "g a.i./亩"
-   }
-  },
-  {
-   "id": "dose-rice-etofenprox-6",
-   "crop": "rice",
-   "activeIngredient": "醚菊酯",
-   "content": "10%",
-   "formulation": "悬浮剂",
-   "target": "水稻稻飞虱",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 30.0,
-    "valueMax": 45.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 14,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.6—2000 表1 行原文：适用作物「水稻」、防治对象「稻飞虱」、施用量「30~45 mL(6~9 g)」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。 注：a.i. 6~9 g/亩",
-   "citations": [
+      "id": "dose-rice-flutolanil-3",
+      "activeIngredient": "氟酰胺",
+      "content": "20%",
+      "formulation": "可湿性粉剂",
+      "target": "水稻纹枯病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 100,
+        "valueMax": 125,
+        "unit": "克/亩"
+      },
+      "phiDays": 21,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.3—2000 表1 行原文：适用作物「水稻」、防治对象「纹枯病」、施用量「100-- 125g(20~25 g)」、施药方法「喷雾」、每季最多 2 次、安全间隔期 21 天。 注：a.i. 20~25 g/亩；苗床另列 3~6 mL/m² 浇施",
+      "citations": [
+        {
+          "title": "GB/T 8321.3—2000 农药合理使用准则",
+          "ref": "GB/T 8321.3—2000 表1 「氟酰胺 20%可湿性粉剂 × 水稻 × 纹枯病」行（每667 m² 制剂施用量 100~125 克/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2000-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "sheath-blight"
+      ],
+      "activeIngredientDosage": {
+        "value": 20,
+        "valueMax": 25,
+        "unit": "g a.i./亩"
+      }
+    },
     {
-     "title": "GB/T 8321.6—2000 农药合理使用准则",
-     "ref": "GB/T 8321.6—2000 表1 「醚菊酯 10%悬浮剂 × 水稻 × 稻飞虱」行（每667 m² 制剂施用量 30~45 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2000-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-planthopper"
-   ],
-   "activeIngredientDosage": {
-    "value": 6.0,
-    "valueMax": 9.0,
-    "unit": "g a.i./亩"
-   }
-  },
-  {
-   "id": "dose-rice-hexaconazole-9",
-   "crop": "rice",
-   "activeIngredient": "己唑醇",
-   "content": "5%",
-   "formulation": "悬浮剂",
-   "target": "水稻纹枯病",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 80.0,
-    "valueMax": 100.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 45,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.9—2009 表1 行原文：适用作物「水稻」、防治对象「纹枯病」、施用量「80 mL~100 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 45 天。 注：MRL 0.1(糙米)",
-   "citations": [
+      "id": "dose-rice-mepronil-3",
+      "activeIngredient": "灭锈胺",
+      "content": "20%",
+      "formulation": "可湿性粉剂",
+      "target": "水稻纹枯病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 66.7,
+        "valueMax": 75,
+        "unit": "克/亩"
+      },
+      "phiDays": 30,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.3—2000 表2 行原文：适用作物「水稻」、防治对象「纹枯病」、施用量「66. 7~75 g(50~ 56. 25 g)」、施药方法「喷雾」、每季最多 2 次、安全间隔期 30 天。 注：a.i. 50~56.25 g/亩",
+      "citations": [
+        {
+          "title": "GB/T 8321.3—2000 农药合理使用准则",
+          "ref": "GB/T 8321.3—2000 表2 「灭锈胺 20%可湿性粉剂 × 水稻 × 纹枯病」行（每667 m² 制剂施用量 66.7~75 克/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2000-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "sheath-blight"
+      ]
+    },
     {
-     "title": "GB/T 8321.9—2009 农药合理使用准则",
-     "ref": "GB/T 8321.9—2009 表1 「己唑醇 5%悬浮剂 × 水稻 × 纹枯病」行（每667 m² 制剂施用量 80~100 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2009-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "sheath-blight"
-   ]
-  },
-  {
-   "id": "dose-rice-abamectin-10",
-   "crop": "rice",
-   "activeIngredient": "阿维菌素",
-   "content": "1.8%",
-   "formulation": "乳油",
-   "target": "水稻稻纵卷叶螟",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 20.0,
-    "valueMax": 30.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 21,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻 稻纵卷叶」、防治对象「水稻稻纵卷叶螟」、施用量「20 mL~30 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 21 天。 注：MRL 0.02(糙米)",
-   "citations": [
+      "id": "dose-rice-thiophanate-methyl-3",
+      "activeIngredient": "甲基硫菌灵",
+      "content": "70%",
+      "formulation": "可湿性粉剂",
+      "target": "水稻纹枯病、稻瘟病等",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 100,
+        "valueMax": 143,
+        "unit": "克/亩"
+      },
+      "phiDays": 30,
+      "maxApplicationsPerSeason": 3,
+      "stageOrCondition": "GB/T 8321.3—2000 表2 行原文：适用作物「水稻」、防治对象「水稻纹枯病、稻瘟病等」、施用量「100~143 g(70~100 g)」、施药方法「喷雾」、每季最多 3 次、安全间隔期 30 天。 注：a.i. 70~100 g/亩",
+      "citations": [
+        {
+          "title": "GB/T 8321.3—2000 农药合理使用准则",
+          "ref": "GB/T 8321.3—2000 表2 「甲基硫菌灵 70%可湿性粉剂 × 水稻 × 水稻纹枯病、稻瘟病等」行（每667 m² 制剂施用量 100~143 克/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2000-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-blast",
+        "sheath-blight"
+      ],
+      "activeIngredientDosage": {
+        "value": 70,
+        "valueMax": 100,
+        "unit": "g a.i./亩"
+      }
+    },
     {
-     "title": "GB/T 8321.10—2018 农药合理使用准则",
-     "ref": "GB/T 8321.10—2018 表1 「阿维菌素 1.8%乳油 × 水稻 稻纵卷叶 × 水稻稻纵卷叶螟」行（每667 m² 制剂施用量 20~30 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2018-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-leaf-folder"
-   ]
-  },
-  {
-   "id": "dose-rice-acephate-10",
-   "crop": "rice",
-   "activeIngredient": "乙酰甲胺磷",
-   "content": "30%",
-   "formulation": "乳油",
-   "target": "水稻二化螟",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 175.0,
-    "valueMax": 225.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 45,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「二化」、施用量「175 mL~225 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 45 天。 注：MRL 1(糙米)",
-   "citations": [
+      "id": "dose-rice-etofenprox-6",
+      "activeIngredient": "醚菊酯",
+      "content": "10%",
+      "formulation": "悬浮剂",
+      "target": "水稻稻飞虱",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 30,
+        "valueMax": 45,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 14,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.6—2000 表1 行原文：适用作物「水稻」、防治对象「稻飞虱」、施用量「30~45 mL(6~9 g)」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。 注：a.i. 6~9 g/亩",
+      "citations": [
+        {
+          "title": "GB/T 8321.6—2000 农药合理使用准则",
+          "ref": "GB/T 8321.6—2000 表1 「醚菊酯 10%悬浮剂 × 水稻 × 稻飞虱」行（每667 m² 制剂施用量 30~45 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2000-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-planthopper"
+      ],
+      "activeIngredientDosage": {
+        "value": 6,
+        "valueMax": 9,
+        "unit": "g a.i./亩"
+      }
+    },
     {
-     "title": "GB/T 8321.10—2018 农药合理使用准则",
-     "ref": "GB/T 8321.10—2018 表1 「乙酰甲胺磷 30%乳油 × 水稻 × 二化」行（每667 m² 制剂施用量 175~225 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2018-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "striped-rice-borer"
-   ]
-  },
-  {
-   "id": "dose-rice-cartap-10",
-   "crop": "rice",
-   "activeIngredient": "杀螟丹",
-   "content": "98%",
-   "formulation": "可溶性粉剂",
-   "target": "水稻稻纵卷叶螟",
-   "applicationMethod": "撒施",
-   "dosage": {
-    "value": 1500.0,
-    "valueMax": 2250.0,
-    "unit": "克/亩"
-   },
-   "phiDays": 21,
-   "maxApplicationsPerSeason": 1,
-   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻 稻纵卷叶」、防治对象「水稻稻纵卷叶螟」、施用量「1 500 g~2 250 g」、施药方法「撒施」、每季最多 1 次、安全间隔期 21 天。 注：MRL 0.1(糙米)",
-   "citations": [
+      "id": "dose-rice-hexaconazole-9",
+      "activeIngredient": "己唑醇",
+      "content": "5%",
+      "formulation": "悬浮剂",
+      "target": "水稻纹枯病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 80,
+        "valueMax": 100,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 45,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.9—2009 表1 行原文：适用作物「水稻」、防治对象「纹枯病」、施用量「80 mL~100 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 45 天。 注：MRL 0.1(糙米)",
+      "citations": [
+        {
+          "title": "GB/T 8321.9—2009 农药合理使用准则",
+          "ref": "GB/T 8321.9—2009 表1 「己唑醇 5%悬浮剂 × 水稻 × 纹枯病」行（每667 m² 制剂施用量 80~100 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2009-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "sheath-blight"
+      ]
+    },
     {
-     "title": "GB/T 8321.10—2018 农药合理使用准则",
-     "ref": "GB/T 8321.10—2018 表1 「杀螟丹 98%可溶性粉剂 × 水稻 稻纵卷叶 × 水稻稻纵卷叶螟」行（每667 m² 制剂施用量 1500~2250 克/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2018-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-leaf-folder"
-   ]
-  },
-  {
-   "id": "dose-rice-emamectin-benzoate-10",
-   "crop": "rice",
-   "activeIngredient": "甲维盐",
-   "content": "2%",
-   "formulation": "乳油",
-   "target": "水稻稻纵卷叶螟、二化螟",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 5.0,
-    "valueMax": 10.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 21,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「化、稻纵」、施用量「5 mL～10 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 21 天。",
-   "citations": [
+      "id": "dose-rice-abamectin-10",
+      "activeIngredient": "阿维菌素",
+      "content": "1.8%",
+      "formulation": "乳油",
+      "target": "水稻稻纵卷叶螟",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 20,
+        "valueMax": 30,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 21,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻 稻纵卷叶」、防治对象「水稻稻纵卷叶螟」、施用量「20 mL~30 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 21 天。 注：MRL 0.02(糙米)",
+      "citations": [
+        {
+          "title": "GB/T 8321.10—2018 农药合理使用准则",
+          "ref": "GB/T 8321.10—2018 表1 「阿维菌素 1.8%乳油 × 水稻 稻纵卷叶 × 水稻稻纵卷叶螟」行（每667 m² 制剂施用量 20~30 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2018-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-leaf-folder"
+      ]
+    },
     {
-     "title": "GB/T 8321.10—2018 农药合理使用准则",
-     "ref": "GB/T 8321.10—2018 表1 「甲维盐 2%乳油 × 水稻 × 化、稻纵」行（每667 m² 制剂施用量 5~10 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2018-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-leaf-folder",
-    "striped-rice-borer"
-   ]
-  },
-  {
-   "id": "dose-rice-chlorfenapyr-10",
-   "crop": "rice",
-   "activeIngredient": "虫螨腈",
-   "content": "10%",
-   "formulation": "悬浮剂",
-   "target": "水稻稻纵卷叶螟",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 80.0,
-    "valueMax": 120.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 28,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻 稻纵卷叶」、防治对象「水稻稻纵卷叶螟」、施用量「80 mL~120 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 28 天。 注：MRL 0.5(稻谷)",
-   "citations": [
+      "id": "dose-rice-acephate-10",
+      "activeIngredient": "乙酰甲胺磷",
+      "content": "30%",
+      "formulation": "乳油",
+      "target": "水稻二化螟",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 175,
+        "valueMax": 225,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 45,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「二化」、施用量「175 mL~225 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 45 天。 注：MRL 1(糙米)",
+      "citations": [
+        {
+          "title": "GB/T 8321.10—2018 农药合理使用准则",
+          "ref": "GB/T 8321.10—2018 表1 「乙酰甲胺磷 30%乳油 × 水稻 × 二化」行（每667 m² 制剂施用量 175~225 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2018-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "striped-rice-borer"
+      ]
+    },
     {
-     "title": "GB/T 8321.10—2018 农药合理使用准则",
-     "ref": "GB/T 8321.10—2018 表1 「虫螨腈 10%悬浮剂 × 水稻 稻纵卷叶 × 水稻稻纵卷叶螟」行（每667 m² 制剂施用量 80~120 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2018-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-leaf-folder"
-   ]
-  },
-  {
-   "id": "dose-rice-chlorpyrifos-10",
-   "crop": "rice",
-   "activeIngredient": "毒死蜱",
-   "content": "48%",
-   "formulation": "乳油",
-   "target": "水稻稻纵卷叶螟",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 100.0,
-    "valueMax": 120.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 28,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻 稻纵卷叶螺」、防治对象「水稻稻纵卷叶螟」、施用量「100 mL~120 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 28 天。 注：MRL 0.5(稻谷)",
-   "citations": [
+      "id": "dose-rice-cartap-10",
+      "activeIngredient": "杀螟丹",
+      "content": "98%",
+      "formulation": "可溶性粉剂",
+      "target": "水稻稻纵卷叶螟",
+      "applicationMethod": "撒施",
+      "dosage": {
+        "value": 1500,
+        "valueMax": 2250,
+        "unit": "克/亩"
+      },
+      "phiDays": 21,
+      "maxApplicationsPerSeason": 1,
+      "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻 稻纵卷叶」、防治对象「水稻稻纵卷叶螟」、施用量「1 500 g~2 250 g」、施药方法「撒施」、每季最多 1 次、安全间隔期 21 天。 注：MRL 0.1(糙米)",
+      "citations": [
+        {
+          "title": "GB/T 8321.10—2018 农药合理使用准则",
+          "ref": "GB/T 8321.10—2018 表1 「杀螟丹 98%可溶性粉剂 × 水稻 稻纵卷叶 × 水稻稻纵卷叶螟」行（每667 m² 制剂施用量 1500~2250 克/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2018-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-leaf-folder"
+      ]
+    },
     {
-     "title": "GB/T 8321.10—2018 农药合理使用准则",
-     "ref": "GB/T 8321.10—2018 表1 「毒死蜱 48%乳油 × 水稻 稻纵卷叶螺 × 水稻稻纵卷叶螟」行（每667 m² 制剂施用量 100~120 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2018-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-leaf-folder"
-   ]
-  },
-  {
-   "id": "dose-rice-hexaflumuron-10",
-   "crop": "rice",
-   "activeIngredient": "氟铃脲",
-   "content": "5%",
-   "formulation": "乳油",
-   "target": "水稻稻飞虱（叶蝉）",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 10.0,
-    "valueMax": 20.0,
-    "unit": "克/亩"
-   },
-   "phiDays": 14,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「叶蝉、飞虱」、施用量「10 g~20 g」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。 注：a.i. 25~50 mg/L；MRL 0.05(糙米)",
-   "citations": [
+      "id": "dose-rice-emamectin-benzoate-10",
+      "activeIngredient": "甲维盐",
+      "content": "2%",
+      "formulation": "乳油",
+      "target": "水稻稻纵卷叶螟、二化螟",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 5,
+        "valueMax": 10,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 21,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「化、稻纵」、施用量「5 mL～10 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 21 天。",
+      "citations": [
+        {
+          "title": "GB/T 8321.10—2018 农药合理使用准则",
+          "ref": "GB/T 8321.10—2018 表1 「甲维盐 2%乳油 × 水稻 × 化、稻纵」行（每667 m² 制剂施用量 5~10 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2018-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-leaf-folder",
+        "striped-rice-borer"
+      ]
+    },
     {
-     "title": "GB/T 8321.10—2018 农药合理使用准则",
-     "ref": "GB/T 8321.10—2018 表1 「氟铃脲 5%乳油 × 水稻 × 叶蝉、飞虱」行（每667 m² 制剂施用量 10~20 克/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2018-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-planthopper"
-   ]
-  },
-  {
-   "id": "dose-rice-imidacloprid-10",
-   "crop": "rice",
-   "activeIngredient": "吡虫啉",
-   "content": "10%",
-   "formulation": "乳油",
-   "target": "水稻稻飞虱",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 20.0,
-    "valueMax": 40.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 14,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「飞虱」、施用量「20 mL~40 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。 注：MRL 0.05(糙米)",
-   "citations": [
+      "id": "dose-rice-chlorfenapyr-10",
+      "activeIngredient": "虫螨腈",
+      "content": "10%",
+      "formulation": "悬浮剂",
+      "target": "水稻稻纵卷叶螟",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 80,
+        "valueMax": 120,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 28,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻 稻纵卷叶」、防治对象「水稻稻纵卷叶螟」、施用量「80 mL~120 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 28 天。 注：MRL 0.5(稻谷)",
+      "citations": [
+        {
+          "title": "GB/T 8321.10—2018 农药合理使用准则",
+          "ref": "GB/T 8321.10—2018 表1 「虫螨腈 10%悬浮剂 × 水稻 稻纵卷叶 × 水稻稻纵卷叶螟」行（每667 m² 制剂施用量 80~120 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2018-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-leaf-folder"
+      ]
+    },
     {
-     "title": "GB/T 8321.10—2018 农药合理使用准则",
-     "ref": "GB/T 8321.10—2018 表1 「吡虫啉 10%乳油 × 水稻 × 飞虱」行（每667 m² 制剂施用量 20~40 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2018-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-planthopper"
-   ]
-  },
-  {
-   "id": "dose-rice-imidacloprid-10-2",
-   "crop": "rice",
-   "activeIngredient": "吡虫啉",
-   "content": "70%",
-   "formulation": "可湿性粉剂",
-   "target": "水稻稻飞虱",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 4.0,
-    "valueMax": 5.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 14,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「稻飞虱」、施用量「4 mL~5 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。 注：a.i. 28~50 mg/L；MRL 0.05(糙米)",
-   "citations": [
+      "id": "dose-rice-chlorpyrifos-10",
+      "activeIngredient": "毒死蜱",
+      "content": "48%",
+      "formulation": "乳油",
+      "target": "水稻稻纵卷叶螟",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 100,
+        "valueMax": 120,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 28,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻 稻纵卷叶螺」、防治对象「水稻稻纵卷叶螟」、施用量「100 mL~120 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 28 天。 注：MRL 0.5(稻谷)",
+      "citations": [
+        {
+          "title": "GB/T 8321.10—2018 农药合理使用准则",
+          "ref": "GB/T 8321.10—2018 表1 「毒死蜱 48%乳油 × 水稻 稻纵卷叶螺 × 水稻稻纵卷叶螟」行（每667 m² 制剂施用量 100~120 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2018-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-leaf-folder"
+      ]
+    },
     {
-     "title": "GB/T 8321.10—2018 农药合理使用准则",
-     "ref": "GB/T 8321.10—2018 表1 「吡虫啉 70%可湿性粉剂 × 水稻 × 稻飞虱」行（每667 m² 制剂施用量 4~5 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2018-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-planthopper"
-   ]
-  },
-  {
-   "id": "dose-rice-imidacloprid-10-3",
-   "crop": "rice",
-   "activeIngredient": "吡虫啉",
-   "content": "70%",
-   "formulation": "可湿性粉剂",
-   "target": "水稻稻飞虱",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 5.0,
-    "valueMax": 7.0,
-    "unit": "克/亩"
-   },
-   "phiDays": 14,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「稻飞虱」、施用量「5 mL~7 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。",
-   "citations": [
+      "id": "dose-rice-hexaflumuron-10",
+      "activeIngredient": "氟铃脲",
+      "content": "5%",
+      "formulation": "乳油",
+      "target": "水稻稻飞虱（叶蝉）",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 10,
+        "valueMax": 20,
+        "unit": "克/亩"
+      },
+      "phiDays": 14,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「叶蝉、飞虱」、施用量「10 g~20 g」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。 注：a.i. 25~50 mg/L；MRL 0.05(糙米)",
+      "citations": [
+        {
+          "title": "GB/T 8321.10—2018 农药合理使用准则",
+          "ref": "GB/T 8321.10—2018 表1 「氟铃脲 5%乳油 × 水稻 × 叶蝉、飞虱」行（每667 m² 制剂施用量 10~20 克/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2018-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-planthopper"
+      ]
+    },
     {
-     "title": "GB/T 8321.10—2018 农药合理使用准则",
-     "ref": "GB/T 8321.10—2018 表1 「吡虫啉 70%可湿性粉剂 × 水稻 × 稻飞虱」行（每667 m² 制剂施用量 5~7 克/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2018-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-planthopper"
-   ]
-  },
-  {
-   "id": "dose-rice-imidaclothiz-10",
-   "crop": "rice",
-   "activeIngredient": "氯噻啉",
-   "content": "10%",
-   "formulation": "可湿性粉剂",
-   "target": "水稻稻飞虱",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 2.5,
-    "valueMax": 3.5,
-    "unit": "克/亩"
-   },
-   "phiDays": 14,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「稻飞虱」、施用量「2.5 g~3.5 g」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。 注：a.i. 28~50 mg/L",
-   "citations": [
+      "id": "dose-rice-imidacloprid-10",
+      "activeIngredient": "吡虫啉",
+      "content": "10%",
+      "formulation": "乳油",
+      "target": "水稻稻飞虱",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 20,
+        "valueMax": 40,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 14,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「飞虱」、施用量「20 mL~40 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。 注：MRL 0.05(糙米)",
+      "citations": [
+        {
+          "title": "GB/T 8321.10—2018 农药合理使用准则",
+          "ref": "GB/T 8321.10—2018 表1 「吡虫啉 10%乳油 × 水稻 × 飞虱」行（每667 m² 制剂施用量 20~40 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2018-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-planthopper"
+      ]
+    },
     {
-     "title": "GB/T 8321.10—2018 农药合理使用准则",
-     "ref": "GB/T 8321.10—2018 表1 「氯噻啉 10%可湿性粉剂 × 水稻 × 稻飞虱」行（每667 m² 制剂施用量 2.5~3.5 克/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2018-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-planthopper"
-   ]
-  },
-  {
-   "id": "dose-rice-isocarbophos-10",
-   "crop": "rice",
-   "activeIngredient": "水胺硫磷",
-   "content": "20%",
-   "formulation": "乳油",
-   "target": "水稻蓟马、稻瘿蚊等",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 75.0,
-    "valueMax": 200.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 21,
-   "maxApplicationsPerSeason": 3,
-   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「蓟马、虫」、施用量「75 mL~200 mL」、施药方法「喷雾」、每季最多 3 次、安全间隔期 21 天。 注：MRL 0.1(糙米)",
-   "citations": [
+      "id": "dose-rice-imidacloprid-10-2",
+      "activeIngredient": "吡虫啉",
+      "content": "70%",
+      "formulation": "可湿性粉剂",
+      "target": "水稻稻飞虱",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 4,
+        "valueMax": 5,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 14,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「稻飞虱」、施用量「4 mL~5 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。 注：a.i. 28~50 mg/L；MRL 0.05(糙米)",
+      "citations": [
+        {
+          "title": "GB/T 8321.10—2018 农药合理使用准则",
+          "ref": "GB/T 8321.10—2018 表1 「吡虫啉 70%可湿性粉剂 × 水稻 × 稻飞虱」行（每667 m² 制剂施用量 4~5 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2018-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-planthopper"
+      ]
+    },
     {
-     "title": "GB/T 8321.10—2018 农药合理使用准则",
-     "ref": "GB/T 8321.10—2018 表1 「水胺硫磷 20%乳油 × 水稻 × 蓟马、虫」行（每667 m² 制剂施用量 75~200 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2018-01-01"
-    }
-   ]
-  },
-  {
-   "id": "dose-rice-propargite-10",
-   "crop": "rice",
-   "activeIngredient": "炔螨特",
-   "content": "73%",
-   "formulation": "乳油",
-   "target": "水稻稻纵卷叶螟",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 90.0,
-    "valueMax": 110.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 21,
-   "maxApplicationsPerSeason": 3,
-   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻 稻纵卷叶」、防治对象「水稻稻纵卷叶螟」、施用量「90 mL~110 mL」、施药方法「喷雾」、每季最多 3 次、安全间隔期 21 天。 注：MRL 0.02(糙米)",
-   "citations": [
+      "id": "dose-rice-imidacloprid-10-3",
+      "activeIngredient": "吡虫啉",
+      "content": "70%",
+      "formulation": "可湿性粉剂",
+      "target": "水稻稻飞虱",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 5,
+        "valueMax": 7,
+        "unit": "克/亩"
+      },
+      "phiDays": 14,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「稻飞虱」、施用量「5 mL~7 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。",
+      "citations": [
+        {
+          "title": "GB/T 8321.10—2018 农药合理使用准则",
+          "ref": "GB/T 8321.10—2018 表1 「吡虫啉 70%可湿性粉剂 × 水稻 × 稻飞虱」行（每667 m² 制剂施用量 5~7 克/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2018-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-planthopper"
+      ]
+    },
     {
-     "title": "GB/T 8321.10—2018 农药合理使用准则",
-     "ref": "GB/T 8321.10—2018 表1 「炔螨特 73%乳油 × 水稻 稻纵卷叶 × 水稻稻纵卷叶螟」行（每667 m² 制剂施用量 90~110 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2018-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-leaf-folder"
-   ]
-  },
-  {
-   "id": "dose-rice-profenofos-10",
-   "crop": "rice",
-   "activeIngredient": "丙溴磷",
-   "content": "40%",
-   "formulation": "乳油",
-   "target": "水稻稻飞虱",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 16.0,
-    "valueMax": 20.0,
-    "unit": "克/亩"
-   },
-   "phiDays": 14,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻 小麦 灰飞虱、蚜虫」、防治对象「稻飞虱」、施用量「16 g~20 g」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。 注：a.i. 6.4~8 g/亩",
-   "citations": [
+      "id": "dose-rice-imidaclothiz-10",
+      "activeIngredient": "氯噻啉",
+      "content": "10%",
+      "formulation": "可湿性粉剂",
+      "target": "水稻稻飞虱",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 2.5,
+        "valueMax": 3.5,
+        "unit": "克/亩"
+      },
+      "phiDays": 14,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「稻飞虱」、施用量「2.5 g~3.5 g」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。 注：a.i. 28~50 mg/L",
+      "citations": [
+        {
+          "title": "GB/T 8321.10—2018 农药合理使用准则",
+          "ref": "GB/T 8321.10—2018 表1 「氯噻啉 10%可湿性粉剂 × 水稻 × 稻飞虱」行（每667 m² 制剂施用量 2.5~3.5 克/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2018-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-planthopper"
+      ]
+    },
     {
-     "title": "GB/T 8321.10—2018 农药合理使用准则",
-     "ref": "GB/T 8321.10—2018 表1 「丙溴磷 40%乳油 × 水稻 小麦 灰飞虱、蚜虫 × 稻飞虱」行（每667 m² 制剂施用量 16~20 克/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2018-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-planthopper"
-   ]
-  },
-  {
-   "id": "dose-rice-pymetrozine-10",
-   "crop": "rice",
-   "activeIngredient": "吡蚜酮",
-   "content": "25%",
-   "formulation": "可湿性粉剂",
-   "target": "水稻稻飞虱",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 12.0,
-    "valueMax": 20.0,
-    "unit": "克/亩"
-   },
-   "phiDays": 14,
-   "maxApplicationsPerSeason": 1,
-   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「稻飞虱」、施用量「12 g~20 g」、施药方法「喷雾」、每季最多 1 次、安全间隔期 14 天。",
-   "citations": [
+      "id": "dose-rice-isocarbophos-10",
+      "activeIngredient": "水胺硫磷",
+      "content": "20%",
+      "formulation": "乳油",
+      "target": "水稻蓟马、稻瘿蚊等",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 75,
+        "valueMax": 200,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 21,
+      "maxApplicationsPerSeason": 3,
+      "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「蓟马、虫」、施用量「75 mL~200 mL」、施药方法「喷雾」、每季最多 3 次、安全间隔期 21 天。 注：MRL 0.1(糙米)",
+      "citations": [
+        {
+          "title": "GB/T 8321.10—2018 农药合理使用准则",
+          "ref": "GB/T 8321.10—2018 表1 「水胺硫磷 20%乳油 × 水稻 × 蓟马、虫」行（每667 m² 制剂施用量 75~200 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2018-01-01"
+        }
+      ]
+    },
     {
-     "title": "GB/T 8321.10—2018 农药合理使用准则",
-     "ref": "GB/T 8321.10—2018 表1 「吡蚜酮 25%可湿性粉剂 × 水稻 × 稻飞虱」行（每667 m² 制剂施用量 12~20 克/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2018-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-planthopper"
-   ]
-  },
-  {
-   "id": "dose-rice-thiacloprid-10",
-   "crop": "rice",
-   "activeIngredient": "噻虫啉",
-   "content": "2%",
-   "formulation": "悬浮剂",
-   "target": "水稻稻飞虱",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 2.0,
-    "valueMax": 4.0,
-    "unit": "克/亩"
-   },
-   "phiDays": 28,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「稻飞虱」、施用量「2g~4 g」、施药方法「喷雾」、每季最多 2 次、安全间隔期 28 天。 注：a.i. 7~14 mL 疑似相邻行；MRL 0.1(糙米)",
-   "citations": [
+      "id": "dose-rice-propargite-10",
+      "activeIngredient": "炔螨特",
+      "content": "73%",
+      "formulation": "乳油",
+      "target": "水稻稻纵卷叶螟",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 90,
+        "valueMax": 110,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 21,
+      "maxApplicationsPerSeason": 3,
+      "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻 稻纵卷叶」、防治对象「水稻稻纵卷叶螟」、施用量「90 mL~110 mL」、施药方法「喷雾」、每季最多 3 次、安全间隔期 21 天。 注：MRL 0.02(糙米)",
+      "citations": [
+        {
+          "title": "GB/T 8321.10—2018 农药合理使用准则",
+          "ref": "GB/T 8321.10—2018 表1 「炔螨特 73%乳油 × 水稻 稻纵卷叶 × 水稻稻纵卷叶螟」行（每667 m² 制剂施用量 90~110 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2018-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-leaf-folder"
+      ]
+    },
     {
-     "title": "GB/T 8321.10—2018 农药合理使用准则",
-     "ref": "GB/T 8321.10—2018 表1 「噻虫啉 2%悬浮剂 × 水稻 × 稻飞虱」行（每667 m² 制剂施用量 2~4 克/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2018-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "rice-planthopper"
-   ]
-  },
-  {
-   "id": "dose-rice-triazophos-10",
-   "crop": "rice",
-   "activeIngredient": "三唑磷",
-   "content": "20%",
-   "formulation": "乳油",
-   "target": "水稻三化螟等",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 120.0,
-    "valueMax": 150.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 42,
-   "maxApplicationsPerSeason": 3,
-   "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「三化」、施用量「120 mL~150 mL」、施药方法「喷雾」、每季最多 3 次、安全间隔期 42 天。 注：MRL 0.05(稻谷)",
-   "citations": [
+      "id": "dose-rice-profenofos-10",
+      "activeIngredient": "丙溴磷",
+      "content": "40%",
+      "formulation": "乳油",
+      "target": "水稻稻飞虱",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 16,
+        "valueMax": 20,
+        "unit": "克/亩"
+      },
+      "phiDays": 14,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻 小麦 灰飞虱、蚜虫」、防治对象「稻飞虱」、施用量「16 g~20 g」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。 注：a.i. 6.4~8 g/亩",
+      "citations": [
+        {
+          "title": "GB/T 8321.10—2018 农药合理使用准则",
+          "ref": "GB/T 8321.10—2018 表1 「丙溴磷 40%乳油 × 水稻 小麦 灰飞虱、蚜虫 × 稻飞虱」行（每667 m² 制剂施用量 16~20 克/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2018-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-planthopper"
+      ]
+    },
     {
-     "title": "GB/T 8321.10—2018 农药合理使用准则",
-     "ref": "GB/T 8321.10—2018 表1 「三唑磷 20%乳油 × 水稻 × 三化」行（每667 m² 制剂施用量 120~150 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2018-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "yellow-rice-borer"
-   ]
-  },
-  {
-   "id": "dose-rice-propiconazole-10",
-   "crop": "rice",
-   "activeIngredient": "丙环唑",
-   "content": "25%",
-   "formulation": "乳油",
-   "target": "水稻纹枯病",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 30.0,
-    "valueMax": 60.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 42,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.10—2018 表2 行原文：适用作物「水稻」、防治对象「纹枯病」、施用量「30 mL~60 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 42 天。 注：a.i. 266.7~400 mg/L；MRL 0.1(糙米)",
-   "citations": [
+      "id": "dose-rice-pymetrozine-10",
+      "activeIngredient": "吡蚜酮",
+      "content": "25%",
+      "formulation": "可湿性粉剂",
+      "target": "水稻稻飞虱",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 12,
+        "valueMax": 20,
+        "unit": "克/亩"
+      },
+      "phiDays": 14,
+      "maxApplicationsPerSeason": 1,
+      "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「稻飞虱」、施用量「12 g~20 g」、施药方法「喷雾」、每季最多 1 次、安全间隔期 14 天。",
+      "citations": [
+        {
+          "title": "GB/T 8321.10—2018 农药合理使用准则",
+          "ref": "GB/T 8321.10—2018 表1 「吡蚜酮 25%可湿性粉剂 × 水稻 × 稻飞虱」行（每667 m² 制剂施用量 12~20 克/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2018-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-planthopper"
+      ]
+    },
     {
-     "title": "GB/T 8321.10—2018 农药合理使用准则",
-     "ref": "GB/T 8321.10—2018 表2 「丙环唑 25%乳油 × 水稻 × 纹枯病」行（每667 m² 制剂施用量 30~60 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2018-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "sheath-blight"
-   ]
-  },
-  {
-   "id": "dose-rice-tebuconazole-10",
-   "crop": "rice",
-   "activeIngredient": "戊唑醇",
-   "content": "25%",
-   "formulation": "可湿性粉剂",
-   "target": "水稻纹枯病等",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 9.0,
-    "valueMax": 15.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 21,
-   "maxApplicationsPerSeason": 3,
-   "stageOrCondition": "GB/T 8321.10—2018 表2 行原文：适用作物「水稻」、防治对象「水稻纹枯病等」、施用量「9 mL~15 mL」、施药方法「喷雾」、每季最多 3 次、安全间隔期 21 天。 注：MRL 0.5(糙米)",
-   "citations": [
+      "id": "dose-rice-thiacloprid-10",
+      "activeIngredient": "噻虫啉",
+      "content": "2%",
+      "formulation": "悬浮剂",
+      "target": "水稻稻飞虱",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 2,
+        "valueMax": 4,
+        "unit": "克/亩"
+      },
+      "phiDays": 28,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「稻飞虱」、施用量「2g~4 g」、施药方法「喷雾」、每季最多 2 次、安全间隔期 28 天。 注：a.i. 7~14 mL 疑似相邻行；MRL 0.1(糙米)",
+      "citations": [
+        {
+          "title": "GB/T 8321.10—2018 农药合理使用准则",
+          "ref": "GB/T 8321.10—2018 表1 「噻虫啉 2%悬浮剂 × 水稻 × 稻飞虱」行（每667 m² 制剂施用量 2~4 克/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2018-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "rice-planthopper"
+      ]
+    },
     {
-     "title": "GB/T 8321.10—2018 农药合理使用准则",
-     "ref": "GB/T 8321.10—2018 表2 「戊唑醇 25%可湿性粉剂 × 水稻 × 水稻纹枯病等」行（每667 m² 制剂施用量 9~15 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2018-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "sheath-blight"
-   ]
-  },
-  {
-   "id": "dose-rice-phenazine-1-carboxylic-acid-10",
-   "crop": "rice",
-   "activeIngredient": "申嗪霉素",
-   "content": "1%",
-   "formulation": "悬浮剂",
-   "target": "水稻纹枯病",
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 50.0,
-    "valueMax": 70.0,
-    "unit": "毫升/亩"
-   },
-   "phiDays": 14,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.10—2018 表2 行原文：适用作物「水稻」、防治对象「纹枯病」、施用量「50 mL~70 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。",
-   "citations": [
+      "id": "dose-rice-triazophos-10",
+      "activeIngredient": "三唑磷",
+      "content": "20%",
+      "formulation": "乳油",
+      "target": "水稻三化螟等",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 120,
+        "valueMax": 150,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 42,
+      "maxApplicationsPerSeason": 3,
+      "stageOrCondition": "GB/T 8321.10—2018 表1 行原文：适用作物「水稻」、防治对象「三化」、施用量「120 mL~150 mL」、施药方法「喷雾」、每季最多 3 次、安全间隔期 42 天。 注：MRL 0.05(稻谷)",
+      "citations": [
+        {
+          "title": "GB/T 8321.10—2018 农药合理使用准则",
+          "ref": "GB/T 8321.10—2018 表1 「三唑磷 20%乳油 × 水稻 × 三化」行（每667 m² 制剂施用量 120~150 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2018-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "yellow-rice-borer"
+      ]
+    },
     {
-     "title": "GB/T 8321.10—2018 农药合理使用准则",
-     "ref": "GB/T 8321.10—2018 表2 「申嗪霉素 1%悬浮剂 × 水稻 × 纹枯病」行（每667 m² 制剂施用量 50~70 毫升/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2018-01-01"
-    }
-   ],
-   "targetEntityIds": [
-    "sheath-blight"
-   ]
-  },
-  {
-   "id": "dose-rice-monosultap-90sp-leaffolder",
-   "crop": "rice",
-   "activeIngredient": "杀虫单",
-   "content": "80%",
-   "formulation": "可溶性粉剂",
-   "target": "水稻稻纵卷叶螟",
-   "targetEntityIds": [
-    "rice-leaf-folder"
-   ],
-   "applicationMethod": "喷雾",
-   "dosage": {
-    "value": 35,
-    "valueMax": 50,
-    "unit": "克/亩"
-   },
-   "phiDays": 30,
-   "maxApplicationsPerSeason": 2,
-   "stageOrCondition": "GB/T 8321.9—2009 表1 行原文：适用作物「水稻」、防治对象「稻纵卷叶螟等」、施用量「35 g~50 g」、施药方法「喷雾」、每季最多 2 次、安全间隔期 30 天。MRL 0.2(糙米)。",
-   "citations": [
+      "id": "dose-rice-propiconazole-10",
+      "activeIngredient": "丙环唑",
+      "content": "25%",
+      "formulation": "乳油",
+      "target": "水稻纹枯病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 30,
+        "valueMax": 60,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 42,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.10—2018 表2 行原文：适用作物「水稻」、防治对象「纹枯病」、施用量「30 mL~60 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 42 天。 注：a.i. 266.7~400 mg/L；MRL 0.1(糙米)",
+      "citations": [
+        {
+          "title": "GB/T 8321.10—2018 农药合理使用准则",
+          "ref": "GB/T 8321.10—2018 表2 「丙环唑 25%乳油 × 水稻 × 纹枯病」行（每667 m² 制剂施用量 30~60 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2018-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "sheath-blight"
+      ]
+    },
     {
-     "title": "GB/T 8321.9—2009 农药合理使用准则",
-     "ref": "GB/T 8321.9—2009 表1 「杀虫单 80%可溶性粉剂 × 水稻 × 稻纵卷叶螟」行（每667 m² 制剂施用量 35~50 克/亩）",
-     "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
-     "accessedAt": "2026-12-25",
-     "authority": "L1",
-     "publishedAt": "2009-01-01"
+      "id": "dose-rice-tebuconazole-10",
+      "activeIngredient": "戊唑醇",
+      "content": "25%",
+      "formulation": "可湿性粉剂",
+      "target": "水稻纹枯病等",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 9,
+        "valueMax": 15,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 21,
+      "maxApplicationsPerSeason": 3,
+      "stageOrCondition": "GB/T 8321.10—2018 表2 行原文：适用作物「水稻」、防治对象「水稻纹枯病等」、施用量「9 mL~15 mL」、施药方法「喷雾」、每季最多 3 次、安全间隔期 21 天。 注：MRL 0.5(糙米)",
+      "citations": [
+        {
+          "title": "GB/T 8321.10—2018 农药合理使用准则",
+          "ref": "GB/T 8321.10—2018 表2 「戊唑醇 25%可湿性粉剂 × 水稻 × 水稻纹枯病等」行（每667 m² 制剂施用量 9~15 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2018-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "sheath-blight"
+      ]
+    },
+    {
+      "id": "dose-rice-phenazine-1-carboxylic-acid-10",
+      "activeIngredient": "申嗪霉素",
+      "content": "1%",
+      "formulation": "悬浮剂",
+      "target": "水稻纹枯病",
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 50,
+        "valueMax": 70,
+        "unit": "毫升/亩"
+      },
+      "phiDays": 14,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.10—2018 表2 行原文：适用作物「水稻」、防治对象「纹枯病」、施用量「50 mL~70 mL」、施药方法「喷雾」、每季最多 2 次、安全间隔期 14 天。",
+      "citations": [
+        {
+          "title": "GB/T 8321.10—2018 农药合理使用准则",
+          "ref": "GB/T 8321.10—2018 表2 「申嗪霉素 1%悬浮剂 × 水稻 × 纹枯病」行（每667 m² 制剂施用量 50~70 毫升/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2018-01-01"
+        }
+      ],
+      "targetEntityIds": [
+        "sheath-blight"
+      ]
+    },
+    {
+      "id": "dose-rice-monosultap-90sp-leaffolder",
+      "activeIngredient": "杀虫单",
+      "content": "80%",
+      "formulation": "可溶性粉剂",
+      "target": "水稻稻纵卷叶螟",
+      "targetEntityIds": [
+        "rice-leaf-folder"
+      ],
+      "applicationMethod": "喷雾",
+      "dosage": {
+        "value": 35,
+        "valueMax": 50,
+        "unit": "克/亩"
+      },
+      "phiDays": 30,
+      "maxApplicationsPerSeason": 2,
+      "stageOrCondition": "GB/T 8321.9—2009 表1 行原文：适用作物「水稻」、防治对象「稻纵卷叶螟等」、施用量「35 g~50 g」、施药方法「喷雾」、每季最多 2 次、安全间隔期 30 天。MRL 0.2(糙米)。",
+      "citations": [
+        {
+          "title": "GB/T 8321.9—2009 农药合理使用准则",
+          "ref": "GB/T 8321.9—2009 表1 「杀虫单 80%可溶性粉剂 × 水稻 × 稻纵卷叶螟」行（每667 m² 制剂施用量 35~50 克/亩）",
+          "publisher": "国家市场监督管理总局 / 国家标准化管理委员会（按分册发布年份）",
+          "accessedAt": "2026-12-25",
+          "authority": "L1",
+          "publishedAt": "2009-01-01"
+        }
+      ]
     }
-   ]
-  }
- ]
+  ]
 }

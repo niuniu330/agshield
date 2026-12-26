@@ -126,7 +126,6 @@ function makeEntities(p: CropProfile): Json {
     negativeExamples: [{ name: `${name}相似症状`, reason: "缺少典型病斑与霉层" }],
     citations: [cite(`${p.region} 2024年防控技术方案 第3页 ${name}`)],
     gaps: [],
-    doseAvailable: true,
   });
   return {
     schemaVersion: KB_SCHEMA_VERSION,
@@ -244,7 +243,6 @@ function makePack(p: CropProfile): Record<string, Json> {
       entries: [
         {
           id: `${p.crop}-dose-1`,
-          crop: p.crop,
           activeIngredient: "三环唑",
           content: "75%",
           formulation: "可湿性粉剂",
@@ -330,7 +328,6 @@ function makePack(p: CropProfile): Record<string, Json> {
       entries: [
         {
           id: `${p.crop}-registration-1`,
-          crop: p.crop,
           registrationNo: "PD20101234",
           approvalDate: "2010-05-10",
           registrant: "示例农药有限公司",
@@ -360,7 +357,7 @@ function makePack(p: CropProfile): Record<string, Json> {
       version: VERSION,
       versionDate: VERSION_DATE,
       note: `${p.label} L3 邻域约束合成夹具`,
-      gaps: [],
+      gaps: [gap("未检索到可核验的邻域官方依据", "不输出肯定性邻域结论；按标签与当地植保部门指导")],
       entries: [
         {
           id: `${p.crop}-neighborhood-1`,
@@ -372,24 +369,6 @@ function makePack(p: CropProfile): Record<string, Json> {
           citations: [corpusCite(`2026年${p.label}区邻域访谈记录 第2页`)],
         },
       ],
-    },
-    "l3-tank-mix.json": {
-      schemaVersion: KB_SCHEMA_VERSION,
-      crop: p.crop,
-      version: VERSION,
-      versionDate: VERSION_DATE,
-      note: `${p.label} L3 桶混结构性缺口夹具`,
-      gaps: [gap("未检索到可核验的部级桶混官方依据", "不输出肯定性桶混推荐；建议分别施用并遵守标签间隔")],
-      entries: [],
-    },
-    "l3-cultivar-resistance.json": {
-      schemaVersion: KB_SCHEMA_VERSION,
-      crop: p.crop,
-      version: VERSION,
-      versionDate: VERSION_DATE,
-      note: `${p.label} L3 品种抗性结构性缺口夹具`,
-      gaps: [gap("未检索到可核验的官方品种抗性名录", "不输出肯定性品种抗性结论；建议结合当地植保部门抗性监测")],
-      entries: [],
     },
     "l4-phenology.json": {
       schemaVersion: KB_SCHEMA_VERSION,
@@ -521,7 +500,6 @@ function writePartition(dir: string, partition: "shared" | Crop, layerFiles: Rec
     note: `${partition} 合成夹具 manifest`,
     files,
     sources: [cite("农业农村部公告第1039号 附件", { authority: "L3", title: "农业农村部公告第1039号", publisher: "农业农村部", publishedAt: "2026-07-13" })],
-    gaps: [],
     build: { checksum: computeFilesChecksum(layerFiles), generatedAt: VERSION_DATE },
   };
   for (const [name, data] of Object.entries(layerFiles)) {
@@ -612,15 +590,15 @@ describe("官方知识库加载器：新布局 v2（合成三作物目录）", (
     expect(irac.length).toBeGreaterThan(0);
   });
 
-  it("显式缺口可检索：桶混/品种抗性空表返回缺口原因与降级规则", () => {
-    const hits = kb.search({ library: "pack", crop: "rice", query: "桶混", limit: 10 });
+  it("显式缺口可检索：文件 gaps 返回缺口原因与降级规则", () => {
+    const hits = kb.search({ library: "pack", crop: "rice", query: "邻域", limit: 10 });
     expect(hits.length).toBeGreaterThan(0);
     expect(hits.some((h) => h.snippet.includes("降级规则"))).toBe(true);
-    const gapHit = hits.find((h) => h.id.startsWith("gap:rice:l3-tank-mix.json"));
+    const gapHit = hits.find((h) => h.id.startsWith("gap:rice:l3-neighborhood.json"));
     expect(gapHit).toBeDefined();
     expect(gapHit?.crop).toBe("rice");
     expect(gapHit?.layer).toBe("L3");
-    expect(gapHit?.ref).toContain("l3-tank-mix.json");
+    expect(gapHit?.ref).toContain("l3-neighborhood.json");
   });
 
   it("seedVersion 随文件内容变化（内容变了必须重建）", () => {
