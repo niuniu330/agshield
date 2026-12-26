@@ -64,11 +64,11 @@ pnpm lint           # oxlint
 
 ## 决策与文档
 
-- **ADR**：`docs/adr/`（0001-0021 收编自研究仓，0022-0027 为实施定案；0007 会诊已删除）
+- **ADR**：归档于研究仓 `D:\grharness\docs\adr\`（0001–0021，0007 会诊已删除）；实施仓定案 0022–0027 已随本仓 docs 清理，内容对应研究仓票 04–27（原文见本仓 git 历史）
 - **术语**：`GLOSSARY.md`
-- **设计底稿**：`docs/research/agent-harness-design.md`（harness 七件事解剖 + 决策 DAG）
-- **研究仓讨论现场**：`D:\grharness\.scratch\agri-diagnosis-wayfinding\`（42 张票 + map.md，2026-12-22/23 新框架；本仓旧实施讨论已清理）
-- **已知缺口**：`docs/known-gaps.md`（GB/T 8321 解析、评测运行器、真实云替身等）
+- **设计底稿**：研究仓 `D:\grharness\.scratch\agri-diagnosis-wayfinding\research\`（pi/zcode 审计、进程架构等）
+- **研究仓讨论现场**：`D:\grharness\.scratch\agri-diagnosis-wayfinding\`（42 张票 + map.md；含 2026-12-26 实施仓补充：底座自写改判、提示词七段定稿、知识库构建结果、交付缺口登记）
+- **已知缺口**：研究仓 `D:\grharness\.scratch\agri-diagnosis-wayfinding\map.md` 末节「实施仓交付缺口（2026-12-26 登记）」
 
 ## 数据出口（隐私承诺，逐项可核对）
 
