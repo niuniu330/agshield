@@ -639,11 +639,12 @@ export function PreventionPlanView({
               {parts.length > 0 ? `：${parts.join("；")}` : ""}
               {p.citationIds.map((id) => {
                 const c = map.get(id);
+                // 失效引用（历史数据可能引用已不存在的 citation）不裸露内部 id，明确标「出处缺失」
                 return c ? (
                   <CiteChip key={id} n={id} citation={c} onCite={onCite} onCiteHide={onCiteHide} />
                 ) : (
-                  <span key={id} className="cit">
-                    {id}
+                  <span key={id} className="cit" title={`引用的出处 ${id} 缺失`} style={{ color: "var(--warn)", cursor: "help" }}>
+                    出处缺失
                   </span>
                 );
               })}
@@ -842,7 +843,7 @@ export function MemoryCardView({ row }: { row: ConversationRow & { kind: "toolCa
           </button>
         </div>
       ) : (
-        <div className="msum">默认区不保存长期记忆（记忆按工作区隔离）。</div>
+        <div className="msum">默认区不保存长期记忆（记忆按工作区隔离）。如需保存病例，请在属于某个工作区的会话中使用。</div>
       )}
     </div>
   );

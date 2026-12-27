@@ -91,18 +91,19 @@ describe("buildOfficialKbSearchRequest（官方 pack 限定作物）", () => {
     });
   });
 
-  it("shared 查询跨作物，不透传 crop；结构化键/层仍透传", () => {
+  it("shared 查询跨作物，不透传 crop；结构化键/层仍透传（layer 不再接受 shared）", () => {
     const req = buildOfficialKbSearchRequest(
-      kbParams({ library: "shared", crop: "rice", layer: "shared", activeIngredient: "吡虫啉" }),
+      kbParams({ library: "shared", crop: "rice", activeIngredient: "吡虫啉" }),
       officialPack(),
     );
     expect(req).toEqual({
       library: "shared",
       query: "锈病",
-      layer: "shared",
       activeIngredient: "吡虫啉",
     });
     expect("crop" in req).toBe(false);
+    // 共享分区由 library:"shared" 表达；layer:"shared" 已从查询枚举移除，schema 直接拒绝
+    expect(() => kbParams({ library: "shared", query: "禁限用名录", layer: "shared" as never })).toThrow();
   });
 
   it("第三方包只能 user-archive：官方库路由抛错；user-archive 不进入官方库路由", () => {
@@ -211,7 +212,7 @@ describe("executeKbSearch（桥接策略）", () => {
   it("官方 shared 跨作物，不传 crop，结果不按作物过滤", () => {
     const requests: unknown[] = [];
     const results = executeKbSearch(
-      kbParams({ library: "shared", query: "禁限用名录", crop: "maize", layer: "shared" }),
+      kbParams({ library: "shared", query: "禁限用名录", crop: "maize" }),
       officialPack({ crop: "水稻", knowledgePointer: "rice" }),
       {
         search: (req) => {
@@ -224,7 +225,7 @@ describe("executeKbSearch（桥接策略）", () => {
       },
       { search: () => [] },
     );
-    expect(requests).toEqual([{ library: "shared", query: "禁限用名录", layer: "shared" }]);
+    expect(requests).toEqual([{ library: "shared", query: "禁限用名录" }]);
     expect(results.map((r) => r.id)).toEqual(["s1", "s2"]);
   });
 

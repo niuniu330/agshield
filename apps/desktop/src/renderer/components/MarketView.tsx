@@ -63,7 +63,7 @@ export function MarketView(): React.ReactNode {
                 {detail.builtin ? (
                   <span className="badge">已内置</span>
                 ) : installed.has(detail.id) ? (
-                  <span className="badge">已安装</span>
+                  <span className="badge">已导入</span>
                 ) : (
                   <button
                     className="bp"
@@ -135,7 +135,7 @@ export function MarketView(): React.ReactNode {
                 <div className="mdesc">{p.brief ?? p.description}</div>
                 <div className="mfoot">
                   <span className="tag">官方知识库 · {p.section ?? "待接入分区"}</span>
-                  <span className={`mcov ${p.builtin || installed.has(p.id) ? "on" : ""}`}>{p.builtin ? "已内置" : installed.has(p.id) ? "已安装" : "未安装"}</span>
+                  <span className={`mcov ${p.builtin || installed.has(p.id) ? "on" : ""}`}>{p.builtin ? "已内置" : installed.has(p.id) ? "已导入" : "未导入"}</span>
                 </div>
               </div>
             ))}

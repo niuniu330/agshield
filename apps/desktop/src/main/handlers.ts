@@ -77,6 +77,22 @@ export function createHandlers(ctx: MainContext) {
         void shell.openPath(ctx.dirs.root);
         return {};
       }
+      case "asset.ingestImage": {
+        const p = params as { dataBase64: string; mimeType?: string; name?: string };
+        const bytes = Buffer.from(p.dataBase64, "base64");
+        if (bytes.length === 0) throw new Error("转码结果为空");
+        const mime = assets.sniffImageMime(bytes);
+        if (mime === "application/octet-stream") throw new Error("转码结果不是可识别的图像");
+        if (!assets.isNativeDecodable(bytes)) throw new Error(`当前环境无法解码 ${mime} 图像，请转为 PNG/JPEG 后重试`);
+        const stored = assets.storeAsset(bytes, mime, "upload");
+        return {
+          assetId: stored.id,
+          mimeType: stored.mimeType,
+          width: stored.width,
+          height: stored.height,
+          sizeBytes: stored.sizeBytes,
+        };
+      }
 
       // ------------------------------------------------------------------
       // 会话
@@ -194,13 +210,21 @@ export function createHandlers(ctx: MainContext) {
       case "workspace.deletePreview": {
         const p = params as { id: string };
         const sessions = (ctx.db.raw.prepare("SELECT COUNT(*) AS c FROM session WHERE workspace_id = ?").get(p.id) as { c: number }).c;
-        const memories = (ctx.db.raw.prepare("SELECT COUNT(*) AS c FROM memory WHERE workspace_id = ?").get(p.id) as { c: number }).c;
+        // 与实际删除范围一致：工作区记忆 + 以该工作区会话为来源的记忆
+        const memories = (
+          ctx.db.raw
+            .prepare("SELECT COUNT(*) AS c FROM memory WHERE workspace_id = ? OR source_session_id IN (SELECT id FROM session WHERE workspace_id = ?)")
+            .get(p.id, p.id) as { c: number }
+        ).c;
         return { sessions, memories };
       }
       case "workspace.delete": {
         const p = params as { id: string };
+        const exists = ctx.db.raw.prepare("SELECT 1 AS ok FROM workspace WHERE id = ?").get(p.id) as { ok: number } | undefined;
+        if (!exists) throw new Error("工作区不存在或已删除");
         for (const sid of ctx.sessionStore.workspaceSessionIds(p.id)) {
-          await ctx.agentHost.closeSession(sid);
+          // 关闭运行时失败（agent 未就绪/崩溃）不阻塞本地数据删除，与会话删除一致
+          await ctx.agentHost.closeSession(sid).catch(() => undefined);
         }
         ctx.sessionStore.deleteWorkspace(p.id);
         return {};
@@ -268,7 +292,7 @@ export function createHandlers(ctx: MainContext) {
           }
           return { ok: true, latencyMs: latency, message: "连接成功" };
         } catch (err) {
-          return { ok: false, latencyMs: Date.now() - started, message: err instanceof Error ? err.message : String(err) };
+          return { ok: false, latencyMs: Date.now() - started, message: describeFetchError(err) };
         }
       }
 
@@ -413,6 +437,22 @@ export function createHandlers(ctx: MainContext) {
 }
 
 type MemoryRow = { id: string; workspace_id: string | null; crop: string; created_at: number; title: string; brief: string; body: string; source_session_id: string | null };
+
+/** fetch 失败原因可读化：undici 只抛 "fetch failed"，真正的 ECONNREFUSED / ENOTFOUND / 超时在 cause 里。 */
+function describeFetchError(err: unknown): string {
+  if (!(err instanceof Error)) return String(err);
+  if (err.name === "TimeoutError" || err.name === "AbortError") return "请求超时（20 秒内无响应）";
+  const cause: unknown = "cause" in err ? err.cause : undefined;
+  const code = cause && typeof cause === "object" && "code" in cause && typeof cause.code === "string" ? cause.code : undefined;
+  const causeMsg = cause instanceof Error ? cause.message : typeof cause === "string" ? cause : "";
+  if (code === "ECONNREFUSED") return `连接被拒绝（${code}）：目标地址没有服务在监听`;
+  if (code === "ENOTFOUND" || code === "EAI_AGAIN") return `域名解析失败（${code}）：请检查 Base URL`;
+  if (code === "ECONNRESET") return `连接被重置（${code}）`;
+  if (code === "ETIMEDOUT" || code === "UND_ERR_CONNECT_TIMEOUT") return `连接超时（${code}）`;
+  if (code === "CERT_HAS_EXPIRED" || code === "DEPTH_ZERO_SELF_SIGNED_CERT" || /certificate/i.test(causeMsg)) return `TLS 证书校验失败${code ? `（${code}）` : ""}`;
+  const detail = [code, causeMsg].filter(Boolean).join("：");
+  return detail ? `${err.message}（${detail}）` : err.message;
+}
 
 function toMemoryItem(r: MemoryRow): MemoryItem {
   return {

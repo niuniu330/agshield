@@ -315,7 +315,9 @@ export function TurnView({
               if (COMPONENT_TOOLS.has(row.toolName) && row.status === "done") return null;
               return <ToolLineView key={row.rowId} row={row} />;
             }
-            case "assistantText":
+            case "assistantText": {
+              // 中断/出错产生的空占位行不渲染空白块（下方「回答停在这里」已兜底）
+              if (!row.text.trim() && row.status !== "error") return null;
               return (
                 <div key={row.rowId} className="md-wrap">
                   <MarkdownView text={row.text} streaming={row.status === "streaming"} />
@@ -327,6 +329,7 @@ export function TurnView({
                   ) : null}
                 </div>
               );
+            }
             case "diagnosis":
               return (
                 <React.Fragment key={row.rowId}>

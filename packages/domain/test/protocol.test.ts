@@ -109,7 +109,7 @@ describe("kb.search 严格 schema（多作物检索参数透传）", () => {
       foodCategory: "小麦",
       limit: 8,
     });
-    const noQuery = a2mBridgeCommands["kb.search"].parse({ sessionId: "s1", library: "shared", layer: "shared", entityId: "rice-blast" });
+    const noQuery = a2mBridgeCommands["kb.search"].parse({ sessionId: "s1", library: "shared", entityId: "rice-blast" });
     expect(noQuery.query).toBe("");
   });
 
@@ -123,10 +123,14 @@ describe("kb.search 严格 schema（多作物检索参数透传）", () => {
     expect(a2mBridgeCommands["kb.search"].safeParse({ sessionId: "s1", library: "pack", query: "" }).success).toBe(false);
   });
 
-  it("kb.layer 枚举覆盖 shared/entities/L0–L4（与 schema.ts LAYERS 对齐），结果保留 ref/versionDate/crop/layer", () => {
-    for (const layer of ["shared", "entities", "L0", "L1", "L2", "L3", "L4"]) {
+  it("检索 layer 枚举为 entities/L0–L4（不含 shared，避免与 library 的 shared 撞名）；结果仍可带 shared 层", () => {
+    for (const layer of ["entities", "L0", "L1", "L2", "L3", "L4"]) {
       expect(kbSearchParamsSchema.safeParse({ library: "pack", query: "x", layer }).success).toBe(true);
     }
+    // 共享分区由 library:"shared" 表达：layer:"shared" 被查询 schema 拒绝
+    expect(kbSearchParamsSchema.safeParse({ library: "shared", query: "x", layer: "shared" }).success).toBe(false);
+    // shared 库结果行仍可带 layer:"shared"
+    expect(kbSearchResultSchema.parse({ id: "s1", title: "t", snippet: "s", library: "shared", ref: "r", layer: "shared" }).layer).toBe("shared");
     const hit = kbSearchResultSchema.parse({
       id: "l3:rice:doses:1",
       title: "剂量：三环唑",

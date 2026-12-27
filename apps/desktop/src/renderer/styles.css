@@ -71,6 +71,17 @@ input,textarea{font-family:inherit}
 .session.active .s-title{color:var(--accent);font-weight:500}
 .s-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
 .s-time{font-size:11px;color:var(--fg-3);flex:none}
+.ctxmenu{position:fixed;z-index:300;min-width:160px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow);padding:4px;display:flex;flex-direction:column}
+.ctxmenu button{text-align:left;padding:6px 10px;border-radius:6px;font-size:12.5px;color:var(--fg)}
+.ctxmenu button:hover{background:var(--surface-3)}
+.ctxmenu button.danger{color:var(--danger)}
+.ctxmenu .pop-div{height:1px;background:var(--border);margin:4px 0}
+.dlg-ov{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.32);display:grid;place-items:center}
+.dlg{width:340px;max-width:calc(100vw - 40px);background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column;gap:12px}
+.dlg h4{margin:0;font-size:14px;font-weight:600}
+.dlg-msg{font-size:12.5px;color:var(--fg-2);line-height:1.6;white-space:pre-wrap}
+.dlg-act{display:flex;justify-content:flex-end;gap:8px}
+.bp.danger{background:var(--danger);border-color:var(--danger);color:#fff}
 .me{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--border);margin-top:auto}
 .avatar{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#6fbf95,#2f8a5e);flex:none;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:600}
 .me .who{flex:1;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -447,6 +458,7 @@ input,textarea{font-family:inherit}
 .grp.folded .chev{transform:rotate(-90deg)}
 .grp.folded .grp-sessions{display:none}
 .grp-sessions{display:flex;flex-direction:column;gap:1px;padding:0 4px}
+.grp-empty{padding:4px 9px 6px;font-size:11px;color:var(--fg-3)}
 .ghost-add{display:flex;align-items:center;gap:8px;width:calc(100% - 16px);margin:4px 8px 8px;padding:7px 9px;border:1px dashed var(--border-strong);border-radius:var(--radius);color:var(--fg-2);font-size:12.5px;flex:none}
 .ghost-add:hover{color:var(--fg);border-color:var(--fg-3)}
 .ghost-add svg{color:var(--accent)}

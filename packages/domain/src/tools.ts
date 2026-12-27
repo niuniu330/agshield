@@ -8,7 +8,7 @@
 import type { AgentTool, McpContentPart } from "@agri/harness";
 import { z } from "zod";
 import { diagnosisCardSchema, sensorFieldsSchema, type DiagnosisCard, type SensorFields } from "./rows.js";
-import { KB_CROPS, KB_LAYERS, kbSearchParamsSchema, type KbSearchParams, type KbSearchResult } from "./protocol.js";
+import { KB_CROPS, KB_QUERY_LAYERS, kbSearchParamsSchema, type AssetReadResult, type KbSearchParams, type KbSearchResult } from "./protocol.js";
 import { searchWeb } from "./web-search.js";
 
 export type Library = "shared" | "pack" | "user-archive";
@@ -18,7 +18,7 @@ export interface AgentBridge {
   kbSearch(p: KbSearchParams): Promise<KbSearchResult[]>;
   memoryRecall(memoryId: string): Promise<{ title: string; brief: string; body: unknown; createdAt: number } | null>;
   mcpCall(serverId: string, tool: string, args: Record<string, unknown>): Promise<{ content: McpContentPart[]; isError: boolean; structuredContent?: unknown }>;
-  assetRead(assetId: string): Promise<{ data: string; mimeType: string; width?: number; height?: number } | null>;
+  assetRead(assetId: string): Promise<AssetReadResult | null>;
 }
 
 export interface McpToolDecl {
@@ -36,6 +36,8 @@ export interface ToolDeps {
   mcpTools: McpToolDecl[];
   /** 当前会话是否有可取记忆（默认区没有记忆，ADR-0020）。 */
   memoryAvailable: boolean;
+  /** 当前会话是否允许提议保存记忆（必须有工作区且全局记忆开启；默认区为 false）。 */
+  memoryWritable: boolean;
 }
 
 /** report_diagnosis 的入参 JSON Schema（Zod v4 生成；模型据此按类型产出参数）。 */
@@ -68,7 +70,33 @@ function normalizeDiagnosisParams(input: unknown): unknown {
     if (out.refused === "true") out.refused = true;
     else if (out.refused === "false") out.refused = false;
   }
+  const prevention = recordOf(out.prevention);
+  if (prevention && Array.isArray(prevention.plans)) {
+    out.prevention = {
+      ...prevention,
+      plans: prevention.plans.map((plan) => {
+        const p = recordOf(plan);
+        if (!p) return plan;
+        let citationIds: unknown = p.citationIds;
+        if (typeof citationIds === "string") {
+          const t = citationIds.trim();
+          if (t.startsWith("[")) {
+            try {
+              citationIds = JSON.parse(t) as unknown;
+            } catch {
+              /* 保留原值，由 zod 校验报错 */
+            }
+          }
+        }
+        return { ...p, citationIds };
+      }),
+    };
+  }
   return out;
+}
+
+function recordOf(v: unknown): Record<string, unknown> | null {
+  return v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -82,17 +110,17 @@ export function makeArchiveSearchTool(deps: ToolDeps): AgentTool {
     label: "知识库检索",
     kind: "domain",
     description:
-      `在知识库中检索病虫害知识与药剂判据。library 参数选库：${libraries.map((l) =>
+      `在知识库中检索病虫害知识与药剂判据。必填 library 参数选库（不要省略；它与 layer 是两个不同参数）：${libraries.map((l) =>
         l === "shared"
           ? `"shared"（官方·共享分区：禁限用名录、药名归一化、机理分组等国标判据）`
           : l === "pack"
             ? `"pack"（官方·作物分区：病虫害实体卡、L0–L4 诊断与防治要点）`
             : `"user-archive"（本地知识库：用户自存资料全文）`,
-      ).join("；")}。可附加 crop/layer 与结构化键（entityId/activeIngredient/registrationNumber/foodCategory）精确检索；query 与结构化键至少给一个。官方 pack 查询由当前会话作物包限定，不能跨作物；shared/user-archive 不需要 crop。检索结果带出处（ref/title），引用时必须标注出处。注意区分 L3 各表性质：l3-doses=标准剂量，l3-registrations=登记标签剂量（带证号/PHI），l3-recommendations=年度方案推荐通用名（不含剂量，不能直接当用量），l3-mrl=残留限量（严禁当作用药剂量）；返回中的「红线判定（L1）」卡优先级高于一切推荐（PROHIBITED 即禁用），「数据缺口：l3-doses」表示库内无剂量底本。`,
+      ).join("；")}。可附加 crop/layer 与结构化键（entityId/activeIngredient/registrationNumber/foodCategory）精确检索；query 与结构化键至少给一个。官方 pack 查询由当前会话作物包限定，不能跨作物；shared/user-archive 不需要 crop。注意：共享分区只能通过 library:"shared" 指定，layer 不包含 "shared"（layer 只取 entities/L0/L1/L2/L3/L4，用于进一步缩小库内范围）。检索结果带出处（ref/title），引用时必须标注出处。注意区分 L3 各表性质：l3-doses=标准剂量，l3-registrations=登记标签剂量（带证号/PHI），l3-recommendations=年度方案推荐通用名（不含剂量，不能直接当用量），l3-mrl=残留限量（严禁当作用药剂量）；返回中的「红线判定（L1）」卡优先级高于一切推荐（PROHIBITED 即禁用），「数据缺口：l3-doses」表示库内无剂量底本。`,
     parameters: {
       type: "object",
       properties: {
-        library: { type: "string", enum: libraries, description: "查哪个库（第三方包仅 user-archive）" },
+        library: { type: "string", enum: libraries, description: "必填。查哪个库（shared / pack / user-archive；第三方包仅 user-archive）。共享分区用这里指定，不要写进 layer" },
         query: { type: "string", description: "全文检索词（病害名、药剂名、症状关键词等）；与结构化键至少给一个" },
         limit: { type: "integer", minimum: 1, maximum: 10, description: "返回条数，默认 5" },
         crop: {
@@ -102,8 +130,8 @@ export function makeArchiveSearchTool(deps: ToolDeps): AgentTool {
         },
         layer: {
           type: "string",
-          enum: [...KB_LAYERS],
-          description: "知识层：shared / entities / L0 / L1 / L2 / L3 / L4",
+          enum: [...KB_QUERY_LAYERS],
+          description: "可选的知识层过滤：entities / L0 / L1 / L2 / L3 / L4（不含 shared；要查共享分区请设 library:\"shared\"）",
         },
         entityId: { type: "string", description: "实体 id（如 rice-blast）精确检索" },
         activeIngredient: { type: "string", description: "有效成分通用名（匹配剂量/登记/方案推荐通用名记录，并自动前置 L1 禁限用红线判定）" },
@@ -116,11 +144,20 @@ export function makeArchiveSearchTool(deps: ToolDeps): AgentTool {
     outputSchema: { type: "array", items: { type: "object" } },
     async execute(_id, params) {
       // 严格 schema 在 agent 侧先校验：未知键、非法 crop/layer、空检索条件都拒绝，合法字段原样透传。
+      const rawObj = recordOf(params);
       const parsed = kbSearchParamsSchema.safeParse(params);
       if (!parsed.success) {
         const detail = parsed.error.issues.map((i) => `${i.path.join(".") || "params"}: ${i.message}`).join("；");
+        const hints: string[] = [];
+        if (!rawObj || typeof rawObj["library"] !== "string") {
+          hints.push(`缺少必填参数 library；可用值：${libraries.join(" / ")}`);
+        }
+        if (rawObj?.["layer"] === "shared") {
+          hints.push('layer 不包含 "shared"：要查共享分区请传 library:"shared"，并去掉 layer');
+        }
+        const hint = hints.length > 0 ? `。提示：${hints.join("；")}` : "";
         return {
-          content: [{ type: "text", text: `检索参数不合法：${detail}` }],
+          content: [{ type: "text", text: `检索参数不合法：${detail}${hint}` }],
           details: { issues: parsed.error.issues },
           isError: true,
         };
@@ -304,9 +341,10 @@ export function makeGetCameraSnapshotTool(deps: ToolDeps): AgentTool {
       }
       onUpdate?.({ content: [{ type: "text", text: "已获取摄像头帧" }], details: {} });
       const read = await deps.bridge.assetRead(assetId);
-      const content: Array<{ type: "text"; text: string } | { type: "image"; data: string; mimeType: string }> = read
-        ? [{ type: "image", data: read.data, mimeType: read.mimeType }]
-        : [{ type: "text", text: "（摄像头图像数据不可用）" }];
+      const content: Array<{ type: "text"; text: string } | { type: "image"; data: string; mimeType: string }> =
+        read && "data" in read
+          ? [{ type: "image", data: read.data, mimeType: read.mimeType }]
+          : [{ type: "text", text: `（摄像头图像数据不可用${read && "error" in read ? `：${read.error}` : ""}）` }];
       return {
         content,
         details: { assetId },
@@ -369,6 +407,35 @@ export function makeReportDiagnosisTool(): AgentTool {
         };
       }
       const card = parsed.data as DiagnosisCard;
+      // 出处一致性校验：prevention.plans[].citationIds 必须都指向本卡 citations[].id；
+      // 带剂量的药剂建议必须有出处（README/系统提示词的「每条建议强制标注出处」落地）。
+      const citationIds = new Set(card.citations.map((c) => c.id));
+      const dangling: string[] = [];
+      const dosageWithoutSource: string[] = [];
+      if (card.prevention) {
+        for (const plan of card.prevention.plans) {
+          if (plan.dosage && plan.citationIds.length === 0 && !card.refused) {
+            dosageWithoutSource.push(plan.name);
+          }
+          for (const id of plan.citationIds) {
+            if (!citationIds.has(id)) dangling.push(`${plan.name} → ${id}`);
+          }
+        }
+      }
+      if (dangling.length > 0 || dosageWithoutSource.length > 0) {
+        const reasons: string[] = [];
+        if (dangling.length > 0) {
+          reasons.push(`plans[].citationIds 引用了 citations 中不存在的 id：${dangling.join("、")}（请先在 citations 中补充对应出处，或删除失效引用）`);
+        }
+        if (dosageWithoutSource.length > 0) {
+          reasons.push(`带剂量的方案未标注出处：${dosageWithoutSource.join("、")}（请为每条带剂量的方案补 citationIds 指向 citations[].id，没有出处的药剂建议不得给具体剂量）`);
+        }
+        return {
+          content: [{ type: "text", text: `诊断卡出处校验未通过：${reasons.join("；")}` }],
+          details: { dangling, dosageWithoutSource },
+          isError: true,
+        };
+      }
       const cite = card.citations.map((c) => `「${c.title}」(${c.ref})`).join("；");
       return {
         content: [{ type: "text", text: `诊断结论：${card.entity}（置信 ${card.confidence}）${cite ? `，出处：${cite}` : ""}` }],
@@ -448,7 +515,8 @@ export function buildToolset(deps: ToolDeps): AgentTool[] {
   const recall = makeRecallMemoryTool(deps);
   if (recall) tools.push(recall);
   tools.push(makeReportDiagnosisTool());
-  tools.push(makeProposeMemoryTool());
+  // 默认区没有工作区（记忆按工作区隔离，ADR-0020/0021）：不暴露 propose_memory，避免产生无法落库的死路卡片。
+  if (deps.memoryWritable) tools.push(makeProposeMemoryTool());
   for (const decl of deps.mcpTools) {
     tools.push(makeMcpTool(decl, deps));
   }

@@ -47,6 +47,14 @@ export const KB_LAYERS = ["shared", "entities", "L0", "L1", "L2", "L3", "L4"] as
 export const kbLayerSchema = z.enum(KB_LAYERS);
 export type KbLayer = z.infer<typeof kbLayerSchema>;
 
+/**
+ * 检索参数里的 layer 枚举：排除 "shared"（它与 library 的 "shared" 撞名，
+ * 模型常误把 layer 当 library）。共享分区用 library:"shared" 表达，layer 只取包内层。
+ */
+export const KB_QUERY_LAYERS = ["entities", "L0", "L1", "L2", "L3", "L4"] as const;
+export const kbQueryLayerSchema = z.enum(KB_QUERY_LAYERS);
+export type KbQueryLayer = z.infer<typeof kbQueryLayerSchema>;
+
 // ---------------------------------------------------------------------------
 // 领域数据形状（两个边界共用）
 // ---------------------------------------------------------------------------
@@ -116,8 +124,6 @@ export const modelEntrySchema = z.object({
   id: z.string().min(1),
   contextWindow: z.number().int().positive().default(131072),
   maxOutputTokens: z.number().int().positive().default(8192),
-  /** 视觉标记：仅提示用途，看图是否可用由模型本身决定（ADR-0004）。 */
-  vision: z.boolean().default(false),
 });
 export type ModelEntry = z.infer<typeof modelEntrySchema>;
 
@@ -336,6 +342,8 @@ export const r2mCommands = {
   "model.test": z.object({ baseUrl: z.string().url(), apiKey: z.string(), model: z.string() }).strict(),
   "pack.list": z.object({}).strict(),
   "pack.installFromDir": z.object({}).strict(),
+  /** 渲染层把 WebP/BMP 转码成 JPEG 后回传入库（nativeImage 不解码这两种格式）。 */
+  "asset.ingestImage": z.object({ dataBase64: z.string(), mimeType: z.string().optional(), name: z.string().optional() }).strict(),
   "pack.installFromGit": z.object({ url: z.string().min(1) }).strict(),
   "pack.uninstall": z.object({ id: z.string() }).strict(),
   "market.list": z.object({}).strict(),
@@ -440,7 +448,8 @@ const kbSearchParamsShape = {
   query: z.string().default(""),
   limit: z.number().int().min(1).max(20).optional(),
   crop: kbCropSchema.optional(),
-  layer: kbLayerSchema.optional(),
+  /** layer 不包含 shared（共享分区由 library:"shared" 表达）；跨度校验：非 shared 库可带任意层。 */
+  layer: kbQueryLayerSchema.optional(),
   /** 实体 id（对应 schema.ts entitySchema.id）。 */
   entityId: z.string().min(1).optional(),
   /** 有效成分（对应 schema.ts dose/registration.activeIngredient）。 */
@@ -483,6 +492,28 @@ export const a2mBridgeCommands = {
 } as const;
 export type A2mBridgeCommand = keyof typeof a2mBridgeCommands;
 
+/** asset.read 桥结果：成功给图像 data URI 素材，失败给可读原因（调用方必须告知模型，不得静默丢图）。 */
+export const assetReadResultSchema = z.union([
+  z.object({ data: z.string(), mimeType: z.string(), width: z.number().optional(), height: z.number().optional() }),
+  z.object({ error: z.string() }),
+]);
+export type AssetReadResult = z.infer<typeof assetReadResultSchema>;
+
+/** preload pickImage 的逐文件结果：成功 / 需要渲染层转码（WebP/BMP）/ 明确失败。 */
+export const pickedImageResultSchema = z.union([
+  z.object({
+    status: z.literal("ok"),
+    assetId: z.string(),
+    mimeType: z.string(),
+    width: z.number().optional(),
+    height: z.number().optional(),
+    sizeBytes: z.number(),
+  }),
+  z.object({ status: z.literal("transcode"), name: z.string(), mimeType: z.string(), dataBase64: z.string() }),
+  z.object({ status: z.literal("error"), name: z.string(), error: z.string() }),
+]);
+export type PickedImageResult = z.infer<typeof pickedImageResultSchema>;
+
 // 桥结果形状
 export const kbSearchResultSchema = z.object({
   id: z.string(),
@@ -493,6 +524,7 @@ export const kbSearchResultSchema = z.object({
   score: z.number().optional(),
   versionDate: z.string().optional(),
   crop: kbCropSchema.optional(),
+  /** 结果层可以是 shared（shared 库的行）或 L0–L4 / entities。 */
   layer: kbLayerSchema.optional(),
 });
 export type KbSearchResult = z.infer<typeof kbSearchResultSchema>;

@@ -527,7 +527,7 @@
     }
   ],
   "build": {
-    "checksum": "d2a48c2229d35895c1c00149d65779bfbdb44a39e7eb21d939b8f5ff3bf67e41",
+    "checksum": "053d1136554ef0ec50633b5fa44958ee0122e89968f04406e7ffef0fcd5cb23c",
     "generatedAt": "2026-12-26",
     "generator": "kb-fix final pass"
   }

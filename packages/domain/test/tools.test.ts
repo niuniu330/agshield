@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import type { KbSearchParams, KbSearchResult } from "../src/protocol.js";
 import {
+  buildToolset,
   makeArchiveSearchTool,
   makeGetCameraSnapshotTool,
   makeGetSensorDataTool,
@@ -24,6 +25,7 @@ function deps(overrides: Partial<AgentBridge> = {}, extra: Partial<ToolDeps> = {
     webSearch: { enabled: false, mode: "default" },
     mcpTools: [],
     memoryAvailable: false,
+    memoryWritable: false,
     ...extra,
   };
 }
@@ -104,7 +106,7 @@ describe("archive_search 多作物检索契约", () => {
     };
     expect(params.required).toEqual(["library"]);
     expect(params.properties?.crop?.enum).toEqual(["rice", "wheat", "maize"]);
-    expect(params.properties?.layer?.enum).toEqual(["shared", "entities", "L0", "L1", "L2", "L3", "L4"]);
+    expect(params.properties?.layer?.enum).toEqual(["entities", "L0", "L1", "L2", "L3", "L4"]);
     expect(params.properties?.entityId).toBeDefined();
     expect(params.properties?.activeIngredient).toBeDefined();
     expect(params.properties?.registrationNumber).toBeDefined();
@@ -131,6 +133,17 @@ describe("archive_search 多作物检索契约", () => {
     expect(bad1.isError).toBe(true);
     expect(bad2.isError).toBe(true);
     expect(bad3.isError).toBe(true);
+    expect(calls).toEqual([]);
+
+    // 模型常见的两种参数混淆给出可操作提示
+    const missingLibrary = await tool.execute("c6", { crop: "rice", layer: "L2", query: "稻瘟病" }, undefined);
+    const missingText = missingLibrary.content[0]?.type === "text" ? missingLibrary.content[0].text : "";
+    expect(missingLibrary.isError).toBe(true);
+    expect(missingText).toContain("缺少必填参数 library");
+    const layerShared = await tool.execute("c7", { library: "pack", query: "x", layer: "shared" }, undefined);
+    const layerText = layerShared.content[0]?.type === "text" ? layerShared.content[0].text : "";
+    expect(layerShared.isError).toBe(true);
+    expect(layerText).toContain('layer 不包含 "shared"');
     expect(calls).toEqual([]);
   });
 
@@ -227,5 +240,59 @@ describe("设备工具消费结构化结果", () => {
     );
     expect(r.isError).not.toBe(true);
     expect(r.structuredContent).toMatchObject({ entity: "稻瘟病", confidence: 0.75, refused: false });
+  });
+
+  it("report_diagnosis 校验 citationIds 必须指向 citations[].id，且带剂量方案必须有出处", async () => {
+    const tool = makeReportDiagnosisTool();
+    const dangling = await tool.execute(
+      "c4",
+      {
+        entity: "稻瘟病",
+        crop: "水稻",
+        confidence: 0.8,
+        citations: [],
+        prevention: { plans: [{ name: "三环唑", dosage: "每亩 20 克", citationIds: ["c4", "c1"], redLineChecked: true }] },
+      },
+      undefined,
+    );
+    expect(dangling.isError).toBe(true);
+    const danglingText = dangling.content[0]?.type === "text" ? dangling.content[0].text : "";
+    expect(danglingText).toContain("citations 中不存在的 id");
+
+    const noSource = await tool.execute(
+      "c4b",
+      {
+        entity: "稻瘟病",
+        crop: "水稻",
+        confidence: 0.8,
+        prevention: { plans: [{ name: "三环唑", dosage: "每亩 20 克", citationIds: [], redLineChecked: true }] },
+      },
+      undefined,
+    );
+    expect(noSource.isError).toBe(true);
+    const noSourceText = noSource.content[0]?.type === "text" ? noSource.content[0].text : "";
+    expect(noSourceText).toContain("带剂量的方案未标注出处");
+
+    const ok = await tool.execute(
+      "c5",
+      {
+        entity: "稻瘟病",
+        crop: "水稻",
+        confidence: 0.8,
+        citations: [{ id: "c1", library: "pack", ref: "GB/T 8321.1 表1", title: "标准" }],
+        prevention: { plans: [{ name: "三环唑", dosage: "每亩 20 克", citationIds: ["c1"], redLineChecked: true }] },
+      },
+      undefined,
+    );
+    expect(ok.isError).not.toBe(true);
+  });
+
+  it("默认区/关闭记忆时不暴露 propose_memory；有工作区时可提议记忆", () => {
+    const namesWithout = buildToolset(deps()).map((t) => t.name);
+    expect(namesWithout).not.toContain("propose_memory");
+    expect(namesWithout).not.toContain("recall_memory");
+    const namesWith = buildToolset(deps({}, { memoryAvailable: true, memoryWritable: true })).map((t) => t.name);
+    expect(namesWith).toContain("propose_memory");
+    expect(namesWith).toContain("recall_memory");
   });
 });

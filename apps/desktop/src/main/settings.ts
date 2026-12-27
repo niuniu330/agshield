@@ -28,7 +28,6 @@ function migrateRawModel(raw: unknown): unknown {
             id: modelId,
             contextWindow: typeof m["contextWindow"] === "number" ? m["contextWindow"] : 131072,
             maxOutputTokens: typeof m["maxOutputTokens"] === "number" ? m["maxOutputTokens"] : 8192,
-            vision: false,
           },
         ]
       : [],

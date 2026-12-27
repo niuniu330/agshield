@@ -8,9 +8,11 @@ import {
   assembleSystemPrompt,
   buildToolset,
   rowsToMessages,
+  trimContextMessages,
   createProjection,
   librariesForPack,
   type AgentBridge,
+  type AssetReadResult,
   type ConversationRow,
   type KbSearchParams,
   type KbSearchResult,
@@ -32,7 +34,7 @@ export interface Bridge {
   kbSearch(p: KbSearchBridgeParams): Promise<KbSearchResult[]>;
   memoryRecall(sessionId: string, memoryId: string): Promise<{ title: string; brief: string; body: unknown; createdAt: number } | null>;
   mcpCall(sessionId: string, serverId: string, tool: string, args: Record<string, unknown>): Promise<{ content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>; isError: boolean; structuredContent?: unknown }>;
-  assetRead(sessionId: string, assetId: string): Promise<{ data: string; mimeType: string; width?: number; height?: number } | null>;
+  assetRead(sessionId: string, assetId: string): Promise<AssetReadResult | null>;
 }
 
 interface Prompt {
@@ -73,8 +75,7 @@ export class SessionRuntime {
 
   private async rebuildMessages(history: ConversationRow[]): Promise<void> {
     this.messages = await rowsToMessages(history, async (assetId) => {
-      const img = await this.bridge.assetRead(this.init.sessionId, assetId).catch(() => null);
-      return img ? { data: img.data, mimeType: img.mimeType } : null;
+      return await this.bridge.assetRead(this.init.sessionId, assetId).catch(() => null);
     });
   }
 
@@ -108,6 +109,8 @@ export class SessionRuntime {
       },
       mcpTools: this.init.mcpTools as McpToolDecl[],
       memoryAvailable: this.init.memories.length > 0 && this.init.settings.memoryEnabled,
+      // 记忆按工作区隔离：默认区（无 workspace）与关闭全局记忆时不允许提议保存，避免死路卡片
+      memoryWritable: Boolean(this.init.workspace) && this.init.settings.memoryEnabled,
     };
     return buildToolset(deps);
   }
@@ -153,7 +156,8 @@ export class SessionRuntime {
       content.push({ type: "text", text: text || "（请看图）" });
       for (const assetId of p.assetIds) {
         const img = await this.bridge.assetRead(this.init.sessionId, assetId).catch(() => null);
-        if (img) content.push({ type: "image", data: img.data, mimeType: img.mimeType });
+        if (img && "data" in img) content.push({ type: "image", data: img.data, mimeType: img.mimeType });
+        else content.push({ type: "text", text: `（用户上传的图像附件无法读取，未随消息发送：${img && "error" in img ? img.error : "资产不存在或已损坏"}）` });
       }
 
       const model = this.model();
@@ -165,11 +169,16 @@ export class SessionRuntime {
         return queued.map((t) => ({ role: "user" as const, content: [{ type: "text" as const, text: t }], timestamp: Date.now() }));
       };
 
+      // 上下文容量兜底（票 05）：估算超窗口 80% 时从最旧轮次起省略并在头部附系统说明；持久化行不受影响
+      const trimmed = trimContextMessages(this.messages, {
+        contextWindow: model.contextWindow,
+        maxOutputTokens: model.maxOutputTokens,
+      });
       const { stream, result } = agentLoop(
         [{ role: "user", content, timestamp: Date.now() }],
         {
           systemPrompt: assembleSystemPrompt(this.init),
-          messages: this.messages,
+          messages: trimmed.messages,
           tools: this.toolset(),
         },
         {

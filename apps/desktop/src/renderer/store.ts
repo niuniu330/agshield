@@ -108,6 +108,8 @@ interface Store {
   paneActive: string;
   /** Ctrl+K 信号（Sidebar 监听自增以打开会话搜索框）。 */
   sessionSearchNonce: number;
+  /** 应用内确认框请求（替代原生 window.confirm：沙箱/失焦窗口下原生框可能不弹或直接返回 false）。 */
+  confirmReq: { message: string; okText: string; danger: boolean; resolve: (ok: boolean) => void } | null;
 
   // actions
   boot(): Promise<void>;
@@ -124,6 +126,8 @@ interface Store {
   shiftQueued(sessionId: string): QueuedMessage | null;
   renameSession(id: string, title: string): Promise<void>;
   deleteSession(id: string): Promise<void>;
+  /** 删除工作区（连带其会话与记忆），并同步清理本地会话/记忆缓存。 */
+  deleteWorkspace(id: string): Promise<void>;
   setView(v: View): void;
   openSettings(page: string): void;
   closeSettings(): void;
@@ -147,6 +151,10 @@ interface Store {
   saveSettings(patch: Partial<SettingsDoc>): Promise<void>;
   handleEvent(evt: M2rEventMessage): void;
   showToast(msg: string): void;
+  /** 弹出应用内确认框，返回用户是否确认。 */
+  askConfirm(message: string, opts?: { okText?: string; danger?: boolean }): Promise<boolean>;
+  /** 关闭确认框并回传结果。 */
+  resolveConfirm(ok: boolean): void;
 }
 
 /** toast 计时器（模块级：连续 toast 时旧计时器不能提前清掉新 toast）。 */
@@ -207,6 +215,7 @@ export const useStore = create<Store>((set, get) => ({
   paneTabs: ["dash", "kb"],
   paneActive: "dash",
   sessionSearchNonce: 0,
+  confirmReq: null,
 
   async boot() {
     const appInfo = await request<AppInfo>("app.info");
@@ -297,6 +306,33 @@ export const useStore = create<Store>((set, get) => ({
       return { rows, queues, activeSessionId: s.activeSessionId === id ? null : s.activeSessionId };
     });
     get().refreshSessions().catch(() => undefined);
+  },
+  async deleteWorkspace(id: string) {
+    await request("workspace.delete", { id });
+    set((s) => {
+      const gone = new Set(s.sessions.filter((x) => x.workspaceId === id).map((x) => x.id));
+      const rows = { ...s.rows };
+      const queues = { ...s.queues };
+      const sessionStatus = { ...s.sessionStatus };
+      const lastUsage = { ...s.lastUsage };
+      for (const sid of gone) {
+        delete rows[sid];
+        delete queues[sid];
+        delete sessionStatus[sid];
+        delete lastUsage[sid];
+      }
+      return {
+        sessions: s.sessions.filter((x) => x.workspaceId !== id),
+        workspaces: s.workspaces.filter((w) => w.id !== id),
+        memories: s.memories.filter((m) => m.workspaceId !== id),
+        rows,
+        queues,
+        sessionStatus,
+        lastUsage,
+        activeSessionId: s.activeSessionId && gone.has(s.activeSessionId) ? null : s.activeSessionId,
+      };
+    });
+    await Promise.all([get().refreshWorkspaces(), get().refreshSessions(), get().refreshMemories()]).catch(() => undefined);
   },
   setView(v) {
     // 显隐全部由组件级条件渲染负责；此前这里还切 body 类，
@@ -445,5 +481,18 @@ export const useStore = create<Store>((set, get) => ({
     set({ toast: msg });
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => set({ toast: null }), 4000);
+  },
+  askConfirm(message, opts) {
+    const { promise, resolve } = Promise.withResolvers<boolean>();
+    const prev = get().confirmReq;
+    if (prev) prev.resolve(false);
+    set({ confirmReq: { message, okText: opts?.okText ?? "确定", danger: opts?.danger ?? true, resolve } });
+    return promise;
+  },
+  resolveConfirm(ok) {
+    const req = get().confirmReq;
+    if (!req) return;
+    set({ confirmReq: null });
+    req.resolve(ok);
   },
 }));

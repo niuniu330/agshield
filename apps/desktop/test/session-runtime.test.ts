@@ -235,6 +235,36 @@ describe("SessionRuntime（回合流）", () => {
     expect(runtime.rowsSnapshot().map((r) => r.rowId)).toEqual([5, 6, 7, 8, 9, 10]);
   });
 
+  it("默认区（无工作区）不向模型暴露 propose_memory；有工作区且开启记忆时暴露", async () => {
+    const { streamFn } = recordingStream();
+    const { events } = collectEvents();
+    const defaultRt = new SessionRuntime(baseInit(), bridge, events, { streamFn });
+    await defaultRt.prompt({ turnId: "t1", text: "你好", assetIds: [], assetMeta: [] });
+    expect(defaultRt.rowsSnapshot().some((r) => r.kind === "toolCall")).toBe(false);
+
+    // 直接看 toolset 的工具名：默认区 / 关闭记忆不含 propose_memory
+    const seenToolSets: string[][] = [];
+    const capture: StreamFn = (_model, context) => {
+      seenToolSets.push(context.tools.map((t) => t.name));
+      return (async function* () {
+        yield { type: "start" as const };
+        yield { type: "text_delta" as const, text: "ok" };
+        yield {
+          type: "done" as const,
+          message: { role: "assistant" as const, content: [{ type: "text" as const, text: "ok" }], stopReason: "stop" as const, timestamp: Date.now() },
+        };
+      })();
+    };
+    const rtDefault = new SessionRuntime(baseInit(), bridge, collectEvents().events, { streamFn: capture });
+    await rtDefault.prompt({ turnId: "t2", text: "hi", assetIds: [], assetMeta: [] });
+    expect(seenToolSets[0]).not.toContain("propose_memory");
+
+    const withWs = { ...baseInit(), workspace: { id: "w1", name: "东田", province: "湖南省" } };
+    const rtWs = new SessionRuntime(withWs, bridge, collectEvents().events, { streamFn: capture });
+    await rtWs.prompt({ turnId: "t3", text: "hi", assetIds: [], assetMeta: [] });
+    expect(seenToolSets[1]).toContain("propose_memory");
+  });
+
   it("第二回合的 LLM 上下文包含第一回合的回答；open 时从历史重建", async () => {
     const history: ConversationRow[] = [
       { kind: "userInput", rowId: 1, turnId: "t0", createdAt: 1, text: "旧问题", assetIds: [] },

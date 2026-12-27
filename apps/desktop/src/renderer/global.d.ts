@@ -1,7 +1,11 @@
 /** preload 暴露面的类型（票 02 Q6 四件 + 无边框窗口系统控制）。 */
 export interface AgriPreload {
   pickImage(): Promise<
-    Array<{ assetId: string; mimeType: string; width?: number; height?: number; sizeBytes: number }>
+    Array<
+      | { status: "ok"; assetId: string; mimeType: string; width?: number; height?: number; sizeBytes: number }
+      | { status: "transcode"; name: string; mimeType: string; dataBase64: string }
+      | { status: "error"; name: string; error: string }
+    >
   >;
   onServicePort(): void;
   revealUserData(): Promise<void>;

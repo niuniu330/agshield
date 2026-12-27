@@ -103,12 +103,9 @@ export function createAgentCommandHandler(deps: AgentCommandDeps): {
               structuredContent?: unknown;
             }>,
           assetRead: (sessionId, assetId) =>
-            bridgeCall("asset.read", { sessionId, assetId }) as Promise<{
-              data: string;
-              mimeType: string;
-              width?: number;
-              height?: number;
-            } | null>,
+            bridgeCall("asset.read", { sessionId, assetId }) as Promise<
+              { data: string; mimeType: string; width?: number; height?: number } | { error: string } | null
+            >,
         };
         return {};
       }

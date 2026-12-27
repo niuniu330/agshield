@@ -7,9 +7,18 @@
 import { contextBridge, ipcRenderer } from "electron";
 
 contextBridge.exposeInMainWorld("agri", {
-  /** dialog.showOpenDialog → 存资产；返回资产元信息（无路径、无字节）。 */
+  /**
+   * dialog.showOpenDialog → 存资产；返回逐文件结果（无路径、无字节）：
+   * - ok：已按文件头识别 MIME 并入资产库；
+   * - transcode：nativeImage 不解码的格式（WebP/BMP），渲染层用 canvas 转码后经 asset.ingestImage 回传；
+   * - error：坏文件/改名文件，给出可读原因，由渲染层提示用户。
+   */
   pickImage: (): Promise<
-    Array<{ assetId: string; mimeType: string; width?: number; height?: number; sizeBytes: number }>
+    Array<
+      | { status: "ok"; assetId: string; mimeType: string; width?: number; height?: number; sizeBytes: number }
+      | { status: "transcode"; name: string; mimeType: string; dataBase64: string }
+      | { status: "error"; name: string; error: string }
+    >
   > => ipcRenderer.invoke("pick-image"),
   /**
    * 请求主进程转移服务端口；端口经 `window.postMessage("agri-service-port", "*", [port])` 抵达页面。

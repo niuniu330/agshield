@@ -115,13 +115,24 @@ export async function exportSession(ctx: MainContext, sessionId: string, title: 
   return { path: target, images: imageCount };
 }
 
+/** 图片扩展名按文件头真实格式决定：旧资产可能存在 MIME 误标（WebP 被记为 jpeg）。 */
+function imageExtOf(bytes: Buffer): string {
+  const mime = assets.sniffImageMime(bytes);
+  if (mime === "image/png") return "png";
+  if (mime === "image/jpeg") return "jpg";
+  if (mime === "image/webp") return "webp";
+  if (mime === "image/bmp") return "bmp";
+  if (mime === "image/gif") return "gif";
+  return "bin";
+}
+
 function saveImage(imagesDir: string, assetId: string, index: number): string | null {
   try {
     if (!existsSync(imagesDir)) mkdirSync(imagesDir, { recursive: true });
-    const meta = assets.assetMeta(assetId);
-    const ext = meta?.mime.includes("png") ? "png" : "jpg";
-    const target = path.join(imagesDir, `img-${index}.${ext}`);
-    if (!assets.copyAssetTo(assetId, target)) return null;
+    const bytes = assets.readAssetBytes(assetId);
+    if (!bytes) return null;
+    const target = path.join(imagesDir, `img-${index}.${imageExtOf(bytes)}`);
+    writeFileSync(target, bytes);
     return target;
   } catch {
     return null;

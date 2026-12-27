@@ -1,7 +1,7 @@
 /** 提示词装配（票 07/41）+ 历史重建（票 05/24）。 */
 import { describe, expect, it } from "vitest";
 import { assembleSystemPrompt, cropProfileForPack, librariesForPack } from "../src/prompt.js";
-import { rowsToMessages } from "../src/messages.js";
+import { rowsToMessages, trimContextMessages } from "../src/messages.js";
 import { sessionInitSchema, type SessionInit } from "../src/protocol.js";
 import type { ConversationRow } from "../src/rows.js";
 
@@ -204,5 +204,59 @@ describe("历史重建（票 40：行本身就是存下来的投影结果）", (
     if (aLast?.role === "assistant") {
       expect(aLast.content).toEqual([{ type: "text", text: "继续回答" }]);
     }
+  });
+
+  it("图片资产无法读取时写明原因（不静默丢图），正常资产按图发送", async () => {
+    const rows = [
+      { kind: "userInput", rowId: 1, turnId: "t1", createdAt: 1, text: "看这张", assetIds: ["a_ok", "a_bad"] },
+    ] as unknown as ConversationRow[];
+    const msgs = await rowsToMessages(rows, async (id) =>
+      id === "a_ok" ? { data: "QUJD", mimeType: "image/jpeg" } : { error: "当前环境无法解码 image/webp 图像" },
+    );
+    const user = msgs[0];
+    expect(user?.role).toBe("user");
+    if (user?.role === "user") {
+      expect(user.content.some((c) => c.type === "image")).toBe(true);
+      const note = user.content.find((c) => c.type === "text" && c.text.includes("无法读取"));
+      expect(note).toBeDefined();
+    }
+  });
+});
+
+describe("上下文容量降级截断（票 05）", () => {
+  const user = (text: string) => ({ role: "user" as const, content: [{ type: "text" as const, text }], timestamp: 1 });
+  const assistant = (text: string) => ({
+    role: "assistant" as const,
+    content: [{ type: "text" as const, text }],
+    timestamp: 2,
+  });
+
+  it("未超预算时不改动", () => {
+    const msgs = [user("a"), assistant("b")];
+    const r = trimContextMessages(msgs, { contextWindow: 128000, maxOutputTokens: 8192 });
+    expect(r.dropped).toBe(0);
+    expect(r.messages).toBe(msgs);
+  });
+
+  it("超预算时从最旧轮次整轮省略，保留最后一轮并插入系统说明", () => {
+    // 每轮约 3000 字符 ≈ 2000 token；预算很小强制触发
+    const long = "病".repeat(3000);
+    const msgs = [
+      user("第一问" + long),
+      assistant("第一答" + long),
+      user("第二问" + long),
+      assistant("第二答" + long),
+      user("最后一问"),
+      assistant("最后一答"),
+    ];
+    const r = trimContextMessages(msgs, { contextWindow: 6000, maxOutputTokens: 512 });
+    expect(r.dropped).toBeGreaterThan(0);
+    expect(r.messages[0]?.role).toBe("system");
+    const rest = r.messages.slice(1);
+    // 最后一轮完整保留
+    expect(rest[rest.length - 1]).toEqual(assistant("最后一答"));
+    expect(rest[rest.length - 2]).toEqual(user("最后一问"));
+    // 不会拆开轮次：剩余消息从 user 开始
+    expect(rest[0]?.role).toBe("user");
   });
 });

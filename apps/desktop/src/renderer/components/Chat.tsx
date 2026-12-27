@@ -8,7 +8,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown } from "lucide-react";
 import { useStore, type Attachment, type QueuedMessage } from "../store";
 import { request } from "../rpc";
-import { assetUrl } from "../lib/assets";
+import { assetUrl, resolvePickedImages } from "../lib/assets";
 import type { Citation, ConversationRow, ModelSettings, ProviderConfig } from "@agri/domain";
 import { ChevR, FileIcon, Sun, PaneOpen, ImageIcon, SensorIcon, CameraIcon, Plus, X, Back, Check, Leaf } from "./icons";
 import { WindowControls } from "./WindowControls";
@@ -268,9 +268,11 @@ export function Chat(): React.ReactNode {
   const pickImages = async (): Promise<void> => {
     try {
       const picked = await window.agri.pickImage();
-      for (const p of picked) {
-        addAttachment({ assetId: p.assetId, mimeType: p.mimeType, kind: "image" });
+      const { assets, errors } = await resolvePickedImages(picked, (p) => request("asset.ingestImage", p));
+      for (const a of assets) {
+        addAttachment({ assetId: a.assetId, mimeType: a.mimeType, kind: "image" });
       }
+      if (errors.length > 0) showToast(errors.join("；"));
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err));
     }
@@ -311,12 +313,25 @@ export function Chat(): React.ReactNode {
     void regenerate(turnId).catch((err) => showToast(err instanceof Error ? err.message : String(err)));
   };
 
-  // 上下文圆环百分比
-  const ctxPct = lastUsage && lastUsage.contextWindow > 0 ? Math.round((lastUsage.promptTokens / lastUsage.contextWindow) * 100) : 0;
-  const ctxWan = lastUsage ? (lastUsage.promptTokens / 10000).toFixed(1) : "0";
-  const ctxTotalWan = lastUsage && lastUsage.contextWindow > 0 ? (lastUsage.contextWindow / 10000).toFixed(1) : "?";
+  const exportCurrent = async (): Promise<void> => {
+    if (!session) return;
+    try {
+      const r = await request<{ path: string; images: number }>("session.export", { id: session.id });
+      if (!r.path) return;
+      showToast(`已导出${r.images > 0 ? `（含 ${r.images} 张图片）` : ""}：${r.path}`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  // 上下文圆环百分比：本轮用量未知时用当前模型条目的上下文窗口兜底，不再显示 "?"
+  const activeModelEntry = activeModel(modelSettings);
+  const ctxWindow = lastUsage?.contextWindow ?? activeModelEntry?.contextWindow ?? 0;
+  const ctxPct = lastUsage && ctxWindow > 0 ? Math.round((lastUsage.promptTokens / ctxWindow) * 100) : 0;
+  const ctxUsageText = lastUsage ? `${(lastUsage.promptTokens / 10000).toFixed(1)} 万` : "本轮未计入";
+  const ctxTotalText = ctxWindow > 0 ? `${(ctxWindow / 10000).toFixed(1)} 万` : "上下文窗口未配置";
   const canSend = Boolean(text.trim() || attachments.length > 0);
-  const modelId = activeModel(modelSettings)?.id ?? "模型";
+  const modelId = activeModelEntry?.id ?? "模型";
 
   // 待飞入的用户消息：只对匹配的新回合传递一次
   const flyPending = pendingFlyRef.current;
@@ -373,6 +388,11 @@ export function Chat(): React.ReactNode {
           ) : null}
         </div>
         <div className="tb-actions">
+          {session && session.id ? (
+            <button className="icon-btn" title="导出当前会话为 Markdown…" aria-label="导出当前会话" onClick={() => void exportCurrent()}>
+              <FileIcon size={15} />
+            </button>
+          ) : null}
           <button
             className="icon-btn"
             title="切换主题"
@@ -579,7 +599,7 @@ export function Chat(): React.ReactNode {
               <div className="rel">
                 <button
                   className="chip ghost"
-                  title={`上下文容量 ${ctxWan} 万 / ${ctxTotalWan} 万（${ctxPct}%）`}
+                  title={`上下文容量 ${ctxUsageText} / ${ctxTotalText}（${ctxPct}%）`}
                   onClick={(e) => {
                     e.stopPropagation();
                     setCtxPop((v) => !v);
@@ -592,14 +612,14 @@ export function Chat(): React.ReactNode {
                 <div className={`mpop ${ctxPop ? "open" : ""}`}>
                   <div className="cap">
                     <b>
-                      上下文容量 <i>{ctxWan} 万 / {ctxTotalWan} 万</i>
+                      上下文容量 <i>{ctxUsageText} / {ctxTotalText}</i>
                     </b>
-                    <span>（{ctxPct}%）</span>
+                    <span>（{lastUsage ? `${ctxPct}%` : "—"}）</span>
                   </div>
                   <div className="bar">
                     <i style={{ width: `${ctxPct}%`, background: ctxPct > 80 ? "var(--danger)" : "var(--accent)" }} />
                   </div>
-                  <div className="mnote">接近上限时，最旧的对话消息会被降级截断（票 05 的 30 行降级兜底）；快照与结论行不受影响。</div>
+                  <div className="mnote">尚无用量的会话按所选模型的上下文窗口估算。接近上限（80%）时，最旧的对话轮次会被整轮省略并附说明；对话历史仍完整保存在本地，快照与结论行不受影响。</div>
                 </div>
               </div>
               <div className="rel">
@@ -717,13 +737,13 @@ export function Chat(): React.ReactNode {
 }
 
 /** 当前生效的模型条目（供应商 + 模型）。 */
-function activeModel(ms: ModelSettings | undefined): { id: string; provider: ProviderConfig } | null {
+function activeModel(ms: ModelSettings | undefined): { id: string; provider: ProviderConfig; contextWindow: number } | null {
   if (!ms) return null;
   const providers = ms.providers.filter((p) => p.enabled && p.models.length > 0);
   const provider = providers.find((p) => p.id === ms.activeProviderId) ?? providers[0];
   if (!provider) return null;
   const entry = provider.models.find((m) => m.id === ms.activeModelId) ?? provider.models[0];
-  return entry ? { id: entry.id, provider } : null;
+  return entry ? { id: entry.id, provider, contextWindow: entry.contextWindow } : null;
 }
 
 /** 模型二级弹层：模型列表 + 思考强度（票 07 UI）。 */

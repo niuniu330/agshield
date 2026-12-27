@@ -216,7 +216,7 @@ function Dashboard(): React.ReactNode {
             {err}
             <br />
             <button className="btn-o" style={{ marginTop: 6 }} onClick={() => useStore.getState().openSettings("devices")}>
-              前往设备设置
+              前往 MCP 服务器设置
             </button>
           </div>
         ) : f ? (

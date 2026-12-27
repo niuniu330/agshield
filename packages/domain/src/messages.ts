@@ -2,11 +2,12 @@
  * 会话历史重建（票 05 / 票 24）：行本身就是存下来的投影结果，
  * 会话重开时从行重建 LLM 消息（无事件日志可重放 —— 这是行表真相源的语义）。
  */
-import type { AgentMessage, AssistantMessage, ToolResultMessage } from "@agri/harness";
+import type { AgentMessage, AssistantMessage, SystemMessage, ToolResultMessage } from "@agri/harness";
 import type { ConversationRow } from "./rows.js";
+import type { AssetReadResult } from "./protocol.js";
 
 export interface AssetReader {
-  (assetId: string): Promise<{ data: string; mimeType: string } | null>;
+  (assetId: string): Promise<AssetReadResult | null>;
 }
 
 /**
@@ -38,7 +39,8 @@ export async function rowsToMessages(rows: ConversationRow[], readAsset: AssetRe
         ];
         for (const assetId of row.assetIds) {
           const img = await readAsset(assetId);
-          if (img) content.push({ type: "image", data: img.data, mimeType: img.mimeType });
+          if (img && "data" in img) content.push({ type: "image", data: img.data, mimeType: img.mimeType });
+          else if (img && "error" in img) content.push({ type: "text", text: `（图像附件无法读取，未随消息发送：${img.error}）` });
         }
         out.push({ role: "user", content, timestamp: row.createdAt });
         break;
@@ -95,7 +97,8 @@ export async function rowsToMessages(rows: ConversationRow[], readAsset: AssetRe
             : null;
         if (assetId) {
           const img = await readAsset(assetId);
-          if (img) resultContent.push({ type: "image", data: img.data, mimeType: img.mimeType });
+          if (img && "data" in img) resultContent.push({ type: "image", data: img.data, mimeType: img.mimeType });
+          else if (img && "error" in img) resultContent.push({ type: "text", text: `（图像无法读取：${img.error}）` });
         }
         pendingToolResults.push({
           role: "toolResult",
@@ -119,4 +122,77 @@ export async function rowsToMessages(rows: ConversationRow[], readAsset: AssetRe
   }
   flushBatch();
   return out;
+}
+
+// ---------------------------------------------------------------------------
+// 上下文容量兜底（票 05）：估算 token 超过窗口阈值时省略最早轮次并附说明
+// ---------------------------------------------------------------------------
+
+export interface ContextLimits {
+  contextWindow: number;
+  maxOutputTokens?: number;
+  /** 阈值比例，默认 0.8（超过模型上下文窗口 80% 时触发降级截断）。 */
+  ratio?: number;
+}
+
+/** 保守 token 估算：文本按 1.5 字符/token，图片按约 1100 token/张，每条消息加固定开销。 */
+function estimateMessageTokens(m: AgentMessage): number {
+  let chars = 0;
+  let images = 0;
+  if (m.role === "system") {
+    chars = m.content.length;
+  } else if (m.role === "user") {
+    for (const c of m.content) {
+      if (c.type === "text") chars += c.text.length;
+      else images += 1;
+    }
+  } else if (m.role === "assistant") {
+    for (const c of m.content) {
+      if (c.type === "text") chars += c.text.length;
+      else if (c.type === "thinking") chars += c.thinking.length;
+      else chars += c.name.length + JSON.stringify(c.arguments).length;
+    }
+  } else {
+    for (const c of m.content) {
+      if (c.type === "text") chars += c.text.length;
+      else images += 1;
+    }
+  }
+  return Math.ceil(chars / 1.5) + images * 1100 + 20;
+}
+
+/**
+ * 上下文降级截断（纯函数）：
+ * - 估算 token 未超过预算（contextWindow × ratio − maxOutputTokens）时原样返回；
+ * - 超过时按「user 消息」为轮次边界从最旧轮次起整轮省略，绝不拆开 assistant toolCall 与其 toolResult；
+ * - 至少保留最后一轮；被省略时在头部插入一条 system 说明（告诉模型更早消息已省略、历史仍在本地）。
+ */
+export function trimContextMessages(messages: AgentMessage[], limits: ContextLimits): { messages: AgentMessage[]; dropped: number } {
+  const ratio = limits.ratio ?? 0.8;
+  const budget = Math.max(1024, Math.floor(limits.contextWindow * ratio) - (limits.maxOutputTokens ?? 0));
+  const total = messages.reduce((sum, m) => sum + estimateMessageTokens(m), 0);
+  if (total <= budget) return { messages, dropped: 0 };
+
+  const boundaries: number[] = [];
+  for (let i = 0; i < messages.length; i++) {
+    if (messages[i]?.role === "user") boundaries.push(i);
+  }
+  let start = 0;
+  let dropped = 0;
+  let remaining = total;
+  for (const idx of boundaries) {
+    if (idx === 0 || remaining <= budget) continue;
+    // 丢弃 [start, idx) 这一整段（开头的前导段或上一轮的完整轮次）
+    const removed = messages.slice(start, idx);
+    remaining -= removed.reduce((sum, m) => sum + estimateMessageTokens(m), 0);
+    dropped += removed.length;
+    start = idx;
+  }
+  if (start === 0) return { messages, dropped: 0 };
+  const notice: SystemMessage = {
+    role: "system",
+    content: `（系统提示：为控制上下文长度，已省略更早的 ${dropped} 条对话消息；对话历史仍完整保存在本地，用户可回看，需要时请向用户确认细节。）`,
+    timestamp: Date.now(),
+  };
+  return { messages: [notice, ...messages.slice(start)], dropped };
 }

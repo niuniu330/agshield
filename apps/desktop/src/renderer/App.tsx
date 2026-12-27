@@ -4,7 +4,8 @@
  */
 import React, { useEffect } from "react";
 import { useStore } from "./store";
-import { connect, onEvent } from "./rpc";
+import { connect, onEvent, request } from "./rpc";
+import { resolvePickedImages } from "./lib/assets";
 import { Sidebar } from "./components/Sidebar";
 import { Chat } from "./components/Chat";
 import { RightPane } from "./components/RightPane";
@@ -69,11 +70,16 @@ export default function App(): React.ReactNode {
         s.togglePane();
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "u") {
         e.preventDefault();
-        window.agri.pickImage().then((picked) => {
-          for (const p of picked) {
-            s.addAttachment({ assetId: p.assetId, mimeType: p.mimeType, kind: "image" });
-          }
-        }).catch(() => undefined);
+        window.agri
+          .pickImage()
+          .then(async (picked) => {
+            const { assets, errors } = await resolvePickedImages(picked, (p) => request("asset.ingestImage", p));
+            for (const a of assets) {
+              s.addAttachment({ assetId: a.assetId, mimeType: a.mimeType, kind: "image" });
+            }
+            if (errors.length > 0) s.showToast(errors.join("；"));
+          })
+          .catch(() => undefined);
       } else if (e.key === "Escape") {
         if (s.settingsOpen) s.closeSettings();
         else if (s.flyout) s.setFlyout(null);
@@ -96,7 +102,47 @@ export default function App(): React.ReactNode {
       <KbView />
       <Flyouts />
       <Settings />
+      <ConfirmDialog />
       {toast && <div className="toast">{toast}</div>}
+    </div>
+  );
+}
+
+/** 应用内确认框：不依赖 Electron 原生对话框（沙箱/失焦窗口下原生 confirm 可能不弹或恒返回 false）。 */
+function ConfirmDialog(): React.ReactNode {
+  const req = useStore((s) => s.confirmReq);
+  const resolve = useStore((s) => s.resolveConfirm);
+  useEffect(() => {
+    if (!req) return;
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        resolve(false);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        e.stopPropagation();
+        resolve(true);
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [req, resolve]);
+  if (!req) return null;
+  return (
+    <div className="dlg-ov" onClick={() => resolve(false)}>
+      <div className="dlg" role="alertdialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <h4>请确认</h4>
+        <div className="dlg-msg">{req.message}</div>
+        <div className="dlg-act">
+          <button className="bs" onClick={() => resolve(false)}>
+            取消
+          </button>
+          <button className={`bp${req.danger ? " danger" : ""}`} autoFocus onClick={() => resolve(true)}>
+            {req.okText}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -11,6 +11,7 @@ import {
   envelopeSchema,
   parseR2mCommand,
   type M2rEventMessage,
+  type PickedImageResult,
   type SettingsDoc,
   type MarketEntry,
 } from "@agri/domain";
@@ -294,18 +295,36 @@ app.whenReady().then(async () => {
       properties: ["openFile", "multiSelections"],
     });
     if (res.canceled || res.filePaths.length === 0) return [];
-    const out: Array<{ assetId: string; mimeType: string; width?: number; height?: number; sizeBytes: number }> = [];
+    const out: PickedImageResult[] = [];
     for (const file of res.filePaths.slice(0, 4)) {
-      const bytes = readFileSync(file);
-      const mime = file.toLowerCase().endsWith(".png") ? "image/png" : "image/jpeg";
-      const stored = assets.storeAsset(bytes, mime, "upload");
-      out.push({
-        assetId: stored.id,
-        mimeType: stored.mimeType,
-        width: stored.width,
-        height: stored.height,
-        sizeBytes: stored.sizeBytes,
-      });
+      const name = path.basename(file);
+      let bytes: Buffer;
+      try {
+        bytes = readFileSync(file);
+      } catch (err) {
+        out.push({ status: "error", name, error: `读取文件失败：${err instanceof Error ? err.message : String(err)}` });
+        continue;
+      }
+      // 按文件头识别真实格式：扩展名改名或 WebP/BMP 不能再被误标成 JPEG
+      const mime = assets.sniffImageMime(bytes);
+      if (mime === "application/octet-stream") {
+        out.push({ status: "error", name, error: "不是可识别的图像文件（支持 PNG / JPEG / WebP / BMP）" });
+        continue;
+      }
+      if (assets.isNativeDecodable(bytes)) {
+        const stored = assets.storeAsset(bytes, mime, "upload");
+        out.push({
+          status: "ok",
+          assetId: stored.id,
+          mimeType: stored.mimeType,
+          width: stored.width,
+          height: stored.height,
+          sizeBytes: stored.sizeBytes,
+        });
+      } else {
+        // nativeImage 不解码 WebP/BMP：交给渲染层用 Chromium 解码并转成 PNG/JPEG 回传入库
+        out.push({ status: "transcode", name, mimeType: mime, dataBase64: bytes.toString("base64") });
+      }
     }
     return out;
   });

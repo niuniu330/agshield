@@ -48,7 +48,7 @@ const settings = settingsSchema.parse({
         apiKey: "k",
         status: "untested",
         enabled: true,
-        models: [{ id: "m1", contextWindow: 128000, maxOutputTokens: 8192, vision: false }],
+        models: [{ id: "m1", contextWindow: 128000, maxOutputTokens: 8192 }],
       },
     ],
     activeProviderId: "p1",

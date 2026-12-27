@@ -153,11 +153,22 @@ export function assembleSystemPrompt(init: SessionInit, sections?: Partial<Promp
     }
     parts.push(lines.join("\n"));
   }
+  // 记忆保存约束：默认区没有工作区（记忆按工作区隔离，ADR-0020/0021），且关闭记忆时不提议保存
+  if (!init.workspace || !init.settings.memoryEnabled) {
+    parts.push(
+      [
+        "【记忆保存约束】",
+        !init.workspace
+          ? "- 本会话在默认区（不属于任何工作区）：没有保存长期记忆的工具，不要提议保存记忆；需要时请提示用户在「工作区」下的会话里使用。"
+          : "- 长期记忆已在设置中关闭：没有保存长期记忆的工具，不要提议保存记忆。",
+      ].join("\n"),
+    );
+  }
 
   // 出处格式说明（票 14：出处的机器可读格式）：官方包按当前作物分区声明 library 与 ref 写法；第三方包只列可访问来源。
   const citationText = pack.official
-    ? `诊断卡 citations 数组每条：{id, library, ref, title}。library 取 shared（官方·共享分区：红线 + 权威源目录）/ pack（官方·作物分区：${profile.label}最小诊断框架）/ user-archive（本地知识库）/ web（联网）/ memory（记忆）。ref 写出处定位：官方数据写「GB/T 8321.x 表/行」或「农业农村部公告第xxxx号」；实体卡写「官方知识库·${profile.label}分区·实体名」；网页写完整 URL；记忆写记忆 id。防治块 prevention.plans[].citationIds 指向 citations[].id。`
-    : `诊断卡 citations 数组每条：{id, library, ref, title}。本会话使用第三方技能包，library 只能取 user-archive（本地知识库）/ web（联网）/ memory（记忆），没有官方 shared/pack 出处；ref 写本地文件出处、完整 URL 或记忆 id。防治块 prevention.plans[].citationIds 指向 citations[].id。`;
+    ? `诊断卡 citations 数组每条：{id, library, ref, title}。library 取 shared（官方·共享分区：红线 + 权威源目录）/ pack（官方·作物分区：${profile.label}最小诊断框架）/ user-archive（本地知识库）/ web（联网）/ memory（记忆）。ref 写出处定位：官方数据写「GB/T 8321.x 表/行」或「农业农村部公告第xxxx号」；实体卡写「官方知识库·${profile.label}分区·实体名」；网页写完整 URL；记忆写记忆 id。防治块 prevention.plans[].citationIds 指向 citations[].id。硬约束：先写 citations 再写 prevention；每条 plan 的 citationIds 都必须是 citations 中已存在的 id（不能悬空）；带 dosage 的方案必须有至少一个 citationIds（没有出处的药剂建议不得给剂量）；report_diagnosis 会拒绝并回错误，需修正后重报。`
+    : `诊断卡 citations 数组每条：{id, library, ref, title}。本会话使用第三方技能包，library 只能取 user-archive（本地知识库）/ web（联网）/ memory（记忆），没有官方 shared/pack 出处；ref 写本地文件出处、完整 URL 或记忆 id。防治块 prevention.plans[].citationIds 指向 citations[].id。硬约束：每条 plan 的 citationIds 都必须是 citations 中已存在的 id（不能悬空）；带 dosage 的方案必须有至少一个 citationIds；report_diagnosis 会拒绝并回错误，需修正后重报。`;
   parts.push(["【出处格式】", citationText].join("\n"));
 
   if (sections) {

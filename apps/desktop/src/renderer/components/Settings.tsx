@@ -244,7 +244,7 @@ function GeneralPage(): React.ReactNode {
       <h2>长期记忆</h2>
       <p className="sdesc">病例记忆的全局开关。</p>
       <div className="scard">
-        <Row label="启用长期记忆" hint="全局开关，默认关闭。关闭时 agent 不会提议保存，也不会注入任何记忆。" control={<Toggle checked={settings.memoryEnabled} onChange={(v) => void saveSettings({ memoryEnabled: v })} />} />
+        <Row label="启用长期记忆" hint="全局开关，默认开启。关闭时 agent 不会提议保存，也不会注入任何记忆。" control={<Toggle checked={settings.memoryEnabled} onChange={(v) => void saveSettings({ memoryEnabled: v })} />} />
       </div>
       <h2>更新</h2>
       <p className="sdesc">本应用不做自动更新（ADR-0011）：交付源码、由你自行编译运行。</p>
@@ -271,6 +271,10 @@ function ModelPage(): React.ReactNode {
   // Base URL / API Key 本地草稿：受控值直接经 settings.set IPC 回写会在快速输入时丢字符
   const [urlDraft, setUrlDraft] = useState("");
   const [keyDraft, setKeyDraft] = useState("");
+  const urlDraftRef = useRef(urlDraft);
+  const keyDraftRef = useRef(keyDraft);
+  urlDraftRef.current = urlDraft;
+  keyDraftRef.current = keyDraft;
 
   // 切换选中供应商时同步草稿
   useEffect(() => {
@@ -313,7 +317,7 @@ function ModelPage(): React.ReactNode {
   };
 
   const removeProvider = async (id: string): Promise<void> => {
-    if (!window.confirm("删除该供应商？将连带删除其模型列表（二次确认）。")) return;
+    if (!(await useStore.getState().askConfirm("删除该供应商？将连带删除其模型列表（二次确认）。", { okText: "删除" }))) return;
     await updateProviders(providers.filter((p) => p.id !== id));
     if (ms.activeProviderId === id) await saveSettings({ model: { ...ms, activeProviderId: undefined, activeModelId: undefined } });
     setSelId(null);
@@ -323,15 +327,23 @@ function ModelPage(): React.ReactNode {
 
   const testProvider = async (p: ProviderConfig, modelId?: string): Promise<void> => {
     const m = modelId ?? p.models[0]?.id;
-    if (!p.baseUrl || !m) {
+    // 用当前选中的供应商当前草稿值（400ms 去抖落库前的输入内容），避免测到旧端点
+    const draftBaseUrl = p.id === sel?.id ? urlDraftRef.current : p.baseUrl;
+    const draftApiKey = p.id === sel?.id ? keyDraftRef.current : p.apiKey;
+    if (!draftBaseUrl || !m) {
       showToast("先填 Base URL 并至少添加一个模型");
       return;
     }
     setTesting(true);
     try {
-      const r = await request<{ ok: boolean; message: string; latencyMs: number }>("model.test", { baseUrl: p.baseUrl, apiKey: p.apiKey, model: m });
+      const r = await request<{ ok: boolean; message: string; latencyMs: number }>("model.test", {
+        baseUrl: draftBaseUrl,
+        apiKey: draftApiKey,
+        model: m,
+      });
       await patchProvider(p.id, { status: r.ok ? "ok" : "fail" });
-      showToast(`${r.ok ? "连接成功" : "失败"} · ${r.message}${r.latencyMs ? ` · ${r.latencyMs}ms` : ""}`);
+      const detail = r.ok && r.message === "连接成功" ? "" : ` · ${r.message}`;
+      showToast(`${r.ok ? "连接成功" : "连接失败"}${detail}${r.latencyMs ? ` · ${r.latencyMs}ms` : ""}`);
     } catch (err) {
       await patchProvider(p.id, { status: "fail" });
       showToast(err instanceof Error ? err.message : String(err));
@@ -414,7 +426,7 @@ function ModelPage(): React.ReactNode {
               </div>
               {(addingModel === sel.id || editingModel?.providerId === sel.id) && (
                 <ModelDraft
-                  initial={editingModel?.draft ?? { id: "", contextWindow: 131072, maxOutputTokens: 8192, vision: false }}
+                  initial={editingModel?.draft ?? { id: "", contextWindow: 131072, maxOutputTokens: 8192 }}
                   onCancel={() => {
                     setAddingModel(null);
                     setEditingModel(null);
@@ -449,15 +461,12 @@ function ModelPage(): React.ReactNode {
                       </button>
                       <span className="id">{m.id}</span>
                       <span className="wbadge">{Math.round(m.contextWindow / 1000)}K</span>
-                      <span className="wbadge" style={m.vision ? { color: "var(--accent)", borderColor: "var(--accent)" } : undefined}>
-                        视觉
-                      </span>
                       <div className="acts">
                         <button title="测试该模型" onClick={() => void testProvider(sel, m.id)}>
                           <Bolt size={13} />
                         </button>
                         <button
-                          title="编辑模型（ID / 上下文窗口 / 最大输出 / 视觉标记）"
+                          title="编辑模型（ID / 上下文窗口 / 最大输出）"
                           onClick={() => {
                             setEditingModel({ providerId: sel.id, index: mi, draft: { ...m } });
                             setAddingModel(null);
@@ -517,10 +526,6 @@ function ModelDraft({ initial, onSubmit, onCancel }: { initial: ModelEntry; onSu
           <input value={draft.maxOutputTokens} inputMode="numeric" onChange={(e) => setDraft({ ...draft, maxOutputTokens: Math.max(256, parseInt(e.target.value, 10) || 8192) })} />
           <span>out</span>
         </div>
-        <label className="tg" title="视觉（能否看图）">
-          <input type="checkbox" checked={draft.vision} onChange={(e) => setDraft({ ...draft, vision: e.target.checked })} />
-          <i />
-        </label>
       </div>
       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
         <button className="bs" onClick={onCancel}>
@@ -575,7 +580,7 @@ function PacksPage(): React.ReactNode {
   };
 
   const uninstall = async (p: InstalledPack): Promise<void> => {
-    if (!window.confirm(`卸载技能包「${p.name}」？官方知识库不受影响（包不携带知识）。`)) return;
+    if (!(await useStore.getState().askConfirm(`卸载技能包「${p.name}」？官方知识库不受影响（包不携带知识）。`, { okText: "卸载" }))) return;
     try {
       const r = await request<{ ok: boolean; message: string }>("pack.uninstall", { id: p.id });
       showToast(r.message);
@@ -646,6 +651,7 @@ function PacksPage(): React.ReactNode {
 function WorkspacePage(): React.ReactNode {
   const workspaces = useStore((s) => s.workspaces);
   const refresh = useStore((s) => s.refreshWorkspaces);
+  const deleteWorkspace = useStore((s) => s.deleteWorkspace);
   const setFlyout = useStore((s) => s.setFlyout);
   const closeSettings = useStore((s) => s.closeSettings);
   const showToast = useStore((s) => s.showToast);
@@ -662,10 +668,17 @@ function WorkspacePage(): React.ReactNode {
       showToast(err instanceof Error ? err.message : String(err));
       return;
     }
-    if (!window.confirm(`删除工作区「${w.name}」将连带删除 ${preview.sessions} 条会话、${preview.memories} 条记忆。\n该操作不可恢复，确定删除？`)) return;
+    if (
+      !(await useStore
+        .getState()
+        .askConfirm(`删除工作区「${w.name}」将连带删除 ${preview.sessions} 条会话、${preview.memories} 条记忆。\n该操作不可恢复，确定删除？`, {
+          okText: "删除",
+        }))
+    ) {
+      return;
+    }
     try {
-      await request("workspace.delete", { id: w.id });
-      await refresh();
+      await deleteWorkspace(w.id);
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err));
     }
@@ -765,7 +778,7 @@ function MemoryPage(): React.ReactNode {
       <h2>长期记忆</h2>
       <p className="sdesc">agent 提议、你在对话中点击确认后才保存的病例记忆。按工作区（田）存储，新会话按作物过滤注入；全部保存在本机，不上传。</p>
       <div className="scard">
-        <Row label="启用长期记忆" hint="全局开关，默认关闭。关闭时 agent 不会提议保存，也不会注入任何记忆。" control={<Toggle checked={on} onChange={(v) => void saveSettings({ memoryEnabled: v })} />} />
+        <Row label="启用长期记忆" hint="全局开关，默认开启。关闭时 agent 不会提议保存，也不会注入任何记忆。" control={<Toggle checked={on} onChange={(v) => void saveSettings({ memoryEnabled: v })} />} />
       </div>
       {!on && <p className="snote" style={{ display: "block" }}>记忆系统已关闭：下方列表仅作展示。开启后 agent 可在低置信时提议保存，由你逐条确认。</p>}
       <div style={on ? undefined : { opacity: 0.4, pointerEvents: "none" } as React.CSSProperties}>
@@ -815,7 +828,7 @@ function MemoryPage(): React.ReactNode {
                       <button
                         className="bs"
                         onClick={async () => {
-                          if (!window.confirm(`删除记忆「${m.title}」？`)) return;
+                          if (!(await useStore.getState().askConfirm(`删除记忆「${m.title}」？`, { okText: "删除" }))) return;
                           await request("memory.delete", { id: m.id });
                           await refresh();
                         }}
@@ -830,7 +843,7 @@ function MemoryPage(): React.ReactNode {
           );
         })}
         {memories.length === 0 && <div className="scard"><div className="mem-off">还没有记忆。在会话中 agent 提议保存病例、你点击确认后才会落库。</div></div>}
-        <p className="snote">写入路径：对话中由 agent 提议 → 你点击确认卡「保存记忆」才落库（宿主介导，agent 零副作用）。注入：新会话按本田存储、按会话作物过滤，每条带创建时间。采用记忆中的用药建议前，agent 必须先核对现行禁限用名录（ADR-0008）。</p>
+        <p className="snote">写入路径：对话中由 agent 提议 → 你点击确认卡「记住」才落库（宿主介导，agent 零副作用）。注入：新会话按本田存储、按会话作物过滤，每条带创建时间。采用记忆中的用药建议前，agent 必须先核对现行禁限用名录（ADR-0008）。</p>
       </div>
     </div>
   );
@@ -1003,7 +1016,7 @@ function DevicesPage(): React.ReactNode {
   };
 
   const remove = async (id: string): Promise<void> => {
-    if (!window.confirm("删除该 MCP 服务器？")) return;
+    if (!(await useStore.getState().askConfirm("删除该 MCP 服务器？", { okText: "删除" }))) return;
     await request("mcp.delete", { id });
     await saveSettings({});
     showToast("已删除");
@@ -1297,7 +1310,7 @@ function AboutPage(): React.ReactNode {
       <div className="scard">
         <Row label="版本" hint="开源毕设级项目；交付源码、不做打包（ADR-0011）。" control={<><span className="badge mute">不做自更新</span></>} />
         <Row label="运行时" hint={`${appInfo?.platform ?? ""} · Electron · Node · 自写 harness 底座`} />
-        <Row label="内置技能包" hint="水稻 v1.0.0（23 个病虫害实体 + 水稻分区指针；YOLO 为 v2 可选扩展，v1 不含本地检测）" />
+        <Row label="内置技能包" hint="水稻 v1.0.0（35 个病虫害实体 + 水稻分区指针；YOLO 为 v2 可选扩展，v1 不含本地检测）" />
         <Row label="数据与隐私" hint="会话与图像保存在本机；仅推理时发送上下文至所配置的模型服务商。" />
       </div>
       <p className="snote">诊断结论由模型生成，仅供参考。用药请以农药标签登记与当地植保部门指导为准；超出知识范围时降级输出并说明缺少的依据。</p>
