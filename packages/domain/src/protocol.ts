@@ -171,27 +171,65 @@ export function resolveModelConfig(s: { model: ModelSettings }): ModelConfig | n
 }
 
 // ---------------------------------------------------------------------------
-// 第三方 MCP 服务器（票 06/24：任意第三方可接，stdio / streamable-HTTP）
-// 官方两个虚拟设备不在此列（出厂预配置，mcp-host 内置）。
+// MCP 服务器配置表（票 06/24/43）：kind=generic 为第三方通用 MCP（全局）；kind=device 为工作区设备 MCP
+// （传感器/摄像头，id 固定 sensor/camera，按 workspaceId 绑定；stdio 命令留空 = 应用自带虚拟进程）。
 // ---------------------------------------------------------------------------
 
-export const mcpServerSettingSchema = z.object({
-  id: z.string().min(1),
-  name: z.string().min(1).max(40),
-  transport: z.enum(["stdio", "http"]),
-  /** stdio */
-  command: z.string().optional(),
-  args: z.array(z.string()).default([]),
-  env: z.record(z.string(), z.string()).default({}),
-  /** http */
-  url: z.string().optional(),
-  headers: z.record(z.string(), z.string()).default({}),
-  timeoutMs: z.number().int().min(1000).max(120000).default(30000),
-  /** 工具暴露：direct = 注入工具清单；hidden = 保留登记但暂不下发（票 06）。 */
-  exposure: z.enum(["direct", "hidden"]).default("direct"),
-  enabled: z.boolean().default(true),
-});
+export const deviceRoleSchema = z.enum(["sensor", "camera"]);
+export type DeviceRole = z.infer<typeof deviceRoleSchema>;
+
+/** 设备 MCP 的客户端键（按工作区 + 角色唯一定位；与通用 MCP 的 server.id 区分）。 */
+export function deviceClientKey(workspaceId: string, role: DeviceRole): string {
+  return `device:${workspaceId}:${role}`;
+}
+
+export const mcpServerSettingSchema = z
+  .object({
+    id: z.string().min(1),
+    name: z.string().min(1).max(40),
+    /** generic = 第三方通用 MCP；device = 工作区设备 MCP（票 43：底层同一张配置表）。 */
+    kind: z.enum(["generic", "device"]).default("generic"),
+    /** 设备配置必填（属于哪块田）；通用 MCP 恒为 null。 */
+    workspaceId: z.string().nullable().default(null),
+    transport: z.enum(["stdio", "http"]),
+    /** stdio；设备配置的 stdio 留空表示使用应用自带虚拟设备进程。 */
+    command: z.string().optional(),
+    args: z.array(z.string()).default([]),
+    env: z.record(z.string(), z.string()).default({}),
+    /** http */
+    url: z.string().optional(),
+    headers: z.record(z.string(), z.string()).default({}),
+    timeoutMs: z.number().int().min(1000).max(120000).default(30000),
+    /** 工具暴露：direct = 注入工具清单；hidden = 保留登记但暂不下发（票 06）。 */
+    exposure: z.enum(["direct", "hidden"]).default("direct"),
+    enabled: z.boolean().default(true),
+  })
+  .superRefine((s, ctx) => {
+    if (s.kind === "device") {
+      if (!s.workspaceId) ctx.addIssue({ code: "custom", path: ["workspaceId"], message: "设备配置必须指定工作区" });
+      if (s.id !== "sensor" && s.id !== "camera") {
+        ctx.addIssue({ code: "custom", path: ["id"], message: "设备配置 id 只能是 sensor 或 camera" });
+      }
+    } else if (s.workspaceId) {
+      ctx.addIssue({ code: "custom", path: ["workspaceId"], message: "通用 MCP 服务器不能绑定工作区" });
+    }
+  });
 export type McpServerSetting = z.infer<typeof mcpServerSettingSchema>;
+
+export const deviceSaveParamsSchema = z
+  .object({
+    workspaceId: z.string().min(1),
+    role: deviceRoleSchema,
+    transport: z.enum(["stdio", "http"]).default("stdio"),
+    command: z.string().optional(),
+    args: z.array(z.string()).default([]),
+    env: z.record(z.string(), z.string()).default({}),
+    url: z.string().optional(),
+    headers: z.record(z.string(), z.string()).default({}),
+    timeoutMs: z.number().int().min(1000).max(120000).default(15000),
+    enabled: z.boolean().default(true),
+  })
+  .strict();
 
 export const settingsSchema = z.object({
   theme: z.enum(["light", "dark", "system"]).default("system"),
@@ -290,6 +328,9 @@ export type ArchiveStatus = z.infer<typeof archiveStatusSchema>;
 // 会话初始化（main → agent，session.open 载荷）
 // ---------------------------------------------------------------------------
 
+export const deviceAvailabilitySchema = z.object({ sensor: z.boolean(), camera: z.boolean() });
+export type DeviceAvailability = z.infer<typeof deviceAvailabilitySchema>;
+
 export const sessionInitSchema = z.object({
   sessionId: z.string(),
   workspace: z.object({ id: z.string(), name: z.string(), province: z.string(), address: z.string().optional() }).nullable(),
@@ -297,6 +338,8 @@ export const sessionInitSchema = z.object({
   model: modelConfigSchema,
   /** 注入集 = 当前工作区 × 当前会话作物（ADR-0021），每条带 id。 */
   memories: z.array(z.object({ id: z.string(), title: z.string(), brief: z.string(), createdAt: z.number() })).default([]),
+  /** 当前会话所属工作区已配置且连接成功的设备（票 43：按会话工作区解析，默认区恒为 false）。 */
+  devices: deviceAvailabilitySchema.prefault({ sensor: false, camera: false }),
   mcpTools: z
     .array(z.object({ serverId: z.string(), name: z.string(), description: z.string().default(""), inputSchema: z.unknown().optional() }))
     .default([]),
@@ -351,8 +394,15 @@ export const r2mCommands = {
   "archive.scanDir": z.object({}).strict(),
   "archive.rescan": z.object({}).strict(),
   "archive.removeDoc": z.object({ docId: z.string() }).strict(),
-  "device.sensorLive": z.object({}).strict(),
-  "device.cameraFrame": z.object({}).strict(),
+  "device.sensorLive": z.object({ workspaceId: z.string().nullable() }).strict(),
+  "device.cameraFrame": z.object({ workspaceId: z.string().nullable() }).strict(),
+  /** 看板选择器可选的工作区：已配置传感器的工作区（默认区不在列表里，票 43）。 */
+  "device.workspaces": z.object({}).strict(),
+  /** 工作区设备 MCP 配置（票 43：按工作区存同一张 MCP 配置表，id 固定 sensor/camera）。 */
+  "device.save": deviceSaveParamsSchema,
+  "device.delete": z.object({ workspaceId: z.string(), role: deviceRoleSchema }).strict(),
+  /** 当前会话所属工作区已连接就绪的设备（设备配置变更后刷新输入条入口显隐）。 */
+  "session.devices": z.object({ sessionId: z.string() }).strict(),
   /** 指定作物分区的实体清单；省略 crop 默认 rice（迁移期兼容旧调用）。 */
   "kb.entities": z.object({ crop: kbCropSchema.optional() }).strict(),
   /** 共享分区（红线名录）数据版本语境；附带当前作物分区，省略 crop 默认 rice。 */

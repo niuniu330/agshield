@@ -24,6 +24,7 @@ function deps(overrides: Partial<AgentBridge> = {}, extra: Partial<ToolDeps> = {
     libraries: ["shared", "pack", "user-archive"],
     webSearch: { enabled: false, mode: "default" },
     mcpTools: [],
+    devices: { sensor: false, camera: false },
     memoryAvailable: false,
     memoryWritable: false,
     ...extra,
@@ -294,5 +295,19 @@ describe("设备工具消费结构化结果", () => {
     const namesWith = buildToolset(deps({}, { memoryAvailable: true, memoryWritable: true })).map((t) => t.name);
     expect(namesWith).toContain("propose_memory");
     expect(namesWith).toContain("recall_memory");
+  });
+
+  it("设备工具按会话所属工作区的设备配置注册（票 43）：没配不注册，只配传感器只注册 get_sensor_data", () => {
+    const none = buildToolset(deps()).map((t) => t.name);
+    expect(none).not.toContain("get_sensor_data");
+    expect(none).not.toContain("get_camera_snapshot");
+
+    const sensorOnly = buildToolset(deps({}, { devices: { sensor: true, camera: false } })).map((t) => t.name);
+    expect(sensorOnly).toContain("get_sensor_data");
+    expect(sensorOnly).not.toContain("get_camera_snapshot");
+
+    const both = buildToolset(deps({}, { devices: { sensor: true, camera: true } })).map((t) => t.name);
+    expect(both).toContain("get_sensor_data");
+    expect(both).toContain("get_camera_snapshot");
   });
 });

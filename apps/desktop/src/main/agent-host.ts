@@ -365,7 +365,8 @@ export class AgentHost {
     }
     if (cmd === "mcp.call") {
       const p = a2mBridgeCommands["mcp.call"].parse(params);
-      const result = await this.mcp.call(p.serverId, p.tool, p.args);
+      // 设备工具按会话所属工作区解析（票 43：默认区没有设备）
+      const result = await this.mcp.call(p.serverId, p.tool, p.args, { workspaceId: this.store.workspaceIdOf(p.sessionId) });
       this.respond(id, { ok: true, result });
       return;
     }
@@ -428,7 +429,7 @@ export class AgentHost {
     if (this.store.getStatus(sessionId) === "streaming") this.store.setStatus(sessionId, "idle");
     let init: SessionInit;
     try {
-      init = this.store.init(sessionId);
+      init = await this.buildInit(sessionId);
     } catch (err) {
       this.openSessions.delete(sessionId);
       this.sessionPacks.delete(sessionId);
@@ -444,10 +445,31 @@ export class AgentHost {
     }
   }
 
+  /**
+   * 工作区设备配置变更后，重开该工作区已打开且空闲的会话（票 43：工具在会话启动时注册，设备变了要重新装配；
+   * 正在生成的会话跳过，等它自然重开）。
+   */
+  async refreshWorkspaceSessions(workspaceId: string): Promise<void> {
+    for (const sid of this.store.workspaceSessionIds(workspaceId)) {
+      if (!this.openSessions.has(sid)) continue;
+      if (this.store.getStatus(sid) === "streaming") continue;
+      await this.closeSession(sid).catch(() => undefined);
+      await this.openSession(sid).catch(() => undefined);
+    }
+  }
+
+  /** 构建 session.open 载荷：先按会话所属工作区解析设备（票 43：配了才连接、连接成功才注册工具），再取 init。 */
+  private async buildInit(sessionId: string): Promise<SessionInit> {
+    const workspaceId = this.store.workspaceIdOf(sessionId);
+    // 最多等 3 秒：虚拟设备秒连；真设备慢/坏时按未就绪处理（不注册工具），不阻塞打开会话
+    if (workspaceId) await this.mcp.ensureWorkspaceDevices(workspaceId, { waitMs: 3000 }).catch(() => undefined);
+    return this.store.init(sessionId);
+  }
+
   private async reopenSession(sessionId: string): Promise<void> {
     let init: SessionInit;
     try {
-      init = this.store.init(sessionId);
+      init = await this.buildInit(sessionId);
     } catch {
       this.openSessions.delete(sessionId);
       this.sessionPacks.delete(sessionId);

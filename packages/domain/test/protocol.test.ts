@@ -81,6 +81,14 @@ describe("settings / pack（票 08/21）", () => {
   it("省份枚举 34 项（ADR-0020）", () => {
     expect(PROVINCES.length).toBe(34);
   });
+  it("设备 MCP 配置必须绑定工作区且 id 只能 sensor/camera；通用 MCP 不能绑定工作区（票 43）", () => {
+    const base = { id: "sensor", name: "传感器 MCP", transport: "stdio" as const };
+    expect(settingsSchema.parse({ mcpServers: [{ ...base, kind: "device", workspaceId: "w1" }] }).mcpServers[0]).toMatchObject({ kind: "device", workspaceId: "w1" });
+    expect(() => settingsSchema.parse({ mcpServers: [{ ...base, kind: "device" }] })).toThrow();
+    expect(() => settingsSchema.parse({ mcpServers: [{ ...base, kind: "device", workspaceId: "w1", id: "other" }] })).toThrow();
+    expect(() => settingsSchema.parse({ mcpServers: [{ ...base, workspaceId: "w1" }] })).toThrow();
+    expect(settingsSchema.parse({ mcpServers: [{ ...base }] }).mcpServers[0]).toMatchObject({ kind: "generic", workspaceId: null });
+  });
 });
 
 describe("kb.search 严格 schema（多作物检索参数透传）", () => {

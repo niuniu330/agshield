@@ -49,6 +49,7 @@ export function Chat(): React.ReactNode {
   const setFlyout = useStore((s) => s.setFlyout);
   const attachments = useStore((s) => s.attachments);
   const addAttachment = useStore((s) => s.addAttachment);
+  const sessionDevices = useStore((s) => s.sessionDevices);
   const removeAttachment = useStore((s) => s.removeAttachment);
   const clearAttachments = useStore((s) => s.clearAttachments);
   const lastUsage = useStore((s) => (activeId ? s.lastUsage[activeId] : undefined));
@@ -280,7 +281,12 @@ export function Chat(): React.ReactNode {
 
   const grabCamera = async (): Promise<void> => {
     try {
-      const r = await request<{ assetId: string; mimeType: string } | { error: string }>("device.cameraFrame");
+      const workspaceId = sessions.find((x) => x.id === activeId)?.workspaceId ?? null;
+      if (!workspaceId) {
+        showToast("当前会话在默认区，没有设备配置；请到工作区里配置摄像头");
+        return;
+      }
+      const r = await request<{ assetId: string; mimeType: string } | { error: string }>("device.cameraFrame", { workspaceId });
       if ("error" in r) {
         showToast(r.error);
         return;
@@ -574,25 +580,32 @@ export function Chat(): React.ReactNode {
                   <ImageIcon size={14} />
                   上传图片…
                 </button>
-                <div className="dv" />
-                <button
-                  onClick={() => {
-                    setPlusOpen(false);
-                    attachSensor();
-                  }}
-                >
-                  <SensorIcon size={14} />
-                  引用传感器快照
-                </button>
-                <button
-                  onClick={() => {
-                    setPlusOpen(false);
-                    void grabCamera();
-                  }}
-                >
-                  <CameraIcon size={14} />
-                  抓取摄像头帧
-                </button>
+                {/* 设备入口只在当前会话所属工作区已配置且连接成功时出现（票 43） */}
+                {sessionDevices.sensor ? (
+                  <>
+                    <div className="dv" />
+                    <button
+                      onClick={() => {
+                        setPlusOpen(false);
+                        attachSensor();
+                      }}
+                    >
+                      <SensorIcon size={14} />
+                      引用传感器快照
+                    </button>
+                  </>
+                ) : null}
+                {sessionDevices.camera ? (
+                  <button
+                    onClick={() => {
+                      setPlusOpen(false);
+                      void grabCamera();
+                    }}
+                  >
+                    <CameraIcon size={14} />
+                    抓取摄像头帧
+                  </button>
+                ) : null}
               </div>
             </div>
             <div className="bar-right">
@@ -717,16 +730,18 @@ export function Chat(): React.ReactNode {
               <Leaf size={14} />
               用药安全查询
             </button>
-            <button
-              className="hero-chip"
-              onClick={() => {
-                attachSensor();
-                taRef.current?.focus();
-              }}
-            >
-              <SensorIcon size={14} />
-              田块环境
-            </button>
+            {sessionDevices.sensor ? (
+              <button
+                className="hero-chip"
+                onClick={() => {
+                  attachSensor();
+                  taRef.current?.focus();
+                }}
+              >
+                <SensorIcon size={14} />
+                田块环境
+              </button>
+            ) : null}
           </div>
         )}
         <div className="hintline">诊断结论仅供参考，用药请以标签登记与当地植保部门指导为准</div>

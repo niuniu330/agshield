@@ -61,7 +61,11 @@ const settings = settingsSchema.parse({
 const store = createSessionStore({
   db,
   packs: { byId: (id) => (id === pack.id ? pack : null) },
-  mcp: { toolDeclarations: () => [{ serverId: "sensor", name: "get_current_reading", description: "" }] },
+  mcp: {
+    toolDeclarations: () => [{ serverId: "sensor", name: "get_current_reading", description: "" }],
+    // 只有工作区 w1 配了传感器（票 43：设备按工作区解析，默认区恒无设备）
+    workspaceDevices: (workspaceId) => ({ sensor: workspaceId === "w1", camera: false }),
+  },
   getSettings: () => settings,
 });
 
@@ -98,8 +102,13 @@ describe("SessionStore（会话生命周期）", () => {
     expect(init.cropPack.id).toBe("builtin-rice");
     expect(init.model.model).toBe("m1");
     expect(init.mcpTools).toHaveLength(1);
+    expect(init.devices).toEqual({ sensor: true, camera: false });
     expect(init.memories.map((m) => m.id)).toEqual(["m1"]);
     expect(init.history).toEqual([]);
+
+    // 默认区（无工作区）没有设备：模型看不到设备工具（票 43）
+    const def = store.create({ workspaceId: null, cropPackId: "builtin-rice" });
+    expect(store.init(def.id).devices).toEqual({ sensor: false, camera: false });
   });
 
   it("读取行时校验 schema：旧版/坏行跳过，不让整个会话打不开", () => {

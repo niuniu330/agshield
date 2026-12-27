@@ -5,7 +5,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useStore, uiPrefs, KB_CROP_LABELS } from "../store";
 import { request } from "../rpc";
-import type { ConversationRow, DiagnosisRecentItem, SensorFields } from "@agri/domain";
+import { deviceClientKey, type ConversationRow, type DiagnosisRecentItem, type SensorFields } from "@agri/domain";
 import { Chart, Book, CameraIcon, ImageIcon, X, Plus, PaneToggle } from "./icons";
 import { WindowControls } from "./WindowControls";
 import { KbCropSwitcher, KbEntityList, filterKbEntities } from "./KbCropSwitch";
@@ -149,16 +149,37 @@ function Dashboard(): React.ReactNode {
   const mcpStatus = useStore((s) => s.mcpStatus);
   const workspaces = useStore((s) => s.workspaces);
   const activeSessionId = useStore((s) => s.activeSessionId);
+  const sessions = useStore((s) => s.sessions);
+  const dashWorkspaceId = useStore((s) => s.dashWorkspaceId);
+  const setDashWorkspace = useStore((s) => s.setDashWorkspace);
+  const deviceWorkspaces = useStore((s) => s.deviceWorkspaces);
   const [leafHist, setLeafHist] = useState<number[]>([]);
   const [ago, setAgo] = useState(0);
   const [scope, setScope] = useState(0);
   const [footprints, setFootprints] = useState<DiagnosisRecentItem[]>([]);
   const lastLeaf = useRef<number | null>(null);
 
+  const activeSession = sessions.find((x) => x.id === activeSessionId);
+  const activeWsId = activeSession?.workspaceId ?? null;
+  // 看板看哪块田：显式选择优先，默认跟随当前会话（票 43）；只列已配置传感器的工作区，默认区不在列表里
+  const viewWsId = dashWorkspaceId ?? activeWsId;
+  const viewWs = viewWsId ? workspaces.find((w) => w.id === viewWsId) : undefined;
+  const wsOptions = deviceWorkspaces
+    .map((id) => workspaces.find((w) => w.id === id))
+    .filter((w): w is NonNullable<typeof w> => Boolean(w));
+  const sensorKey = viewWsId ? deviceClientKey(viewWsId, "sensor") : "";
+
   useEffect(() => {
+    void useStore.getState().refreshDeviceWorkspaces();
     void useStore.getState().refreshSensor();
     void request<DiagnosisRecentItem[]>("diagnosis.recent").then(setFootprints).catch(() => undefined);
-  }, [activeSessionId]);
+  }, [activeSessionId, dashWorkspaceId]);
+
+  useEffect(() => {
+    // 选中工作区变化时清空 sparkline 历史，避免把两块田的读数连成一条线
+    setLeafHist([]);
+    lastLeaf.current = null;
+  }, [viewWsId]);
 
   useEffect(() => {
     const f = sensor && "fields" in sensor ? sensor.fields : null;
@@ -210,13 +231,40 @@ function Dashboard(): React.ReactNode {
           {err ? "传感器不可用" : "实时"} · {ago <= 0 ? "刚刚" : `${ago} 秒前`}
         </span>
       </div>
+      {wsOptions.length > 0 ? (
+        <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8, fontSize: 11.5, color: "var(--fg-3)" }}>
+          <span>查看田块</span>
+          <span className="chip" title="切换查看哪块田的传感器（只列已配置传感器的工作区）">
+            <select
+              value={dashWorkspaceId ?? "__follow__"}
+              onChange={(e) => setDashWorkspace(e.target.value === "__follow__" ? null : e.target.value)}
+              style={{ background: "transparent", border: "none", color: "var(--fg)", fontSize: 11.5, outline: "none", cursor: "pointer" }}
+            >
+              <option value="__follow__">跟随当前会话{activeWsId && viewWs ? `（${viewWs.name}）` : activeWsId ? "" : "（默认区无设备）"}</option>
+              {wsOptions.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name}
+                </option>
+              ))}
+            </select>
+          </span>
+        </div>
+      ) : null}
       <div className="chartbox" style={{ padding: 11 }}>
-        {err ? (
+        {!viewWsId ? (
+          <div style={{ fontSize: 12, color: "var(--fg-3)", paddingBottom: 6 }}>
+            当前会话在默认区，默认区不是一块田、没有设备配置。请新建会话并选择某个工作区，或到工作区设置里为田块配置传感器。
+            <br />
+            <button className="btn-o" style={{ marginTop: 6 }} onClick={() => useStore.getState().openSettings("workspace")}>
+              前往工作区设置
+            </button>
+          </div>
+        ) : err ? (
           <div style={{ fontSize: 12, color: "var(--fg-3)", paddingBottom: 6 }}>
             {err}
             <br />
-            <button className="btn-o" style={{ marginTop: 6 }} onClick={() => useStore.getState().openSettings("devices")}>
-              前往 MCP 服务器设置
+            <button className="btn-o" style={{ marginTop: 6 }} onClick={() => useStore.getState().openSettings(`device-mcp:${viewWsId}`)}>
+              配置「{viewWs?.name ?? "该工作区"}」的设备
             </button>
           </div>
         ) : f ? (
@@ -249,7 +297,11 @@ function Dashboard(): React.ReactNode {
           </>
         ) : null}
       </div>
-      {f ? <div className="newtab-h" style={{ marginTop: 6 }}>设备状态：传感器 {mcpStatus["sensor"]?.status ?? "…"} · 摄像头 {mcpStatus["camera"]?.status ?? "…"}</div> : null}
+      {f ? (
+        <div className="newtab-h" style={{ marginTop: 6 }}>
+          {viewWs?.name ?? "该田块"} · 设备状态：传感器 {mcpStatus[sensorKey]?.status ?? "…"} · 摄像头 {viewWsId ? (mcpStatus[deviceClientKey(viewWsId, "camera")]?.status ?? "…") : "…"}
+        </div>
+      ) : null}
 
       <div className="pane-h">
         <b>诊断足迹</b>
@@ -398,72 +450,103 @@ function SearchIco(): React.ReactNode {
 
 function CamPane(): React.ReactNode {
   const mcpStatus = useStore((s) => s.mcpStatus);
+  const sessions = useStore((s) => s.sessions);
+  const activeSessionId = useStore((s) => s.activeSessionId);
   const addAttachment = useStore((s) => s.addAttachment);
   const showToast = useStore((s) => s.showToast);
   const [frame, setFrame] = useState<{ assetId: string; time: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  // 摄像头属于会话所属工作区（票 43）；默认区没有设备
+  const activeWsId = sessions.find((x) => x.id === activeSessionId)?.workspaceId ?? null;
+  const camKey = activeWsId ? deviceClientKey(activeWsId, "camera") : "";
 
   const refresh = async (): Promise<void> => {
+    setErr(null);
+    if (!activeWsId) {
+      setFrame(null);
+      setErr("当前会话在默认区，没有设备配置。请到某个工作区里配置摄像头。");
+      return;
+    }
     setBusy(true);
     try {
-      const r = await request<{ assetId: string; mimeType: string } | { error: string }>("device.cameraFrame");
+      const r = await request<{ assetId: string; mimeType: string } | { error: string }>("device.cameraFrame", { workspaceId: activeWsId });
       if ("error" in r) {
-        showToast(r.error);
+        setFrame(null);
+        setErr(r.error);
         return;
       }
       setFrame({ assetId: r.assetId, time: new Date().toTimeString().slice(0, 8) });
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : String(err));
+    } catch (err2) {
+      setErr(err2 instanceof Error ? err2.message : String(err2));
     } finally {
       setBusy(false);
     }
   };
 
   useEffect(() => {
+    setFrame(null);
     void refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [activeWsId]);
 
+  const st = camKey ? (mcpStatus[camKey]?.status ?? "连接中") : "未配置";
   return (
     <div className="pane-body scroll">
       <div className="pane-h" style={{ marginTop: 0 }}>
         <b>摄像头 · 当前帧</b>
         <span className="right live">
           <span className="pulse" />
-          {mcpStatus["camera"]?.status === "ready" ? "虚拟设备 · 已连接" : (mcpStatus["camera"]?.status ?? "连接中")}
+          {st === "ready" ? "已连接" : st}
         </span>
       </div>
       <div className="camframe">
         {frame ? (
           <img src={assetUrlOf(frame.assetId)} style={{ maxHeight: 240 }} alt="摄像头当前帧" />
         ) : (
-          <div style={{ height: 180, display: "grid", placeItems: "center", color: "var(--fg-3)", fontSize: 12 }}>{busy ? <span className="spin" /> : "暂无帧"}</div>
+          <div style={{ height: 180, display: "grid", placeItems: "center", color: "var(--fg-3)", fontSize: 12, padding: 12, textAlign: "center" }}>
+            {busy ? <span className="spin" /> : (err ?? "暂无帧")}
+          </div>
         )}
         <div className="cammeta">
           <CameraIcon size={12} />
           最近帧 · {frame?.time ?? "—"}
           <span className="right">
-            <button className="bs" style={{ padding: "2px 10px" }} onClick={() => void refresh()}>
-              刷新预览
-            </button>
+            {activeWsId && !err ? (
+              <button className="bs" style={{ padding: "2px 10px" }} onClick={() => void refresh()}>
+                刷新预览
+              </button>
+            ) : null}
           </span>
         </div>
       </div>
-      <p className="newtab-h" style={{ marginTop: 10 }}>
-        摄像头 MCP 只提供当前帧（base64，不落盘）；「抓取」会把这一帧作为图像行放进对话，作为本条消息的输入。
-      </p>
-      <button
-        className="fly-bp"
-        style={{ width: "100%" }}
-        onClick={() => {
-          if (frame) {
-            addAttachment({ assetId: frame.assetId, mimeType: "image/jpeg", kind: "camera" });
-            showToast("已加入输入条附件，写一句话即可发送");
-          }
-        }}
-      >
-        抓取当前帧发给 agent
-      </button>
+      {err ? (
+        <button
+          className="btn-o"
+          style={{ marginTop: 10 }}
+          onClick={() => useStore.getState().openSettings(activeWsId ? `device-mcp:${activeWsId}` : "workspace")}
+        >
+          {activeWsId ? "配置该工作区的摄像头" : "前往工作区设置"}
+        </button>
+      ) : (
+        <>
+          <p className="newtab-h" style={{ marginTop: 10 }}>
+            摄像头 MCP 只提供当前帧（base64，不落盘）；「抓取」会把这一帧作为图像行放进对话，作为本条消息的输入。
+          </p>
+          <button
+            className="fly-bp"
+            style={{ width: "100%" }}
+            onClick={() => {
+              if (frame) {
+                addAttachment({ assetId: frame.assetId, mimeType: "image/jpeg", kind: "camera" });
+                showToast("已加入输入条附件，写一句话即可发送");
+              }
+            }}
+          >
+            抓取当前帧发给 agent
+          </button>
+        </>
+      )}
     </div>
   );
 }

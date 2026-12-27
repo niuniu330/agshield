@@ -27,7 +27,7 @@ export interface SessionContext {
 export interface SessionStoreDeps {
   db: Db;
   packs: Pick<PackStore, "byId">;
-  mcp: Pick<McpHost, "toolDeclarations">;
+  mcp: Pick<McpHost, "toolDeclarations" | "workspaceDevices">;
   getSettings(): SettingsDoc;
 }
 
@@ -42,6 +42,8 @@ export interface SessionStore {
   delete(id: string): void;
   workspaceSessionIds(workspaceId: string): string[];
   deleteWorkspace(workspaceId: string): void;
+  /** 会话所属工作区（默认区为 null；设备 MCP 按它解析，票 43）。 */
+  workspaceIdOf(sessionId: string): string | null;
   persistRows(sessionId: string, deltas: RowDelta[]): void;
   /** 删除指定回合及之后的所有行（重新生成用；按 row_id 顺序截断，后续回合一并丢弃）。 */
   truncateFromTurn(sessionId: string, turnId: string): void;
@@ -209,6 +211,8 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
           maxOutputTokens: 8192,
         },
         memories,
+        // 设备工具按会话所属工作区的设备配置注册（票 43）：没配/连接失败 → 不注册，默认区恒为 false
+        devices: mcp.workspaceDevices(session.workspace_id),
         mcpTools: mcp.toolDeclarations(),
         settings: {
           webSearchEnabled: settings.webSearch.enabled,
@@ -238,6 +242,11 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
     workspaceSessionIds(workspaceId) {
       const result = db.raw.prepare("SELECT id FROM session WHERE workspace_id = ?").all(workspaceId) as Array<{ id: string }>;
       return result.map((r) => r.id);
+    },
+
+    workspaceIdOf(sessionId) {
+      const r = db.raw.prepare("SELECT workspace_id FROM session WHERE id = ?").get(sessionId) as { workspace_id: string | null } | undefined;
+      return r?.workspace_id ?? null;
     },
 
     deleteWorkspace(workspaceId) {

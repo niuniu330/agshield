@@ -36,7 +36,7 @@ describe.skipIf(!existsSync(agentEntry))("AgentHost ↔ agent 子进程命令回
     store = createSessionStore({
       db,
       packs,
-      mcp: { toolDeclarations: () => [] },
+      mcp: { toolDeclarations: () => [], workspaceDevices: () => ({ sensor: false, camera: false }) },
       getSettings: () => settings,
     });
   });
@@ -59,7 +59,7 @@ describe.skipIf(!existsSync(agentEntry))("AgentHost ↔ agent 子进程命令回
     host = new AgentHost(
       agentEntry,
       store,
-      { toolDeclarations: () => [], call: async () => ({}) } as never,
+      { toolDeclarations: () => [], workspaceDevices: () => ({ sensor: false, camera: false }), ensureWorkspaceDevices: async () => ({ sensor: false, camera: false }), call: async () => ({}) } as never,
       {} as never,
       {} as never,
       {

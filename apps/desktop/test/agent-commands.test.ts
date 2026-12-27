@@ -20,6 +20,7 @@ function makeInit(sessionId: string): SessionInit {
     },
     model: { baseUrl: "http://localhost:9", apiKey: "", model: "faux", contextWindow: 128000, maxOutputTokens: 4096 },
     memories: [],
+    devices: { sensor: false, camera: false },
     mcpTools: [],
     settings: { webSearchEnabled: false, memoryEnabled: true, today: "2026年12月26日" },
     history: [],

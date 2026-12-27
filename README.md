@@ -53,7 +53,7 @@ pnpm lint           # oxlint
 
 ### 工具面与会话行
 
-- **五个只读领域工具**：`archive_search`（知识库检索）、`web_search`（联网检索）、`get_sensor_data`、`get_camera_snapshot`、`recall_memory`。
+- **五个只读领域工具**：`archive_search`（知识库检索）、`web_search`（联网检索）、`get_sensor_data`、`get_camera_snapshot`、`recall_memory`。其中 `get_sensor_data` / `get_camera_snapshot` 是**按会话所属工作区配置注册**的：该工作区配了设备且连接成功才出现在工具面与系统提示词；默认区与未配置工作区不注册（设备 MCP 属于田，不属于应用）。
 - **两个零副作用的结构化回报工具**：`report_diagnosis`（诊断卡，卡与防治决策分块）、`propose_memory`（记忆提案，宿主确认后才落库）。
 - **7 种会话行**：userInput / assistantText / reasoning / toolCall / diagnosis / imageAsset / sensorSnapshot（已移除会诊行）。
 

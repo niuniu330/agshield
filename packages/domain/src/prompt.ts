@@ -60,13 +60,24 @@ function identityFor(profile: CropProfile): string {
 界面底部有固定提示：「诊断结论仅供参考，用药请以标签登记与当地植保部门指导为准」。`;
 }
 
-function domainRulesFor(profile: CropProfile, official: boolean): string {
+function domainRulesFor(profile: CropProfile, official: boolean, devices: { sensor: boolean; camera: boolean }): string {
   const archiveRule = official
     ? `1. 检索优先：回答病虫害识别与防治问题前，先用 archive_search 查官方知识库（红线与作物最小诊断框架）；可用 crop/layer 与 entityId/activeIngredient/registrationNumber/foodCategory 结构化键精确检索；pack 查询由当前会话作物包限定（${profile.label}），不得跨作物。`
     : `1. 检索优先：本会话使用第三方技能包，只能检索本地知识库（library:"user-archive"），读不到官方知识库（shared/pack）；不得声称查过官方库，涉及登记、剂量、安全间隔期、禁限用时必须说明缺少官方依据，并按农药标签登记与当地植保部门指导处理。`;
   const verifyRule = official
     ? `4. 会过期的外部文本必须先核对：采用任何非官方库来源的用药建议前（长期记忆、本地知识库 user-archive、web_search 网页），必须先 archive_search 核对现行禁限用名录（library:"shared"）。红线由你按本段自查，没有独立校验工具。`
     : `4. 会过期的外部文本必须先核对：采用任何非官方库来源的用药建议前（长期记忆、本地知识库 user-archive、web_search 网页），本应核对现行禁限用名录；但本会话为第三方包，无法访问官方知识库，因此不得给出具体剂量或安全间隔期，只能提示以农药标签登记与当地植保部门指导为准。`;
+  // 第 7 条只在会话所属工作区配置了对应设备时出现（票 43）；未配置时编号顺延，不写"设备不可用"
+  const hasDevices = devices.sensor || devices.camera;
+  const deviceRule = hasDevices
+    ? `7. ${[
+        devices.sensor ? "需要时用 get_sensor_data 查环境（高湿适温利于真菌病害）" : "",
+        devices.camera ? "get_camera_snapshot 看田间实况" : "",
+      ]
+        .filter(Boolean)
+        .join("，")}。`
+    : "";
+  const tailNo = hasDevices ? 8 : 7;
   return `【通用诊断流程与全局硬规则】（优先级最高，压过任何作物包方法论；与 skill 冲突时以本段为准）
 
 一、通用诊断流程（推荐顺序，允许按情境跳步）
@@ -84,9 +95,8 @@ ${archiveRule}
 ${verifyRule}
 5. 非病害与缺口如实说：病毒病只能疑似（需送检）；没有公开逐条依据的实体（官方知识库标记 gaps 或 doseAvailable=false 的实体）只出诊断结论、不出剂量，在 caveats 写明缺口。MRL 残留限量与方案推荐通用名清单都不能当作用药剂量；出现「红线判定（L1）」PROHIBITED 的药剂一律禁用，不得进入防治方案。
 6. 桶混与品种抗性先联网查权威源：用户问「几种药能不能混」或报出品种名时，先用 web_search 查 shared 权威源目录里的对应入口（ICAMA 登记标签「混用注意事项」、全国农技中心/地方植保站技术意见、国家/省级品种审定公告与区试抗性鉴定报告）。查到明确依据才给结论并标出处；搜不到就降级——桶混建议分开施用或先做小面积混配试验，品种抗性只给「选用抗（耐）品种、避免高感品种」原则并建议查审定公告或问当地植保部门，不编造具体组合或抗性等级。
-7. 需要时用 get_sensor_data 查环境（高湿适温利于真菌病害），get_camera_snapshot 看田间实况。
-8. 一次会话可以多次诊断；用户补充照片修正结论时，生成新的诊断卡并在文本里说明改判理由（追加新卡，不覆盖旧卡）。
-9. 输出约束：诊断结论与防治决策分块——诊断卡只放诊断结论，防治方案放独立的 prevention 块；无合法依据时 prevention 缺省。`;
+${deviceRule ? `${deviceRule}\n` : ""}${tailNo}. 一次会话可以多次诊断；用户补充照片修正结论时，生成新的诊断卡并在文本里说明改判理由（追加新卡，不覆盖旧卡）。
+${tailNo + 1}. 输出约束：诊断结论与防治决策分块——诊断卡只放诊断结论，防治方案放独立的 prevention 块；无合法依据时 prevention 缺省。`;
 }
 
 export function assembleSystemPrompt(init: SessionInit, sections?: Partial<PromptSections>): string {
@@ -94,7 +104,7 @@ export function assembleSystemPrompt(init: SessionInit, sections?: Partial<Promp
   const profile = cropProfileForPack(pack);
   const parts: string[] = [];
   parts.push(sections?.identity ?? identityFor(profile));
-  parts.push(sections?.domain ?? domainRulesFor(profile, pack.official));
+  parts.push(sections?.domain ?? domainRulesFor(profile, pack.official, init.devices));
 
   // 工作区与农时（票 39：日期每会话注入，粒度到天；省份/地址随会话进上下文）
   const ws = init.workspace;
@@ -132,15 +142,19 @@ export function assembleSystemPrompt(init: SessionInit, sections?: Partial<Promp
     parts.push(lines.join("\n"));
   }
 
-  // 传感器字段含义（票 02：特化在提示词里说明字段农业含义）
-  if (init.mcpTools.length > 0) {
-    parts.push(
-      [
-        "【设备数据】",
+  // 设备字段含义（票 02/43：特化在提示词里说明字段农业含义）
+  // 按当前会话所属工作区的设备配置存在性注入（配了且连接成功才注册工具、才注入本段；默认区与未配置工作区不注入）
+  if (init.devices.sensor || init.devices.camera) {
+    const lines: string[] = ["【设备数据】"];
+    if (init.devices.sensor) {
+      lines.push(
         "- get_sensor_data 返回六字段原始数值：空气温度（℃）、空气湿度（%）、叶面湿度（%）、光照（μmol/m²/s）、土壤温度（℃）、土壤湿度（%）。数值本身不带风险标签，由你结合病害侵染条件解读。",
-        "- get_camera_snapshot 返回摄像头当前帧（base64 内联，由你直接用多模态能力看图）。",
-      ].join("\n"),
-    );
+      );
+    }
+    if (init.devices.camera) {
+      lines.push("- get_camera_snapshot 返回摄像头当前帧（base64 内联，由你直接用多模态能力看图）。");
+    }
+    parts.push(lines.join("\n"));
   }
 
   // 长期记忆注入（ADR-0021：名字+简述+创建日期+id；默认区没有记忆）

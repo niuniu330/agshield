@@ -5,10 +5,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
-import type { InstalledPack, McpServerSetting, ModelEntry, ProviderConfig, Workspace, MemoryItem } from "@agri/domain";
+import { deviceClientKey, type InstalledPack, type McpServerSetting, type ModelEntry, type ProviderConfig, type Workspace, type MemoryItem } from "@agri/domain";
 import { Leaf, Search, Layers, Cube, Sliders, Smile, Keyboard, Bookmark, CameraIcon, Lock, Info, Back, Plus, Star, Bolt, Edit, Trash } from "./icons";
 
-type PageId = "appearance" | "general" | "model" | "packs" | "workspace" | "memory" | "search" | "devices" | "privacy" | "shortcuts" | "about";
+type PageId = "appearance" | "general" | "model" | "packs" | "workspace" | "memory" | "search" | "devices" | "device-mcp" | "privacy" | "shortcuts" | "about";
 
 const PAGES: Array<{ id: PageId; label: string; icon: React.ReactNode; group: string }> = [
   { id: "model", label: "模型设置", icon: <Layers size={15} />, group: "模型与检测" },
@@ -17,16 +17,20 @@ const PAGES: Array<{ id: PageId; label: string; icon: React.ReactNode; group: st
   { id: "appearance", label: "外观", icon: <Smile size={15} />, group: "基础设置" },
   { id: "shortcuts", label: "键盘快捷键", icon: <Keyboard size={15} />, group: "基础设置" },
   { id: "workspace", label: "工作区", icon: <Sliders size={15} />, group: "数据与设备" },
+  { id: "device-mcp", label: "传感器与摄像头", icon: <CameraIcon size={15} />, group: "数据与设备" },
   { id: "memory", label: "记忆", icon: <Bookmark size={15} />, group: "数据与设备" },
   { id: "search", label: "联网搜索", icon: <Search size={15} />, group: "数据与设备" },
-  { id: "devices", label: "MCP 服务器", icon: <CameraIcon size={15} />, group: "数据与设备" },
+  { id: "devices", label: "MCP 服务器", icon: <Cube size={15} />, group: "数据与设备" },
   { id: "privacy", label: "数据与隐私", icon: <Lock size={15} />, group: "数据与设备" },
   { id: "about", label: "关于", icon: <Info size={15} />, group: "数据与设备" },
 ];
 
 export function Settings(): React.ReactNode {
   const open = useStore((s) => s.settingsOpen);
-  const page = useStore((s) => s.settingsPage) as PageId;
+  // settingsPage 支持 "device-mcp:<workspaceId>" 携带设备页要选中的工作区
+  const rawPage = useStore((s) => s.settingsPage);
+  const page = (rawPage.startsWith("device-mcp") ? "device-mcp" : rawPage) as PageId;
+  const deviceWsParam = rawPage.startsWith("device-mcp:") ? rawPage.slice("device-mcp:".length) : "";
   const close = useStore((s) => s.closeSettings);
   const setPage = useStore((s) => s.openSettings);
   const [filter, setFilter] = useState("");
@@ -109,6 +113,7 @@ export function Settings(): React.ReactNode {
           {page === "workspace" && <WorkspacePage />}
           {page === "memory" && <MemoryPage />}
           {page === "search" && <SearchPage />}
+          {page === "device-mcp" && <DeviceMcpPage initialWorkspaceId={deviceWsParam} />}
           {page === "devices" && <DevicesPage />}
           {page === "privacy" && <PrivacyPage />}
           {page === "shortcuts" && <ShortcutsPage />}
@@ -926,6 +931,252 @@ interface McpFormDraft {
   enabled: boolean;
 }
 
+/**
+ * 传感器与摄像头（票 43：设备属于田，不属于应用）。
+ * 每个工作区各自配置传感器与摄像头，新建工作区默认空；默认区没有设备配置。
+ * 应用自带的两个虚拟进程是该页的「用虚拟设备试用」选项（stdio 启动命令留空即用虚拟进程）。
+ */
+function DeviceMcpPage({ initialWorkspaceId }: { initialWorkspaceId: string }): React.ReactNode {
+  const workspaces = useStore((s) => s.workspaces);
+  const refreshWorkspaces = useStore((s) => s.refreshWorkspaces);
+  const settings = useStore((s) => s.settings);
+  const saveSettings = useStore((s) => s.saveSettings);
+  const mcpStatus = useStore((s) => s.mcpStatus);
+  const showToast = useStore((s) => s.showToast);
+  const [wsId, setWsId] = useState<string>(initialWorkspaceId);
+  const [busy, setBusy] = useState<string>("");
+
+  useEffect(() => {
+    void refreshWorkspaces();
+  }, [refreshWorkspaces]);
+  useEffect(() => {
+    if (initialWorkspaceId && workspaces.some((w) => w.id === initialWorkspaceId)) setWsId(initialWorkspaceId);
+  }, [initialWorkspaceId, workspaces]);
+  useEffect(() => {
+    if (!wsId && workspaces.length > 0) setWsId(workspaces[0]?.id ?? "");
+  }, [wsId, workspaces]);
+
+  const devConfigs = (settings?.mcpServers ?? []).filter((s) => s.kind === "device" && s.workspaceId === wsId);
+  const roleOf = (role: "sensor" | "camera"): McpServerSetting | undefined => devConfigs.find((s) => s.id === role);
+
+  const badgeOf = (role: "sensor" | "camera"): React.ReactNode => {
+    const s = roleOf(role);
+    if (!s) return <span className="badge mute">未配置</span>;
+    if (!s.enabled) return <span className="badge mute">已停用</span>;
+    const key = deviceClientKey(wsId, role);
+    const st = mcpStatus[key]?.status ?? "connecting";
+    const cls = st === "ready" ? "" : st === "error" ? "warn" : "mute";
+    const label = st === "ready" ? "已就绪" : st === "error" ? "连接失败" : st === "connecting" ? "连接中" : st;
+    return <span className={`badge ${cls}`} title={mcpStatus[key]?.message}>{label}</span>;
+  };
+
+  const saveDevice = async (role: "sensor" | "camera", useVirtual: boolean, transport: "stdio" | "http", command: string, url: string): Promise<void> => {
+    if (!wsId) return;
+    setBusy(role);
+    try {
+      const r = await request<{ ok: boolean; devices: { sensor: boolean; camera: boolean } }>("device.save", {
+        workspaceId: wsId,
+        role,
+        transport: useVirtual ? "stdio" : transport,
+        command: useVirtual ? undefined : command.trim() || undefined,
+        args: [],
+        env: {},
+        url: useVirtual ? undefined : url.trim() || undefined,
+        headers: {},
+        timeoutMs: 15000,
+        enabled: true,
+      });
+      await saveSettings({});
+      await useStore.getState().refreshDeviceWorkspaces();
+      await useStore.getState().refreshSessionDevices();
+      showToast(r.devices[role] ? `${role === "sensor" ? "传感器" : "摄像头"}已连接` : `${role === "sensor" ? "传感器" : "摄像头"}已保存，但连接未成功（见状态）`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const removeDevice = async (role: "sensor" | "camera"): Promise<void> => {
+    if (!wsId) return;
+    if (!(await useStore.getState().askConfirm(`删除该工作区的${role === "sensor" ? "传感器" : "摄像头"}配置？`, { okText: "删除" }))) return;
+    await request("device.delete", { workspaceId: wsId, role });
+    await saveSettings({});
+    await useStore.getState().refreshDeviceWorkspaces();
+    await useStore.getState().refreshSessionDevices();
+  };
+
+  const toggleDevice = async (role: "sensor" | "camera"): Promise<void> => {
+    const s = roleOf(role);
+    if (!s || !wsId) return;
+    await request("device.save", {
+      workspaceId: wsId,
+      role,
+      transport: s.transport,
+      command: s.command,
+      args: s.args,
+      env: s.env,
+      url: s.url,
+      headers: s.headers,
+      timeoutMs: s.timeoutMs,
+      enabled: !s.enabled,
+    });
+    await saveSettings({});
+    await useStore.getState().refreshSessionDevices();
+  };
+
+  const saveSettingsDoc = saveSettings;
+
+  return (
+    <div>
+      <h1>传感器与摄像头</h1>
+      <p className="sdesc">
+        设备属于田，不属于应用：每块田（工作区）各自配置传感器与摄像头，新建工作区默认空；<b>默认区没有设备配置</b>。会话只使用它所属工作区的设备（工具名固定为
+        get_sensor_data / get_camera_snapshot）；没配置时模型看不到这两个工具，系统提示词也不提设备。
+      </p>
+      <div className="scard">
+        <Row
+          label="选择工作区"
+          hint={workspaces.length === 0 ? "还没有工作区；先到「工作区」页新建一块田。" : "以下配置只属于所选工作区。"}
+          control={
+            <select
+              className="sel"
+              value={wsId}
+              onChange={(e) => setWsId(e.target.value)}
+              disabled={workspaces.length === 0}
+            >
+              {workspaces.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name}（{w.province}）
+                </option>
+              ))}
+            </select>
+          }
+        />
+      </div>
+
+      {wsId ? (
+        <>
+          <h2>设备 MCP</h2>
+          <p className="sdesc">
+            走标准 MCP 协议：留空「启动命令」即用应用自带的虚拟设备（模拟数值 / 预置帧，数据假但协议路径真）；接真实硬件时把启动命令/端点换成真设备即可。
+          </p>
+          <div className="scard">
+            <Row
+              label="传感器 MCP"
+              hint="get_sensor_data · 空气温湿度、叶面湿度、光照、土壤温湿度六字段，原始数值 + 单位。"
+              control={
+                <>
+                  {badgeOf("sensor")}
+                  {roleOf("sensor") ? <Toggle checked={roleOf("sensor")?.enabled ?? false} onChange={() => void toggleDevice("sensor")} /> : null}
+                  <button
+                    className="bs"
+                    disabled={busy === "sensor"}
+                    onClick={() => void saveDevice("sensor", true, "stdio", "", "")}
+                    title="使用应用自带的虚拟传感器进程（stdio 命令留空）"
+                  >
+                    {roleOf("sensor") ? "重连虚拟设备" : "用虚拟设备试用"}
+                  </button>
+                  {roleOf("sensor") ? (
+                    <button className="bs" onClick={() => void removeDevice("sensor")}>
+                      删除
+                    </button>
+                  ) : null}
+                </>
+              }
+            />
+            {roleOf("sensor") && !(roleOf("sensor")?.transport === "stdio" && !roleOf("sensor")?.command?.trim()) ? (
+              <div className="srow">
+                <div className="slab">
+                  <span className="mmono">
+                    {roleOf("sensor")?.transport === "stdio" ? `stdio · ${roleOf("sensor")?.command ?? ""} ${(roleOf("sensor")?.args ?? []).join(" ")}` : `streamable-HTTP · ${roleOf("sensor")?.url ?? ""}`}
+                  </span>
+                </div>
+              </div>
+            ) : null}
+            <Row
+              label="摄像头 MCP"
+              hint="get_camera_snapshot · 仅当前帧，base64 返回，由宿主落为本会话资产。"
+              control={
+                <>
+                  {badgeOf("camera")}
+                  {roleOf("camera") ? <Toggle checked={roleOf("camera")?.enabled ?? false} onChange={() => void toggleDevice("camera")} /> : null}
+                  <button
+                    className="bs"
+                    disabled={busy === "camera"}
+                    onClick={() => void saveDevice("camera", true, "stdio", "", "")}
+                    title="使用应用自带的虚拟摄像头进程（预置帧）"
+                  >
+                    {roleOf("camera") ? "重连虚拟设备" : "用虚拟设备试用"}
+                  </button>
+                  {roleOf("camera") ? (
+                    <button className="bs" onClick={() => void removeDevice("camera")}>
+                      删除
+                    </button>
+                  ) : null}
+                </>
+              }
+            />
+            {roleOf("camera") && !(roleOf("camera")?.transport === "stdio" && !roleOf("camera")?.command?.trim()) ? (
+              <div className="srow">
+                <div className="slab">
+                  <span className="mmono">
+                    {roleOf("camera")?.transport === "stdio" ? `stdio · ${roleOf("camera")?.command ?? ""} ${(roleOf("camera")?.args ?? []).join(" ")}` : `streamable-HTTP · ${roleOf("camera")?.url ?? ""}`}
+                  </span>
+                </div>
+              </div>
+            ) : null}
+            <Row
+              label="看板刷新间隔"
+              hint="实时看板 / 传感器实时读数的轮询间隔（秒）。"
+              control={
+                <div className="num">
+                  <input
+                    defaultValue={String(settings?.sensorPollSeconds ?? 2.5)}
+                    inputMode="decimal"
+                    onBlur={(e) => {
+                      const v = Math.max(1, Math.min(60, parseFloat(e.target.value) || 2.5));
+                      if (v !== (settings?.sensorPollSeconds ?? 2.5)) void saveSettingsDoc({ sensorPollSeconds: v });
+                      e.target.value = String(v);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+                    }}
+                  />
+                  <span>s</span>
+                </div>
+              }
+            />
+            <Row
+              label="测试读取"
+              hint="立即按所选工作区读一次传感器（右栏看板共用此通路）。"
+              control={
+                <button
+                  className="bs"
+                  onClick={() =>
+                    void useStore
+                      .getState()
+                      .refreshSensor(wsId)
+                      .then(() => {
+                        const r = useStore.getState().sensorLive;
+                        showToast(r && "error" in r ? r.error : "已读取一次传感器");
+                      })
+                  }
+                >
+                  读一次传感器
+                </button>
+              }
+            />
+          </div>
+        </>
+      ) : null}
+      <p className="snote">
+        配了但握手/连接失败 → 不注册工具（模型看不到），状态在本页标红并提供重试；失败原因不写进系统提示词。删除工作区会连带删除其设备配置。
+      </p>
+    </div>
+  );
+}
+
 function DevicesPage(): React.ReactNode {
   const mcpStatus = useStore((s) => s.mcpStatus);
   const settings = useStore((s) => s.settings);
@@ -933,16 +1184,9 @@ function DevicesPage(): React.ReactNode {
   const showToast = useStore((s) => s.showToast);
   const [form, setForm] = useState<McpFormDraft | null>(null);
   const [testState, setTestState] = useState<string>("");
-  // 看板刷新间隔本地草稿：直接回写会让小数点输不进去（"3." 被 parseFloat 成 3 回写）
-  const [pollDraft, setPollDraft] = useState(String(settings?.sensorPollSeconds ?? 2.5));
 
-  const servers = settings?.mcpServers ?? [];
-
-  const commitPoll = (): void => {
-    const v = Math.max(1, Math.min(60, parseFloat(pollDraft) || 2.5));
-    if (v !== (settings?.sensorPollSeconds ?? 2.5)) void saveSettings({ sensorPollSeconds: v });
-    setPollDraft(String(v));
-  };
+  // 只列第三方通用 MCP；设备 MCP 在「传感器与摄像头」页按工作区管理
+  const servers = (settings?.mcpServers ?? []).filter((s) => s.kind !== "device");
 
   const openForm = (s?: McpServerSetting): void => {
     setTestState("");
@@ -968,6 +1212,8 @@ function DevicesPage(): React.ReactNode {
   const draftToSetting = (f: McpFormDraft): McpServerSetting => ({
     id: f.id ?? `u_${Date.now().toString(36)}`,
     name: f.name.trim() || "未命名服务器",
+    kind: "generic",
+    workspaceId: null,
     transport: f.transport,
     command: f.command.trim() || undefined,
     args: f.args.trim() ? f.args.trim().split(/\s+/) : [],
@@ -1037,53 +1283,17 @@ function DevicesPage(): React.ReactNode {
     <div>
       <h1>MCP 服务器</h1>
       <p className="sdesc">
-        通过标准 MCP 协议接入外部工具。传感器与摄像头只是<b>出厂预配置</b>的两个 MCP 服务器；你可以接入任意第三方 MCP——本地进程（stdio）或远程端点（streamable-HTTP）。接入后工具以 mcp__服务器__工具 命名注入对话，可随时停用。
+        通过标准 MCP 协议接入外部工具：本地进程（stdio）或远程端点（streamable-HTTP）。接入后工具注入对话，可随时停用。
+        传感器与摄像头是<b>按工作区配置</b>的设备 MCP，在「传感器与摄像头」页管理。
+      </p>
+      <p className="sdesc">
+        <button className="bs" onClick={() => useStore.getState().openSettings("device-mcp")}>
+          前往「传感器与摄像头」设置
+        </button>
       </p>
 
-      <h2>官方预置</h2>
-      <p className="sdesc">随应用出厂、开箱即用：内置两个虚拟设备进程（模拟数值 / 预置帧），harness 走真 MCP 协议读取。接真实硬件时只需修改这里的启动命令。</p>
-      <div className="scard">
-        <Row
-          label="传感器 MCP"
-          hint={<>get_sensor_data · 空气温湿度、叶面湿度、光照、土壤温湿度六字段，原始数值 + 单位，不做农业语义加工；内置虚拟进程（模拟数值）。</>}
-          control={badgeOf("sensor")}
-        />
-        <Row
-          label="摄像头 MCP"
-          hint={<>get_camera_snapshot · 仅当前帧，base64 返回不落盘；内置虚拟进程（预置帧）。</>}
-          control={badgeOf("camera")}
-        />
-        <Row
-          label="看板刷新间隔"
-          hint="实时看板的轮询间隔（秒）。"
-          control={
-            <div className="num">
-              <input
-                value={pollDraft}
-                inputMode="decimal"
-                onChange={(e) => setPollDraft(e.target.value)}
-                onBlur={commitPoll}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-                }}
-              />
-              <span>s</span>
-            </div>
-          }
-        />
-        <Row
-          label="测试读取"
-          hint="立即读一次传感器数值（右栏看板共用此通路）。"
-          control={
-            <button className="bs" onClick={() => void useStore.getState().refreshSensor().then(() => showToast("已读取一次传感器"))}>
-              读一次传感器
-            </button>
-          }
-        />
-      </div>
-
-      <h2>第三方服务器</h2>
-      <p className="sdesc">与官方同层管理：启用即注入工具清单，暴露方式可设为直接注入或隐藏。</p>
+      <h2>服务器列表</h2>
+      <p className="sdesc">启用即注入工具清单，暴露方式可设为直接注入或隐藏。</p>
       <div className="scard">
         {servers.length === 0 ? (
           <div className="srow">
@@ -1222,9 +1432,9 @@ function DevicesPage(): React.ReactNode {
           <div className="frow">
             <span className="fl" />
             <div className="fv">
-              <button className="bp" onClick={() => void test()}>
-                测试连接
-              </button>
+                <button className="bp" onClick={() => void test()}>
+                  测试连接
+                </button>
               <button className="bp" onClick={() => void save()}>
                 保存
               </button>

@@ -235,6 +235,30 @@ describe("SessionRuntime（回合流）", () => {
     expect(runtime.rowsSnapshot().map((r) => r.rowId)).toEqual([5, 6, 7, 8, 9, 10]);
   });
 
+  it("设备工具按会话所属工作区的设备配置注册（票 43）：默认区没有 get_sensor_data / get_camera_snapshot", async () => {
+    const captureNames: string[][] = [];
+    const capture: StreamFn = (_model, context) => {
+      captureNames.push(context.tools.map((t) => t.name));
+      return (async function* () {
+        yield { type: "start" as const };
+        yield { type: "text_delta" as const, text: "ok" };
+        yield {
+          type: "done" as const,
+          message: { role: "assistant" as const, content: [{ type: "text" as const, text: "ok" }], stopReason: "stop" as const, timestamp: Date.now() },
+        };
+      })();
+    };
+    const noDevices = new SessionRuntime(baseInit(), bridge, collectEvents().events, { streamFn: capture });
+    await noDevices.prompt({ turnId: "t1", text: "你好", assetIds: [], assetMeta: [] });
+    expect(captureNames[0]).not.toContain("get_sensor_data");
+    expect(captureNames[0]).not.toContain("get_camera_snapshot");
+
+    const sensorOnly = new SessionRuntime({ ...baseInit(), devices: { sensor: true, camera: false } }, bridge, collectEvents().events, { streamFn: capture });
+    await sensorOnly.prompt({ turnId: "t2", text: "环境如何", assetIds: [], assetMeta: [] });
+    expect(captureNames[1]).toContain("get_sensor_data");
+    expect(captureNames[1]).not.toContain("get_camera_snapshot");
+  });
+
   it("默认区（无工作区）不向模型暴露 propose_memory；有工作区且开启记忆时暴露", async () => {
     const { streamFn } = recordingStream();
     const { events } = collectEvents();

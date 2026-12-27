@@ -108,6 +108,7 @@ export class SessionRuntime {
         mode: "default" as const,
       },
       mcpTools: this.init.mcpTools as McpToolDecl[],
+      devices: this.init.devices,
       memoryAvailable: this.init.memories.length > 0 && this.init.settings.memoryEnabled,
       // 记忆按工作区隔离：默认区（无 workspace）与关闭全局记忆时不允许提议保存，避免死路卡片
       memoryWritable: Boolean(this.init.workspace) && this.init.settings.memoryEnabled,

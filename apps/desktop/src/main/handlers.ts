@@ -127,6 +127,7 @@ export function createHandlers(ctx: MainContext) {
           rows: ctx.sessionStore.rows(p.id),
           status,
           lastUsage: lastU ? { promptTokens: lastU.prompt_tokens, contextWindow } : null,
+          devices: ctx.mcp.workspaceDevices(ctx.sessionStore.workspaceIdOf(p.id)),
         };
       }
       case "session.delete": {
@@ -226,6 +227,11 @@ export function createHandlers(ctx: MainContext) {
           // 关闭运行时失败（agent 未就绪/崩溃）不阻塞本地数据删除，与会话删除一致
           await ctx.agentHost.closeSession(sid).catch(() => undefined);
         }
+        // 票 43：删除工作区连带删设备配置；先回收设备连接再落库
+        const next = patchSettings(ctx.getSettings(), { mcpServers: ctx.getSettings().mcpServers.filter((s) => !(s.kind === "device" && s.workspaceId === p.id)) });
+        ctx.setSettings(next);
+        ctx.saveSettings();
+        ctx.mcp.syncDevices(next.mcpServers);
         ctx.sessionStore.deleteWorkspace(p.id);
         return {};
       }
@@ -346,12 +352,81 @@ export function createHandlers(ctx: MainContext) {
       }
 
       // ------------------------------------------------------------------
-      // 设备
+      // 设备（票 43：按所选工作区解析；默认区没有设备）
       // ------------------------------------------------------------------
-      case "device.sensorLive":
-        return await ctx.mcp.sensorLive();
+      case "device.sensorLive": {
+        const p = params as { workspaceId: string | null };
+        return await ctx.mcp.sensorLive(p.workspaceId);
+      }
       case "device.cameraFrame": {
-        return await ctx.mcp.cameraFrame();
+        const p = params as { workspaceId: string | null };
+        return await ctx.mcp.cameraFrame(p.workspaceId);
+      }
+      case "device.workspaces": {
+        // 看板选择器只列已配置传感器的工作区（默认区没有设备，不在列表里）
+        return ctx.getSettings().mcpServers
+          .filter((s) => s.kind === "device" && s.id === "sensor" && s.enabled)
+          .map((s) => s.workspaceId)
+          .filter((id): id is string => Boolean(id))
+          .filter((id, i, arr) => arr.indexOf(id) === i);
+      }
+      case "device.save": {
+        const p = params as {
+          workspaceId: string;
+          role: "sensor" | "camera";
+          transport: "stdio" | "http";
+          command?: string;
+          args: string[];
+          env: Record<string, string>;
+          url?: string;
+          headers: Record<string, string>;
+          timeoutMs: number;
+          enabled: boolean;
+        };
+        const ws = ctx.db.raw.prepare("SELECT 1 AS ok FROM workspace WHERE id = ?").get(p.workspaceId) as { ok: number } | undefined;
+        if (!ws) throw new Error("工作区不存在");
+        if (p.transport === "http" && !p.url?.trim()) throw new Error("请填写设备端点 URL");
+        const server: McpServerSetting = {
+          id: p.role,
+          name: p.role === "sensor" ? "传感器 MCP" : "摄像头 MCP",
+          kind: "device",
+          workspaceId: p.workspaceId,
+          transport: p.transport,
+          command: p.transport === "stdio" ? p.command?.trim() || undefined : undefined,
+          args: p.args,
+          env: p.env,
+          url: p.transport === "http" ? p.url?.trim() : undefined,
+          headers: p.headers,
+          timeoutMs: p.timeoutMs,
+          exposure: "direct",
+          enabled: p.enabled,
+        };
+        const servers = [...ctx.getSettings().mcpServers.filter((s) => !(s.kind === "device" && s.workspaceId === p.workspaceId && s.id === p.role)), server];
+        const next = patchSettings(ctx.getSettings(), { mcpServers: servers });
+        ctx.setSettings(next);
+        ctx.saveSettings();
+        ctx.mcp.syncDevices(next.mcpServers);
+        // 保存/重连都重置该角色连接（含失败态），再立刻试连一次把结果反馈给 UI（不写进提示词）
+        ctx.mcp.resetDevice(p.workspaceId, p.role);
+        if (server.enabled) await ctx.mcp.ensureWorkspaceDevices(p.workspaceId);
+        // 工具在会话启动时注册：重开该工作区已打开的会话，让新设备进工具面与系统提示词
+        await ctx.agentHost.refreshWorkspaceSessions(p.workspaceId);
+        return { ok: true, devices: ctx.mcp.workspaceDevices(p.workspaceId) };
+      }
+      case "device.delete": {
+        const p = params as { workspaceId: string; role: "sensor" | "camera" };
+        const next = patchSettings(ctx.getSettings(), {
+          mcpServers: ctx.getSettings().mcpServers.filter((s) => !(s.kind === "device" && s.workspaceId === p.workspaceId && s.id === p.role)),
+        });
+        ctx.setSettings(next);
+        ctx.saveSettings();
+        ctx.mcp.syncDevices(next.mcpServers);
+        await ctx.agentHost.refreshWorkspaceSessions(p.workspaceId);
+        return {};
+      }
+      case "session.devices": {
+        const p = params as { sessionId: string };
+        return ctx.mcp.workspaceDevices(ctx.sessionStore.workspaceIdOf(p.sessionId));
       }
       case "kb.entities": {
         // 再过命令 schema：省略 params/crop 时按 rice（迁移期兼容旧调用），不跨作物混返回。
@@ -400,7 +475,7 @@ export function createHandlers(ctx: MainContext) {
         const next = patchSettings(ctx.getSettings(), { mcpServers: servers });
         ctx.setSettings(next);
         ctx.saveSettings();
-        if (server.enabled) ctx.mcp.upsert(server);
+        if (server.enabled) ctx.mcp.upsertGeneric(server);
         else ctx.mcp.remove(server.id);
         return {};
       }

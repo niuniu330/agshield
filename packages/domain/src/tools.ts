@@ -8,7 +8,15 @@
 import type { AgentTool, McpContentPart } from "@agri/harness";
 import { z } from "zod";
 import { diagnosisCardSchema, sensorFieldsSchema, type DiagnosisCard, type SensorFields } from "./rows.js";
-import { KB_CROPS, KB_QUERY_LAYERS, kbSearchParamsSchema, type AssetReadResult, type KbSearchParams, type KbSearchResult } from "./protocol.js";
+import {
+  KB_CROPS,
+  KB_QUERY_LAYERS,
+  kbSearchParamsSchema,
+  type AssetReadResult,
+  type DeviceAvailability,
+  type KbSearchParams,
+  type KbSearchResult,
+} from "./protocol.js";
 import { searchWeb } from "./web-search.js";
 
 export type Library = "shared" | "pack" | "user-archive";
@@ -34,6 +42,8 @@ export interface ToolDeps {
   libraries: Library[];
   webSearch: { enabled: boolean; mode: "default" | "custom"; customSearxngUrl?: string };
   mcpTools: McpToolDecl[];
+  /** 当前会话所属工作区已配置且连接成功的设备（票 43）；未配置的角色不注册对应工具。 */
+  devices: DeviceAvailability;
   /** 当前会话是否有可取记忆（默认区没有记忆，ADR-0020）。 */
   memoryAvailable: boolean;
   /** 当前会话是否允许提议保存记忆（必须有工作区且全局记忆开启；默认区为 false）。 */
@@ -510,8 +520,9 @@ export function buildToolset(deps: ToolDeps): AgentTool[] {
   const tools: AgentTool[] = [];
   tools.push(makeArchiveSearchTool(deps));
   tools.push(makeWebSearchTool(deps));
-  tools.push(makeGetSensorDataTool(deps));
-  tools.push(makeGetCameraSnapshotTool(deps));
+  // 设备工具按会话所属工作区的设备配置存在性注册（票 43）：没配 → 模型读不到这两个工具
+  if (deps.devices.sensor) tools.push(makeGetSensorDataTool(deps));
+  if (deps.devices.camera) tools.push(makeGetCameraSnapshotTool(deps));
   const recall = makeRecallMemoryTool(deps);
   if (recall) tools.push(recall);
   tools.push(makeReportDiagnosisTool());

@@ -59,6 +59,22 @@ describe("系统提示词分段（票 07/41，2026-12-22 新框架）", () => {
     expect(withoutWs).toContain("默认区");
   });
 
+  it("设备段与第 7 条按工作区设备配置存在性开关（票 43）：默认区/未配置没有设备文案，配了才有", () => {
+    const none = assembleSystemPrompt(baseInit());
+    expect(none).not.toContain("【设备数据】");
+    expect(none).not.toContain("get_sensor_data");
+    expect(none).not.toContain("get_camera_snapshot");
+
+    const sensorOnly = assembleSystemPrompt(sessionInitSchema.parse({ ...baseInit(), workspace: { id: "w", name: "东田", province: "湖南省" }, devices: { sensor: true, camera: false } }));
+    expect(sensorOnly).toContain("【设备数据】");
+    expect(sensorOnly).toContain("get_sensor_data");
+    expect(sensorOnly).not.toContain("get_camera_snapshot");
+
+    const cameraOnly = assembleSystemPrompt(sessionInitSchema.parse({ ...baseInit(), workspace: { id: "w", name: "东田", province: "湖南省" }, devices: { sensor: false, camera: true } }));
+    expect(cameraOnly).toContain("get_camera_snapshot");
+    expect(cameraOnly).not.toContain("get_sensor_data");
+  });
+
   it("无检测器段（YOLO 为 v2 可选扩展，v1 不含）", () => {
     const prompt = assembleSystemPrompt(baseInit());
     expect(prompt).not.toContain("近景单叶");

@@ -8,6 +8,7 @@ import type {
   AppInfo,
   ArchiveStatus,
   ConversationRow,
+  DeviceAvailability,
   InstalledPack,
   KbEntity,
   KbCrop,
@@ -94,6 +95,12 @@ interface Store {
   /** 各作物分区已加载的实体与元数据（按 crop 独立缓存，切换不覆盖他人）。 */
   kbByCrop: Partial<Record<KbCrop, KbCropData>>;
   sensorLive: SensorLive | { error: string } | null;
+  /** 看板所选工作区（null = 跟随当前会话；票 43：默认区/未配设备显示空态）。 */
+  dashWorkspaceId: string | null;
+  /** 会话工作区已配置且连接成功的设备（session.open 返回值；默认区恒 false）。 */
+  sessionDevices: DeviceAvailability;
+  /** 已配置传感器的工作区（看板选择器选项；默认区不在列表里）。 */
+  deviceWorkspaces: string[];
   toast: string | null;
   /** 右栏工作台折叠（组件级卸载——窗控与折叠按钮随所有权迁移，参照 ZCode）。 */
   paneCollapsed: boolean;
@@ -147,7 +154,12 @@ interface Store {
   refreshKb(crop?: KbCrop): Promise<void>;
   /** 切换知识库作物分区：先显示缓存（若有），无缓存则加载；不清空其他作物。 */
   selectKbCrop(crop: KbCrop): Promise<void>;
-  refreshSensor(): Promise<void>;
+  /** 读一次传感器：不传 workspaceId 时按看板选择（跟随当前会话工作区）。 */
+  refreshSensor(workspaceId?: string | null): Promise<void>;
+  setDashWorkspace(id: string | null): void;
+  refreshDeviceWorkspaces(): Promise<void>;
+  /** 设备配置变更后刷新当前会话的设备可用性（输入条设备入口显隐）。 */
+  refreshSessionDevices(): Promise<void>;
   saveSettings(patch: Partial<SettingsDoc>): Promise<void>;
   handleEvent(evt: M2rEventMessage): void;
   showToast(msg: string): void;
@@ -206,6 +218,9 @@ export const useStore = create<Store>((set, get) => ({
   kbCrop: "rice",
   kbByCrop: {},
   sensorLive: null,
+  dashWorkspaceId: null,
+  sessionDevices: { sensor: false, camera: false },
+  deviceWorkspaces: [],
   toast: null,
   // 右栏看板默认收起：点标题栏的「展开右栏」键才拉出（ZCode 侧栏同理）
   paneCollapsed: true,
@@ -241,6 +256,7 @@ export const useStore = create<Store>((set, get) => ({
       rows: ConversationRow[];
       status?: "idle" | "streaming" | "error";
       lastUsage?: { promptTokens: number; contextWindow: number } | null;
+      devices?: DeviceAvailability;
     }>("session.open", { id });
     set((s) => {
       const lastUsage = { ...s.lastUsage };
@@ -251,6 +267,7 @@ export const useStore = create<Store>((set, get) => ({
         rows: { ...s.rows, [id]: res.rows },
         sessionStatus: { ...s.sessionStatus, [id]: res.status ?? s.sessionStatus[id] ?? "idle" },
         lastUsage,
+        ...(seq === openSessionSeq ? { sessionDevices: res.devices ?? { sensor: false, camera: false } } : {}),
       };
     });
     get().refreshSessions().catch(() => undefined);
@@ -330,9 +347,12 @@ export const useStore = create<Store>((set, get) => ({
         sessionStatus,
         lastUsage,
         activeSessionId: s.activeSessionId && gone.has(s.activeSessionId) ? null : s.activeSessionId,
+        // 看板所选田块被删 → 回到跟随当前会话（票 43）
+        dashWorkspaceId: s.dashWorkspaceId === id ? null : s.dashWorkspaceId,
       };
     });
-    await Promise.all([get().refreshWorkspaces(), get().refreshSessions(), get().refreshMemories()]).catch(() => undefined);
+    await Promise.all([get().refreshWorkspaces(), get().refreshSessions(), get().refreshMemories(), get().refreshDeviceWorkspaces()]).catch(() => undefined);
+    void get().refreshSensor();
   },
   setView(v) {
     // 显隐全部由组件级条件渲染负责；此前这里还切 body 类，
@@ -413,9 +433,37 @@ export const useStore = create<Store>((set, get) => ({
     });
     await get().refreshKb(crop);
   },
-  async refreshSensor() {
+  setDashWorkspace(id) {
+    set({ dashWorkspaceId: id, sensorLive: null });
+    void get().refreshSensor(id);
+  },
+  async refreshDeviceWorkspaces() {
     try {
-      set({ sensorLive: await request<SensorLive | { error: string }>("device.sensorLive") });
+      set({ deviceWorkspaces: await request<string[]>("device.workspaces") });
+    } catch {
+      /* 忽略 */
+    }
+  },
+  async refreshSessionDevices() {
+    const sessionId = get().activeSessionId;
+    if (!sessionId) return;
+    try {
+      set({ sessionDevices: await request<DeviceAvailability>("session.devices", { sessionId }) });
+    } catch {
+      /* 忽略 */
+    }
+  },
+  async refreshSensor(workspaceId) {
+    // 目标工作区 = 显式传入 / 看板选择 / 当前会话所属工作区；默认区（null）没有设备，直接给空态不发请求
+    const s = get();
+    const activeWs = s.sessions.find((x) => x.id === s.activeSessionId)?.workspaceId ?? null;
+    const target = workspaceId !== undefined ? workspaceId : s.dashWorkspaceId ?? activeWs;
+    if (!target) {
+      set({ sensorLive: { error: "当前会话在默认区，没有设备配置。请在工作区中配置传感器与摄像头。" } });
+      return;
+    }
+    try {
+      set({ sensorLive: await request<SensorLive | { error: string }>("device.sensorLive", { workspaceId: target }) });
     } catch (err) {
       set({ sensorLive: { error: err instanceof Error ? err.message : String(err) } });
     }

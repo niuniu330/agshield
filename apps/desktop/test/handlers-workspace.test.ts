@@ -65,7 +65,7 @@ const settings = settingsSchema.parse({
 const store = createSessionStore({
   db,
   packs: { byId: (id: string) => (id === pack.id ? pack : null) } as never,
-  mcp: { toolDeclarations: () => [] } as never,
+  mcp: { toolDeclarations: () => [], workspaceDevices: () => ({ sensor: false, camera: false }) } as never,
   getSettings: () => settings,
 });
 
@@ -83,7 +83,7 @@ const handlers = createHandlers({
   setSettings: () => undefined,
   saveSettings: () => undefined,
   dirs: resolveDirs(tmp, path.join(root, "assets")),
-  mcp: {},
+  mcp: { removeWorkspace: () => undefined, workspaceDevices: () => ({ sensor: false, camera: false }), ensureWorkspaceDevices: async () => ({ sensor: false, camera: false }), syncDevices: () => undefined, sensorLive: async () => ({ error: "未配置" }), cameraFrame: async () => ({ error: "未配置" }) },
   officialKb: {},
   userArchive: {},
   packs: { list: () => [], builtins: () => [], byId: () => null },
@@ -120,5 +120,39 @@ describe("workspace.delete（连带删除 + 关闭失败不阻塞）", () => {
     expect(store.meta(b).id).toBe(b);
 
     await expect(handlers("workspace.delete", { id: "w1" })).rejects.toThrow("工作区不存在");
+  });
+
+  it("删除工作区连带删除其设备 MCP 配置（票 43），其他工作区的设备配置保留", async () => {
+    let doc = settingsSchema.parse({
+      model: settings.model,
+      mcpServers: [
+        { id: "sensor", name: "传感器 MCP", kind: "device", workspaceId: "w1", transport: "stdio", args: [], env: {}, headers: {}, timeoutMs: 15000, exposure: "direct", enabled: true },
+        { id: "camera", name: "摄像头 MCP", kind: "device", workspaceId: "w2", transport: "http", url: "http://x/mcp", args: [], env: {}, headers: {}, timeoutMs: 15000, exposure: "direct", enabled: true },
+        { id: "u_weather", name: "天气", transport: "http", url: "http://y/mcp", args: [], env: {}, headers: {}, timeoutMs: 30000, exposure: "direct", enabled: true },
+      ],
+    });
+    const h = createHandlers({
+      db,
+      sessionStore: store,
+      agentHost: { closeSession: async () => undefined, refreshWorkspaceSessions: async () => undefined } as never,
+      getSettings: () => doc,
+      setSettings: (next: typeof doc) => {
+        doc = next;
+      },
+      saveSettings: () => undefined,
+      dirs: resolveDirs(tmp, path.join(root, "assets")),
+      mcp: { syncDevices: () => undefined, workspaceDevices: () => ({ sensor: false, camera: false }) },
+      officialKb: {},
+      userArchive: {},
+      packs: { list: () => [], builtins: () => [], byId: () => null },
+      marketEntries: [],
+      getAppVersion: () => "0.0.0-test",
+    } as unknown as MainContext).handle;
+    db.raw.exec("DELETE FROM session_row; DELETE FROM session; DELETE FROM workspace;");
+    db.raw.prepare("INSERT INTO workspace (id, name, province, address, created_at) VALUES (?, ?, ?, ?, ?)").run("w1", "东田", "湖南省", null, 1);
+    db.raw.prepare("INSERT INTO workspace (id, name, province, address, created_at) VALUES (?, ?, ?, ?, ?)").run("w2", "西田", "湖南省", null, 2);
+
+    await h("workspace.delete", { id: "w1" });
+    expect(doc.mcpServers.map((s) => s.id)).toEqual(["camera", "u_weather"]);
   });
 });
