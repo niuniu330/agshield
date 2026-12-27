@@ -291,7 +291,7 @@ export function Chat(): React.ReactNode {
       try {
         const dataBase64 = await fileToBase64(f);
         assets.push(
-          await request<{ assetId: string; mimeType: string }>("asset.ingestImage", {
+          await request("asset.ingestImage", {
             dataBase64,
             mimeType: f.type || undefined,
             name: f.name || undefined,
@@ -312,7 +312,7 @@ export function Chat(): React.ReactNode {
         showToast("当前会话在默认区，没有设备配置；请到工作区里配置摄像头");
         return;
       }
-      const r = await request<{ assetId: string; mimeType: string } | { error: string }>("device.cameraFrame", { workspaceId });
+      const r = await request("device.cameraFrame", { workspaceId });
       if ("error" in r) {
         showToast(r.error);
         return;
@@ -348,7 +348,7 @@ export function Chat(): React.ReactNode {
   const exportCurrent = async (): Promise<void> => {
     if (!session) return;
     try {
-      const r = await request<{ path: string; images: number }>("session.export", { id: session.id });
+      const r = await request("session.export", { id: session.id });
       if (!r.path) return;
       showToast(`已导出${r.images > 0 ? `（含 ${r.images} 张图片）` : ""}：${r.path}`);
     } catch (err) {

@@ -17,9 +17,8 @@ const TAB_META: Record<TabId, { label: string; icon: React.ReactNode }> = {
   cam: { label: "摄像头画面", icon: <CameraIcon size={13} /> },
 };
 
-/** 右栏宽度：localStorage 记忆，夹在 300–640px。 */
-const PANE_W_KEY = "paneWidth";
-const paneWidth = (): number => Math.min(640, Math.max(300, Number(uiPrefs.get(PANE_W_KEY, "348")) || 348));
+/** 右栏宽度：localStorage 记忆，夹在 300–640px（domain 的 ui-prefs 负责夹取）。 */
+const paneWidth = (): number => uiPrefs.get("paneWidth");
 
 const SENSOR_LABELS: Array<[keyof SensorFields, string]> = [
   ["airTempC", "气温 ℃"],
@@ -31,8 +30,7 @@ const SENSOR_LABELS: Array<[keyof SensorFields, string]> = [
 ];
 
 function sensorDecimals(): number {
-  const v = uiPrefs.get("sensorPrecision", "1");
-  return v === "0" ? 0 : v === "2" ? 2 : 1;
+  return uiPrefs.get("sensorPrecision");
 }
 
 export function RightPane(): React.ReactNode {
@@ -59,7 +57,7 @@ export function RightPane(): React.ReactNode {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       document.body.style.cursor = "";
-      uiPrefs.set(PANE_W_KEY, String(Math.round(latest)));
+      uiPrefs.set("paneWidth", Math.round(latest));
     };
     document.body.style.cursor = "col-resize";
     window.addEventListener("pointermove", onMove);
@@ -194,7 +192,7 @@ function Dashboard(): React.ReactNode {
   useEffect(() => {
     void useStore.getState().refreshDeviceWorkspaces();
     void useStore.getState().refreshSensor();
-    void request<DiagnosisRecentItem[]>("diagnosis.recent").then(setFootprints).catch(() => undefined);
+    void request("diagnosis.recent").then(setFootprints).catch(() => undefined);
   }, [activeSessionId, dashWorkspaceId]);
 
   useEffect(() => {
@@ -487,7 +485,7 @@ function CamPane(): React.ReactNode {
     }
     setBusy(true);
     try {
-      const r = await request<{ assetId: string; mimeType: string } | { error: string }>("device.cameraFrame", { workspaceId: activeWsId });
+      const r = await request("device.cameraFrame", { workspaceId: activeWsId });
       if ("error" in r) {
         setFrame(null);
         setErr(r.error);

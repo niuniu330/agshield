@@ -1,7 +1,7 @@
 /** 左栏（原型 1:1）：品牌、导航、按田分组会话、新建工作区、底部账号。 */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { SessionSummary, Workspace } from "@agri/domain";
-import { useStore } from "../store";
+import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
 import { Leaf, Plus, Book, Market, Search, Gear } from "./icons";
 
@@ -63,7 +63,7 @@ export function Sidebar(): React.ReactNode {
   const exportSession = async (s: SessionSummary): Promise<void> => {
     setMenu(null);
     try {
-      const r = await request<{ path: string; images: number }>("session.export", { id: s.id });
+      const r = await request("session.export", { id: s.id });
       if (!r.path) return;
       showToast(`已导出${r.images > 0 ? `（含 ${r.images} 张图片）` : ""}：${r.path}`);
     } catch (err) {
@@ -74,7 +74,7 @@ export function Sidebar(): React.ReactNode {
   const deleteWorkspaceFromMenu = async (w: Workspace): Promise<void> => {
     setMenu(null);
     try {
-      const preview = await request<{ sessions: number; memories: number }>("workspace.deletePreview", { id: w.id });
+      const preview = await request("workspace.deletePreview", { id: w.id });
       if (
         !(await useStore
           .getState()
@@ -248,7 +248,7 @@ export function Sidebar(): React.ReactNode {
                       }}
                     >
                       <span className="s-title">{s.title}</span>
-                      <span className="s-time">{relTime(s.updatedAt, uiPrefsTimeAbsolute())}</span>
+                      <span className="s-time">{relTime(s.updatedAt, uiPrefs.get("timeFormat") === "absolute")}</span>
                     </button>
                   );
                 })}
@@ -344,11 +344,3 @@ export function Sidebar(): React.ReactNode {
   );
 }
 
-/** 时间格式偏好（外观页设置；相对/绝对）。 */
-function uiPrefsTimeAbsolute(): boolean {
-  try {
-    return localStorage.getItem("agri.ui.timeFormat") === "absolute";
-  } catch {
-    return false;
-  }
-}

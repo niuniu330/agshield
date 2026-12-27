@@ -216,6 +216,16 @@ export const mcpServerSettingSchema = z
   });
 export type McpServerSetting = z.infer<typeof mcpServerSettingSchema>;
 
+/** asset.ingestImage 结果：转码回传入库后的资产元数据。 */
+export const ingestedAssetSchema = z.object({
+  assetId: z.string(),
+  mimeType: z.string(),
+  width: z.number().optional(),
+  height: z.number().optional(),
+  sizeBytes: z.number(),
+});
+export type IngestedAsset = z.infer<typeof ingestedAssetSchema>;
+
 export const deviceSaveParamsSchema = z
   .object({
     workspaceId: z.string().min(1),
@@ -417,6 +427,9 @@ export type R2mCommand = keyof typeof r2mCommands;
 /** 每条命令经 r2mCommands 解析后的参数类型（handler 分派表按命令名取用）。 */
 export type R2mParams<K extends R2mCommand> = z.infer<(typeof r2mCommands)[K]>;
 
+/** 每条命令的结果类型（渲染 client 与 handler 共用同一份 schema）。 */
+export type R2mResult<K extends R2mCommand> = z.infer<(typeof r2mResults)[K]>;
+
 /** 渲染→main 命令在 seam 处的唯一解析入口：命令名与参数都过共享 schema。 */
 export function parseR2mCommand(cmd: string, params: unknown): { cmd: R2mCommand; params: unknown } {
   if (!Object.prototype.hasOwnProperty.call(r2mCommands, cmd)) {
@@ -428,6 +441,17 @@ export function parseR2mCommand(cmd: string, params: unknown): { cmd: R2mCommand
     throw new ProtocolError("invalid", `命令 ${cmd} 参数不合法：${detail}`);
   }
   return { cmd: cmd as R2mCommand, params: parsed.data };
+}
+
+/** 渲染→main 响应结果在 seam 处的唯一校验入口：handler 的返回值逐条过 r2mResults。 */
+export function parseR2mResult(cmd: string, result: unknown): unknown {
+  if (!Object.prototype.hasOwnProperty.call(r2mResults, cmd)) return result;
+  const parsed = r2mResults[cmd as R2mCommand].safeParse(result);
+  if (!parsed.success) {
+    const detail = parsed.error.issues.map((i) => `${i.path.join(".") || "result"} ${i.message}`).join("; ");
+    throw new ProtocolError("invalid", `命令 ${cmd} 结果不合法：${detail}`);
+  }
+  return parsed.data;
 }
 
 // ---------------------------------------------------------------------------
@@ -532,6 +556,9 @@ const KB_SEARCH_CRITERIA_MESSAGE = "至少提供 query 或一个结构化检索�
 export const kbSearchParamsSchema = z.object(kbSearchParamsShape).strict().refine(hasKbSearchCriteria, { message: KB_SEARCH_CRITERIA_MESSAGE });
 export type KbSearchParams = z.infer<typeof kbSearchParamsSchema>;
 
+/** 官方库检索请求（shared/pack）：user-archive 走本地资料库，不需要此类型。 */
+export type OfficialKbSearchRequest = Omit<KbSearchParams, "library" | "query"> & { library: "shared" | "pack"; query?: string };
+
 export const a2mBridgeCommands = {
   "kb.search": z
     .object({ sessionId: z.string(), ...kbSearchParamsShape })
@@ -620,6 +647,17 @@ export type KbMeta = z.infer<typeof kbMetaSchema>;
 export const sensorLiveSchema = z.object({ fields: sensorFieldsSchema, capturedAt: z.number(), status: z.string() });
 export type SensorLive = z.infer<typeof sensorLiveSchema>;
 
+/** device.sensorLive：成功读数或可读失败原因（看板空态/错误提示）。 */
+export const sensorLiveResultSchema = z.union([sensorLiveSchema, z.object({ error: z.string() })]);
+export type SensorLiveResult = z.infer<typeof sensorLiveResultSchema>;
+
+/** device.cameraFrame：成功帧或可读失败原因。 */
+export const cameraFrameResultSchema = z.union([
+  z.object({ assetId: z.string(), mimeType: z.string() }),
+  z.object({ error: z.string() }),
+]);
+export type CameraFrameResult = z.infer<typeof cameraFrameResultSchema>;
+
 export const appInfoSchema = z.object({
   version: z.string(),
   platform: z.string(),
@@ -648,4 +686,57 @@ export const diagnosisRecentItemSchema = z.object({
   createdAt: z.number(),
 });
 export type DiagnosisRecentItem = z.infer<typeof diagnosisRecentItemSchema>;
+
+/** 渲染 → main 命令的结果契约：参数与结果同住协议 module（结果契约的唯一归属）。 */
+export const r2mResults = {
+  "app.info": appInfoSchema,
+  "session.create": sessionSummarySchema,
+  "session.list": z.array(sessionSummarySchema),
+  "session.open": z.object({
+    meta: sessionSummarySchema,
+    rows: z.array(conversationRowSchema),
+    status: z.enum(["idle", "streaming", "error"]).optional(),
+    lastUsage: z.object({ promptTokens: z.number(), contextWindow: z.number() }).nullable().optional(),
+    devices: deviceAvailabilitySchema.optional(),
+  }),
+  "session.delete": z.object({}),
+  "session.rename": z.object({}),
+  "session.send": z.object({}),
+  "session.abort": z.object({}),
+  "session.regenerate": z.object({}),
+  "session.export": z.object({ path: z.string(), images: z.number() }),
+  "workspace.list": z.array(workspaceSchema),
+  "workspace.create": workspaceSchema,
+  "workspace.deletePreview": z.object({ sessions: z.number(), memories: z.number() }),
+  "workspace.delete": z.object({}),
+  "memory.list": z.array(memoryItemSchema),
+  "memory.create": memoryItemSchema,
+  "memory.delete": z.object({}),
+  "memory.setEnabled": z.object({}),
+  "settings.get": settingsSchema,
+  "settings.set": settingsSchema,
+  "model.test": z.object({ ok: z.boolean(), latencyMs: z.number(), message: z.string() }),
+  "pack.list": z.array(installedPackSchema),
+  "pack.installFromDir": z.object({ ok: z.boolean(), message: z.string(), pack: installedPackSchema.optional() }),
+  "asset.ingestImage": ingestedAssetSchema,
+  "pack.installFromGit": z.object({ ok: z.boolean(), message: z.string(), pack: installedPackSchema.optional() }),
+  "pack.uninstall": z.object({ ok: z.boolean(), message: z.string() }),
+  "market.list": z.array(marketEntrySchema),
+  "archive.status": archiveStatusSchema,
+  "archive.scanDir": archiveScanResultSchema,
+  "archive.rescan": archiveScanResultSchema,
+  "archive.removeDoc": archiveStatusSchema,
+  "device.sensorLive": sensorLiveResultSchema,
+  "device.cameraFrame": cameraFrameResultSchema,
+  "device.workspaces": z.array(z.string()),
+  "device.save": z.object({ ok: z.boolean(), devices: deviceAvailabilitySchema, settings: settingsSchema }),
+  "device.delete": z.object({ settings: settingsSchema }),
+  "session.devices": deviceAvailabilitySchema,
+  "kb.entities": z.array(kbEntitySchema),
+  "kb.meta": kbMetaSchema,
+  "diagnosis.recent": z.array(diagnosisRecentItemSchema),
+  "mcp.save": z.object({ settings: settingsSchema }),
+  "mcp.delete": z.object({ settings: settingsSchema }),
+  "mcp.test": z.object({ ok: z.boolean(), message: z.string() }),
+} as const;
 

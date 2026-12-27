@@ -1,6 +1,6 @@
 /** 工具呈现契约：label/verb/glyph/摘要集中在 domain；projection 用同一份 structuredContent 收窄。 */
 import { describe, expect, it } from "vitest";
-import { TOOL_PRESENTATION, createProjection, toolLabel, toolPresentation, type ToolCallRow } from "../src/index.js";
+import { TOOL_PRESENTATION, createProjection, isToolHiddenWhenDone, toolLabel, toolPresentation, toolResultCard, type ToolCallRow } from "../src/index.js";
 
 const row = (over: Partial<ToolCallRow>): ToolCallRow => ({
   kind: "toolCall",
@@ -62,5 +62,14 @@ describe("工具呈现契约", () => {
       isError: false,
     });
     expect(p.snapshot().map((r) => r.kind)).toEqual(["userInput", "toolCall", "toolCall"]);
+  });
+
+  it("结果卡与完成后隐藏由呈现契约声明（renderer 不按 toolName 分派）", () => {
+    expect(toolResultCard(row({ toolName: "propose_memory", status: "done" }))).toBe("memoryProposal");
+    expect(toolResultCard(row({ toolName: "propose_memory", status: "error" }))).toBeNull();
+    expect(toolResultCard(row({ toolName: "get_sensor_data", status: "done" }))).toBeNull();
+    expect(isToolHiddenWhenDone(row({ toolName: "show_sources", status: "done" }))).toBe(true);
+    expect(isToolHiddenWhenDone(row({ toolName: "show_sources", status: "streaming" }))).toBe(false);
+    expect(isToolHiddenWhenDone(row({ toolName: "propose_memory", status: "done" }))).toBe(false);
   });
 });

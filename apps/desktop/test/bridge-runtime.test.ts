@@ -1,7 +1,7 @@
-/** 桥接路由（agent-host 纯函数）：官方 pack 按会话作物限定、第三方收窄、结构化键透传与结果校验。 */
+/** 桥接路由（bridge-router 纯函数）：官方 pack 按会话作物限定、第三方收窄、结构化键透传与结果校验。 */
 import { describe, expect, it } from "vitest";
 import { kbSearchParamsSchema, resolvePackCrop, type KbSearchParams, type KbSearchResult, type PackInfo } from "@agri/domain";
-import { buildOfficialKbSearchRequest, executeKbSearch, filterPackResultsByCrop } from "../src/main/agent-host.js";
+import { buildOfficialKbSearchRequest, createBridgeRouter, executeKbSearch, filterPackResultsByCrop } from "../src/main/bridge-router.js";
 
 const officialPack = (overrides: Partial<PackInfo> = {}): PackInfo => ({
   id: "builtin-wheat",
@@ -243,5 +243,65 @@ describe("executeKbSearch（桥接策略）", () => {
       executeKbSearch(kbParams(), thirdPartyPack(), { search: () => [] }, { search: () => [] }),
     ).toThrow(/第三方/);
     expect(() => executeKbSearch(kbParams(), null, { search: () => [] }, { search: () => [] })).toThrow(/会话未打开/);
+  });
+});
+
+describe("createBridgeRouter（桥接 router module 的真实路由）", () => {
+  const makeRouter = (over: { workspaceId?: string | null; mcpCall?: (s: string, t: string, a: Record<string, unknown>, o?: { workspaceId?: string | null }) => Promise<unknown> } = {}) => {
+    const store = {
+      sessionRecord: () => ({ workspaceId: over.workspaceId ?? "w1", cropPack: null }),
+      recallMemory: () => ({ title: "t", brief: "b", body: {}, createdAt: 1 }),
+      workspaceIdOf: () => over.workspaceId ?? "w1",
+    };
+    const mcp = {
+      call: async (s: string, t: string, a: Record<string, unknown>, o?: { workspaceId?: string | null }) =>
+        over.mcpCall ? (over.mcpCall(s, t, a, o) as never) : { content: [], isError: false, structuredContent: { server: s, tool: t } },
+    };
+    const officialKb = { search: (req: { crop?: string }) => [packHit({ id: "o1", crop: req.crop as KbSearchResult["crop"] })] };
+    const userArchive = { search: (query: string) => [{ id: "u1", title: query, snippet: "s", ref: "notes.md" }] };
+    return createBridgeRouter({ store: store as never, mcp: mcp as never, officialKb: officialKb as never, userArchive: userArchive as never, readAsset: () => ({ error: "缺图" }) });
+  };
+
+  it("kb.search 用会话记住的 pack 限定作物；user-archive 不需要 pack", async () => {
+    const router = makeRouter();
+    router.rememberSessionPack("s1", { official: true, crop: "小麦", knowledgePointer: "wheat" });
+    const packRes = await router.route("kb.search", { sessionId: "s1", library: "pack", query: "锈病", crop: "rice" });
+    expect(packRes.ok).toBe(true);
+    if (packRes.ok) {
+      const hits = packRes.result as KbSearchResult[];
+      expect(hits[0]?.crop).toBe("wheat");
+    }
+    router.forgetSession("s1");
+    expect((await router.route("kb.search", { sessionId: "s1", library: "pack", query: "锈病" })).ok).toBe(false);
+    const archive = await router.route("kb.search", { sessionId: "s1", library: "user-archive", query: "本地" });
+    expect(archive.ok).toBe(true);
+    if (archive.ok) expect(Array.isArray(archive.result)).toBe(true);
+  });
+
+  it("mcp.call 按会话所属工作区解析设备；asset.read 透传读取结果；未知命令返回 unknown_cmd", async () => {
+    const seen: Array<string | null | undefined> = [];
+    const router = makeRouter({
+      workspaceId: "w7",
+      mcpCall: async (serverId, tool, _args, opts) => {
+        seen.push(opts?.workspaceId);
+        return { content: [{ type: "text", text: `${serverId}/${tool}` }], isError: false };
+      },
+    });
+    const mcpRes = await router.route("mcp.call", { sessionId: "s1", serverId: "sensor", tool: "get_current_reading", args: {} });
+    expect(mcpRes.ok).toBe(true);
+    expect(seen).toEqual(["w7"]);
+    const assetRes = await router.route("asset.read", { sessionId: "s1", assetId: "missing" });
+    expect(assetRes).toEqual({ ok: true, result: { error: "缺图" } });
+    const unknown = await router.route("no.such", {});
+    expect(unknown.ok).toBe(false);
+    if (!unknown.ok) expect(unknown.error.code).toBe("unknown_cmd");
+  });
+
+  it("过期桥请求或坏参数转成 ok:false 而不抛错", async () => {
+    const router = makeRouter();
+    const bad = await router.route("kb.search", { sessionId: "s1", library: "pack" });
+    expect(bad.ok).toBe(false);
+    const noParam = await router.route("memory.recall", { sessionId: "s1" });
+    expect(noParam.ok).toBe(false);
   });
 });

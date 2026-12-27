@@ -31,7 +31,7 @@ export interface SessionStoreDeps {
 export interface SessionStore {
   list(): SessionSummary[];
   /** 创建会话；modelSnapshot 由调用方按当时设置给出（存储不读设置）。 */
-  create(p: { workspaceId: string | null; cropPackId: string; modelSnapshot: unknown }): { id: string };
+  create(p: { workspaceId: string | null; cropPackId: string; modelSnapshot: unknown }): SessionSummary;
   meta(id: string): SessionSummary;
   rows(id: string): ConversationRow[];
   sessionCount(): number;
@@ -45,7 +45,7 @@ export interface SessionStore {
   lastUsage(sessionId: string): { promptTokens: number; contextWindow: number | null } | null;
   /** 工作区（ADR-0020：不可变，只有创建与删除）。 */
   workspaceList(): Workspace[];
-  workspaceCreate(p: { name: string; province: string; address?: string }): { id: string };
+  workspaceCreate(p: { name: string; province: string; address?: string }): Workspace;
   workspaceDeletePreview(id: string): { sessions: number; memories: number };
   workspaceExists(id: string): boolean;
   /** 长期记忆（ADR-0021：宿主介导写入；默认区不保存）。 */
@@ -205,7 +205,7 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
       db.raw
         .prepare("INSERT INTO session (id, workspace_id, crop_pack_id, title, created_at, updated_at, model_snapshot) VALUES (?, ?, ?, ?, ?, ?, ?)")
         .run(id, p.workspaceId, p.cropPackId, "新会话", now, now, p.modelSnapshot == null ? null : JSON.stringify(p.modelSnapshot));
-      return { id };
+      return this.meta(id);
     },
 
     meta(id) {
@@ -297,7 +297,13 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
       db.raw
         .prepare("INSERT INTO workspace (id, name, province, address, created_at) VALUES (?, ?, ?, ?, ?)")
         .run(id, p.name.trim(), p.province, p.address ?? null, Date.now());
-      return { id };
+      return {
+        id,
+        name: p.name.trim(),
+        province: p.province,
+        address: p.address ?? undefined,
+        createdAt: Date.now(),
+      };
     },
 
     workspaceDeletePreview(id) {

@@ -10,6 +10,8 @@ export type ToolGlyph = "eye" | "think" | "book" | "globe" | "gauge" | "doc" | "
 
 export type ToolCallRow = Extract<ConversationRow, { kind: "toolCall" }>;
 
+export type ToolResultCard = "memoryProposal";
+
 export interface ToolPresentation {
   /** 行标签（projection 写入 row.label）。 */
   label: string;
@@ -19,6 +21,8 @@ export interface ToolPresentation {
   glyph: ToolGlyph;
   /** 成功后是否由专用组件行承载结果（隐藏工具行；失败/中断仍显示）。 */
   hiddenWhenDone?: boolean;
+  /** 完成后由哪个专用结果卡承载（renderer 只消费此声明，不按 toolName 分派）。 */
+  resultCard?: ToolResultCard;
   /** 参数摘要（运行中/折叠行展示）。 */
   argDetail(args: Record<string, unknown>): string;
   /** 结果摘要（完成态展示）。 */
@@ -125,6 +129,7 @@ export const TOOL_PRESENTATION: Record<string, ToolPresentation> = {
     label: "提议保存记忆",
     verb: "提议保存记忆",
     glyph: "book",
+    resultCard: "memoryProposal",
     argDetail: (args) => firstLine(str(args, "title")) || "记忆提案",
     resultDetail: () => "待用户确认",
   },
@@ -187,7 +192,18 @@ export function toolPresentation(toolName: string): ToolPresentation | null {
   return TOOL_PRESENTATION[toolName] ?? null;
 }
 
+/** 完成态工具行的专用结果卡（无则返回 null）：renderer 不维护第二套 toolName 分派。 */
+export function toolResultCard(row: ToolCallRow): ToolResultCard | null {
+  if (row.status !== "done") return null;
+  return TOOL_PRESENTATION[row.toolName]?.resultCard ?? null;
+}
+
 /** projection 写 row.label 用；未登记的工具退回原名。 */
+/** 卡片结果行是否完成后隐藏工具行（旧工具 show_sources 等）。 */
+export function isToolHiddenWhenDone(row: ToolCallRow): boolean {
+  return row.status === "done" && TOOL_PRESENTATION[row.toolName]?.hiddenWhenDone === true;
+}
+
 export function toolLabel(toolName: string): string {
   return TOOL_PRESENTATION[toolName]?.label ?? toolName;
 }

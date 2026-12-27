@@ -1,5 +1,5 @@
-/** MessagePort RPC 客户端（渲染↔main，票 04 信封）。 */
-import type { M2rEventMessage, R2mCommand } from "@agri/domain";
+/** MessagePort RPC 客户端（渲染↔main，票 04 信封）：命令结果类型由 protocol 的 r2mResults 派生。 */
+import type { M2rEventMessage, R2mCommand, R2mParams, R2mResult } from "@agri/domain";
 
 type EventListener = (evt: M2rEventMessage) => void;
 
@@ -49,20 +49,20 @@ export function onEvent(l: EventListener): () => void {
   return () => listeners.delete(l);
 }
 
-export async function request<T = unknown>(cmd: R2mCommand, params?: unknown): Promise<T> {
+export async function request<K extends R2mCommand>(cmd: K, params?: R2mParams<K>): Promise<R2mResult<K>> {
   if (!port) await connect();
   const id = nextId++;
   const p = port as MessagePort;
-  return await new Promise<T>((resolve, reject) => {
-    waiters.set(id, { resolve: resolve as (v: unknown) => void, reject });
-    p.postMessage({ t: "req", id, cmd, params });
-    setTimeout(() => {
-      if (waiters.has(id)) {
-        waiters.delete(id);
-        reject(new Error(`请求超时：${cmd}`));
-      }
-    }, 60_000);
-  });
+  const { promise, resolve, reject } = Promise.withResolvers<R2mResult<K>>();
+  waiters.set(id, { resolve: resolve as (v: unknown) => void, reject });
+  p.postMessage({ t: "req", id, cmd, params });
+  setTimeout(() => {
+    if (waiters.has(id)) {
+      waiters.delete(id);
+      reject(new Error(`请求超时：${cmd}`));
+    }
+  }, 60_000);
+  return await promise;
 }
 
 export function isConnected(): boolean {

@@ -3,12 +3,14 @@
  * view：chat / market / kb（市场与知识库为内容区整页，左栏保留——票 16 布局）。
  */
 import { create } from "zustand";
+import { applyRowDeltas, createUiPrefs, deviceSaveParams, type DeviceConfigInput } from "@agri/domain";
 import { request } from "./rpc";
 import type {
   AppInfo,
   ArchiveStatus,
   ConversationRow,
   DeviceAvailability,
+  DeviceRole,
   InstalledPack,
   KbEntity,
   KbCrop,
@@ -22,17 +24,12 @@ import type {
   SensorLive,
   Workspace,
 } from "@agri/domain";
+
+/** 界面偏好：localStorage 持久化，模块在 @agri/domain（有类型 + 夹取 + 旧键兼容）。 */
+export const uiPrefs = createUiPrefs();
+
 export type View = "chat" | "market" | "kb";
 export type Flyout = "session" | "workspace" | null;
-export type DeviceRole = "sensor" | "camera";
-/** 设备配置写入入参（transport 与命令 / URL 由组件换算后传入）。 */
-export interface DeviceConfigInput {
-  workspaceId: string;
-  role: DeviceRole;
-  transport: "stdio" | "http";
-  command?: string;
-  url?: string;
-}
 
 /** 官方知识库某作物的实体清单（按需加载；null 表示尚未加载）。 */
 export interface KbCropData {
@@ -173,23 +170,6 @@ let toastTimer: ReturnType<typeof setTimeout> | null = null;
 /** openSession 竞态序号：快速连点 A→B 时，晚到的 A 响应不能把 activeSessionId 抢回 A。 */
 let openSessionSeq = 0;
 
-/** 界面偏好（字号/显示开关）：localStorage 持久化，不走后端。 */
-export const uiPrefs = {
-  get(key: string, fallback: string): string {
-    try {
-      return localStorage.getItem(`agri.ui.${key}`) ?? fallback;
-    } catch {
-      return fallback;
-    }
-  },
-  set(key: string, value: string): void {
-    try {
-      localStorage.setItem(`agri.ui.${key}`, value);
-    } catch {
-      /* 忽略 */
-    }
-  },
-};
 
 export const useStore = create<Store>((set, get) => ({
   booted: false,
@@ -232,13 +212,13 @@ export const useStore = create<Store>((set, get) => ({
   confirmReq: null,
 
   async boot() {
-    const appInfo = await request<AppInfo>("app.info");
-    const settings = await request<SettingsDoc>("settings.get");
+    const appInfo = await request("app.info");
+    const settings = await request("settings.get");
     const [sessions, workspaces, packs, market] = await Promise.all([
-      request<SessionSummary[]>("session.list"),
-      request<Workspace[]>("workspace.list"),
-      request<InstalledPack[]>("pack.list"),
-      request<MarketEntry[]>("market.list"),
+      request("session.list"),
+      request("workspace.list"),
+      request("pack.list"),
+      request("market.list"),
     ]);
     set({ booted: true, appInfo, settings, sessions, workspaces, packs, market, agentStatus: appInfo.agentStatus });
     get().refreshKb(get().kbCrop).catch(() => undefined);
@@ -246,17 +226,11 @@ export const useStore = create<Store>((set, get) => ({
   },
 
   async refreshSessions() {
-    set({ sessions: await request<SessionSummary[]>("session.list") });
+    set({ sessions: await request("session.list") });
   },
   async openSession(id: string) {
     const seq = ++openSessionSeq;
-    const res = await request<{
-      meta: SessionSummary;
-      rows: ConversationRow[];
-      status?: "idle" | "streaming" | "error";
-      lastUsage?: { promptTokens: number; contextWindow: number } | null;
-      devices?: DeviceAvailability;
-    }>("session.open", { id });
+    const res = await request("session.open", { id });
     set((s) => {
       const lastUsage = { ...s.lastUsage };
       if (res.lastUsage) lastUsage[id] = res.lastUsage;
@@ -272,8 +246,8 @@ export const useStore = create<Store>((set, get) => ({
     get().refreshSessions().catch(() => undefined);
   },
   async newSession(workspaceId: string | null, cropPackId: string) {
-    const { id } = await request<{ id: string }>("session.create", { workspaceId, cropPackId });
-    await get().openSession(id);
+    const created = await request("session.create", { workspaceId, cropPackId });
+    await get().openSession(created.id);
     set({ flyout: null });
   },
   async send(text: string, assetIds: string[]) {
@@ -392,22 +366,22 @@ export const useStore = create<Store>((set, get) => ({
     set((s) => ({ sessionSearchNonce: s.sessionSearchNonce + 1 }));
   },
   async refreshWorkspaces() {
-    set({ workspaces: await request<Workspace[]>("workspace.list") });
+    set({ workspaces: await request("workspace.list") });
   },
   async refreshMemories() {
-    set({ memories: await request<MemoryItem[]>("memory.list", { workspaceId: null }) });
+    set({ memories: await request("memory.list", { workspaceId: null }) });
   },
   async refreshPacks() {
-    set({ packs: await request<InstalledPack[]>("pack.list") });
+    set({ packs: await request("pack.list") });
   },
   async refreshArchive() {
-    set({ archive: await request<ArchiveStatus>("archive.status") });
+    set({ archive: await request("archive.status") });
   },
   async refreshKb(crop) {
     const target = crop ?? get().kbCrop;
     const [entities, meta] = await Promise.all([
-      request<KbEntity[]>("kb.entities", { crop: target }),
-      request<KbMeta>("kb.meta", { crop: target }),
+      request("kb.entities", { crop: target }),
+      request("kb.meta", { crop: target }),
     ]);
     // 每次加载独立写回自己的分区缓存：切换作物不覆盖其他分区，也不把别人的数据写错作物。
     const data: KbCropData = {
@@ -438,7 +412,7 @@ export const useStore = create<Store>((set, get) => ({
   },
   async refreshDeviceWorkspaces() {
     try {
-      set({ deviceWorkspaces: await request<string[]>("device.workspaces") });
+      set({ deviceWorkspaces: await request("device.workspaces") });
     } catch {
       /* 忽略 */
     }
@@ -447,7 +421,7 @@ export const useStore = create<Store>((set, get) => ({
     const sessionId = get().activeSessionId;
     if (!sessionId) return;
     try {
-      set({ sessionDevices: await request<DeviceAvailability>("session.devices", { sessionId }) });
+      set({ sessionDevices: await request("session.devices", { sessionId }) });
     } catch {
       /* 忽略 */
     }
@@ -462,36 +436,26 @@ export const useStore = create<Store>((set, get) => ({
       return;
     }
     try {
-      set({ sensorLive: await request<SensorLive | { error: string }>("device.sensorLive", { workspaceId: target }) });
+      set({ sensorLive: await request("device.sensorLive", { workspaceId: target }) });
     } catch (err) {
       set({ sensorLive: { error: err instanceof Error ? err.message : String(err) } });
     }
   },
   async saveDeviceConfig(p) {
-    const r = await request<{ ok: boolean; devices: DeviceAvailability; settings: SettingsDoc }>("device.save", {
-      workspaceId: p.workspaceId,
-      role: p.role,
-      transport: p.transport,
-      command: p.transport === "stdio" ? p.command?.trim() || undefined : undefined,
-      args: [],
-      env: {},
-      url: p.transport === "http" ? p.url?.trim() || undefined : undefined,
-      headers: {},
-      timeoutMs: 15000,
-      enabled: true,
-    });
+    const r = await request("device.save", deviceSaveParams(p));
     set({ settings: r.settings });
     await Promise.all([get().refreshDeviceWorkspaces(), get().refreshSessionDevices()]);
     return r.devices[p.role];
   },
   async removeDeviceConfig(p) {
-    const r = await request<{ settings: SettingsDoc }>("device.delete", { workspaceId: p.workspaceId, role: p.role });
+    const r = await request("device.delete", { workspaceId: p.workspaceId, role: p.role });
     set({ settings: r.settings });
     await Promise.all([get().refreshDeviceWorkspaces(), get().refreshSessionDevices()]);
   },
   async toggleDeviceConfig(server) {
     if (!server.workspaceId) return;
-    const r = await request<{ settings: SettingsDoc }>("device.save", {
+    if (server.id !== "sensor" && server.id !== "camera") return;
+    const r = await request("device.save", {
       workspaceId: server.workspaceId,
       role: server.id,
       transport: server.transport,
@@ -507,15 +471,15 @@ export const useStore = create<Store>((set, get) => ({
     await get().refreshSessionDevices();
   },
   async saveMcpServer(server) {
-    const r = await request<{ settings: SettingsDoc }>("mcp.save", { server });
+    const r = await request("mcp.save", { server });
     set({ settings: r.settings });
   },
   async deleteMcpServer(id) {
-    const r = await request<{ settings: SettingsDoc }>("mcp.delete", { id });
+    const r = await request("mcp.delete", { id });
     set({ settings: r.settings });
   },
   async saveSettings(patch) {
-    const next = await request<SettingsDoc>("settings.set", { patch });
+    const next = await request("settings.set", { patch });
     set({ settings: next });
   },
   handleEvent(evt) {
@@ -526,24 +490,7 @@ export const useStore = create<Store>((set, get) => ({
           if (transport.mode === "snapshot") {
             return { rows: { ...s.rows, [sessionId]: transport.rows } };
           }
-          const current = [...(s.rows[sessionId] ?? [])];
-          const indexById = new Map<number, number>();
-          current.forEach((r, i) => indexById.set(r.rowId, i));
-          for (const d of transport.deltas) {
-            const idx = indexById.get(d.row.rowId);
-            if (d.op === "appended") {
-              // 已存在的 rowId 不重复追加（避免快照/重连后重复行），保留当前版本
-              if (idx !== undefined) continue;
-              indexById.set(d.row.rowId, current.length);
-              current.push(d.row);
-            } else if (idx !== undefined) {
-              current[idx] = d.row;
-            } else {
-              indexById.set(d.row.rowId, current.length);
-              current.push(d.row);
-            }
-          }
-          return { rows: { ...s.rows, [sessionId]: current } };
+          return { rows: { ...s.rows, [sessionId]: applyRowDeltas(s.rows[sessionId] ?? [], transport.deltas) } };
         });
         break;
       }

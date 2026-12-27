@@ -12,6 +12,9 @@ import {
   settingsSchema,
   packInfoSchema,
   parseR2mCommand,
+  parseR2mResult,
+  r2mCommands,
+  r2mResults,
   PROVINCES,
 } from "../src/protocol.js";
 import { conversationRowSchema } from "../src/rows.js";
@@ -62,6 +65,16 @@ describe("r2m 命令在 seam 处解析", () => {
     expect(() => parseR2mCommand("nope", {})).toThrow();
     expect(() => parseR2mCommand("session.open", {})).toThrow();
     expect(() => parseR2mCommand("session.open", { id: "s1", extra: true })).toThrow();
+  });
+});
+
+describe("r2m 命令结果契约（r2mResults）", () => {
+  it("每条命令都有结果 schema，结果在 seam 处校验并拒绝坏形状", () => {
+    expect(Object.keys(r2mResults).sort()).toEqual(Object.keys(r2mCommands).sort());
+    expect(parseR2mResult("session.export", { path: "a.md", images: 2 })).toEqual({ path: "a.md", images: 2 });
+    expect(() => parseR2mResult("session.export", { path: "a.md" })).toThrow(/结果不合法/);
+    expect(parseR2mResult("device.cameraFrame", { error: "未配置" })).toEqual({ error: "未配置" });
+    expect(() => parseR2mResult("device.cameraFrame", { assetId: "a" })).toThrow(/结果不合法/);
   });
 });
 

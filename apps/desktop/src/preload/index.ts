@@ -5,6 +5,7 @@
  * 端口转移走 `window.postMessage(..., [port])` —— MessagePort 不能经 contextBridge 传递（zcode preload 实测注释）。
  */
 import { contextBridge, ipcRenderer } from "electron";
+import type { PickedImageResult } from "@agri/domain";
 
 contextBridge.exposeInMainWorld("agri", {
   /**
@@ -13,13 +14,7 @@ contextBridge.exposeInMainWorld("agri", {
    * - transcode：nativeImage 不解码的格式（WebP/BMP），渲染层用 canvas 转码后经 asset.ingestImage 回传；
    * - error：坏文件/改名文件，给出可读原因，由渲染层提示用户。
    */
-  pickImage: (): Promise<
-    Array<
-      | { status: "ok"; assetId: string; mimeType: string; width?: number; height?: number; sizeBytes: number }
-      | { status: "transcode"; name: string; mimeType: string; dataBase64: string }
-      | { status: "error"; name: string; error: string }
-    >
-  > => ipcRenderer.invoke("pick-image"),
+  pickImage: (): Promise<PickedImageResult[]> => ipcRenderer.invoke("pick-image"),
   /**
    * 请求主进程转移服务端口；端口经 `window.postMessage("agri-service-port", "*", [port])` 抵达页面。
    * 握手方向：渲染层就绪后**主动请求** —— did-finish-load 就转移会在 React 挂载前发出而丢失（实测踩坑）。

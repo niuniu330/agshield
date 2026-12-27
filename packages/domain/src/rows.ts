@@ -266,6 +266,31 @@ export const rowTransportSchema = z.discriminatedUnion("mode", [
   ])) }),
 ]);
 
+/**
+ * 把 rowTransport 的增量合并成行序列（ADR-0010）：deltas 语义只住这里。
+ * - 已存在的 rowId 不重复追加（快照/重连后保留当前版本）；
+ * - upserted 命中现有行则替换，否则按新行追加。
+ */
+export function applyRowDeltas(current: ConversationRow[], deltas: RowDelta[]): ConversationRow[] {
+  const next = [...current];
+  const indexById = new Map<number, number>();
+  next.forEach((r, i) => indexById.set(r.rowId, i));
+  for (const d of deltas) {
+    const idx = indexById.get(d.row.rowId);
+    if (d.op === "appended") {
+      if (idx !== undefined) continue;
+      indexById.set(d.row.rowId, next.length);
+      next.push(d.row);
+    } else if (idx !== undefined) {
+      next[idx] = d.row;
+    } else {
+      indexById.set(d.row.rowId, next.length);
+      next.push(d.row);
+    }
+  }
+  return next;
+}
+
 export const ROW_KINDS: readonly RowKind[] = [
   "userInput",
   "assistantText",

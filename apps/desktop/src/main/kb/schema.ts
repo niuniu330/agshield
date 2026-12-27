@@ -14,7 +14,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { KB_CROPS as CROPS, type KbCrop } from "@agri/domain";
+import { KB_CROPS as CROPS, kbLayerSchema, type KbCrop, type KbLayer } from "@agri/domain";
 
 // ---------------------------------------------------------------------------
 // 基础常量与类型
@@ -26,8 +26,7 @@ export type Crop = KbCrop;
 export const AUTHORITY_LEVELS = ["L0", "L1", "L1'", "L2", "L3", "L4", "language-corpus"] as const;
 export type AuthorityLevel = (typeof AUTHORITY_LEVELS)[number];
 
-export const LAYERS = ["shared", "entities", "L0", "L1", "L2", "L3", "L4"] as const;
-export type Layer = (typeof LAYERS)[number];
+export type Layer = KbLayer;
 
 export const L3_TABLES = [
   "thresholds",
@@ -1224,7 +1223,7 @@ export type AuthoritySourcesFile = z.infer<typeof authoritySourcesFileSchema>;
 
 export const manifestFileSchema = z.strictObject({
   path: z.string().min(1),
-  layer: z.enum(LAYERS),
+  layer: kbLayerSchema,
   table: z.enum(L3_TABLES).optional(),
   records: z.number().int().min(0),
 });

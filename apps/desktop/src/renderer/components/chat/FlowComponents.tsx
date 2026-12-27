@@ -18,7 +18,7 @@ import {
   Sparkles,
   Square,
 } from "lucide-react";
-import { useStore } from "../../store";
+import { useStore, uiPrefs } from "../../store";
 import { request } from "../../rpc";
 import { assetUrl } from "../../lib/assets";
 import { useSmoothText } from "../../lib/useSmoothText";
@@ -130,7 +130,7 @@ export function ReasoningView({ row }: { row: ConversationRow & { kind: "reasoni
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shown, streaming]);
 
-  if (localStorage.getItem("agri.ui.showReasoning") === "off") return null;
+  if (!uiPrefs.get("showReasoning")) return null;
 
   if (streaming) {
     return (

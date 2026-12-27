@@ -5,7 +5,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
-import { cropLabel, deviceClientKey, type InstalledPack, type McpServerSetting, type ModelEntry, type ProviderConfig, type Workspace, type MemoryItem } from "@agri/domain";
+import { cropLabel, deviceClientKey, emptyMcpFormDraft, mcpFormToSetting, settingToMcpForm, type InstalledPack, type McpFormDraft, type McpServerSetting, type ModelEntry, type ProviderConfig, type Workspace, type MemoryItem } from "@agri/domain";
 import { Search, Layers, Cube, Sliders, Smile, Keyboard, Bookmark, CameraIcon, Lock, Info, Plus, Star, Bolt, Edit, Trash, Leaf } from "./icons";
 
 type PageId = "appearance" | "general" | "model" | "packs" | "memory" | "search" | "devices" | "device-mcp" | "privacy" | "shortcuts" | "about";
@@ -199,8 +199,8 @@ function GeneralPage(): React.ReactNode {
   const [, force] = useState(0);
   if (!settings) return null;
   const builtin = packs.find((p) => p.official) ?? packs[0];
-  const startup = uiPrefs.get("startup", "home");
-  const defaultPack = uiPrefs.get("defaultPack", "") || builtin?.id || "";
+  const startup = uiPrefs.get("startup");
+  const defaultPack = uiPrefs.get("defaultPack") || builtin?.id || "";
   return (
     <div>
       <h1>常规</h1>
@@ -218,7 +218,7 @@ function GeneralPage(): React.ReactNode {
                 { value: "new", label: "新建会话" },
               ]}
               onChange={(v) => {
-                uiPrefs.set("startup", v);
+                uiPrefs.set("startup", v as "home" | "last" | "new");
                 force((n) => n + 1);
               }}
             />
@@ -255,13 +255,7 @@ function AppearancePage(): React.ReactNode {
   const saveSettings = useStore((s) => s.saveSettings);
   const [, force] = useState(0);
   if (!settings) return null;
-  const uiSize = Number(uiPrefs.get("uiSize", "14"));
-  const pref = (k: string, def: string): boolean => uiPrefs.get(k, def) === "on";
-  const setPref = (k: string, v: boolean): void => {
-    uiPrefs.set(k, v ? "on" : "off");
-    force((n) => n + 1);
-  };
-
+  const uiSize = uiPrefs.get("uiSize");
   return (
     <div>
       <h1>外观</h1>
@@ -290,7 +284,7 @@ function AppearancePage(): React.ReactNode {
                 inputMode="numeric"
                 onChange={(e) => {
                   const v = Math.min(18, Math.max(12, parseInt(e.target.value, 10) || 14));
-                  uiPrefs.set("uiSize", String(v));
+                  uiPrefs.set("uiSize", v);
                   document.documentElement.style.zoom = String(v / 14);
                   force((n) => n + 1);
                 }}
@@ -302,20 +296,20 @@ function AppearancePage(): React.ReactNode {
       </div>
       <h2>内容</h2>
       <div className="scard">
-        <Row label="显示思考过程" control={<Toggle checked={pref("showReasoning", "on")} onChange={(v) => setPref("showReasoning", v)} />} />
+        <Row label="显示思考过程" control={<Toggle checked={uiPrefs.get("showReasoning")} onChange={(v) => { uiPrefs.set("showReasoning", v); force((n) => n + 1); }} />} />
         <Row
           label="传感器数值精度"
           control={
             <Dropdown
               className="sm"
-              value={uiPrefs.get("sensorPrecision", "1")}
+              value={String(uiPrefs.get("sensorPrecision"))}
               options={[
                 { value: "0", label: "0 位小数" },
                 { value: "1", label: "1 位小数" },
                 { value: "2", label: "2 位小数" },
               ]}
               onChange={(v) => {
-                uiPrefs.set("sensorPrecision", v);
+                uiPrefs.set("sensorPrecision", Number(v) as 0 | 1 | 2);
                 force((n) => n + 1);
               }}
             />
@@ -326,13 +320,13 @@ function AppearancePage(): React.ReactNode {
           control={
             <Dropdown
               className="sm"
-              value={uiPrefs.get("timeFormat", "relative")}
+              value={uiPrefs.get("timeFormat")}
               options={[
                 { value: "relative", label: "相对时间" },
                 { value: "absolute", label: "绝对时间" },
               ]}
               onChange={(v) => {
-                uiPrefs.set("timeFormat", v);
+                uiPrefs.set("timeFormat", v as "relative" | "absolute");
                 force((n) => n + 1);
               }}
             />
@@ -430,7 +424,7 @@ function ModelPage(): React.ReactNode {
     }
     setTesting(true);
     try {
-      const r = await request<{ ok: boolean; message: string; latencyMs: number }>("model.test", {
+      const r = await request("model.test", {
         baseUrl: draftBaseUrl,
         apiKey: draftApiKey,
         model: m,
@@ -676,7 +670,7 @@ function PacksPage(): React.ReactNode {
   const installDir = async (): Promise<void> => {
     setBusy("dir");
     try {
-      const r = await request<{ ok: boolean; message: string }>("pack.installFromDir");
+      const r = await request("pack.installFromDir");
       showToast(r.message);
       await refreshPacks();
     } catch (err) {
@@ -690,7 +684,7 @@ function PacksPage(): React.ReactNode {
     if (!gitUrl.trim()) return;
     setBusy("git");
     try {
-      const r = await request<{ ok: boolean; message: string }>("pack.installFromGit", { url: gitUrl.trim() });
+      const r = await request("pack.installFromGit", { url: gitUrl.trim() });
       showToast(r.message);
       await refreshPacks();
     } catch (err) {
@@ -703,7 +697,7 @@ function PacksPage(): React.ReactNode {
   const uninstall = async (p: InstalledPack): Promise<void> => {
     if (!(await useStore.getState().askConfirm(`卸载技能包「${p.name}」？`, { okText: "卸载" }))) return;
     try {
-      const r = await request<{ ok: boolean; message: string }>("pack.uninstall", { id: p.id });
+      const r = await request("pack.uninstall", { id: p.id });
       showToast(r.message);
       await refreshPacks();
     } catch (err) {
@@ -952,20 +946,6 @@ function SearchPage(): React.ReactNode {
 // ---------------------------------------------------------------------------
 // 传感器与摄像头
 // ---------------------------------------------------------------------------
-
-interface McpFormDraft {
-  id: string | null;
-  name: string;
-  transport: "stdio" | "http";
-  command: string;
-  args: string;
-  env: string;
-  url: string;
-  cred: string;
-  timeoutMs: number;
-  exposure: "direct" | "hidden";
-  enabled: boolean;
-}
 
 /**
  * 传感器与摄像头（设备属于田，不属于应用）。
@@ -1231,50 +1211,8 @@ function DevicesPage(): React.ReactNode {
 
   const openForm = (s?: McpServerSetting): void => {
     setTestState("");
-    setForm(
-      s
-        ? {
-            id: s.id,
-            name: s.name,
-            transport: s.transport,
-            command: s.command ?? "",
-            args: s.args.join(" "),
-            env: Object.entries(s.env)
-              .map(([k, v]) => `${k}=${v}`)
-              .join("; "),
-            url: s.url ?? "",
-            cred: Object.entries(s.headers)
-              .map(([k, v]) => `${k}: ${v}`)
-              .join("; "),
-            timeoutMs: s.timeoutMs,
-            exposure: s.exposure,
-            enabled: s.enabled,
-          }
-        : { id: null, name: "", transport: "stdio", command: "", args: "", env: "", url: "", cred: "", timeoutMs: 30000, exposure: "direct", enabled: true },
-    );
+    setForm(s ? settingToMcpForm(s) : emptyMcpFormDraft());
   };
-
-  const draftToSetting = (f: McpFormDraft): McpServerSetting => ({
-    id: f.id ?? `u_${Date.now().toString(36)}`,
-    name: f.name.trim() || "未命名服务器",
-    kind: "generic",
-    workspaceId: null,
-    transport: f.transport,
-    command: f.command.trim() || undefined,
-    args: f.args.trim() ? f.args.trim().split(/\s+/) : [],
-    env: Object.fromEntries(
-      f.env
-        .split(";")
-        .map((x) => x.trim())
-        .filter((x) => x.includes("="))
-        .map((x) => [x.slice(0, x.indexOf("=")).trim(), x.slice(x.indexOf("=") + 1).trim()]),
-    ),
-    url: f.url.trim() || undefined,
-    headers: f.cred.trim().startsWith("authorization:") ? { authorization: f.cred.trim().slice("authorization:".length).trim() } : {},
-    timeoutMs: f.timeoutMs,
-    exposure: f.exposure,
-    enabled: f.enabled,
-  });
 
   const save = async (): Promise<void> => {
     if (!form) return;
@@ -1282,7 +1220,7 @@ function DevicesPage(): React.ReactNode {
       showToast("请填写服务器名称");
       return;
     }
-    const setting = draftToSetting(form);
+    const setting = mcpFormToSetting(form);
     try {
       await useStore.getState().saveMcpServer(setting);
       setForm(null);
@@ -1296,7 +1234,7 @@ function DevicesPage(): React.ReactNode {
     if (!form) return;
     setTestState("连接中…");
     try {
-      const r = await request<{ ok: boolean; message: string }>("mcp.test", { server: draftToSetting(form) });
+      const r = await request("mcp.test", { server: mcpFormToSetting(form) });
       setTestState(r.message);
     } catch (err) {
       setTestState(err instanceof Error ? err.message : String(err));

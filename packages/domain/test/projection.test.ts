@@ -1,7 +1,7 @@
 /** 行投影（ADR-0010）：事件流 → 8 种行。 */
 import { describe, expect, it } from "vitest";
 import { createProjection, type AssetMeta } from "../src/projection.js";
-import type { ConversationRow } from "../src/rows.js";
+import { applyRowDeltas, type ConversationRow } from "../src/rows.js";
 import type { AgentEvent } from "@agri/harness";
 
 const now = 1700000000000;
@@ -163,5 +163,16 @@ describe("projection（ADR-0010）", () => {
     expect(deltas).toHaveLength(1);
     expect(deltas[0]?.op).toBe("appended");
     expect(deltas[0]?.row.rowId).toBe(7);
+  });
+
+  it("applyRowDeltas：appended 不重复追加已有 rowId，upserted 替换或追加", () => {
+    const row = (rowId: number, text: string): ConversationRow => ({ kind: "userInput", rowId, turnId: "t1", createdAt: 1, text, assetIds: [] });
+    const merged = applyRowDeltas([row(1, "a"), row(2, "b")], [
+      { op: "appended", row: row(1, "stale") },
+      { op: "appended", row: row(3, "c") },
+      { op: "upserted", row: row(2, "b2") },
+      { op: "upserted", row: row(4, "d") },
+    ]);
+    expect(merged.map((r) => (r.kind === "userInput" ? r.text : ""))).toEqual(["a", "b2", "c", "d"]);
   });
 });

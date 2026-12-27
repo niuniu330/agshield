@@ -1,3 +1,5 @@
+import type { PickedImageResult } from "@agri/domain";
+
 /** 会话资产 URL（agri-asset:// 协议：sha256 内容寻址，不暴露文件路径）。 */
 export function assetUrl(assetId: string): string {
   return `agri-asset://${assetId}/${assetId}`;
@@ -9,18 +11,6 @@ export interface PickedAsset {
   width?: number;
   height?: number;
   sizeBytes: number;
-}
-
-export interface PickedImageResult {
-  status: "ok" | "transcode" | "error";
-  assetId?: string;
-  mimeType?: string;
-  width?: number;
-  height?: number;
-  sizeBytes?: number;
-  name?: string;
-  dataBase64?: string;
-  error?: string;
 }
 
 const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
@@ -74,7 +64,7 @@ export async function resolvePickedImages(
   const assets: PickedAsset[] = [];
   const errors: string[] = [];
   for (const p of picked) {
-    const name = p.name ?? "图像";
+    const name = "name" in p ? p.name : "图像";
     if (p.status === "ok" && p.assetId && p.mimeType) {
       assets.push({
         assetId: p.assetId,
@@ -95,7 +85,7 @@ export async function resolvePickedImages(
       }
       continue;
     }
-    errors.push(`${name}：${p.error ?? "无法读取该图片"}`);
+    errors.push(`${name}：${p.status === "error" ? p.error : "无法读取该图片"}`);
   }
   return { assets, errors };
 }

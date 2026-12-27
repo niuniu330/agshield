@@ -34,7 +34,7 @@ export default function App(): React.ReactNode {
       onEvent((evt) => handleEvent(evt));
       await useStore.getState().boot();
       const st = useStore.getState();
-      const startup = uiPrefs.get("startup", "home");
+      const startup = uiPrefs.get("startup");
       if (startup === "new") {
         st.setFlyout("session");
       } else if (startup === "last") {
@@ -56,8 +56,7 @@ export default function App(): React.ReactNode {
 
   // 界面字号（外观页可调，localStorage 持久化）
   useEffect(() => {
-    const v = Number(localStorage.getItem("agri.ui.uiSize") ?? "14");
-    document.documentElement.style.zoom = String(Math.min(18, Math.max(12, Number.isFinite(v) ? v : 14)) / 14);
+    document.documentElement.style.zoom = String(uiPrefs.get("uiSize") / 14);
   }, []);
 
   // 全局快捷键（票 22 收口清单：Ctrl+N/K/B/U/, + Escape）

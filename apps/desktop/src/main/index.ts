@@ -10,6 +10,7 @@ import {
   KB_CROPS,
   envelopeSchema,
   parseR2mCommand,
+  parseR2mResult,
   type M2rEventMessage,
   type PickedImageResult,
   type SettingsDoc,
@@ -212,7 +213,8 @@ async function handlePortMessage(data: unknown, port: Electron.MessagePortMain):
   }
   mainLog(`cmd ${cmd}`);
   try {
-    const result = (await handlers?.(cmd, params)) as unknown;
+    const raw = await handlers?.(cmd, params);
+    const result = parseR2mResult(cmd, raw);
     port.postMessage({ t: "res", id: env.data.id, ok: true, result });
   } catch (err) {
     mainLog(`cmd ${cmd} 失败：${err instanceof Error ? err.message : String(err)}`);

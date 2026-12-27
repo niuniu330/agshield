@@ -38,7 +38,7 @@ export function Flyouts(): React.ReactNode {
     // 打开时重置选择：包默认内置水稻
     if (flyout) {
       const builtin = packs.find((p) => p.official) ?? packs[0];
-      const preferred = packs.find((p) => p.id === uiPrefs.get("defaultPack", ""));
+      const preferred = packs.find((p) => p.id === uiPrefs.get("defaultPack"));
       setSelPack(preferred?.id ?? builtin?.id ?? "");
       setDdWs(false);
       setDdPack(false);

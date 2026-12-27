@@ -8,14 +8,12 @@ import { createMcpClient } from "@agri/harness";
 import {
   parseR2mCommand,
   resolveModelConfig,
-  type ArchiveScanResult,
-  type ArchiveStatus,
-  type AppInfo,
-  type KbMeta,
+  deviceName,
   type MarketEntry,
   type McpServerSetting,
   type R2mCommand,
   type R2mParams,
+  type R2mResult,
   type SettingsDoc,
 } from "@agri/domain";
 import type { Db } from "./db.js";
@@ -47,7 +45,7 @@ export interface MainContext {
 }
 
 type R2mHandlers = {
-  [K in R2mCommand]: (p: R2mParams<K>) => Promise<unknown> | unknown;
+  [K in R2mCommand]: (p: R2mParams<K>) => Promise<R2mResult<K>> | R2mResult<K>;
 };
 
 export function createHandlers(ctx: MainContext) {
@@ -72,17 +70,16 @@ export function createHandlers(ctx: MainContext) {
   };
 
   const handlers: R2mHandlers = {
-    "app.info": () =>
-      ({
-        version: ctx.getAppVersion(),
-        platform: process.platform,
-        protocolVersion: 1,
-        agentStatus: ctx.agentHost.status(),
-        dataDirDisplay: ctx.dirs.root,
-        usageBytes: assets.usageBytes(),
-        sessionCount: ctx.sessionStore.sessionCount(),
-        theme: ctx.getSettings().theme,
-      }) satisfies AppInfo,
+    "app.info": () => ({
+      version: ctx.getAppVersion(),
+      platform: process.platform,
+      protocolVersion: 1,
+      agentStatus: ctx.agentHost.status(),
+      dataDirDisplay: ctx.dirs.root,
+      usageBytes: assets.usageBytes(),
+      sessionCount: ctx.sessionStore.sessionCount(),
+      theme: ctx.getSettings().theme,
+    }),
 
     "asset.ingestImage": (p) => {
       const bytes = Buffer.from(p.dataBase64, "base64");
@@ -247,7 +244,7 @@ export function createHandlers(ctx: MainContext) {
     // ------------------------------------------------------------------
     // 本地知识库（ADR-0013）
     // ------------------------------------------------------------------
-    "archive.status": () => ctx.userArchive.status() satisfies ArchiveStatus,
+    "archive.status": () => ctx.userArchive.status(),
     "archive.scanDir": async () => {
       const res = await dialog.showOpenDialog({ title: "选择要索引的资料目录", properties: ["openDirectory"] });
       if (res.canceled || res.filePaths.length === 0) return { added: 0, failed: 0, skipped: 0, messages: ["已取消"] };
@@ -255,10 +252,9 @@ export function createHandlers(ctx: MainContext) {
       if (!dir) return { added: 0, failed: 0, skipped: 0, messages: ["已取消"] };
       ctx.userArchive.setDir(dir);
       persistSettings({ archiveDir: dir });
-      const r = ctx.userArchive.scanDir();
-      return r satisfies ArchiveScanResult;
+      return ctx.userArchive.scanDir();
     },
-    "archive.rescan": () => ctx.userArchive.scanDir() satisfies ArchiveScanResult,
+    "archive.rescan": () => ctx.userArchive.scanDir(),
     "archive.removeDoc": (p) => {
       ctx.userArchive.removeDoc(p.docId);
       return ctx.userArchive.status();
@@ -282,7 +278,7 @@ export function createHandlers(ctx: MainContext) {
       if (p.transport === "http" && !p.url?.trim()) throw new Error("请填写设备端点 URL");
       const server: McpServerSetting = {
         id: p.role,
-        name: p.role === "sensor" ? "传感器 MCP" : "摄像头 MCP",
+        name: deviceName(p.role),
         kind: "device",
         workspaceId: p.workspaceId,
         transport: p.transport,
@@ -345,7 +341,7 @@ export function createHandlers(ctx: MainContext) {
         banlistSource: ban.source,
         seedVersion: ctx.officialKb.seedVersion(),
         crop,
-      } satisfies KbMeta;
+      };
     },
 
     // ------------------------------------------------------------------

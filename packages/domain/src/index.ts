@@ -3,6 +3,8 @@
  */
 export * from "./rows.js";
 export * from "./protocol.js";
+export * from "./config-shapes.js";
+export * from "./ui-prefs.js";
 export * from "./crop.js";
 export * from "./tools.js";
 export * from "./tool-presentation.js";

@@ -8,7 +8,7 @@ import path from "node:path";
 import { kbSearchParamsSchema } from "@agri/domain";
 import { initOfficialKb, type OfficialKb } from "../src/main/kb/official.js";
 import { UserArchive } from "../src/main/kb/user.js";
-import { executeKbSearch } from "../src/main/agent-host.js";
+import { executeKbSearch } from "../src/main/bridge-router.js";
 import { openDb, type Db } from "../src/main/db.js";
 import { resolveDirs } from "../src/main/paths.js";
 

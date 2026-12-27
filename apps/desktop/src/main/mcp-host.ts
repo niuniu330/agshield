@@ -22,9 +22,11 @@ import type { AppDirs } from "./paths.js";
 import {
   deviceClientKey,
   sensorFieldsSchema,
+  type CameraFrameResult,
   type DeviceAvailability,
   type DeviceRole,
   type McpServerSetting,
+  type SensorLiveResult,
 } from "@agri/domain";
 
 export interface McpToolEntry {
@@ -349,7 +351,7 @@ export class McpHost {
   }
 
   /** 右栏抓帧入口（handler 消费结构化 assetId，不再解析字符串约定；按工作区解析设备）。 */
-  async cameraFrame(workspaceId: string | null = null): Promise<{ assetId: string; mimeType: string } | { error: string }> {
+  async cameraFrame(workspaceId: string | null = null): Promise<CameraFrameResult> {
     if (!workspaceId) return { error: "当前会话不属于任何工作区（默认区），没有设备配置" };
     const availability = await this.ensureWorkspaceDevices(workspaceId);
     if (!availability.camera) {
@@ -368,7 +370,7 @@ export class McpHost {
   }
 
   /** 右栏实时看板直接读传感器（不进会话，ADR-0010 两条通路；按所选工作区解析设备）。 */
-  async sensorLive(workspaceId: string | null = null): Promise<{ fields: Record<string, number>; capturedAt: number; status: string } | { error: string }> {
+  async sensorLive(workspaceId: string | null = null): Promise<SensorLiveResult> {
     if (!workspaceId) return { error: "当前会话不属于任何工作区（默认区），没有设备配置" };
     const availability = await this.ensureWorkspaceDevices(workspaceId);
     if (!availability.sensor) {

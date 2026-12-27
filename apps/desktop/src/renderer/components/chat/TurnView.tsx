@@ -23,7 +23,7 @@ import {
   SourcesView,
   ToolLineView,
 } from "./FlowComponents";
-import { toolPresentation, type Citation, type ConversationRow } from "@agri/domain";
+import { isToolHiddenWhenDone, toolResultCard, type Citation, type ConversationRow } from "@agri/domain";
 
 export interface Turn {
   id: string;
@@ -298,8 +298,9 @@ export function TurnView({
             case "reasoning":
               return <ReasoningView key={row.rowId} row={row} />;
             case "toolCall": {
-              if (row.toolName === "propose_memory" && row.status === "done") return <MemoryCardView key={row.rowId} row={row} />;
-              if (toolPresentation(row.toolName)?.hiddenWhenDone && row.status === "done") return null;
+              const card = toolResultCard(row);
+              if (card === "memoryProposal") return <MemoryCardView key={row.rowId} row={row} />;
+              if (isToolHiddenWhenDone(row)) return null;
               return <ToolLineView key={row.rowId} row={row} />;
             }
             case "assistantText": {

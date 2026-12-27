@@ -36,7 +36,7 @@ export function KbView(): React.ReactNode {
   const scan = async (cmd: "archive.scanDir" | "archive.rescan"): Promise<void> => {
     setScanning(true);
     try {
-      const r = await request<ArchiveScanResult>(cmd);
+      const r = await request(cmd);
       setScanResult(`新增 ${r.added} · 失败 ${r.failed} · 跳过 ${r.skipped}${r.messages.length > 0 ? `\n${r.messages.join("\n")}` : ""}`);
       await refreshArchive();
     } catch (err) {

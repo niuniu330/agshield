@@ -15,7 +15,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { z, type ZodType } from "zod";
-import { CROP_LABELS, KB_CROPS as CROPS } from "@agri/domain";
+import { CROP_LABELS, KB_CROPS as CROPS, type OfficialKbSearchRequest } from "@agri/domain";
 import type { Db, KbSearchResultLike } from "./types.js";
 import { getKv, setKv } from "../db.js";
 import { ftsMatchExpr, likeTerms, splitQueryTerms } from "./fts.js";
@@ -76,27 +76,13 @@ export interface BanEntry {
   source: string;
 }
 
-/** 官方库检索参数（与 protocol.ts kbSearchParamsSchema 对齐；user-archive 由 agent-host 直接走 UserArchive）。 */
-export interface OfficialKbSearchParams {
-  library: "shared" | "pack";
-  query?: string;
-  limit?: number;
-  /** pack 查询：省略时默认 rice（迁移期兼容；新调用应显式传入当前会话作物）。 */
-  crop?: Crop;
-  layer?: Layer;
-  entityId?: string;
-  activeIngredient?: string;
-  registrationNumber?: string;
-  foodCategory?: string;
-}
-
 export interface OfficialKb {
   /** 指定作物的实体；省略 crop 时返回 rice（迁移期兼容旧调用）。 */
   entities(crop?: Crop): KbEntity[];
   /** 按作物取实体；省略 crop 时按 rice（迁移期兼容旧调用 entityById(id)）。 */
   entityById(crop: Crop, id: string): KbEntity | null;
   entityById(id: string): KbEntity | null;
-  search(p: OfficialKbSearchParams): KbSearchResultLike[];
+  search(p: OfficialKbSearchRequest): KbSearchResultLike[];
   banlist(): { entries: BanEntry[]; effectiveFrom: string; source: string; sourceUrl: string };
   /** L1 禁限用四态判定（按当前日期对名录生效日求值；NOT_LISTED 不等于允许）。 */
   judge(substance: string, crop?: Crop | string, at?: Date): L1Judgement;
@@ -849,7 +835,7 @@ function rebuildFts(database: Db, snapshot: Snapshot): void {
 // 检索：FTS5 trigram 多词 OR 起步；短词/无命中回退 LIKE（长词优先）；结构化键直接按列精确过滤
 // ---------------------------------------------------------------------------
 
-function searchInternal(database: Db, snapshot: Snapshot, p: OfficialKbSearchParams): KbSearchResultLike[] {
+function searchInternal(database: Db, snapshot: Snapshot, p: OfficialKbSearchRequest): KbSearchResultLike[] {
   const limit = Math.min(Math.max(p.limit ?? 5, 1), 20);
 
   const where: string[] = ["library = ?"];
@@ -971,7 +957,8 @@ function searchInternal(database: Db, snapshot: Snapshot, p: OfficialKbSearchPar
   const extra: KbSearchResultLike[] = [];
 
   // 红线优先：按 activeIngredient 查某作物 L3 时，若该药在该作物禁用/限用命中，前置红线判定卡。
-  if (p.activeIngredient?.trim() && (!p.layer || p.layer === "L3" || p.layer === "shared")) {
+  // layer 枚举里没有 "shared"（共享分区由 library:"shared" 表达），所以共享库查询等价于旧语义的 layer==="shared"。
+  if (p.activeIngredient?.trim() && (!p.layer || p.layer === "L3" || (p.library === "shared" && !p.layer))) {
     const cropLabel = p.library === "pack" ? CROP_LABELS[compatCrop(p.crop)] : "水稻";
     const j = judgeL1(
       snapshot.banIndex,
