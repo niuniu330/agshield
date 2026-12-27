@@ -148,6 +148,47 @@ function ChevDown(): React.ReactNode {
   );
 }
 
+function Dropdown<T extends string>({ value, options, onChange, className }: { value: T; options: Array<{ value: T; label: string }>; onChange: (v: T) => void; className?: string }): React.ReactNode {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: MouseEvent): void => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [open]);
+  const cur = options.find((o) => o.value === value) ?? options[0];
+  return (
+    <div className={`sdd ${open ? "open" : ""}`} ref={ref}>
+      <button type="button" className={`sel ${className ?? ""}`} onClick={() => setOpen((v) => !v)}>
+        <span className="v">{cur?.label ?? ""}</span>
+        <span className="cv">
+          <ChevDown />
+        </span>
+      </button>
+      {open ? (
+        <div className="sdd-menu">
+          {options.map((o) => (
+            <button
+              key={o.value}
+              type="button"
+              className={`sdd-item ${o.value === value ? "on" : ""}`}
+              onClick={() => {
+                onChange(o.value);
+                setOpen(false);
+              }}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // 常规
 // ---------------------------------------------------------------------------
@@ -155,44 +196,45 @@ function ChevDown(): React.ReactNode {
 function GeneralPage(): React.ReactNode {
   const settings = useStore((s) => s.settings);
   const packs = useStore((s) => s.packs);
+  const [, force] = useState(0);
   if (!settings) return null;
   const builtin = packs.find((p) => p.official) ?? packs[0];
+  const startup = uiPrefs.get("startup", "home");
+  const defaultPack = uiPrefs.get("defaultPack", "") || builtin?.id || "";
   return (
     <div>
       <h1>常规</h1>
       <h2>界面</h2>
       <div className="scard">
-        <Row
-          label="界面语言"
-          control={
-            <button className="sel">
-              <span className="v">简体中文</span>
-              <span className="cv">
-                <ChevDown />
-              </span>
-            </button>
-          }
-        />
+        <Row label="界面语言" control={<Dropdown value="zh-CN" options={[{ value: "zh-CN", label: "简体中文" }]} onChange={() => undefined} />} />
         <Row
           label="启动时打开"
           control={
-            <button className="sel">
-              <span className="v">上次的会话</span>
-              <span className="cv">
-                <ChevDown />
-              </span>
-            </button>
+            <Dropdown
+              value={startup}
+              options={[
+                { value: "home", label: "首页" },
+                { value: "last", label: "上次的会话" },
+                { value: "new", label: "新建会话" },
+              ]}
+              onChange={(v) => {
+                uiPrefs.set("startup", v);
+                force((n) => n + 1);
+              }}
+            />
           }
         />
         <Row
           label="默认作物技能包"
           control={
-            <button className="sel">
-              <span className="v">{builtin ? builtin.name : "—"}</span>
-              <span className="cv">
-                <ChevDown />
-              </span>
-            </button>
+            <Dropdown
+              value={defaultPack}
+              options={packs.map((p) => ({ value: p.id, label: `${p.name} v${p.version}` }))}
+              onChange={(v) => {
+                uiPrefs.set("defaultPack", v);
+                force((n) => n + 1);
+              }}
+            />
           }
         />
       </div>
@@ -213,11 +255,6 @@ function AppearancePage(): React.ReactNode {
   const saveSettings = useStore((s) => s.saveSettings);
   const [, force] = useState(0);
   if (!settings) return null;
-  const themeLabel = settings.theme === "dark" ? "深色" : settings.theme === "light" ? "浅色" : "跟随系统";
-  const cycleTheme = (): void => {
-    const next = settings.theme === "light" ? "dark" : settings.theme === "dark" ? "system" : "light";
-    void saveSettings({ theme: next });
-  };
   const uiSize = Number(uiPrefs.get("uiSize", "14"));
   const pref = (k: string, def: string): boolean => uiPrefs.get(k, def) === "on";
   const setPref = (k: string, v: boolean): void => {
@@ -233,12 +270,15 @@ function AppearancePage(): React.ReactNode {
         <Row
           label="界面主题"
           control={
-            <button className="sel" onClick={cycleTheme}>
-              <span className="v">{themeLabel}</span>
-              <span className="cv">
-                <ChevDown />
-              </span>
-            </button>
+            <Dropdown
+              value={settings.theme}
+              options={[
+                { value: "system", label: "跟随系统" },
+                { value: "light", label: "浅色" },
+                { value: "dark", label: "深色" },
+              ]}
+              onChange={(v) => void saveSettings({ theme: v })}
+            />
           }
         />
         <Row
@@ -266,38 +306,36 @@ function AppearancePage(): React.ReactNode {
         <Row
           label="传感器数值精度"
           control={
-            <button
-              className="sel sm"
-              onClick={() => {
-                const cur = uiPrefs.get("sensorPrecision", "1");
-                const next = cur === "1" ? "0" : cur === "0" ? "2" : "1";
-                uiPrefs.set("sensorPrecision", next);
+            <Dropdown
+              className="sm"
+              value={uiPrefs.get("sensorPrecision", "1")}
+              options={[
+                { value: "0", label: "0 位小数" },
+                { value: "1", label: "1 位小数" },
+                { value: "2", label: "2 位小数" },
+              ]}
+              onChange={(v) => {
+                uiPrefs.set("sensorPrecision", v);
                 force((n) => n + 1);
               }}
-            >
-              <span className="v">{uiPrefs.get("sensorPrecision", "1")} 位小数</span>
-              <span className="cv">
-                <ChevDown />
-              </span>
-            </button>
+            />
           }
         />
         <Row
           label="时间显示格式"
           control={
-            <button
-              className="sel sm"
-              onClick={() => {
-                const cur = uiPrefs.get("timeFormat", "relative");
-                uiPrefs.set("timeFormat", cur === "relative" ? "absolute" : "relative");
+            <Dropdown
+              className="sm"
+              value={uiPrefs.get("timeFormat", "relative")}
+              options={[
+                { value: "relative", label: "相对时间" },
+                { value: "absolute", label: "绝对时间" },
+              ]}
+              onChange={(v) => {
+                uiPrefs.set("timeFormat", v);
                 force((n) => n + 1);
               }}
-            >
-              <span className="v">{uiPrefs.get("timeFormat", "relative") === "relative" ? "相对时间" : "绝对时间"}</span>
-              <span className="cv">
-                <ChevDown />
-              </span>
-            </button>
+            />
           }
         />
       </div>

@@ -3,7 +3,7 @@
  * 事件接线：boot 后订阅 rows/status/usage/agent/mcp/tool.confirm/detector。
  */
 import React, { useEffect } from "react";
-import { useStore } from "./store";
+import { useStore, uiPrefs } from "./store";
 import { connect, onEvent, request } from "./rpc";
 import { resolvePickedImages } from "./lib/assets";
 import { Sidebar } from "./components/Sidebar";
@@ -33,6 +33,14 @@ export default function App(): React.ReactNode {
       await connect();
       onEvent((evt) => handleEvent(evt));
       await useStore.getState().boot();
+      const st = useStore.getState();
+      const startup = uiPrefs.get("startup", "home");
+      if (startup === "new") {
+        st.setFlyout("session");
+      } else if (startup === "last") {
+        const last = [...st.sessions].sort((a, b) => b.updatedAt - a.updatedAt)[0];
+        if (last) await st.openSession(last.id);
+      }
     })();
     const timer = setInterval(() => {
       if (useStore.getState().sensorLive !== null) {

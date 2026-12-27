@@ -3,9 +3,9 @@
  * 箭头对准触发点（新建对话按钮 / 新建工作区虚框）。
  */
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useStore } from "../store";
+import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
-import { PROVINCES, type Workspace } from "@agri/domain";
+import { PROVINCES } from "@agri/domain";
 import { X, Plus, ChevD } from "./icons";
 
 export function Flyouts(): React.ReactNode {
@@ -37,7 +37,8 @@ export function Flyouts(): React.ReactNode {
     // 打开时重置选择：包默认内置水稻
     if (flyout) {
       const builtin = packs.find((p) => p.official) ?? packs[0];
-      setSelPack(builtin?.id ?? "");
+      const preferred = packs.find((p) => p.id === uiPrefs.get("defaultPack", ""));
+      setSelPack(preferred?.id ?? builtin?.id ?? "");
       setDdWs(false);
       setDdPack(false);
       setDdProv(false);
@@ -123,9 +124,7 @@ export function Flyouts(): React.ReactNode {
             </button>
           </div>
           <div className="f-b">
-            <div className="f-lab">
-              工作区<small>可不选（默认区）</small>
-            </div>
+            <div className="f-lab">工作区</div>
             <div className={`dd ${ddWs ? "open" : ""}`}>
               <button
                 className="selrow"
@@ -137,7 +136,7 @@ export function Flyouts(): React.ReactNode {
               >
                 <span className="v">
                   {selectedWs ? `${selectedWs.name}` : "默认区"}
-                  {selectedWs ? <small>{selectedWs.province}</small> : <small>无地域信息</small>}
+                  {selectedWs ? <small>{selectedWs.province}</small> : null}
                 </span>
                 <span className="cv">
                   <ChevD size={12} />
@@ -152,7 +151,6 @@ export function Flyouts(): React.ReactNode {
                   }}
                 >
                   <span className="nm">默认区</span>
-                  <small>无地域信息</small>
                 </button>
                 {workspaces.map((w) => (
                   <button
@@ -169,14 +167,8 @@ export function Flyouts(): React.ReactNode {
               ))}
               </div>
             </div>
-            {selWs === "__default__" && (
-              <div className="fly-hint" style={{ display: "block" }}>
-                默认区会话不带省份、地址，也没有长期记忆；agent 需要地域信息时会在对话里问你。
-              </div>
-            )}
-
             <div className="f-lab" style={{ marginTop: 6 }}>
-              作物技能包<small>必选 · 一个会话一个作物</small>
+              作物技能包
             </div>
             <div className={`dd ${ddPack ? "open" : ""}`}>
               <button
@@ -224,22 +216,7 @@ export function Flyouts(): React.ReactNode {
                 </button>
               </div>
             </div>
-            {thirdPack && (
-              <div className="warnbox">
-                <b>第三方包检索不到官方知识库</b>——查不到带出处的药剂剂量与安全间隔期，用药结论只能参考包内方法论与你上传的本地资料。
-              </div>
-            )}
-            <div className="fly-hint">
-              没有合适的包？
-              <a
-                onClick={() => {
-                  setFlyout(null);
-                  openSettings("packs");
-                }}
-              >
-                去设置安装
-              </a>
-            </div>
+            {thirdPack && <div className="warnbox">第三方包检索不到官方知识库</div>}
 
             <button
               className="fly-bp"
@@ -264,12 +241,10 @@ export function Flyouts(): React.ReactNode {
             </button>
           </div>
           <div className="f-b">
-            <div className="f-lab">
-              名称<small>必填 · 如「李家湾水田」</small>
-            </div>
+            <div className="f-lab">名称</div>
             <input className="inp" value={wsName} onChange={(e) => setWsName(e.target.value)} placeholder="这块田的名字" />
             <div className="f-lab" style={{ marginTop: 8 }}>
-              省份<small>必填 · 决定稻区与生育期日历</small>
+              省份
             </div>
             <div className={`dd ${ddProv ? "open" : ""}`}>
               <button
@@ -300,12 +275,9 @@ export function Flyouts(): React.ReactNode {
               </div>
             </div>
             <div className="f-lab" style={{ marginTop: 8 }}>
-              地址<small>选填 · 原样进入系统提示词</small>
+              地址
             </div>
-            <input className="inp" value={wsAddr} onChange={(e) => setWsAddr(e.target.value)} placeholder="如：湖南省岳阳市华容县××镇（越具体越利于农时判断）" />
-            <div className="fly-hint">
-              名称、省份、地址<b>一经创建不可修改</b>；删除工作区会连带删除其全部会话与记忆（二次确认，在 设置 → 工作区 操作）。
-            </div>
+            <input className="inp" value={wsAddr} onChange={(e) => setWsAddr(e.target.value)} placeholder="如：湖南省岳阳市华容县××镇" />
             <button className="fly-bp" style={{ marginTop: 6 }} disabled={!wsName.trim() || !wsProv || creating} onClick={() => void createWorkspace()}>
               创建
             </button>
