@@ -90,15 +90,19 @@ input,textarea{font-family:inherit}
 
 /* ---------- 中栏 ---------- */
 /* 无边框窗口：标题栏为拖拽区，交互元素 no-drag（ZCode 式融入） */
-.titlebar{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 14px;border-bottom:1px solid var(--border);flex:none;-webkit-app-region:drag}
+.titlebar{display:flex;align-items:center;gap:8px;padding:10px 112px 10px 14px;border-bottom:1px solid var(--border);flex:none;-webkit-app-region:drag}
+/* 右栏打开时中栏标题栏不贴窗口右缘，无需为窗控留位 */
+.col-main:has(+ .col-pane) .titlebar{padding-right:12px}
 .tb-title{flex:1;min-width:0;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500}
 .tb-title span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tb-title span[contenteditable]{-webkit-app-region:no-drag}
 .tb-actions{display:flex;align-items:center;gap:2px}
 .tb-actions button{-webkit-app-region:no-drag}
 .tb-chip{font-size:10.5px;color:var(--fg-3);border:1px solid var(--border);border-radius:999px;padding:0 8px;white-space:nowrap;flex:none}
-.win-dots{display:flex;gap:0;margin-left:6px;padding-left:8px;border-left:1px solid var(--border)}
-.win-dots .icon-btn{width:22px;color:var(--fg-3)}
+/* 窗口控制：全窗口唯一实例（App 壳渲染），固定贴窗口右上角，不随视图/面板切换移动 */
+.win-dots{position:fixed;top:0;right:0;height:40px;display:flex;align-items:center;gap:2px;padding:0 6px;z-index:200;-webkit-app-region:no-drag}
+.win-dots .icon-btn{width:30px;height:30px;border-radius:6px;color:var(--fg-3)}
+.win-dots .icon-btn:hover{background:var(--surface-3);color:var(--fg)}
 .win-dots .icon-btn.close:hover{background:var(--danger);color:#fff}
 .chat{flex:1;min-height:0;padding:22px 0 8px}
 .thread{max-width:720px;margin:0 auto;padding:0 24px;display:flex;flex-direction:column;gap:16px}
@@ -311,8 +315,7 @@ input,textarea{font-family:inherit}
 /* 右栏标题栏段（ZCode 分区语义）：tabs + 折叠按钮/窗控贴窗口右上角 */
 .pane-head{display:flex;align-items:stretch;border-bottom:1px solid var(--border);flex:none;-webkit-app-region:drag}
 .pane-head button{-webkit-app-region:no-drag}
-.pane-tb-right{display:flex;align-items:center;gap:2px;padding:0 10px 0 8px;flex:none}
-.pane-tb-right .win-dots{margin-left:4px;border-left:1px solid var(--border);padding-left:8px}
+.pane-tb-right{display:flex;align-items:center;gap:2px;padding:0 112px 0 8px;flex:none}
 .tabs{display:flex;align-items:stretch;gap:2px;padding:8px 8px 0;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{display:flex;align-items:center;gap:7px;padding:6px 8px 7px 11px;border-radius:var(--radius) var(--radius) 0 0;font-size:12.5px;color:var(--fg-2);position:relative;max-width:170px;flex:none}
@@ -364,7 +367,8 @@ input,textarea{font-family:inherit}
 /* ---------- 设置（全窗口视图） ---------- */
 .settings{position:fixed;inset:0;z-index:100;background:var(--surface);display:none}
 .settings.open{display:flex}
-.s-nav{width:253px;flex:none;background:var(--surface-2);border-right:1px solid var(--border);display:flex;flex-direction:column}
+/* 设置页左栏与主侧栏同宽（.col-side 325px），切页时左栏不跳变 */
+.s-nav{width:325px;flex:none;background:var(--surface-2);border-right:1px solid var(--border);display:flex;flex-direction:column}
 .s-nav-top{padding:16px 12px 0;display:flex;flex-direction:column;gap:8px}
 .s-logo{margin:0 0 2px 7px;color:var(--fg);display:flex}
 .s-back{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:var(--radius);font-size:13px;color:var(--fg);text-align:left;width:100%}
@@ -385,11 +389,10 @@ input,textarea{font-family:inherit}
 .ava2{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#6fbf95,#2f8a5e);flex:none;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:600}
 .s-nav-bottom .who{flex:1;min-width:0;font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .s-body{flex:1;min-width:0;min-height:0;overflow-y:auto;position:relative;background:var(--surface)}
-/* 设置全窗口时的拖拽条 + 窗口控制（原型 s-win 结构） */
-.s-dragbar{position:absolute;top:0;left:260px;right:150px;height:40px;-webkit-app-region:drag;z-index:1}
-.s-win{position:absolute;top:14px;right:18px;display:flex;align-items:center;gap:2px;color:var(--fg-3);z-index:2}
+/* 设置全窗口时的拖拽条 + 「关于」快捷按钮（窗口控制由 App 壳全局固定渲染） */
+.s-dragbar{position:absolute;top:0;left:325px;right:150px;height:40px;-webkit-app-region:drag;z-index:1}
+.s-win{position:absolute;top:5px;right:112px;display:flex;align-items:center;gap:2px;color:var(--fg-3);z-index:2}
 .s-win button{-webkit-app-region:no-drag}
-.s-win .icon-btn.close:hover{background:var(--danger);color:#fff}
 .s-inner{max-width:872px;margin:0;padding:50px 32px 84px 40px}
 .s-inner h1{font-size:29px;font-weight:600;letter-spacing:-.3px;margin:0 0 26px 16px}
 .s-inner h2{font-size:17px;font-weight:600;margin:0 0 6px 16px}
@@ -532,17 +535,13 @@ input,textarea{font-family:inherit}
 /* 整页视图左对齐限宽（ZCode 惯例：内容贴左随窗伸缩，不做居中——独占宽窗口时两侧巨空白） */
 .mv-inner{max-width:920px;margin:0;padding:28px 34px 40px}
 /* 市场整页：标题区可拖拽窗口（搜索框与操作按钮除外），窗控贴右上角 */
-.mv-head{display:flex;align-items:center;gap:14px;-webkit-app-region:drag}
+.mv-head{display:flex;align-items:center;gap:14px;padding-right:104px;-webkit-app-region:drag}
 .mv-head h1{font-size:22px;margin:0}
 .mv-search{margin-left:auto;display:flex;align-items:center;gap:8px;height:34px;width:240px;padding:0 11px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);-webkit-app-region:no-drag}
 .mv-head .pk-act button{-webkit-app-region:no-drag}
-.mv-wc{display:flex;align-items:center;margin-left:14px}
-.mv-wc button{-webkit-app-region:no-drag}
-.mv-wc .win-dots{border-left:1px solid var(--border);padding-left:8px;margin-left:6px}
 /* 包详情页头部同样可拖拽（独占视图标题栏段） */
 .pk-head{-webkit-app-region:drag}
 .pk-head button{-webkit-app-region:no-drag}
-.pk-head .mv-wc .win-dots{-webkit-app-region:no-drag}
 .mv-search input{flex:1;min-width:0;border:none;outline:none;background:none;font:inherit;font-size:12.5px;color:var(--fg)}
 .mv-search input::placeholder{color:var(--fg-3)}
 .mv-desc{margin:10px 0 20px;color:var(--fg-2);font-size:12.5px;line-height:1.7}

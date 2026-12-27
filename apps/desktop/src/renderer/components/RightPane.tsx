@@ -7,7 +7,6 @@ import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
 import { CROP_LABELS, deviceClientKey, type ConversationRow, type DiagnosisRecentItem, type SensorFields } from "@agri/domain";
 import { Chart, Book, CameraIcon, ImageIcon, X, Plus, PaneToggle } from "./icons";
-import { WindowControls } from "./WindowControls";
 import { KbCropSwitcher, KbEntityList, filterKbEntities } from "./KbCropSwitch";
 
 type TabId = "dash" | "kb" | "cam" | "assets";
@@ -100,7 +99,6 @@ export function RightPane(): React.ReactNode {
           <button className="icon-btn" title="折叠右栏工作台（Ctrl+B）" onClick={togglePane}>
             <PaneToggle size={15} />
           </button>
-          <WindowControls />
         </div>
       </div>
 

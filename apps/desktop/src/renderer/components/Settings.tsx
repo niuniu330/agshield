@@ -95,15 +95,6 @@ export function Settings(): React.ReactNode {
           <button className="icon-btn" style={{ width: 30, height: 30 }} title="关于" onClick={() => setPage("about")}>
             <Info size={15} strokeWidth={1.7} />
           </button>
-          <button className="icon-btn" style={{ width: 30, height: 30 }} title="最小化" onClick={() => window.agri.winControl("minimize")}>
-            <svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M5 12h14" /></svg>
-          </button>
-          <button className="icon-btn" style={{ width: 30, height: 30 }} title="最大化 / 还原" onClick={() => window.agri.winControl("maximize")}>
-            <svg width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.7" fill="none"><rect x="5" y="5" width="14" height="14" /></svg>
-          </button>
-          <button className="icon-btn close" style={{ width: 30, height: 30 }} title="关闭" onClick={() => window.agri.winControl("close")}>
-            <svg width="14" height="14" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
-          </button>
         </div>
         <div className="s-inner">
           {page === "appearance" && <AppearancePage />}
@@ -701,7 +692,7 @@ function WorkspacePage(): React.ReactNode {
             closeSettings();
             setFlyout("workspace");
           }}
-          data-flyout-trigger
+          data-flyout-trigger="workspace"
         >
           新建工作区
         </button>

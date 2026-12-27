@@ -2,7 +2,7 @@
  * 新建会话 / 新建工作区浮层（票 33/39：浮层 + 下拉，不做弹窗）。
  * 箭头对准触发点（新建对话按钮 / 新建工作区虚框）。
  */
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useStore } from "../store";
 import { request } from "../rpc";
 import { PROVINCES, type Workspace } from "@agri/domain";
@@ -30,6 +30,8 @@ export function Flyouts(): React.ReactNode {
   const [ddProv, setDdProv] = useState(false);
   const [creating, setCreating] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  // 浮层定位：贴着触发按钮（[data-flyout-trigger="session|workspace"]）的右侧，箭头对准按钮中心；视口边缘自动夹紧
+  const [pos, setPos] = useState<{ left: number; top: number; ay: number } | null>(null);
 
   useEffect(() => {
     // 打开时重置选择：包默认内置水稻
@@ -61,7 +63,34 @@ export function Flyouts(): React.ReactNode {
     return () => document.removeEventListener("click", onDoc);
   }, []);
 
+  useLayoutEffect(() => {
+    if (!flyout) {
+      setPos(null);
+      return;
+    }
+    const place = (): void => {
+      const trigger = document.querySelector<HTMLElement>(`[data-flyout-trigger="${flyout}"]`);
+      const el = rootRef.current?.querySelector<HTMLElement>(".flyout");
+      if (!trigger || !el) return;
+      const tr = trigger.getBoundingClientRect();
+      const fw = el.offsetWidth;
+      const fh = el.offsetHeight;
+      const gap = 10;
+      const left = Math.max(8, Math.min(tr.right + gap, window.innerWidth - fw - 8));
+      const top = Math.max(8, Math.min(tr.top + tr.height / 2 - 18, window.innerHeight - fh - 8));
+      const ay = Math.max(14, Math.min(tr.top + tr.height / 2 - top - 5, fh - 24));
+      setPos({ left, top, ay });
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [flyout]);
+
   if (!flyout) return null;
+
+  const flyoutStyle = pos
+    ? ({ left: pos.left, top: pos.top, ["--ay" as string]: `${pos.ay}px` } as React.CSSProperties)
+    : undefined;
 
   const selectedWs = selWs === "__default__" ? null : workspaces.find((w) => w.id === selWs) ?? null;
   const selectedPack = packs.find((p) => p.id === selPack) ?? null;
@@ -86,7 +115,7 @@ export function Flyouts(): React.ReactNode {
   return (
     <div ref={rootRef}>
       {flyout === "session" && (
-        <div className="flyout open" style={{ top: 46 }}>
+        <div className="flyout open" style={flyoutStyle}>
           <div className="f-h">
             <h4>新建会话</h4>
             <button className="x" onClick={() => setFlyout(null)}>
@@ -135,19 +164,9 @@ export function Flyouts(): React.ReactNode {
                     }}
                   >
                     <span className="nm">{w.name}</span>
-                    <small>{w.province}</small>
-                  </button>
-                ))}
-                <div className="pop-div" />
-                <button
-                  className="pop-it add"
-                  onClick={() => {
-                    setFlyout("workspace");
-                  }}
-                >
-                  <Plus size={12} strokeWidth={2} />
-                  <span className="nm">新建工作区…</span>
+                  <small>{w.province}</small>
                 </button>
+              ))}
               </div>
             </div>
             {selWs === "__default__" && (
@@ -237,7 +256,7 @@ export function Flyouts(): React.ReactNode {
       )}
 
       {flyout === "workspace" && (
-        <div className="flyout open" style={{ top: 120 }}>
+        <div className="flyout open" style={flyoutStyle}>
           <div className="f-h">
             <h4>新建工作区</h4>
             <button className="x" onClick={() => setFlyout(null)}>

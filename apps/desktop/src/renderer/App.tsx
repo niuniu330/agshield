@@ -13,6 +13,7 @@ import { Settings } from "./components/Settings";
 import { MarketView } from "./components/MarketView";
 import { KbView } from "./components/KbView";
 import { Flyouts } from "./components/Flyouts";
+import { WindowControls } from "./components/WindowControls";
 
 function applyTheme(theme: "light" | "dark" | "system") {
   const dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
@@ -102,6 +103,7 @@ export default function App(): React.ReactNode {
       <KbView />
       <Flyouts />
       <Settings />
+      <WindowControls />
       <ConfirmDialog />
       {toast && <div className="toast">{toast}</div>}
     </div>

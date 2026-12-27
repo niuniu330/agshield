@@ -11,7 +11,6 @@ import { request } from "../rpc";
 import { assetUrl, resolvePickedImages } from "../lib/assets";
 import type { Citation, ConversationRow, ModelSettings, ProviderConfig } from "@agri/domain";
 import { ChevR, FileIcon, Sun, PaneOpen, ImageIcon, SensorIcon, CameraIcon, Plus, X, Back, Check, Leaf } from "./icons";
-import { WindowControls } from "./WindowControls";
 import { Lightbox } from "./chat/FlowComponents";
 import { groupTurns, TurnView, type FlySource } from "./chat/TurnView";
 
@@ -407,12 +406,9 @@ export function Chat(): React.ReactNode {
             <Sun size={15} />
           </button>
           {paneCollapsed ? (
-            <>
-              <button className="icon-btn" title="展开右栏工作台" onClick={togglePane}>
-                <PaneOpen size={15} />
-              </button>
-              <WindowControls />
-            </>
+            <button className="icon-btn" title="展开右栏工作台" onClick={togglePane}>
+              <PaneOpen size={15} />
+            </button>
           ) : null}
         </div>
       </header>

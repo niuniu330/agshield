@@ -6,7 +6,6 @@ import React, { useMemo, useState } from "react";
 import { useStore } from "../store";
 import type { MarketEntry } from "@agri/domain";
 import { CropIcon, Search } from "./icons";
-import { WindowControls } from "./WindowControls";
 
 export function MarketView(): React.ReactNode {
   const market = useStore((s) => s.market);
@@ -35,9 +34,6 @@ export function MarketView(): React.ReactNode {
           <div className="mv-search">
             <Search size={14} />
             <input placeholder="搜索作物或病害" value={query} onChange={(e) => setQuery(e.target.value)} />
-          </div>
-          <div className="mv-wc">
-            <WindowControls />
           </div>
         </div>
         <p className="mv-desc">
@@ -75,9 +71,6 @@ export function MarketView(): React.ReactNode {
                     去导入
                   </button>
                 )}
-              </div>
-              <div className="mv-wc">
-                <WindowControls />
               </div>
             </div>
             <div className="pk-meta">

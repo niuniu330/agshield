@@ -6,7 +6,6 @@ import React, { useEffect, useState } from "react";
 import { useStore } from "../store";
 import { request } from "../rpc";
 import { CROP_LABELS, type ArchiveScanResult } from "@agri/domain";
-import { WindowControls } from "./WindowControls";
 import { KbCropSwitcher, KbEntityList } from "./KbCropSwitch";
 
 export function KbView(): React.ReactNode {
@@ -70,9 +69,6 @@ export function KbView(): React.ReactNode {
             >
               打开右栏概览
             </button>
-          </div>
-          <div className="mv-wc">
-            <WindowControls />
           </div>
         </div>
         <p className="mv-desc">诊断检索的来源与本地资料管理在这里详细配置；右栏「知识库」标签只是实体的快速浏览（看个大概）。</p>

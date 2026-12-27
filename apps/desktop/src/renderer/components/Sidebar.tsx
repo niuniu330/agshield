@@ -160,7 +160,7 @@ export function Sidebar(): React.ReactNode {
       <nav className="nav">
         <button
           className="nav-item primary"
-          data-flyout-trigger
+          data-flyout-trigger="session"
           title="新建对话"
           onClick={(e) => {
             e.stopPropagation();
@@ -256,7 +256,7 @@ export function Sidebar(): React.ReactNode {
             </div>
           );
         })}
-        <button className="ghost-add" data-flyout-trigger onClick={() => setFlyout("workspace")}>
+        <button className="ghost-add" data-flyout-trigger="workspace" onClick={() => setFlyout("workspace")}>
           <Plus size={13} strokeWidth={2} />
           新建工作区
         </button>
