@@ -13,7 +13,6 @@ import {
   FileText,
   Gauge,
   Globe,
-  Lock,
   MessageCircle,
   Search,
   Sparkles,
@@ -253,6 +252,7 @@ export function ImageEvidenceView({
   notes,
   boxes,
   sourceLabel,
+  meta,
 }: {
   assetId: string;
   title?: string;
@@ -260,12 +260,16 @@ export function ImageEvidenceView({
   notes?: string[];
   boxes?: Array<{ label: string; x: number; y: number; w: number; h: number }>;
   sourceLabel?: string;
+  /** 收尾一行的小字（如「摄像头 · 20:27:04」），不解释、只留事实。 */
+  meta?: string;
 }): React.ReactNode {
+  const [open, setOpen] = useState(false);
   const [drawn, setDrawn] = useState(false);
   const [big, setBig] = useState(false);
   const list = boxes ?? [];
 
   useEffect(() => {
+    if (!open) return;
     let r2 = 0;
     const r1 = requestAnimationFrame(() => {
       r2 = requestAnimationFrame(() => setDrawn(true));
@@ -274,59 +278,76 @@ export function ImageEvidenceView({
       cancelAnimationFrame(r1);
       cancelAnimationFrame(r2);
     };
-  }, []);
+  }, [open]);
 
   return (
-    <div className={`blk evi ${drawn ? "drawn" : ""} ${big ? "big" : ""}`}>
-      <div
-        className="pic"
-        role="button"
-        tabIndex={0}
-        title={big ? "缩小" : "放大"}
-        onClick={() => setBig((v) => !v)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            setBig((v) => !v);
-          }
-        }}
+    <div className="ev-wrap">
+      <button
+        type="button"
+        className={`evline clickable ${open ? "open" : ""}`}
+        onClick={() => setOpen((v) => !v)}
+        title={open ? "收起" : "查看图片"}
       >
-        <div className="pic-in">
-          <img src={assetUrl(assetId)} alt={title || "图像证据"} draggable={false} />
-          {list.length > 0 ? (
-            <svg className="ovl" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              {list.map((b, i) => (
-                <rect
-                  key={i}
-                  className="det"
-                  x={b.x * 100}
-                  y={b.y * 100}
-                  width={b.w * 100}
-                  height={b.h * 100}
-                  pathLength={100}
-                  vectorEffect="non-scaling-stroke"
-                  fill="none"
-                />
-              ))}
-            </svg>
-          ) : null}
-          {list.map((b, i) =>
-            b.label ? (
-              <span key={i} className="dlab" style={{ left: `${(b.x + b.w / 2) * 100}%`, top: `${b.y * 100}%` }}>
-                {b.label}
-              </span>
-            ) : null,
-          )}
+        <span className="ei">
+          <FlowGlyph g="eye" />
+        </span>
+        <span className="ev">查看田间实况</span>
+        <span className="ed">{title ?? "摄像头画面"}{meta && title ? ` · ${meta}` : ""}</span>
+        <ChevronRight size={13} className="ev-chev" />
+      </button>
+      {open ? (
+        <div className={`evi ev-body ${drawn ? "drawn" : ""} ${big ? "big" : ""}`}>
+          <div
+            className="pic"
+            role="button"
+            tabIndex={0}
+            title={big ? "缩小" : "放大"}
+            onClick={() => setBig((v) => !v)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setBig((v) => !v);
+              }
+            }}
+          >
+            <div className="pic-in">
+              <img src={assetUrl(assetId)} alt={title || "图像证据"} draggable={false} />
+              {list.length > 0 ? (
+                <svg className="ovl" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  {list.map((b, i) => (
+                    <rect
+                      key={i}
+                      className="det"
+                      x={b.x * 100}
+                      y={b.y * 100}
+                      width={b.w * 100}
+                      height={b.h * 100}
+                      pathLength={100}
+                      vectorEffect="non-scaling-stroke"
+                      fill="none"
+                    />
+                  ))}
+                </svg>
+              ) : null}
+              {list.map((b, i) =>
+                b.label ? (
+                  <span key={i} className="dlab" style={{ left: `${(b.x + b.w / 2) * 100}%`, top: `${b.y * 100}%` }}>
+                    {b.label}
+                  </span>
+                ) : null,
+              )}
+            </div>
+          </div>
+          <div className="etxt">
+            {title ? <b>{title}</b> : null}
+            {description ? <span>{description}</span> : null}
+            {(notes ?? []).map((n, i) => (
+              <span key={i}>{n}</span>
+            ))}
+            {sourceLabel || meta ? <span className="meta">{sourceLabel && meta ? `${sourceLabel} · ${meta}` : (sourceLabel ?? meta)}</span> : null}
+          </div>
         </div>
-      </div>
-      <div className="etxt">
-        {title ? <b>{title}</b> : null}
-        {description ? <span>{description}</span> : null}
-        {(notes ?? []).map((n, i) => (
-          <span key={i}>{n}</span>
-        ))}
-        {sourceLabel ? <span className="meta">{sourceLabel}</span> : null}
-      </div>
+      ) : null}
     </div>
   );
 }
@@ -345,25 +366,36 @@ const SENSOR_CELLS: Array<[keyof SensorFields, string]> = [
 ];
 
 export function SensorSnapshotView({ row }: { row: ConversationRow & { kind: "sensorSnapshot" } }): React.ReactNode {
+  const [open, setOpen] = useState(false);
   const time = new Date(row.capturedAt).toLocaleTimeString("zh-CN", { hour12: false });
+  const count = Object.keys(row.fields).length;
   return (
-    <div className="blk snap">
-      <div className="ov">
-        <Gauge size={13} />
-        <span>引用的田间环境快照</span>
-        <span className="right">
-          <Lock size={12} />
-          <span>{time} · 历史证据，不随看板刷新</span>
+    <div className="ev-wrap">
+      <button
+        type="button"
+        className={`evline clickable ${open ? "open" : ""}`}
+        onClick={() => setOpen((v) => !v)}
+        title={open ? "收起" : "查看传感器读数"}
+      >
+        <span className="ei">
+          <FlowGlyph g="gauge" />
         </span>
-      </div>
-      <div className="sgrid">
-        {SENSOR_CELLS.map(([key, label], i) => (
-          <div key={key} className="sc" style={{ "--i": i } as React.CSSProperties}>
-            <b>{row.fields[key]}</b>
-            <small>{label}</small>
+        <span className="ev">田间环境</span>
+        <span className="ed">{count} 项读数 · {time}</span>
+        <ChevronRight size={13} className="ev-chev" />
+      </button>
+      {open ? (
+        <div className="blk snap">
+          <div className="sgrid">
+            {SENSOR_CELLS.map(([key, label], i) => (
+              <div key={key} className="sc" style={{ "--i": i } as React.CSSProperties}>
+                <b>{row.fields[key]}</b>
+                <small>{label}</small>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        </div>
+      ) : null}
     </div>
   );
 }

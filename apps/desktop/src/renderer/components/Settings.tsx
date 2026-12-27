@@ -272,29 +272,35 @@ function ModelPage(): React.ReactNode {
   urlDraftRef.current = urlDraft;
   keyDraftRef.current = keyDraft;
 
-  // 切换选中供应商时同步草稿
+  // 切换选中供应商时同步草稿（只依赖 selId：落库回写 settings 时不能覆盖正在输入的草稿）
+  const [nameDraft, setNameDraft] = useState("");
   useEffect(() => {
     const st = useStore.getState();
     const cur = (st.settings?.model.providers ?? []).find((p) => p.id === selId) ?? st.settings?.model.providers[0];
+    setNameDraft(cur?.name ?? "");
     setUrlDraft(cur?.baseUrl ?? "");
     setKeyDraft(cur?.apiKey ?? "");
   }, [selId]);
 
-  // 草稿停顿 400ms 后落库（从 store 取最新设置，避开闭包过期）
+  // 草稿（名称 / Base URL / API Key）停顿 400ms 后落库（从 store 取最新设置，避开闭包过期）
   useEffect(() => {
     const t = setTimeout(() => {
       const st = useStore.getState();
       const msNow = st.settings?.model;
       const cur = msNow?.providers.find((p) => p.id === selId) ?? msNow?.providers[0];
       if (!msNow || !cur) return;
-      if (cur.baseUrl !== urlDraft || cur.apiKey !== keyDraft) {
+      const name = nameDraft.trim() || cur.name;
+      if (cur.baseUrl !== urlDraft || cur.apiKey !== keyDraft || cur.name !== name) {
         void st.saveSettings({
-          model: { ...msNow, providers: msNow.providers.map((p) => (p.id === cur.id ? { ...p, baseUrl: urlDraft, apiKey: keyDraft } : p)) },
+          model: {
+            ...msNow,
+            providers: msNow.providers.map((p) => (p.id === cur.id ? { ...p, name, baseUrl: urlDraft, apiKey: keyDraft } : p)),
+          },
         });
       }
     }, 400);
     return () => clearTimeout(t);
-  }, [urlDraft, keyDraft, selId]);
+  }, [nameDraft, urlDraft, keyDraft, selId]);
 
   const ms = settings?.model;
   const providers = ms?.providers ?? [];
@@ -308,7 +314,10 @@ function ModelPage(): React.ReactNode {
 
   const addProvider = async (): Promise<void> => {
     const id = `p_${Date.now().toString(36)}`;
-    await updateProviders([...providers, { id, name: "新供应商", baseUrl: "", apiKey: "", status: "untested", enabled: true, models: [] }]);
+    await updateProviders([
+      ...providers,
+      { id, name: `供应商 ${providers.length + 1}`, baseUrl: "", apiKey: "", status: "untested", enabled: true, models: [] },
+    ]);
     setSelId(id);
   };
 
@@ -348,186 +357,259 @@ function ModelPage(): React.ReactNode {
     }
   };
 
-  const stColor = (s: string): string => (s === "ok" ? "var(--accent)" : s === "fail" ? "var(--danger)" : "var(--border-strong)");
+  const statusText = (s: string): string => (s === "ok" ? "已连接" : s === "fail" ? "连接失败" : "未测试");
+  const statusColor = (s: string): string => (s === "ok" ? "var(--accent)" : s === "fail" ? "var(--danger)" : "var(--fg-3)");
 
   return (
     <div>
       <h1>模型设置</h1>
       <h2>供应商</h2>
       <p className="sdesc">
-        在这里添加你自己的 OpenAI Chat Completions 服务（票 07）：填 Base URL 与 API Key，再把模型加入列表。启用的模型会出现在聊天的可选列表中；带 ★ 的是默认模型，新会话初始选中。凭据明文存储在本机。
+        添加 OpenAI Chat Completions 兼容服务：填 Base URL、API Key 和模型列表。启用的模型会出现在聊天可选列表里；带 ★ 的是默认模型，新会话初始选中。
       </p>
       <div className="mset">
-        <div className="mbody">
-          <aside className="mlist">
-            <div>
-              {providers.map((p) => (
-                <button key={p.id} className={`pitem ${sel?.id === p.id ? "on" : ""}`} onClick={() => setSelId(p.id)}>
-                  <span className="pic">{p.name.slice(0, 1)}</span>
-                  <span className="nm">{p.name}</span>
-                  <i className="st" style={{ background: stColor(p.status) }} />
-                </button>
-              ))}
+        <div className="mprov">
+          {providers.map((p) => {
+            const active = sel?.id === p.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                className={`mprov-item ${active ? "on" : ""} ${p.enabled ? "" : "off"}`}
+                onClick={() => setSelId(p.id)}
+              >
+                <span className="mprov-ic">{p.name.trim().slice(0, 1) || "?"}</span>
+                <span className="mprov-tx">
+                  <b>{p.name || "未命名"}</b>
+                  <small>{p.models.length > 0 ? `${p.models.length} 个模型` : "还没有模型"}</small>
+                </span>
+                <i className="mprov-st" style={{ background: statusColor(p.status) }} title={statusText(p.status)} />
+              </button>
+            );
+          })}
+          <button type="button" className="mprov-add" onClick={() => void addProvider()}>
+            <Plus size={14} strokeWidth={2} />
+            添加供应商
+          </button>
+        </div>
+        {sel ? (
+          <div className="mpanel" key={sel.id}>
+            <div className="mpanel-head">
+              <span className="mprov-ic">{sel.name.trim().slice(0, 1) || "?"}</span>
+              <div className="mpanel-title">
+                <b>{sel.name || "未命名"}</b>
+                <small>
+                  <DotStat color={statusColor(sel.status)} /> {statusText(sel.status)}
+                </small>
+              </div>
+              <button
+                type="button"
+                className="mpanel-del"
+                title="删除该供应商"
+                onClick={() => void removeProvider(sel.id)}
+              >
+                <Trash size={14} />
+              </button>
+              <Toggle checked={sel.enabled} title="启用后出现在聊天可选列表" onChange={(v) => void patchProvider(sel.id, { enabled: v })} />
             </div>
-            <button className="addp" onClick={() => void addProvider()}>
-              <Plus size={14} strokeWidth={2} />
-              添加供应商
-            </button>
-          </aside>
-          {sel ? (
-            <div className="mdetail">
-              <div className="dhead">
-                <h4>{sel.name}</h4>
-                <Toggle checked={sel.enabled} title="启用后出现在聊天可选列表" onChange={(v) => void patchProvider(sel.id, { enabled: v })} />
-                <button className="bs" onClick={() => void removeProvider(sel.id)}>
-                  删除
-                </button>
-              </div>
-              <div className="frow">
-                <span className="fl">Base URL</span>
-                <div className="fv">
-                  <input className="inp" value={urlDraft} spellCheck={false} placeholder="https://api.example.com/v1" onChange={(e) => setUrlDraft(e.target.value)} />
+            <div className="mform">
+              <label className="mfield">
+                <span>名称</span>
+                <div className="inp-wrap">
+                  <input
+                    className="inp"
+                    value={nameDraft}
+                    maxLength={40}
+                    spellCheck={false}
+                    placeholder="给这个供应商起个名字"
+                    onChange={(e) => setNameDraft(e.target.value)}
+                  />
                 </div>
-              </div>
-              <div className="frow">
-                <span className="fl">API Key</span>
-                <div className="fv">
-                  <input className="inp" type={keyVis[sel.id] ? "text" : "password"} value={keyDraft} spellCheck={false} onChange={(e) => setKeyDraft(e.target.value)} />
-                  <button className="bs" onClick={() => setKeyVis((v) => ({ ...v, [sel.id]: !v[sel.id] }))}>
+              </label>
+              <label className="mfield">
+                <span>Base URL</span>
+                <div className="inp-wrap">
+                  <input
+                    className="inp"
+                    value={urlDraft}
+                    spellCheck={false}
+                    placeholder="https://api.example.com/v1"
+                    onChange={(e) => setUrlDraft(e.target.value)}
+                  />
+                </div>
+              </label>
+              <label className="mfield">
+                <span>API Key</span>
+                <div className="inp-wrap">
+                  <input
+                    className="inp"
+                    type={keyVis[sel.id] ? "text" : "password"}
+                    value={keyDraft}
+                    spellCheck={false}
+                    placeholder="sk-…"
+                    onChange={(e) => setKeyDraft(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="mfield-act"
+                    onClick={() => setKeyVis((v) => ({ ...v, [sel.id]: !v[sel.id] }))}
+                  >
                     {keyVis[sel.id] ? "隐藏" : "显示"}
                   </button>
                 </div>
-              </div>
-              <div className="frow">
-                <span className="fl">连接测试</span>
-                <div className="fv">
-                  <button className="bp" disabled={testing} onClick={() => void testProvider(sel)}>
-                    {testing ? "测试中…" : "测试连接"}
-                  </button>
-                  <span style={{ fontSize: 11.5, color: "var(--fg-3)" }}>凭据明文存储在本机（票 07）</span>
-                </div>
-              </div>
-              <div className="frow" style={{ alignItems: "center" }}>
-                <span className="fl">模型列表</span>
-                <button
-                  className="bs"
-                  style={{ marginLeft: "auto" }}
-                  onClick={() => {
-                    setAddingModel(sel.id);
+              </label>
+            </div>
+            <div className="mpanel-arm">
+              <button type="button" className="bs" disabled={testing} onClick={() => void testProvider(sel)}>
+                <Bolt size={13} />
+                {testing ? "测试中…" : "测试连接"}
+              </button>
+              <span className="mpanel-hint">凭据仅存本机</span>
+            </div>
+            <div className="mlist-head">
+              <span>模型列表</span>
+              <button
+                type="button"
+                className="bs sm"
+                onClick={() => {
+                  setAddingModel(sel.id);
+                  setEditingModel(null);
+                }}
+              >
+                <Plus size={13} strokeWidth={2} />
+                添加模型
+              </button>
+            </div>
+            {(addingModel === sel.id || editingModel?.providerId === sel.id) && (
+              <ModelDraft
+                key={editingModel ? `edit-${editingModel.index}` : "add"}
+                initial={editingModel?.draft ?? { id: "", contextWindow: 131072, maxOutputTokens: 8192 }}
+                onCancel={() => {
+                  setAddingModel(null);
+                  setEditingModel(null);
+                }}
+                onSubmit={async (draft) => {
+                  if (!draft.id.trim()) {
+                    showToast("模型 id 不能为空");
+                    return;
+                  }
+                  if (editingModel) {
+                    const next = sel.models.map((m, i) => (i === editingModel.index ? draft : m));
+                    await saveModels(sel.id, next);
                     setEditingModel(null);
-                  }}
-                >
-                  ＋ 添加模型
-                </button>
-              </div>
-              {(addingModel === sel.id || editingModel?.providerId === sel.id) && (
-                <ModelDraft
-                  initial={editingModel?.draft ?? { id: "", contextWindow: 131072, maxOutputTokens: 8192 }}
-                  onCancel={() => {
+                  } else {
+                    await saveModels(sel.id, [...sel.models, draft]);
                     setAddingModel(null);
-                    setEditingModel(null);
-                  }}
-                  onSubmit={async (draft) => {
-                    if (!draft.id.trim()) {
-                      showToast("模型 id 不能为空");
-                      return;
-                    }
-                    if (editingModel) {
-                      const next = sel.models.map((m, i) => (i === editingModel.index ? draft : m));
-                      await saveModels(sel.id, next);
-                      setEditingModel(null);
-                    } else {
-                      await saveModels(sel.id, [...sel.models, draft]);
-                      setAddingModel(null);
-                    }
-                  }}
-                />
-              )}
-              <div className="mrows">
-                {sel.models.map((m, mi) => {
-                  const isDefault = ms.activeProviderId === sel.id && ms.activeModelId === m.id;
-                  return (
-                    <div className="mrowx" key={`${m.id}-${mi}`}>
-                      <button
-                        className={`star ${isDefault ? "on" : ""}`}
-                        title={isDefault ? "默认模型（新会话初始选中）" : "设为默认"}
-                        onClick={() => void saveSettings({ model: { ...ms, activeProviderId: sel.id, activeModelId: m.id } })}
-                      >
-                        <Star size={14} filled={isDefault} />
+                  }
+                }}
+              />
+            )}
+            <div className="mlist-rows">
+              {sel.models.map((m, mi) => {
+                const isDefault = ms.activeProviderId === sel.id && ms.activeModelId === m.id;
+                return (
+                  <div className="mrow" key={`${m.id}-${mi}`}>
+                    <button
+                      type="button"
+                      className={`star ${isDefault ? "on" : ""}`}
+                      title={isDefault ? "默认模型（新会话初始选中）" : "设为默认"}
+                      onClick={() => void saveSettings({ model: { ...ms, activeProviderId: sel.id, activeModelId: m.id } })}
+                    >
+                      <Star size={14} filled={isDefault} />
+                    </button>
+                    <span className="id">{m.id}</span>
+                    <span className="mmeta">{Math.round(m.contextWindow / 1000)}K ctx</span>
+                    <span className="mmeta">{Math.round(m.maxOutputTokens / 1000)}K out</span>
+                    <div className="macts">
+                      <button type="button" title="测试该模型" onClick={() => void testProvider(sel, m.id)}>
+                        <Bolt size={13} />
                       </button>
-                      <span className="id">{m.id}</span>
-                      <span className="wbadge">{Math.round(m.contextWindow / 1000)}K</span>
-                      <div className="acts">
-                        <button title="测试该模型" onClick={() => void testProvider(sel, m.id)}>
-                          <Bolt size={13} />
-                        </button>
-                        <button
-                          title="编辑模型（ID / 上下文窗口 / 最大输出）"
-                          onClick={() => {
-                            setEditingModel({ providerId: sel.id, index: mi, draft: { ...m } });
-                            setAddingModel(null);
-                          }}
-                        >
-                          <Edit size={13} />
-                        </button>
-                        <button
-                          title="删除"
-                          onClick={() => {
-                            if (sel.models.length <= 1) {
-                              showToast("至少保留一个模型");
-                              return;
-                            }
-                            void saveModels(sel.id, sel.models.filter((_, i) => i !== mi));
-                          }}
-                        >
-                          <Trash size={13} />
-                        </button>
-                        <Toggle
-                          checked={true}
-                          title="该模型始终出现在聊天可选列表（跟随供应商启用）"
-                          onChange={() => showToast("模型随供应商启用；在供应商行可整体停用")}
-                        />
-                      </div>
+                      <button
+                        type="button"
+                        title="编辑模型"
+                        onClick={() => {
+                          setEditingModel({ providerId: sel.id, index: mi, draft: { ...m } });
+                          setAddingModel(null);
+                        }}
+                      >
+                        <Edit size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        title="删除模型"
+                        onClick={() => {
+                          if (sel.models.length <= 1) {
+                            showToast("至少保留一个模型");
+                            return;
+                          }
+                          void saveModels(sel.id, sel.models.filter((_, i) => i !== mi));
+                        }}
+                      >
+                        <Trash size={13} />
+                      </button>
                     </div>
-                  );
-                })}
-                {sel.models.length === 0 && <div className="newtab-h" style={{ padding: "6px 10px" }}>还没有模型——点上方「＋ 添加模型」。</div>}
-              </div>
+                  </div>
+                );
+              })}
+              {sel.models.length === 0 && (
+                <div className="mempty">还没有模型——点上方「添加模型」。</div>
+              )}
             </div>
-          ) : (
-            <div className="mdetail" style={{ color: "var(--fg-3)", fontSize: 12.5 }}>
-              还没有供应商——点左侧「添加供应商」。
-            </div>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className="mpanel mempty">还没有供应商——点左侧「添加供应商」。</div>
+        )}
       </div>
       <p className="snote">诊断结论由模型生成，仅供参考。用药请以标签登记与当地植保部门指导为准。</p>
     </div>
   );
 }
 
+function DotStat({ color }: { color: string }): React.ReactNode {
+  return <i className="mstat-dot" style={{ background: color }} />;
+}
+
 function ModelDraft({ initial, onSubmit, onCancel }: { initial: ModelEntry; onSubmit: (m: ModelEntry) => void; onCancel: () => void }): React.ReactNode {
   const [draft, setDraft] = useState<ModelEntry>({ ...initial });
   return (
-    <div className="frow" style={{ flexDirection: "column", alignItems: "stretch", gap: 8 }}>
-      <div style={{ display: "flex", gap: 8 }}>
-        <div className="tx" style={{ flex: 2 }}>
-          <input placeholder="模型 id（如 qwen-vl-max）" value={draft.id} onChange={(e) => setDraft({ ...draft, id: e.target.value })} />
+    <div className="mdraft">
+      <label className="mfield">
+        <span>模型 ID</span>
+        <div className="inp-wrap">
+          <input className="inp" placeholder="如 qwen-vl-max" value={draft.id} spellCheck={false} onChange={(e) => setDraft({ ...draft, id: e.target.value })} />
         </div>
-        <div className="num" style={{ width: 150 }}>
-          <input value={draft.contextWindow} inputMode="numeric" onChange={(e) => setDraft({ ...draft, contextWindow: Math.max(1024, parseInt(e.target.value, 10) || 131072) })} />
-          <span>ctx</span>
-        </div>
-        <div className="num" style={{ width: 150 }}>
-          <input value={draft.maxOutputTokens} inputMode="numeric" onChange={(e) => setDraft({ ...draft, maxOutputTokens: Math.max(256, parseInt(e.target.value, 10) || 8192) })} />
-          <span>out</span>
-        </div>
+      </label>
+      <div className="mdraft-row">
+        <label className="mfield">
+          <span>上下文窗口</span>
+          <div className="inp-wrap">
+            <input
+              className="inp"
+              value={draft.contextWindow}
+              inputMode="numeric"
+              onChange={(e) => setDraft({ ...draft, contextWindow: Math.max(1024, parseInt(e.target.value, 10) || 131072) })}
+            />
+            <span className="mfield-unit">tokens</span>
+          </div>
+        </label>
+        <label className="mfield">
+          <span>最大输出</span>
+          <div className="inp-wrap">
+            <input
+              className="inp"
+              value={draft.maxOutputTokens}
+              inputMode="numeric"
+              onChange={(e) => setDraft({ ...draft, maxOutputTokens: Math.max(256, parseInt(e.target.value, 10) || 8192) })}
+            />
+            <span className="mfield-unit">tokens</span>
+          </div>
+        </label>
       </div>
-      <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-        <button className="bs" onClick={onCancel}>
+      <div className="mdraft-acts">
+        <button type="button" className="bs" onClick={onCancel}>
           取消
         </button>
-        <button className="bp" onClick={() => onSubmit(draft)}>
+        <button type="button" className="bp" onClick={() => onSubmit(draft)}>
           保存
         </button>
       </div>

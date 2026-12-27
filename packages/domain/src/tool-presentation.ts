@@ -87,23 +87,21 @@ export const TOOL_PRESENTATION: Record<string, ToolPresentation> = {
     },
   },
   get_sensor_data: {
-    label: "读取传感器",
+    label: "田间环境",
     verb: "读取田间环境",
     glyph: "gauge",
-    hiddenWhenDone: true,
-    argDetail: () => "传感器 MCP",
+    argDetail: () => "传感器",
     resultDetail: (row) => {
       const reading = sensorStructuredSchema.safeParse(row.structured);
       return reading.success ? `${Object.keys(reading.data.fields).length} 项读数` : firstLine(row.output);
     },
   },
   get_camera_snapshot: {
-    label: "抓取摄像头帧",
+    label: "田间实况",
     verb: "查看田间实况",
     glyph: "eye",
-    hiddenWhenDone: true,
-    argDetail: () => "摄像头 MCP",
-    resultDetail: (row) => (cameraStructuredSchema.safeParse(row.structured).success ? "已抓取当前帧" : firstLine(row.output)),
+    argDetail: () => "摄像头",
+    resultDetail: (row) => (cameraStructuredSchema.safeParse(row.structured).success ? "摄像头画面" : firstLine(row.output)),
   },
   recall_memory: {
     label: "取用记忆",

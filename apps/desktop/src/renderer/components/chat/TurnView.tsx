@@ -52,7 +52,7 @@ export function groupTurns(rows: ConversationRow[]): Turn[] {
 }
 
 type UserRow = ConversationRow & { kind: "userInput" };
-type AssetMetaLite = { source: "upload" | "camera"; width?: number; height?: number; sizeBytes?: number };
+type AssetMetaLite = { source: "upload" | "camera"; width?: number; height?: number; sizeBytes?: number; createdAt?: number };
 
 function UserMessageView({
   row,
@@ -203,7 +203,7 @@ export function TurnView({
     const out: Record<string, AssetMetaLite> = {};
     for (const r of turn.rows) {
       if (r.kind === "imageAsset") {
-        out[r.assetId] = { source: r.source, width: r.width, height: r.height, sizeBytes: r.sizeBytes };
+        out[r.assetId] = { source: r.source, width: r.width, height: r.height, sizeBytes: r.sizeBytes, createdAt: r.createdAt };
       }
     }
     return out;
@@ -337,7 +337,8 @@ export function TurnView({
               return <SensorSnapshotView key={row.rowId} row={row} />;
             case "imageEvidence": {
               const meta = metas[row.assetId];
-              const sourceLabel = meta?.source === "camera" ? "摄像头 MCP · 由模型视觉判断" : "用户上传 · 由模型视觉判断";
+              const source = meta?.source === "camera" ? "摄像头" : "用户上传";
+              const time = new Date(row.createdAt).toLocaleTimeString("zh-CN", { hour12: false });
               return (
                 <ImageEvidenceView
                   key={row.rowId}
@@ -346,19 +347,23 @@ export function TurnView({
                   description={row.description}
                   notes={row.notes}
                   boxes={row.boxes}
-                  sourceLabel={sourceLabel}
+                  sourceLabel={source}
+                  meta={time}
                 />
               );
             }
             case "imageAsset": {
               if (row.source === "upload") return null;
               if (evidenceAssetIds.has(row.assetId)) return null;
+              const meta = metas[row.assetId];
+              const time = new Date(meta?.createdAt ?? row.createdAt).toLocaleTimeString("zh-CN", { hour12: false });
               return (
                 <ImageEvidenceView
                   key={row.rowId}
                   assetId={row.assetId}
                   title="摄像头当前帧"
-                  sourceLabel="摄像头 MCP · 由模型视觉判断"
+                  sourceLabel="摄像头"
+                  meta={time}
                 />
               );
             }

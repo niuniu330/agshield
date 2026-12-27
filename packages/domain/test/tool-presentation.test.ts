@@ -37,7 +37,8 @@ describe("工具呈现契约", () => {
   it("历史旧工具仍可呈现；完成后是否隐藏工具行由契约声明", () => {
     expect(toolPresentation("show_sources")?.hiddenWhenDone).toBe(true);
     expect(toolPresentation("show_sources")?.resultDetail(row({ toolName: "show_sources", structured: { items: [1, 2] } }))).toBe("2 条来源");
-    expect(TOOL_PRESENTATION.get_sensor_data?.hiddenWhenDone).toBe(true);
+    expect(TOOL_PRESENTATION.get_sensor_data?.hiddenWhenDone).toBeUndefined();
+    expect(TOOL_PRESENTATION.get_camera_snapshot?.hiddenWhenDone).toBeUndefined();
     expect(TOOL_PRESENTATION.propose_memory?.hiddenWhenDone).toBeUndefined();
   });
 

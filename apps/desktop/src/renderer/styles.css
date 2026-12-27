@@ -281,32 +281,60 @@ input,textarea{font-family:inherit}
 .hintline{max-width:720px;margin:7px auto 0;text-align:center;font-size:10.5px;color:var(--fg-3)}
 
 /* ---------- 设置 · 模型配置（自定义供应商管理，D1 双栏） ---------- */
-.mset{margin-bottom:30px}
-.mbody{display:flex;min-height:340px}
-.mlist{width:216px;flex:none;border-right:1px solid var(--border);padding:6px 8px}
-.mlist .pitem{display:flex;align-items:center;gap:8px;width:100%;padding:7px 9px;border-radius:var(--radius);text-align:left}
-.mlist .pitem:hover{background:var(--surface-3)}
-.mlist .pitem.on{background:var(--surface-3);font-weight:500}
-.mlist .pitem .pic{width:22px;height:22px;border-radius:6px;background:var(--surface-3);display:grid;place-items:center;color:var(--fg-2);flex:none;font-size:11px;font-weight:600}
-.mlist .pitem .nm{flex:1;min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mlist .pitem i.st{width:7px;height:7px;border-radius:50%;flex:none}
-.mlist .addp{display:flex;align-items:center;gap:8px;width:100%;padding:7px 9px;border-radius:var(--radius);font-size:12.5px;color:var(--fg-2);text-align:left}
-.mlist .addp:hover{background:var(--surface-3)}
-.mlist .addp svg{color:var(--accent)}
-.mdetail{flex:1;min-width:0;padding:14px 18px}
-.mdetail .dhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.mdetail .dhead h4{font-size:14.5px;font-weight:600}
-.frow{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--border)}
-.frow .fl{flex:none;width:96px;font-size:12.5px;color:var(--fg-2)}
-.frow .fv{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
-.mrows{margin-top:4px}
-.mrowx{display:flex;align-items:center;gap:8px;padding:7px 10px;border-top:1px solid var(--border);font-size:12.5px}
-.mrowx:first-child{border-top:none}
-.mrowx:hover{background:var(--surface-2)}
-.mrowx .id{font-weight:500;flex:1;min-width:0}
-.mrowx .acts{margin-left:auto;display:flex;align-items:center;gap:4px}
-.mrowx .acts button{width:24px;height:24px;border-radius:5px;display:grid;place-items:center;color:var(--fg-3)}
-.mrowx .acts button:hover{background:var(--surface-3);color:var(--fg)}
+/* 模型设置：左列供应商 + 右面卡片，沿用 scard / inp 同一套视觉语言 */
+.mset{margin-bottom:30px;display:grid;grid-template-columns:232px minmax(0,1fr);gap:18px;align-items:start}
+.mprov{display:flex;flex-direction:column;gap:4px;position:sticky;top:0}
+.mprov-item{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border:1px solid transparent;border-radius:10px;text-align:left}
+.mprov-item:hover{background:var(--surface-2)}
+.mprov-item.on{background:var(--surface);border-color:var(--border)}
+.mprov-item.off .mprov-tx{opacity:.5}
+.mprov-ic{width:26px;height:26px;border-radius:7px;background:var(--surface-3);display:grid;place-items:center;color:var(--fg-2);flex:none;font-size:11.5px;font-weight:600}
+.mprov-item.on .mprov-ic,.mpanel-head .mprov-ic{background:var(--accent-soft);color:var(--accent)}
+.mprov-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mprov-tx b{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mprov-tx small{font-size:11px;color:var(--fg-3)}
+.mprov-st{width:7px;height:7px;border-radius:50%;flex:none}
+.mprov-add{display:flex;align-items:center;gap:7px;width:100%;padding:8px 10px;border-radius:10px;font-size:12.5px;color:var(--fg-2);text-align:left;margin-top:4px}
+.mprov-add:hover{background:var(--surface-2);color:var(--fg)}
+.mprov-add svg{color:var(--accent)}
+.mpanel{border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface);overflow:hidden}
+.mpanel.mempty{padding:22px 16px;color:var(--fg-3);font-size:12.5px}
+.mpanel-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.mpanel-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mpanel-title b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpanel-title small{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--fg-3);font-weight:400}
+.mstat-dot{display:inline-block;width:6px;height:6px;border-radius:50%;flex:none}
+.mpanel-del{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--fg-3);flex:none}
+.mpanel-del:hover{background:var(--surface-3);color:var(--danger)}
+.mform{padding:4px 16px 14px;display:flex;flex-direction:column}
+.mfield{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--border)}
+.mfield:first-child{border-top:none}
+.mfield > span:first-child{flex:none;width:84px;font-size:12.5px;color:var(--fg-2)}
+.inp-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+.inp-wrap .inp{flex:1;min-width:0}
+.mfield-unit{font-size:11.5px;color:var(--fg-3);flex:none}
+.mfield-act{flex:none;border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:12px;color:var(--fg-2);background:var(--surface)}
+.mfield-act:hover{background:var(--surface-3);color:var(--fg)}
+.mpanel-arm{display:flex;align-items:center;gap:10px;padding:0 16px 12px}
+.mpanel-arm .bs{display:inline-flex;align-items:center;gap:5px}
+.mpanel-hint{font-size:11.5px;color:var(--fg-3)}
+.mlist-head{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-top:1px solid var(--border);font-size:12.5px;color:var(--fg-2)}
+.mlist-head .bs.sm{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;font-size:12px}
+.mlist-rows{border-top:1px solid var(--border)}
+.mrow{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 12px;font-size:12.5px}
+.mrow + .mrow{border-top:1px solid var(--border)}
+.mrow:hover{background:var(--surface-2)}
+.mrow .id{font-weight:500;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .mmeta{font-size:11px;color:var(--fg-3);flex:none;font-variant-numeric:tabular-nums}
+.mrow .macts{display:flex;align-items:center;gap:2px;flex:none;margin-left:4px}
+.mrow .macts button{width:24px;height:24px;border-radius:5px;display:grid;place-items:center;color:var(--fg-3)}
+.mrow .macts button:hover{background:var(--surface-3);color:var(--fg)}
+.mempty{padding:14px 16px;color:var(--fg-3);font-size:12.5px}
+.mdraft{padding:12px 16px;border-top:1px solid var(--border);background:var(--surface-2);display:flex;flex-direction:column;gap:10px}
+.mdraft .mfield{border-top:none;padding:0}
+.mdraft-row{display:flex;gap:14px}
+.mdraft-row .mfield{flex:1;min-width:0}
+.mdraft-acts{display:flex;justify-content:flex-end;gap:8px}
 .star{color:var(--fg-3);width:24px;height:24px;border-radius:5px;display:grid;place-items:center;flex:none}
 .star.on{color:var(--warn)}
 .star:hover{background:var(--surface-3)}
@@ -709,8 +737,12 @@ input,textarea{font-family:inherit}
 .evline .ei{width:16px;height:16px;flex:none;color:var(--proc-2);display:block;position:relative}
 .evline .ev{color:var(--fg);font-weight:500;flex:none}
 .evline .ed{color:var(--proc-2);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evline .ev-chev{color:var(--proc-2);flex:none;transition:transform var(--d1) ease;opacity:.8}
+.evline.open .ev-chev{transform:rotate(90deg)}
 .evline.warn .ei{color:var(--warn)}
-.ev-wrap{display:flex;flex-direction:column;gap:4px}
+.ev-wrap{display:flex;flex-direction:column;gap:6px}
+/* 展开后的证据体：与工具输出同缩进（对齐文字起点 x=24） */
+.ev-body{margin-left:24px}
 .ev-out{margin:0 0 0 24px;padding:8px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.6;color:var(--proc);white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto}
 
 /* ---------- 特殊组件 ---------- */
@@ -737,6 +769,7 @@ input,textarea{font-family:inherit}
 
 /* 传感器快照：不可变证据，入场后不再变动 */
 .snap{padding:11px 14px 12px;border-radius:14px;background:var(--surface-2)}
+.ev-body.snap{margin-left:24px}
 .snap .sgrid{display:flex;justify-content:space-between;gap:0 10px;margin-top:9px}
 .snap .sc{opacity:0;animation:cell-in var(--d2) var(--ease-out) forwards;animation-delay:calc(var(--i,0) * 30ms)}
 @keyframes cell-in{from{opacity:0}to{opacity:1}}
