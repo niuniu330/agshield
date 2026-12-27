@@ -4,7 +4,6 @@
  */
 import React, { useMemo, useState } from "react";
 import { useStore } from "../store";
-import type { MarketEntry } from "@agri/domain";
 import { CropIcon, Search } from "./icons";
 
 export function MarketView(): React.ReactNode {
@@ -91,7 +90,7 @@ export function MarketView(): React.ReactNode {
               <div className="srow">
                 <div className="slab">
                   <b>知识库分区指针</b>
-                  <span>knowledgePointer → 官方知识库 · {detail.section ?? "待接入分区"}。包不携带知识：检索按分区取官方库数据并标注出处，卸载包不影响库内容。</span>
+                  <span>官方知识库 · {detail.section ?? "待接入"}</span>
                 </div>
               </div>
             </div>
@@ -107,7 +106,7 @@ export function MarketView(): React.ReactNode {
               ))}
             </div>
             <p className="snote">
-              {detail.builtin ? "随应用内置，无需导入；升级随应用版本走。" : "本页只做浏览与介绍；安装统一在 设置 → 作物技能包 中以本地导入完成（选中文件 → 校验格式）。"} 市场为静态清单（票 16）。
+              {detail.builtin ? "随应用内置" : "在 设置 → 作物技能包 中导入安装"}
             </p>
           </div>
         ) : (

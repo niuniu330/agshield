@@ -45,7 +45,10 @@ input,textarea{font-family:inherit}
 .app{display:flex;height:100vh;background:var(--surface);position:relative}
 .col-side{width:325px;flex:none;background:var(--surface-2);border-right:1px solid var(--border);display:flex;flex-direction:column}
 .col-main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--surface)}
-.col-pane{width:348px;flex:none;background:var(--surface-2);border-left:1px solid var(--border);display:flex;flex-direction:column}
+.col-pane{width:348px;flex:none;background:var(--surface-2);border-left:1px solid var(--border);display:flex;flex-direction:column;position:relative}
+/* 右栏左缘拖动条：可调宽 */
+.pane-resizer{position:absolute;left:-3px;top:0;bottom:0;width:6px;cursor:col-resize;z-index:20}
+.pane-resizer:hover,.pane-resizer:active{background:linear-gradient(to right,transparent 2px,var(--accent) 2px,var(--accent) 4px,transparent 4px)}
 
 /* ---------- 左栏 ---------- */
 .brand{display:flex;align-items:center;gap:9px;padding:14px 14px 12px}
@@ -90,7 +93,7 @@ input,textarea{font-family:inherit}
 
 /* ---------- 中栏 ---------- */
 /* 无边框窗口：标题栏为拖拽区，交互元素 no-drag（ZCode 式融入） */
-.titlebar{display:flex;align-items:center;gap:8px;padding:10px 112px 10px 14px;border-bottom:1px solid var(--border);flex:none;-webkit-app-region:drag}
+.titlebar{display:flex;align-items:center;gap:8px;padding:0 112px 0 14px;height:40px;border-bottom:1px solid var(--border);flex:none;-webkit-app-region:drag}
 /* 右栏打开时中栏标题栏不贴窗口右缘，无需为窗控留位 */
 .col-main:has(+ .col-pane) .titlebar{padding-right:12px}
 .tb-title{flex:1;min-width:0;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500}
@@ -341,19 +344,19 @@ input,textarea{font-family:inherit}
 
 /* ---------- 右栏工作台 ---------- */
 /* 右栏标题栏段（ZCode 分区语义）：tabs + 折叠按钮/窗控贴窗口右上角 */
-.pane-head{display:flex;align-items:stretch;border-bottom:1px solid var(--border);flex:none;-webkit-app-region:drag}
+.pane-head{display:flex;align-items:stretch;height:40px;border-bottom:1px solid var(--border);flex:none;-webkit-app-region:drag}
 .pane-head button{-webkit-app-region:no-drag}
 .pane-tb-right{display:flex;align-items:center;gap:2px;padding:0 112px 0 8px;flex:none}
-.tabs{display:flex;align-items:stretch;gap:2px;padding:8px 8px 0;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tabs{display:flex;align-items:flex-end;gap:2px;height:40px;padding:0 8px 0 10px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{display:flex;align-items:center;gap:7px;padding:6px 8px 7px 11px;border-radius:var(--radius) var(--radius) 0 0;font-size:12.5px;color:var(--fg-2);position:relative;max-width:170px;flex:none}
+.tab{display:flex;align-items:center;gap:7px;height:34px;padding:0 8px 0 11px;border-radius:var(--radius) var(--radius) 0 0;font-size:12.5px;color:var(--fg-2);position:relative;max-width:170px;flex:none}
 .tab:hover{background:var(--surface-3)}
 .tab.active{color:var(--fg);font-weight:500;background:var(--surface-2)}
 .tab.active::after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:2px;background:var(--accent);border-radius:2px}
 .tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tab .x{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;color:var(--fg-3);flex:none}
 .tab .x:hover{background:var(--border);color:var(--fg)}
-.tab-add{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;color:var(--fg-2);align-self:center;flex:none}
+.tab-add{width:26px;height:34px;border-radius:6px;display:grid;place-items:center;color:var(--fg-2);flex:none;padding-bottom:1px}
 .tab-add:hover{background:var(--surface-3);color:var(--fg)}
 .pane-body{flex:1;min-height:0;padding:14px}
 
@@ -588,21 +591,13 @@ input,textarea{font-family:inherit}
 .camframe img{display:block;width:100%;object-fit:cover;background:var(--photo-bg)}
 .cammeta{display:flex;align-items:center;gap:8px;padding:8px 11px;border-top:1px solid var(--border);font-size:11px;color:var(--fg-3)}
 .cammeta .right{margin-left:auto}
-.astgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.astcard{border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface);overflow:hidden}
-.astcard:hover{border-color:var(--border-strong)}
-.astcard .thumb{display:block;width:100%;height:110px;object-fit:cover;background:var(--photo-bg)}
-.astcard .am{padding:6px 9px;font-size:11px;color:var(--fg-2);border-top:1px solid var(--border)}
-.astcard .am b{display:block;font-size:11.5px;color:var(--fg);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.astsum{border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface);padding:10px 12px;margin-top:10px;font-size:12px;color:var(--fg-2);line-height:1.7}
-.astsum b{color:var(--fg);font-weight:600;font-size:12.5px}
 
 /* 数据看板 · 诊断足迹 */
 .footrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--border);width:100%;text-align:left}
 .footrow:first-child{border-top:none}
 .footrow:hover{background:var(--surface-3);border-radius:6px}
 .footrow .fl{flex:1;min-width:0}
-.footrow .fl b{display:block;font-size:12.5px;font-weight:500}
+.footrow .fl b{display:block;font-size:12.5px;font-weight:500;overflow-wrap:anywhere}
 .footrow .fl small{font-size:11px;color:var(--fg-3)}
 .footrow .badge{flex:none}
 .footrow .ft{font-size:11px;color:var(--fg-3);flex:none;min-width:40px;text-align:right}
@@ -636,7 +631,7 @@ input,textarea{font-family:inherit}
   --ease-std:cubic-bezier(.4,0,.2,1);
   --ease-in:cubic-bezier(.5,0,.75,0);
   --d1:calc(160ms * var(--spd,1)); --d2:calc(240ms * var(--spd,1)); --d3:calc(320ms * var(--spd,1));
-  --thread-w:680px;
+  --thread-w:780px;
   --proc:var(--fg-2); --proc-2:var(--fg-3);
   --shim-a:var(--fg); --shim-b:rgba(27,27,31,.26);
 }
@@ -644,7 +639,7 @@ input,textarea{font-family:inherit}
 
 .stage{position:relative;display:flex;flex:1;min-height:0}
 .chat{flex:1;min-width:0;min-height:0;padding:24px 0 14px;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 24px);mask-image:linear-gradient(to bottom,transparent,#000 24px)}
-.thread{max-width:var(--thread-w);margin:0 auto;padding:0 28px 28px;display:flex;flex-direction:column;gap:0}
+.thread{max-width:var(--thread-w);margin:0 auto;padding:0 28px 28px;display:flex;flex-direction:column;gap:0;width:100%}
 .turn{display:flex;flex-direction:column}
 .turn + .turn{margin-top:26px}
 .work{display:flex;flex-direction:column;margin-top:12px}

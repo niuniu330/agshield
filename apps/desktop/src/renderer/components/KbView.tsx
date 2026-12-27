@@ -138,7 +138,7 @@ export function KbView(): React.ReactNode {
             <div className="slab">
               <b>索引目录</b>
               <span className="mono" style={{ display: "inline-block", marginTop: 4 }}>
-                {archive?.dir ?? "未设置（点「选择目录并扫描」指定）"}
+                {archive?.dir ?? "未设置"}
               </span>
             </div>
             <div className="sctl">
@@ -162,7 +162,7 @@ export function KbView(): React.ReactNode {
           <div className="srow">
             <div className="slab">
               <b>失效引用</b>
-              <span>被移动或删除的文件不会复制；这里列出失效项以便重扫描自愈。</span>
+              <span>文件被移动或删除后需重新扫描</span>
             </div>
             <div className="sctl">
               <span className={`badge ${archive && archive.invalidCount > 0 ? "warn" : "mute"}`}>{archive?.invalidCount ?? 0} 项失效</span>

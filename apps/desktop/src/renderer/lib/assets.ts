@@ -23,6 +23,21 @@ export interface PickedImageResult {
   error?: string;
 }
 
+const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
+
+/** 图片文件 → 纯 base64（不含 data: 前缀）；超过 20MB 抛错。 */
+export async function fileToBase64(file: File): Promise<string> {
+  if (file.size > MAX_IMAGE_BYTES) throw new Error("图片超过 20MB");
+  const buf = await file.arrayBuffer();
+  const bytes = new Uint8Array(buf);
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
 /** 把浏览器能解码（nativeImage 不解码）的图片字节转成 PNG base64（Chromium canvas）。 */
 async function transcodeToPngBase64(dataBase64: string, mimeType: string): Promise<string> {
   const raw = atob(dataBase64);

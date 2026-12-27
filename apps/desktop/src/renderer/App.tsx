@@ -55,21 +55,23 @@ export default function App(): React.ReactNode {
   // 全局快捷键（票 22 收口清单：Ctrl+N/K/B/U/, + Escape）
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
+      if (e.isComposing) return;
+      const key = e.key?.toLowerCase() ?? "";
       const s = useStore.getState();
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n") {
+      if ((e.ctrlKey || e.metaKey) && key === "n") {
         e.preventDefault();
         s.setView("chat");
         s.setFlyout("session");
-      } else if ((e.ctrlKey || e.metaKey) && e.key === ",") {
+      } else if ((e.ctrlKey || e.metaKey) && key === ",") {
         e.preventDefault();
         s.openSettings("appearance");
-      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      } else if ((e.ctrlKey || e.metaKey) && key === "k") {
         e.preventDefault();
         s.pingSessionSearch();
-      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+      } else if ((e.ctrlKey || e.metaKey) && key === "b") {
         e.preventDefault();
         s.togglePane();
-      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "u") {
+      } else if ((e.ctrlKey || e.metaKey) && key === "u") {
         e.preventDefault();
         window.agri
           .pickImage()

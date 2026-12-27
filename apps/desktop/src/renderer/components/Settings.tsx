@@ -165,7 +165,7 @@ function AppearancePage(): React.ReactNode {
     <div>
       <h1>外观</h1>
       <h2>界面设置</h2>
-      <p className="sdesc">设置应用主题和界面文字大小。</p>
+      
       <div className="scard">
         <Row label="界面主题" hint="选择浅色、深色或跟随系统主题。" control={<button className="sel" onClick={cycleTheme}><span className="v">{themeLabel}</span><span className="cv"><ChevDown /></span></button>} />
         <Row
@@ -189,7 +189,7 @@ function AppearancePage(): React.ReactNode {
         />
       </div>
       <h2>内容设置</h2>
-      <p className="sdesc">设置对话与诊断内容的显示方式，不受界面字号影响。</p>
+      
       <div className="scard">
         <Row label="显示思考过程" hint="在对话中显示模型的推理过程（可展开折叠）。" control={<Toggle checked={pref("showReasoning", "on")} onChange={(v) => setPref("showReasoning", v)} />} />
         <Row label="传感器数值精度" hint="看板与快照中传感器数值保留的小数位数。" control={
@@ -231,16 +231,16 @@ function GeneralPage(): React.ReactNode {
     <div>
       <h1>常规</h1>
       <h2>启动与语言</h2>
-      <p className="sdesc">设置应用的启动行为与界面语言。</p>
+      
       <div className="scard">
         <Row label="界面语言" hint="应用界面使用的语言。" control={<div className="sel"><span className="v">简体中文</span><span className="cv"><ChevDown /></span></div>} />
         <Row label="启动时打开" hint="应用启动后默认进入的界面。" control={<div className="sel"><span className="v">上次的会话</span><span className="cv"><ChevDown /></span></div>} />
         <Row label="默认作物技能包" hint="新建会话浮层中默认选中的作物包（建会话仍必选，见 ADR-0020）。" control={<div className="sel"><span className="v">{builtin ? `${builtin.name}（内置）` : "—"}</span><span className="cv"><ChevDown /></span></div>} />
       </div>
       <h2>长期记忆</h2>
-      <p className="sdesc">病例记忆的全局开关。</p>
+      
       <div className="scard">
-        <Row label="启用长期记忆" hint="全局开关，默认开启。关闭时 agent 不会提议保存，也不会注入任何记忆。" control={<Toggle checked={settings.memoryEnabled} onChange={(v) => void saveSettings({ memoryEnabled: v })} />} />
+        <Row label="启用长期记忆" hint="关闭后不保存、不注入记忆" control={<Toggle checked={settings.memoryEnabled} onChange={(v) => void saveSettings({ memoryEnabled: v })} />} />
       </div>
       <h2>更新</h2>
       <p className="sdesc">本应用不做自动更新（ADR-0011）：交付源码、由你自行编译运行。</p>
@@ -672,7 +672,7 @@ function PacksPage(): React.ReactNode {
     <div>
       <h1>作物技能包</h1>
       <h2>已安装</h2>
-      <p className="sdesc">技能包提供作物诊断方法论与指向官方知识库的索引（包本身不携带知识）。</p>
+      <p className="sdesc">作物诊断方法论与官方知识库分区索引。</p>
       <div className="scard">
         {packs.map((p) => (
           <div className="packrow" key={p.id}>
@@ -700,7 +700,7 @@ function PacksPage(): React.ReactNode {
         ))}
       </div>
       <h2>获取更多技能包</h2>
-      <p className="sdesc">市场只做浏览与介绍；安装统一在本页以本地导入完成。</p>
+      
       <div className="scard">
         <Row label="Skill 市场" hint="官方包静态清单（票 16）：浏览包的介绍与内容，不承担安装。" control={<button className="bp" onClick={openMarket}>打开 Skill 市场</button>} />
       </div>
@@ -854,9 +854,9 @@ function MemoryPage(): React.ReactNode {
     <div>
       <h1>记忆</h1>
       <h2>长期记忆</h2>
-      <p className="sdesc">agent 提议、你在对话中点击确认后才保存的病例记忆。按工作区（田）存储，新会话按作物过滤注入；全部保存在本机，不上传。</p>
+      <p className="sdesc">按工作区存储，新会话按作物注入，仅存本机。</p>
       <div className="scard">
-        <Row label="启用长期记忆" hint="全局开关，默认开启。关闭时 agent 不会提议保存，也不会注入任何记忆。" control={<Toggle checked={on} onChange={(v) => void saveSettings({ memoryEnabled: v })} />} />
+        <Row label="启用长期记忆" hint="关闭后不保存、不注入记忆" control={<Toggle checked={on} onChange={(v) => void saveSettings({ memoryEnabled: v })} />} />
       </div>
       {!on && <p className="snote" style={{ display: "block" }}>记忆系统已关闭：下方列表仅作展示。开启后 agent 可在低置信时提议保存，由你逐条确认。</p>}
       <div style={on ? undefined : { opacity: 0.4, pointerEvents: "none" } as React.CSSProperties}>
@@ -941,7 +941,7 @@ function SearchPage(): React.ReactNode {
     <div>
       <h1>联网搜索</h1>
       <h2>当前出口</h2>
-      <p className="sdesc">动态、当地、长尾、突发信息（天气、区域病虫情报、长尾病虫害）的主渠道；开箱即用、无需配置。</p>
+      <p className="sdesc">天气、区域病虫情报与长尾病虫害的查询渠道。</p>
       <div className="scard">
         <Row
           label="免费公共出口"
@@ -957,7 +957,7 @@ function SearchPage(): React.ReactNode {
         />
       </div>
       <h2>改用自己的服务商</h2>
-      <p className="sdesc">可选。填写后查询词只发送至你自己的服务商，公共出口随之停用。</p>
+      <p className="sdesc">填写后仅发送至自己的服务商。</p>
       <div className="scard">
         <Row
           label="自建 degoog 实例 / 自建 SearXNG"
@@ -1338,7 +1338,7 @@ function DevicesPage(): React.ReactNode {
       </p>
 
       <h2>服务器列表</h2>
-      <p className="sdesc">启用即注入工具清单，暴露方式可设为直接注入或隐藏。</p>
+      
       <div className="scard">
         {servers.length === 0 ? (
           <div className="srow">
@@ -1521,7 +1521,7 @@ function PrivacyPage(): React.ReactNode {
       <div className="scard">
         <Row label="发送诊断上下文至云模型" hint="对话内容与所选图像会发送给所配置的模型服务商，用于生成诊断结论。" control={<span className="badge">必需</span>} />
         <Row label="本地资料片段随推理发送" hint="agent 检索到你本地资料并引用时，该片段会随推理发送至所配置的模型服务商；资料文件本身保存在本机。" control={<span className="badge">必需</span>} />
-        <Row label="联网搜索（默认免费出口）" hint="开箱即用、无需配置：查询词发送至公共搜索服务（degoog / Exa）。可在「联网搜索」设置中关闭，或改用自己的服务商。" control={<><span className="badge">默认开启</span><button className="bs" onClick={() => setPage("search")}>更改</button></>} />
+        <Row label="联网搜索（默认免费出口）" hint="查询词发送至公共搜索服务（degoog / Exa）" control={<><span className="badge">默认开启</span><button className="bs" onClick={() => setPage("search")}>更改</button></>} />
         <Row label="匿名使用统计" hint="本产品不收集任何使用数据与崩溃报告。" control={<span className="badge mute">不收集</span>} />
       </div>
       <p className="snote">会话、图像与本地索引数据均保存在本机；除上列出口外，本产品不向任何服务端发送数据。清除操作不可撤销。</p>

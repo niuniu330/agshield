@@ -8,7 +8,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown } from "lucide-react";
 import { useStore, type Attachment, type QueuedMessage } from "../store";
 import { request } from "../rpc";
-import { assetUrl, resolvePickedImages } from "../lib/assets";
+import { assetUrl, fileToBase64, resolvePickedImages } from "../lib/assets";
 import type { Citation, ConversationRow, ModelSettings, ProviderConfig } from "@agri/domain";
 import { ChevR, FileIcon, Sun, PaneOpen, ImageIcon, SensorIcon, CameraIcon, Plus, X, Back, Check, Leaf } from "./icons";
 import { Lightbox } from "./chat/FlowComponents";
@@ -278,6 +278,33 @@ export function Chat(): React.ReactNode {
     }
   };
 
+  /** 粘贴 / 拖入的图片文件：渲染层读出字节后经 asset.ingestImage 入库并挂为附件。 */
+  const ingestFiles = async (files: File[]): Promise<void> => {
+    const images = files.filter((f) => f.type.startsWith("image/"));
+    if (images.length === 0) {
+      if (files.length > 0) showToast("只能添加图片文件");
+      return;
+    }
+    const assets: Array<{ assetId: string; mimeType: string }> = [];
+    const errors: string[] = [];
+    for (const f of images) {
+      try {
+        const dataBase64 = await fileToBase64(f);
+        assets.push(
+          await request<{ assetId: string; mimeType: string }>("asset.ingestImage", {
+            dataBase64,
+            mimeType: f.type || undefined,
+            name: f.name || undefined,
+          }),
+        );
+      } catch (err) {
+        errors.push(`${f.name || "图片"}：${err instanceof Error ? err.message : "无法读取"}`);
+      }
+    }
+    for (const a of assets) addAttachment({ assetId: a.assetId, mimeType: a.mimeType, kind: "image" });
+    if (errors.length > 0) showToast(errors.join("；"));
+  };
+
   const grabCamera = async (): Promise<void> => {
     try {
       const workspaceId = sessions.find((x) => x.id === activeId)?.workspaceId ?? null;
@@ -520,6 +547,26 @@ export function Chat(): React.ReactNode {
               setText(e.target.value);
               e.currentTarget.style.height = "auto";
               e.currentTarget.style.height = `${Math.min(e.currentTarget.scrollHeight, 132)}px`;
+            }}
+            onPaste={(e) => {
+              const files = Array.from(e.clipboardData.files ?? []);
+              if (files.length > 0) {
+                e.preventDefault();
+                void ingestFiles(files);
+              }
+            }}
+            onDragOver={(e) => {
+              if (e.dataTransfer.types.includes("Files")) {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = "copy";
+              }
+            }}
+            onDrop={(e) => {
+              const files = Array.from(e.dataTransfer.files ?? []);
+              if (files.length > 0) {
+                e.preventDefault();
+                void ingestFiles(files);
+              }
             }}
             onKeyDown={(e) => {
               // IME 组合中的回车（中文选词确认）不算发送；运行中回车 = 排队到本轮之后

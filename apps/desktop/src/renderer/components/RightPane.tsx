@@ -1,22 +1,25 @@
 /**
- * 右栏工作台（原型 1:1）：可关闭标签系统（数据看板/知识库/摄像头画面/会话资产/+ 新标签页）。
+ * 右栏工作台（原型 1:1）：可关闭标签系统（数据看板/知识库/摄像头画面/+ 新标签页），左缘可拖动调宽。
  * 看板：田块实时环境（六格 + 叶面湿度 sparkline）+ 诊断足迹（作用域切换）。
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
-import { CROP_LABELS, deviceClientKey, type ConversationRow, type DiagnosisRecentItem, type SensorFields } from "@agri/domain";
-import { Chart, Book, CameraIcon, ImageIcon, X, Plus, PaneToggle } from "./icons";
+import { CROP_LABELS, deviceClientKey, type DiagnosisRecentItem, type SensorFields } from "@agri/domain";
+import { Chart, Book, CameraIcon, X, Plus, PaneToggle } from "./icons";
 import { KbCropSwitcher, KbEntityList, filterKbEntities } from "./KbCropSwitch";
 
-type TabId = "dash" | "kb" | "cam" | "assets";
+type TabId = "dash" | "kb" | "cam";
 
 const TAB_META: Record<TabId, { label: string; icon: React.ReactNode }> = {
   dash: { label: "数据看板", icon: <Chart size={13} /> },
   kb: { label: "知识库", icon: <Book size={13} /> },
   cam: { label: "摄像头画面", icon: <CameraIcon size={13} /> },
-  assets: { label: "会话资产", icon: <ImageIcon size={13} /> },
 };
+
+/** 右栏宽度：localStorage 记忆，夹在 300–640px。 */
+const PANE_W_KEY = "paneWidth";
+const paneWidth = (): number => Math.min(640, Math.max(300, Number(uiPrefs.get(PANE_W_KEY, "348")) || 348));
 
 const SENSOR_LABELS: Array<[keyof SensorFields, string]> = [
   ["airTempC", "气温 ℃"],
@@ -39,12 +42,39 @@ export function RightPane(): React.ReactNode {
   const active = useStore((s) => s.paneActive);
   const setOpenTabs = useStore((s) => s.setPaneTabs);
   const setActive = useStore((s) => s.setPaneActive);
+  const [width, setWidth] = useState(paneWidth);
+
+  // 拖左缘调宽：按容器左边界换算，夹紧 [300, min(640, 窗口宽-480)]
+  const startResize = (e: React.PointerEvent<HTMLDivElement>): void => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startW = width;
+    const maxW = Math.max(300, Math.min(640, window.innerWidth - 480));
+    let latest = startW;
+    const onMove = (ev: PointerEvent): void => {
+      latest = Math.min(maxW, Math.max(300, startW + (startX - ev.clientX)));
+      setWidth(latest);
+    };
+    const onUp = (): void => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      document.body.style.cursor = "";
+      uiPrefs.set(PANE_W_KEY, String(Math.round(latest)));
+    };
+    document.body.style.cursor = "col-resize";
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
 
   const closeTab = (id: string): void => {
     const next = openTabs.filter((t) => t !== id);
     setOpenTabs(next);
-    if (next.length === 0) setActive("new");
-    else if (active === id) setActive(next[0] ?? "new");
+    if (next.length === 0) {
+      setActive("new");
+      togglePane();
+    } else if (active === id) {
+      setActive(next[0] ?? "new");
+    }
   };
 
   const openFromNew = (id: string): void => {
@@ -54,7 +84,9 @@ export function RightPane(): React.ReactNode {
   };
 
   return (
-    <aside className="col-pane">
+    <aside className="col-pane" style={{ width }}>
+      {/* 左缘拖动条：调整右栏宽度 */}
+      <div className="pane-resizer" title="拖动调整右栏宽度" onPointerDown={startResize} />
       {/* 右栏拥有自己的标题栏段（ZCode 分区语义）：tabs 归右栏，折叠按钮与窗控贴窗口右上角 */}
       <div className="pane-head">
         <div className="tabs">
@@ -105,18 +137,12 @@ export function RightPane(): React.ReactNode {
       {active === "dash" && openTabs.includes("dash") && <Dashboard />}
       {active === "kb" && openTabs.includes("kb") && <KnowledgePane />}
       {active === "cam" && openTabs.includes("cam") && <CamPane />}
-      {active === "assets" && openTabs.includes("assets") && <AssetsPane />}
       {active === "new" && (
         <div className="pane-body scroll">
-          <h3 style={{ fontSize: 16, fontWeight: 600, margin: "2px 0 4px" }}>工作台</h3>
-          <p className="newtab-h">点「打开」会把当前「新标签页」标签变成该视图（不另开标签）；要再打开别的，点标签条上的 + 回到本页。不需要的标签页用 × 关掉。</p>
+          <h3 style={{ fontSize: 16, fontWeight: 600, margin: "2px 0 8px" }}>工作台</h3>
           <NewTabRow icon={<Chart size={15} />} title="数据看板" desc="本周诊断、趋势图与田块传感器实时读数（2.5 秒刷新）" onOpen={() => openFromNew("dash")} />
           <NewTabRow icon={<Book size={15} />} title="知识库" desc="官方/本地知识库的病虫害实体、别名与数据出处" onOpen={() => openFromNew("kb")} />
           <NewTabRow icon={<CameraIcon size={15} />} title="摄像头画面" desc="摄像头 MCP 当前帧的实时预览，可抓帧发给 agent" onOpen={() => openFromNew("cam")} />
-          <NewTabRow icon={<ImageIcon size={15} />} title="会话资产" desc="本会话上传的图像，随会话保存、可回看" onOpen={() => openFromNew("assets")} />
-          <p className="newtab-h" style={{ marginTop: 10 }}>
-            要添加作物 Skill？用左栏的「Skill 市场」浏览和安装。
-          </p>
         </div>
       )}
     </aside>
@@ -144,7 +170,6 @@ function NewTabRow({ icon, title, desc, onOpen }: { icon: React.ReactNode; title
 
 function Dashboard(): React.ReactNode {
   const sensor = useStore((s) => s.sensorLive);
-  const mcpStatus = useStore((s) => s.mcpStatus);
   const workspaces = useStore((s) => s.workspaces);
   const activeSessionId = useStore((s) => s.activeSessionId);
   const sessions = useStore((s) => s.sessions);
@@ -165,7 +190,6 @@ function Dashboard(): React.ReactNode {
   const wsOptions = deviceWorkspaces
     .map((id) => workspaces.find((w) => w.id === id))
     .filter((w): w is NonNullable<typeof w> => Boolean(w));
-  const sensorKey = viewWsId ? deviceClientKey(viewWsId, "sensor") : "";
 
   useEffect(() => {
     void useStore.getState().refreshDeviceWorkspaces();
@@ -295,11 +319,6 @@ function Dashboard(): React.ReactNode {
           </>
         ) : null}
       </div>
-      {f ? (
-        <div className="newtab-h" style={{ marginTop: 6 }}>
-          {viewWs?.name ?? "该田块"} · 设备状态：传感器 {mcpStatus[sensorKey]?.status ?? "…"} · 摄像头 {viewWsId ? (mcpStatus[deviceClientKey(viewWsId, "camera")]?.status ?? "…") : "…"}
-        </div>
-      ) : null}
 
       <div className="pane-h">
         <b>诊断足迹</b>
@@ -528,9 +547,6 @@ function CamPane(): React.ReactNode {
         </button>
       ) : (
         <>
-          <p className="newtab-h" style={{ marginTop: 10 }}>
-            摄像头 MCP 只提供当前帧（base64，不落盘）；「抓取」会把这一帧作为图像行放进对话，作为本条消息的输入。
-          </p>
           <button
             className="fly-bp"
             style={{ width: "100%" }}
@@ -553,41 +569,3 @@ function assetUrlOf(assetId: string): string {
   return `agri-asset://${assetId}/${assetId}`;
 }
 
-// ---------------------------------------------------------------------------
-// 会话资产（票 08：本会话图像）
-// ---------------------------------------------------------------------------
-
-function AssetsPane(): React.ReactNode {
-  const activeId = useStore((s) => s.activeSessionId);
-  const rows = useStore((s) => (activeId ? s.rows[activeId] : undefined)) as ConversationRow[] | undefined;
-  const assets = (rows ?? []).filter((r) => r.kind === "imageAsset") as Array<ConversationRow & { kind: "imageAsset" }>;
-
-  return (
-    <div className="pane-body scroll">
-      <div className="pane-h" style={{ marginTop: 0 }}>
-        <b>本会话资产</b>
-        <span className="right" style={{ fontSize: 11, color: "var(--fg-3)" }}>
-          {assets.length} 张图像
-        </span>
-      </div>
-      {assets.length === 0 ? (
-        <div className="newtab-h">本会话还没有图像。用输入条的「上传图片…」或摄像头「抓取」加入。</div>
-      ) : (
-        <div className="astgrid">
-          {assets.map((a) => (
-            <div key={a.rowId} className="astcard">
-              <img className="thumb" src={assetUrlOf(a.assetId)} alt="会话资产" />
-              <div className="am">
-                <b>{a.source === "camera" ? "摄像头抓帧" : "叶片照片"}</b>
-                {a.source === "camera" ? "摄像头 MCP" : "用户上传"} · {a.width ? `${a.width}×${a.height}` : ""}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-      <p className="newtab-h" style={{ marginTop: 10 }}>
-        资产按 sha256 内容寻址存储（票 08）。
-      </p>
-    </div>
-  );
-}
