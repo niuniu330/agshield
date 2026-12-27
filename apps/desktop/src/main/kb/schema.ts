@@ -14,21 +14,14 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
+import { KB_CROPS as CROPS, type KbCrop } from "@agri/domain";
 
 // ---------------------------------------------------------------------------
 // 基础常量与类型
 // ---------------------------------------------------------------------------
 
 export const KB_SCHEMA_VERSION = "2.0" as const;
-
-export const CROPS = ["rice", "wheat", "maize"] as const;
-export type Crop = (typeof CROPS)[number];
-
-export const CROP_LABELS: Record<Crop, string> = {
-  rice: "水稻",
-  wheat: "小麦",
-  maize: "玉米",
-};
+export type Crop = KbCrop;
 
 export const AUTHORITY_LEVELS = ["L0", "L1", "L1'", "L2", "L3", "L4", "language-corpus"] as const;
 export type AuthorityLevel = (typeof AUTHORITY_LEVELS)[number];

@@ -21,11 +21,24 @@ import { searchWeb } from "./web-search.js";
 
 export type Library = "shared" | "pack" | "user-archive";
 
+export interface MemoryRecallResult {
+  title: string;
+  brief: string;
+  body: unknown;
+  createdAt: number;
+}
+
+export interface McpCallResult {
+  content: McpContentPart[];
+  isError: boolean;
+  structuredContent?: unknown;
+}
+
 /** 桥方法（main 实现；票 03 §3 的四个数据操作）。 */
 export interface AgentBridge {
   kbSearch(p: KbSearchParams): Promise<KbSearchResult[]>;
-  memoryRecall(memoryId: string): Promise<{ title: string; brief: string; body: unknown; createdAt: number } | null>;
-  mcpCall(serverId: string, tool: string, args: Record<string, unknown>): Promise<{ content: McpContentPart[]; isError: boolean; structuredContent?: unknown }>;
+  memoryRecall(memoryId: string): Promise<MemoryRecallResult | null>;
+  mcpCall(serverId: string, tool: string, args: Record<string, unknown>): Promise<McpCallResult>;
   assetRead(assetId: string): Promise<AssetReadResult | null>;
 }
 
@@ -534,13 +547,3 @@ export function buildToolset(deps: ToolDeps): AgentTool[] {
   return tools;
 }
 
-/** 工具的中文标签表（投影/UI 用）。 */
-export const TOOL_LABELS: Record<string, string> = {
-  archive_search: "知识库检索",
-  web_search: "联网检索",
-  get_sensor_data: "读取传感器",
-  get_camera_snapshot: "抓取摄像头帧",
-  recall_memory: "取用记忆",
-  report_diagnosis: "生成诊断结论",
-  propose_memory: "提议保存记忆",
-};

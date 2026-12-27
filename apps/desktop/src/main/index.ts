@@ -7,7 +7,7 @@ import path from "node:path";
 import { existsSync, readFileSync, statSync, createReadStream, appendFileSync } from "node:fs";
 import { Readable } from "node:stream";
 import {
-  PROTOCOL_VERSION,
+  KB_CROPS,
   envelopeSchema,
   parseR2mCommand,
   type M2rEventMessage,
@@ -237,7 +237,7 @@ app.whenReady().then(async () => {
   const knowledgeDir = path.join(appAssetsDir(), "knowledge");
   const officialKb = initOfficialKb(knowledgeDir, db);
   const userArchive = new UserArchive(db, settingsHolder.current.archiveDir);
-  const packs: PackStore = createPackStore(dirs, ["rice", "wheat", "maize"].map((crop) => path.join(appAssetsDir(), "packs", crop)));
+  const packs: PackStore = createPackStore(dirs, KB_CROPS.map((crop) => path.join(appAssetsDir(), "packs", crop)));
   const marketEntries: MarketEntry[] = (() => {
     try {
       const raw = JSON.parse(readFileSync(path.join(appAssetsDir(), "market.json"), "utf8")) as { entries?: MarketEntry[] };
@@ -255,9 +255,9 @@ app.whenReady().then(async () => {
   });
   void mcp.start(settingsHolder.current.mcpServers);
 
-  const sessionStore = createSessionStore({ db, packs, mcp, getSettings: () => settingsHolder.current });
+  const sessionStore = createSessionStore({ db, packs });
   const agentEntry = path.resolve(import.meta.dirname, "../agent/index.js");
-  const agentHost = new AgentHost(agentEntry, sessionStore, mcp, officialKb, userArchive, {
+  const agentHost = new AgentHost(agentEntry, sessionStore, mcp, officialKb, userArchive, () => settingsHolder.current, {
     sendToRenderer,
     onAgentStatus(status, message) {
       sendToRenderer({ type: "agent", status, message });
@@ -287,7 +287,7 @@ app.whenReady().then(async () => {
   createWindow(dirs);
   agentHost.start();
 
-  // preload 四件（票 02 Q6）：pickImage / onServicePort / revealUserData / appMeta
+  // preload 三件（票 02 Q6）：pickImage / onServicePort / revealUserData
   ipcMain.handle("pick-image", async () => {
     const res = await dialog.showOpenDialog({
       title: "选择图像",
@@ -355,12 +355,6 @@ app.whenReady().then(async () => {
     else if (cmd === "maximize") (win.isMaximized() ? win.unmaximize() : win.maximize());
     else if (cmd === "close") win.close();
   });
-  ipcMain.handle("app-meta", () => ({
-    version: app.getVersion(),
-    platform: process.platform,
-    protocolVersion: PROTOCOL_VERSION,
-    dataDir: app.getPath("userData"),
-  }));
 
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow(dirs);

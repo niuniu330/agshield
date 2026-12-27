@@ -15,11 +15,11 @@ import { readFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { z, type ZodType } from "zod";
+import { CROP_LABELS, KB_CROPS as CROPS } from "@agri/domain";
 import type { Db, KbSearchResultLike } from "./types.js";
 import { getKv, setKv } from "../db.js";
 import { ftsMatchExpr, likeTerms, splitQueryTerms } from "./fts.js";
 import {
-  CROPS,
   KnowledgeSchemaError,
   OPTIONAL_PACK_FILE_SPECS,
   OPTIONAL_SHARED_FILE_SPECS,
@@ -51,7 +51,7 @@ import {
   type Layer,
   type ValidationError,
 } from "./schema.js";
-import { buildAliasMap, judgeL1, normalizeSubstance, type L1Judgement } from "./judge.js";
+import { buildAliasMap, compileBanIndex, judgeL1, normalizeSubstance, type BanIndex, type L1Judgement } from "./judge.js";
 
 export interface KbEntity {
   id: string;
@@ -120,6 +120,8 @@ interface Snapshot {
   /** 药名别名 → 标准名；activeIngredient 检索时归一化用（drug alias normalization）。 */
   aliasMap: Record<string, string>;
   aliasMapObj: Map<string, string>;
+  /** 名录判定索引：加载时编译一次，judge 与检索红线卡共用。 */
+  banIndex: BanIndex;
 }
 
 interface FtsRow {
@@ -466,6 +468,7 @@ function loadV2(knowledgeDir: string): Snapshot {
     [...SHARED_FILE_SPECS, ...OPTIONAL_SHARED_FILE_SPECS],
   );
 
+  const aliasMapObj = buildAliasMap({ aliases: aliases.aliases });
   return {
     source: "v2",
     entities,
@@ -473,7 +476,8 @@ function loadV2(knowledgeDir: string): Snapshot {
     version: computeV2Version(partitions),
     rows,
     aliasMap,
-    aliasMapObj: buildAliasMap({ aliases: aliases.aliases }),
+    aliasMapObj,
+    banIndex: compileBanIndex(banSummary, aliasMapObj),
   };
 }
 
@@ -816,16 +820,7 @@ export function initOfficialKb(knowledgeDir: string, database: Db): OfficialKb {
       source: snapshot.ban.source,
       sourceUrl: snapshot.ban.sourceUrl,
     }),
-    judge: (substance, crop, at) => {
-      const mappedCrop = crop === "rice" || crop === undefined ? "水稻" : crop === "wheat" ? "小麦" : crop === "maize" ? "玉米" : crop;
-      return judgeL1(
-        substance,
-        mappedCrop,
-        { entries: snapshot.ban.entries, effectiveFrom: snapshot.ban.effectiveFrom },
-        snapshot.aliasMapObj,
-        at ?? new Date(),
-      );
-    },
+    judge: (substance, crop, at) => judgeL1(snapshot.banIndex, substance, crop === undefined ? "水稻" : (CROP_LABELS[crop as Crop] ?? crop), at ?? new Date()),
     seedVersion: () => snapshot.version,
     rebuildIfNeeded: () => rebuildFts(database, snapshot),
   };
@@ -977,12 +972,11 @@ function searchInternal(database: Db, snapshot: Snapshot, p: OfficialKbSearchPar
 
   // 红线优先：按 activeIngredient 查某作物 L3 时，若该药在该作物禁用/限用命中，前置红线判定卡。
   if (p.activeIngredient?.trim() && (!p.layer || p.layer === "L3" || p.layer === "shared")) {
-    const cropLabel = p.library === "pack" ? (compatCrop(p.crop) === "rice" ? "水稻" : compatCrop(p.crop) === "wheat" ? "小麦" : "玉米") : "水稻";
+    const cropLabel = p.library === "pack" ? CROP_LABELS[compatCrop(p.crop)] : "水稻";
     const j = judgeL1(
+      snapshot.banIndex,
       p.activeIngredient.trim(),
       p.library === "pack" ? cropLabel : (p.query?.includes("小麦") ? "小麦" : p.query?.includes("玉米") ? "玉米" : "水稻"),
-      { entries: snapshot.ban.entries, effectiveFrom: snapshot.ban.effectiveFrom },
-      snapshot.aliasMapObj,
     );
     if (j.verdict === "PROHIBITED" || (p.library === "shared" && j.verdict === "RESTRICTED_OTHER")) {
       extra.unshift({

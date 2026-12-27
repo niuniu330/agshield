@@ -8,6 +8,7 @@
  */
 import type { KbCrop, PackInfo, SessionInit, SettingsDoc } from "./protocol.js";
 import type { Library } from "./tools.js";
+import { CROP_LABELS, cropFromName, resolvePackCrop } from "./crop.js";
 
 export interface PromptSections {
   identity: string;
@@ -26,22 +27,9 @@ export interface CropProfile {
   stageExamples: string;
 }
 
-const CROP_LABELS: Record<KbCrop, string> = { rice: "水稻", wheat: "小麦", maize: "玉米" };
-const CROP_BY_NAME: Record<string, KbCrop> = {
-  rice: "rice",
-  "水稻": "rice",
-  wheat: "wheat",
-  "小麦": "wheat",
-  maize: "maize",
-  "玉米": "maize",
-};
-
 /** 按当前技能包解析作物画像：官方包优先 knowledgePointer，其次 crop 名称/代码；第三方包忽略指针、按 crop 展示。 */
 export function cropProfileForPack(pack: PackInfo): CropProfile {
-  const pointer = pack.official ? pack.knowledgePointer : undefined;
-  const cropName = pack.crop.trim();
-  const code: KbCrop | null =
-    pointer ?? CROP_BY_NAME[cropName] ?? CROP_BY_NAME[cropName.toLowerCase()] ?? null;
+  const code: KbCrop | null = pack.official ? resolvePackCrop(pack) : cropFromName(pack.crop);
   const label = code ? CROP_LABELS[code] : pack.crop.trim() || pack.name.trim() || "作物";
   switch (code) {
     case "rice":

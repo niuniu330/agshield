@@ -7,12 +7,8 @@ import { readFileSync, readdirSync, existsSync, statSync, rmSync, mkdirSync, cpS
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { parseSkillMarkdown } from "@agri/harness";
-import type { InstalledPack, PackInfo, PackSkill } from "@agri/domain";
+import { KB_CROPS, type InstalledPack, type KbCrop, type PackInfo, type PackSkill } from "@agri/domain";
 import type { AppDirs } from "./paths.js";
-
-/** 官方知识库作物分区：knowledgePointer 的合法值（shared 由 library=shared 选择，不是作物包指针）。 */
-export const KNOWLEDGE_POINTERS = ["rice", "wheat", "maize"] as const;
-export type KnowledgePointer = (typeof KNOWLEDGE_POINTERS)[number];
 
 /**
  * 主进程内部包记录：domain protocol 的 InstalledPack 不增加字段，这里附带已校验的知识库指针。
@@ -20,7 +16,7 @@ export type KnowledgePointer = (typeof KNOWLEDGE_POINTERS)[number];
  * 读取路径总会填充该字段；声明为可选以保持与仅实现 InstalledPack 的既有调用/替身结构兼容。
  */
 export interface RuntimePack extends InstalledPack {
-  knowledgePointer?: KnowledgePointer | null;
+  knowledgePointer?: KbCrop | null;
 }
 
 export interface PackStore {
@@ -38,12 +34,12 @@ export interface PackStore {
  * - 第三方包：可缺省（只查本地库）；若填写则同样必须是合法分区名，但不授予官方库指针（返回 null）。
  * 返回 undefined 表示结构非法，整包不加载/安装失败。
  */
-function parseKnowledgePointer(raw: unknown, official: boolean): KnowledgePointer | null | undefined {
+function parseKnowledgePointer(raw: unknown, official: boolean): KbCrop | null | undefined {
   if (raw === undefined || raw === null || raw === "") {
     return official ? undefined : null;
   }
-  if (typeof raw !== "string" || !(KNOWLEDGE_POINTERS as readonly string[]).includes(raw)) return undefined;
-  return official ? (raw as KnowledgePointer) : null;
+  if (typeof raw !== "string" || !(KB_CROPS as readonly string[]).includes(raw)) return undefined;
+  return official ? (raw as KbCrop) : null;
 }
 
 function readPackDir(packRoot: string, builtin: boolean): RuntimePack | null {

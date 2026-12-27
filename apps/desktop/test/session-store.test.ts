@@ -5,12 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import {
-  settingsSchema,
-  type ConversationRow,
-  type InstalledPack,
-  type RowDelta,
-} from "@agri/domain";
+import type { ConversationRow, InstalledPack, RowDelta } from "@agri/domain";
 import { openDb, type Db } from "../src/main/db.js";
 import { resolveDirs } from "../src/main/paths.js";
 import { createSessionStore } from "../src/main/session-store.js";
@@ -38,36 +33,13 @@ const pack: InstalledPack = {
   scriptsIgnored: false,
 };
 
-const settings = settingsSchema.parse({
-  model: {
-    providers: [
-      {
-        id: "p1",
-        name: "P",
-        baseUrl: "https://x/v1",
-        apiKey: "k",
-        status: "untested",
-        enabled: true,
-        models: [{ id: "m1", contextWindow: 128000, maxOutputTokens: 8192 }],
-      },
-    ],
-    activeProviderId: "p1",
-    activeModelId: "m1",
-    think: "mid",
-  },
-  memoryEnabled: true,
-});
-
 const store = createSessionStore({
   db,
   packs: { byId: (id) => (id === pack.id ? pack : null) },
-  mcp: {
-    toolDeclarations: () => [{ serverId: "sensor", name: "get_current_reading", description: "" }],
-    // 只有工作区 w1 配了传感器（票 43：设备按工作区解析，默认区恒无设备）
-    workspaceDevices: (workspaceId) => ({ sensor: workspaceId === "w1", camera: false }),
-  },
-  getSettings: () => settings,
 });
+
+/** 建会话的测试助手：模型快照固定为 m1（存储只落调用方给的快照，不读设置）。 */
+const create = (workspaceId: string | null) => store.create({ workspaceId, cropPackId: "builtin-rice", modelSnapshot: { model: "m1" } });
 
 function resetDb(): void {
   db.raw.exec("DELETE FROM session_row; DELETE FROM asset_ref; DELETE FROM model_usage; DELETE FROM memory; DELETE FROM session; DELETE FROM workspace;");
@@ -83,10 +55,10 @@ const row = (rowId: number, kind: "userInput" | "assistantText", text: string): 
     : { kind, rowId, turnId: "t1", createdAt: rowId, text, status: "streaming" };
 
 describe("SessionStore（会话生命周期）", () => {
-  it("create / list / meta / init 组装工作区、记忆、模型与 MCP 工具", () => {
+  it("create / list / meta / 存储事实（工作区、技能包、记忆摘要）", () => {
     resetDb();
     addWorkspace("w1", "东田");
-    const { id } = store.create({ workspaceId: "w1", cropPackId: "builtin-rice" });
+    const { id } = create("w1");
     expect(store.list().map((s) => s.id)).toEqual([id]);
     expect(store.meta(id)).toMatchObject({ workspaceName: "东田", cropPackName: "水稻" });
 
@@ -97,24 +69,23 @@ describe("SessionStore（会话生命周期）", () => {
       .prepare("INSERT INTO memory (id, workspace_id, crop, created_at, title, brief, body, source_session_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
       .run("m2", "w1", "油菜", 11, "油菜菌核", "其他作物", "{}", null);
 
-    const init = store.init(id);
-    expect(init.workspace).toMatchObject({ id: "w1", name: "东田" });
-    expect(init.cropPack.id).toBe("builtin-rice");
-    expect(init.model.model).toBe("m1");
-    expect(init.mcpTools).toHaveLength(1);
-    expect(init.devices).toEqual({ sensor: true, camera: false });
-    expect(init.memories.map((m) => m.id)).toEqual(["m1"]);
-    expect(init.history).toEqual([]);
+    expect(store.sessionRecord(id)).toMatchObject({ workspaceId: "w1", cropPack: { id: "builtin-rice", crop: "水稻" } });
+    expect(store.sessionRecord("missing")).toBeNull();
+    expect(store.workspaceGet("w1")).toEqual({ id: "w1", name: "东田", province: "湖南省", address: undefined });
+    expect(store.workspaceGet("missing")).toBeNull();
+    // 注入集事实按 工作区 × 作物 过滤，顺序为最新在前
+    expect(store.memoryBriefs("w1", "水稻").map((m) => m.id)).toEqual(["m1"]);
+    expect(store.memoryBriefs("w1", "油菜").map((m) => m.id)).toEqual(["m2"]);
 
-    // 默认区（无工作区）没有设备：模型看不到设备工具（票 43）
-    const def = store.create({ workspaceId: null, cropPackId: "builtin-rice" });
-    expect(store.init(def.id).devices).toEqual({ sensor: false, camera: false });
+    // 默认区（无工作区）没有工作区行；会话记录照常返回
+    const def = create(null);
+    expect(store.sessionRecord(def.id)).toMatchObject({ workspaceId: null, cropPack: { id: "builtin-rice" } });
   });
 
   it("读取行时校验 schema：旧版/坏行跳过，不让整个会话打不开", () => {
     resetDb();
     addWorkspace("w1", "东田");
-    const { id } = store.create({ workspaceId: "w1", cropPackId: "builtin-rice" });
+    const { id } = create("w1");
     db.raw
       .prepare("INSERT INTO session_row (session_id, row_id, turn_id, kind, payload, created_at) VALUES (?, ?, ?, ?, ?, ?)")
       .run(id, 1, "t0", "consultation", JSON.stringify({ kind: "consultation", rowId: 1 }), 1);
@@ -125,7 +96,7 @@ describe("SessionStore（会话生命周期）", () => {
   it("persistRows / markInterrupted / autoTitle / status / usage", () => {
     resetDb();
     addWorkspace("w1", "东田");
-    const { id } = store.create({ workspaceId: "w1", cropPackId: "builtin-rice" });
+    const { id } = create("w1");
     const deltas: RowDelta[] = [
       { op: "appended", row: row(1, "userInput", "第一问") },
       { op: "appended", row: row(2, "assistantText", "半截回答") },
@@ -158,7 +129,7 @@ describe("SessionStore（会话生命周期）", () => {
   it("truncateFromTurn 删除该回合及之后行并清理对应 model_usage；getStatus 返回真实状态", () => {
     resetDb();
     addWorkspace("w1", "东田");
-    const { id } = store.create({ workspaceId: "w1", cropPackId: "builtin-rice" });
+    const { id } = create("w1");
     const t = (rowId: number, turnId: string): ConversationRow => ({
       kind: "userInput",
       rowId,
@@ -189,9 +160,9 @@ describe("SessionStore（会话生命周期）", () => {
     resetDb();
     addWorkspace("w1", "东田");
     addWorkspace("w2", "西田");
-    const a = store.create({ workspaceId: "w1", cropPackId: "builtin-rice" }).id;
-    const b = store.create({ workspaceId: "w2", cropPackId: "builtin-rice" }).id;
-    const d = store.create({ workspaceId: null, cropPackId: "builtin-rice" }).id;
+    const a = create("w1").id;
+    const b = create("w2").id;
+    const d = create(null).id;
     db.raw
       .prepare("INSERT INTO memory (id, workspace_id, crop, created_at, title, brief, body, source_session_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
       .run("m1", "w1", "水稻", 10, "稻瘟病史", "去年穗瘟", JSON.stringify({ entity: "稻瘟病" }), null);
@@ -204,7 +175,7 @@ describe("SessionStore（会话生命周期）", () => {
   it("recentDiagnoses 读诊断行并带会话/工作区归属", () => {
     resetDb();
     addWorkspace("w1", "东田");
-    const { id } = store.create({ workspaceId: "w1", cropPackId: "builtin-rice" });
+    const { id } = create("w1");
     store.rename(id, "稻瘟病会话");
     const diagnosis: ConversationRow = {
       kind: "diagnosis",
@@ -232,8 +203,8 @@ describe("SessionStore（会话生命周期）", () => {
   it("delete 与 deleteWorkspace 连带删除行、资产引用、用量、记忆与工作区", () => {
     resetDb();
     addWorkspace("w1", "东田");
-    const a = store.create({ workspaceId: "w1", cropPackId: "builtin-rice" }).id;
-    const b = store.create({ workspaceId: "w1", cropPackId: "builtin-rice" }).id;
+    const a = create("w1").id;
+    const b = create("w1").id;
     store.persistRows(a, [{ op: "appended", row: row(1, "userInput", "a") }]);
     store.persistRows(b, [{ op: "appended", row: row(1, "userInput", "b") }]);
     db.raw

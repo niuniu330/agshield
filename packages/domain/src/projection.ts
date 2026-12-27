@@ -3,8 +3,8 @@
  * UI 只装配行，不做语义推断；新增一种行 = 投影 + 渲染两端同时改。
  */
 import type { AgentEvent, AssistantMessage } from "@agri/harness";
-import { type ConversationRow, type RowDelta, type DiagnosisCard } from "./rows.js";
-import { TOOL_LABELS } from "./tools.js";
+import { diagnosisCardSchema, type ConversationRow, type RowDelta } from "./rows.js";
+import { cameraStructuredSchema, sensorStructuredSchema, toolLabel } from "./tool-presentation.js";
 
 export interface AssetMeta {
   assetId: string;
@@ -210,7 +210,7 @@ export function createProjection(seed: ConversationRow[] = []): Projection {
             turnId: currentTurnId,
             createdAt: Date.now(),
             toolName: ev.toolName,
-            label: TOOL_LABELS[ev.toolName] ?? ev.toolName,
+            label: toolLabel(ev.toolName),
             args: (ev.args as Record<string, unknown>) ?? {},
             status: "running",
           };
@@ -238,36 +238,39 @@ export function createProjection(seed: ConversationRow[] = []): Projection {
           }
 
           if (ev.isError) return;
-          const structured = ev.result.structuredContent as Record<string, unknown> | undefined;
+          const structured = ev.result.structuredContent;
 
-          if (ev.toolName === "get_sensor_data" && structured && "fields" in structured) {
+          const sensor = sensorStructuredSchema.safeParse(structured);
+          if (ev.toolName === "get_sensor_data" && sensor.success) {
             push({
               kind: "sensorSnapshot",
               rowId: allocId(),
               turnId: currentTurnId,
               createdAt: Date.now(),
-              fields: structured.fields as never,
-              capturedAt: (structured.capturedAt as number) ?? Date.now(),
+              fields: sensor.data.fields,
+              capturedAt: sensor.data.capturedAt ?? Date.now(),
             });
           }
-          if (ev.toolName === "get_camera_snapshot" && structured && typeof structured.assetId === "string") {
+          const camera = cameraStructuredSchema.safeParse(structured);
+          if (ev.toolName === "get_camera_snapshot" && camera.success) {
             push({
               kind: "imageAsset",
               rowId: allocId(),
               turnId: currentTurnId,
               createdAt: Date.now(),
-              assetId: structured.assetId as string,
+              assetId: camera.data.assetId,
               mimeType: "image/jpeg",
               source: "camera",
             });
           }
-          if (ev.toolName === "report_diagnosis" && structured) {
+          const card = diagnosisCardSchema.safeParse(structured);
+          if (ev.toolName === "report_diagnosis" && card.success) {
             push({
               kind: "diagnosis",
               rowId: allocId(),
               turnId: currentTurnId,
               createdAt: Date.now(),
-              card: structured as unknown as DiagnosisCard,
+              card: card.data,
             });
           }
           return;

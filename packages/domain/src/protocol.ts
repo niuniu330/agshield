@@ -361,7 +361,6 @@ export type HistoryRow = ConversationRow;
 
 export const r2mCommands = {
   "app.info": z.object({}).strict(),
-  "app.revealUserData": z.object({}).strict(),
   "session.create": z.object({ workspaceId: z.string().nullable(), cropPackId: z.string() }).strict(),
   "session.list": z.object({}).strict(),
   "session.open": z.object({ id: z.string() }).strict(),
@@ -415,6 +414,8 @@ export const r2mCommands = {
   "mcp.test": z.object({ server: mcpServerSettingSchema }).strict(),
 } as const;
 export type R2mCommand = keyof typeof r2mCommands;
+/** 每条命令经 r2mCommands 解析后的参数类型（handler 分派表按命令名取用）。 */
+export type R2mParams<K extends R2mCommand> = z.infer<(typeof r2mCommands)[K]>;
 
 /** 渲染→main 命令在 seam 处的唯一解析入口：命令名与参数都过共享 schema。 */
 export function parseR2mCommand(cmd: string, params: unknown): { cmd: R2mCommand; params: unknown } {

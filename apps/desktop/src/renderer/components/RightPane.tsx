@@ -3,9 +3,9 @@
  * 看板：田块实时环境（六格 + 叶面湿度 sparkline）+ 诊断足迹（作用域切换）。
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useStore, uiPrefs, KB_CROP_LABELS } from "../store";
+import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
-import { deviceClientKey, type ConversationRow, type DiagnosisRecentItem, type SensorFields } from "@agri/domain";
+import { CROP_LABELS, deviceClientKey, type ConversationRow, type DiagnosisRecentItem, type SensorFields } from "@agri/domain";
 import { Chart, Book, CameraIcon, ImageIcon, X, Plus, PaneToggle } from "./icons";
 import { WindowControls } from "./WindowControls";
 import { KbCropSwitcher, KbEntityList, filterKbEntities } from "./KbCropSwitch";
@@ -354,7 +354,7 @@ function KnowledgePane(): React.ReactNode {
   const archive = useStore((s) => s.archive);
   const setView = useStore((s) => s.setView);
   const [query, setQuery] = useState("");
-  const cropLabel = KB_CROP_LABELS[kbCrop];
+  const cropLabel = CROP_LABELS[kbCrop];
   const disease = entities.filter((e) => e.type === "disease").length;
   const insect = entities.filter((e) => e.type === "insect").length;
   const emptyText = "该作物分区尚未启用";

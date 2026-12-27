@@ -11,8 +11,8 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
+import { KB_CROPS as CROPS } from "@agri/domain";
 import {
-  CROPS,
   KB_SCHEMA_VERSION,
   PACK_FILE_SPECS,
   SHARED_FILE_SPECS,

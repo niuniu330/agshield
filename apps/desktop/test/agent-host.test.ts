@@ -8,6 +8,7 @@ import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import type { SettingsDoc } from "@agri/domain";
 import { loadSettings } from "../src/main/settings.js";
 import { openDb, type Db } from "../src/main/db.js";
 import { resolveDirs } from "../src/main/paths.js";
@@ -23,6 +24,7 @@ describe.skipIf(!existsSync(agentEntry))("AgentHost ↔ agent 子进程命令回
   let tmp: string;
   let db: Db;
   let store: SessionStore;
+  let settings: SettingsDoc;
   let host: AgentHost | null = null;
   const prevFaux = process.env.AGRI_FAUX_STREAM;
 
@@ -31,14 +33,9 @@ describe.skipIf(!existsSync(agentEntry))("AgentHost ↔ agent 子进程命令回
     const appAssets = path.join(repoRoot, "assets");
     const dirs = resolveDirs(tmp, appAssets);
     db = openDb(dirs);
-    const settings = loadSettings(dirs.settings);
+    settings = loadSettings(dirs.settings);
     const packs = createPackStore(dirs, ["rice", "wheat", "maize"].map((c) => path.join(appAssets, "packs", c)));
-    store = createSessionStore({
-      db,
-      packs,
-      mcp: { toolDeclarations: () => [], workspaceDevices: () => ({ sensor: false, camera: false }) },
-      getSettings: () => settings,
-    });
+    store = createSessionStore({ db, packs });
   });
 
   afterEach(async () => {
@@ -62,6 +59,7 @@ describe.skipIf(!existsSync(agentEntry))("AgentHost ↔ agent 子进程命令回
       { toolDeclarations: () => [], workspaceDevices: () => ({ sensor: false, camera: false }), ensureWorkspaceDevices: async () => ({ sensor: false, camera: false }), call: async () => ({}) } as never,
       {} as never,
       {} as never,
+      () => settings,
       {
         sendToRenderer: (e) => events.push(e as unknown as Record<string, unknown>),
         onAgentStatus: () => undefined,
@@ -75,7 +73,7 @@ describe.skipIf(!existsSync(agentEntry))("AgentHost ↔ agent 子进程命令回
     expect(host.isReady()).toBe(true);
 
     const packId = "builtin-rice";
-    const { id } = store.create({ workspaceId: null, cropPackId: packId });
+    const { id } = store.create({ workspaceId: null, cropPackId: packId, modelSnapshot: null });
 
     // openSession 必须在毫秒级拿到 agent 的 res，而不是等 15s 超时
     const t0 = Date.now();

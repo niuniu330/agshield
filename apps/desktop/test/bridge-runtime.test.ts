@@ -1,12 +1,7 @@
 /** 桥接路由（agent-host 纯函数）：官方 pack 按会话作物限定、第三方收窄、结构化键透传与结果校验。 */
 import { describe, expect, it } from "vitest";
-import { kbSearchParamsSchema, type KbSearchParams, type KbSearchResult, type PackInfo } from "@agri/domain";
-import {
-  buildOfficialKbSearchRequest,
-  executeKbSearch,
-  filterPackResultsByCrop,
-  resolvePackCrop,
-} from "../src/main/agent-host.js";
+import { kbSearchParamsSchema, resolvePackCrop, type KbSearchParams, type KbSearchResult, type PackInfo } from "@agri/domain";
+import { buildOfficialKbSearchRequest, executeKbSearch, filterPackResultsByCrop } from "../src/main/agent-host.js";
 
 const officialPack = (overrides: Partial<PackInfo> = {}): PackInfo => ({
   id: "builtin-wheat",

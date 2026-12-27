@@ -1,8 +1,7 @@
 /** 官方知识库数据契约（spec.md §4）最小合成夹具：三作物合法数据 + 典型坏数据定位。 */
 import { describe, expect, it } from "vitest";
+import { CROP_LABELS, KB_CROPS as CROPS } from "@agri/domain";
 import {
-  CROP_LABELS,
-  CROPS,
   KB_SCHEMA_VERSION,
   PACK_FILE_SPECS,
   SHARED_FILE_SPECS,

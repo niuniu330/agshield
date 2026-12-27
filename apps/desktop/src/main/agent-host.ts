@@ -13,22 +13,25 @@ import { envelopeSchema } from "@agri/domain";
 import {
   a2mBridgeCommands,
   a2mEvents,
-  KB_CROPS,
   kbSearchParamsSchema,
   kbSearchResultSchema,
   PROTOCOL_VERSION,
   type KbCrop,
   type KbLayer,
+  resolvePackCrop,
   type KbSearchParams,
   type KbSearchResult,
   type M2rEventMessage,
   type PackInfo,
   type SessionInit,
+  type SettingsDoc,
 } from "@agri/domain";
 import type { McpHost } from "./mcp-host.js";
 import type { OfficialKb } from "./kb/official.js";
 import type { UserArchive } from "./kb/user.js";
 import type { SessionStore } from "./session-store.js";
+import { toPackInfo } from "./packs.js";
+import { buildSessionInit } from "./session-init.js";
 import * as assets from "./assets.js";
 
 export interface AgentHostCallbacks {
@@ -56,23 +59,6 @@ export interface OfficialKbSearchRequest {
   activeIngredient?: string;
   registrationNumber?: string;
   foodCategory?: string;
-}
-
-const CROP_BY_NAME: Record<string, KbCrop> = {
-  rice: "rice",
-  "水稻": "rice",
-  wheat: "wheat",
-  "小麦": "wheat",
-  maize: "maize",
-  "玉米": "maize",
-};
-
-/** 从当前会话作物包解析官方库作物分区：优先 knowledgePointer，其次按 crop 名称/代码映射。 */
-export function resolvePackCrop(pack: Pick<PackInfo, "crop" | "knowledgePointer">): KbCrop | null {
-  const pointer = pack.knowledgePointer;
-  if (typeof pointer === "string" && (KB_CROPS as readonly string[]).includes(pointer)) return pointer as KbCrop;
-  const raw = pack.crop.trim();
-  return CROP_BY_NAME[raw] ?? CROP_BY_NAME[raw.toLowerCase()] ?? null;
 }
 
 /**
@@ -168,7 +154,9 @@ export class AgentHost {
     private mcp: McpHost,
     private officialKb: OfficialKb,
     private userArchive: UserArchive,
+    private getSettings: () => SettingsDoc,
     private callbacks: AgentHostCallbacks,
+    private now: () => Date = () => new Date(),
   ) {}
 
   start(): void {
@@ -339,13 +327,11 @@ export class AgentHost {
   private packForSession(sessionId: string): PackInfo | null {
     const cached = this.sessionPacks.get(sessionId);
     if (cached) return cached;
-    try {
-      const init = this.store.init(sessionId);
-      this.sessionPacks.set(sessionId, init.cropPack);
-      return init.cropPack;
-    } catch {
-      return null;
-    }
+    const rec = this.store.sessionRecord(sessionId);
+    if (!rec?.cropPack) return null;
+    const pack = toPackInfo(rec.cropPack);
+    this.sessionPacks.set(sessionId, pack);
+    return pack;
   }
 
   /** agent → main 桥（四个数据操作，票 03 §3）。 */
@@ -463,7 +449,7 @@ export class AgentHost {
     const workspaceId = this.store.workspaceIdOf(sessionId);
     // 最多等 3 秒：虚拟设备秒连；真设备慢/坏时按未就绪处理（不注册工具），不阻塞打开会话
     if (workspaceId) await this.mcp.ensureWorkspaceDevices(workspaceId, { waitMs: 3000 }).catch(() => undefined);
-    return this.store.init(sessionId);
+    return buildSessionInit({ store: this.store, mcp: this.mcp, getSettings: this.getSettings, now: this.now }, sessionId);
   }
 
   private async reopenSession(sessionId: string): Promise<void> {

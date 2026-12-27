@@ -48,6 +48,4 @@ contextBridge.exposeInMainWorld("agri", {
       ipcRenderer.removeListener("win-state", listener);
     };
   },
-  /** 静态元信息（版本/平台/协议版本/数据目录显示用字符串）。 */
-  appMeta: (): Promise<{ version: string; platform: string; protocolVersion: number; dataDir: string }> => ipcRenderer.invoke("app-meta"),
 });

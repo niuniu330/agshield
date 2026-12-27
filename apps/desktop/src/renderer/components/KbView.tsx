@@ -3,9 +3,9 @@
  * 右栏「知识库」标签只是概览——详细配置在这里（原型 1:1）。
  */
 import React, { useEffect, useState } from "react";
-import { useStore, KB_CROP_LABELS } from "../store";
+import { useStore } from "../store";
 import { request } from "../rpc";
-import type { ArchiveScanResult } from "@agri/domain";
+import { CROP_LABELS, type ArchiveScanResult } from "@agri/domain";
 import { WindowControls } from "./WindowControls";
 import { KbCropSwitcher, KbEntityList } from "./KbCropSwitch";
 
@@ -22,7 +22,7 @@ export function KbView(): React.ReactNode {
   const [scanning, setScanning] = useState(false);
   const [scanResult, setScanResult] = useState<string>("");
   const [query, setQuery] = useState("");
-  const cropLabel = KB_CROP_LABELS[kbCrop];
+  const cropLabel = CROP_LABELS[kbCrop];
 
   useEffect(() => {
     if (view === "kb") {

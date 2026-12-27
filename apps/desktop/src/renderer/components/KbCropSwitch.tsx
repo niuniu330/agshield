@@ -3,8 +3,8 @@
  * 只呈现后端返回的真实实体：未启用的作物分区显式提示，不伪造实体，也不硬编码实体数。
  */
 import React, { useState } from "react";
-import { KB_CROPS, type KbEntity } from "@agri/domain";
-import { KB_CROP_LABELS, useStore } from "../store";
+import { CROP_LABELS, KB_CROPS, type KbEntity } from "@agri/domain";
+import { useStore } from "../store";
 
 /** 三作物分区切换器：切换只改当前查看的分区，各分区数据在 store 里独立缓存。 */
 export function KbCropSwitcher(): React.ReactNode {
@@ -25,7 +25,7 @@ export function KbCropSwitcher(): React.ReactNode {
             className={`kb-crop${active ? " on" : ""}`}
             onClick={() => void selectKbCrop(crop)}
           >
-            {KB_CROP_LABELS[crop]}
+            {CROP_LABELS[crop]}
             {count !== undefined ? <span className="cnt">{count}</span> : null}
           </button>
         );

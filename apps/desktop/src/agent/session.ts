@@ -16,7 +16,9 @@ import {
   type ConversationRow,
   type KbSearchParams,
   type KbSearchResult,
+  type McpCallResult,
   type McpToolDecl,
+  type MemoryRecallResult,
   type Projection,
   type RowDelta,
   type SessionInit,
@@ -30,10 +32,11 @@ export interface SessionEvents {
 
 export type KbSearchBridgeParams = KbSearchParams & { sessionId: string };
 
+/** agent 子进程内带 sessionId 的桥（工具层的 AgentBridge 由 toolset() 绑定 sessionId 后得到）。 */
 export interface Bridge {
   kbSearch(p: KbSearchBridgeParams): Promise<KbSearchResult[]>;
-  memoryRecall(sessionId: string, memoryId: string): Promise<{ title: string; brief: string; body: unknown; createdAt: number } | null>;
-  mcpCall(sessionId: string, serverId: string, tool: string, args: Record<string, unknown>): Promise<{ content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>; isError: boolean; structuredContent?: unknown }>;
+  memoryRecall(sessionId: string, memoryId: string): Promise<MemoryRecallResult | null>;
+  mcpCall(sessionId: string, serverId: string, tool: string, args: Record<string, unknown>): Promise<McpCallResult>;
   assetRead(sessionId: string, assetId: string): Promise<AssetReadResult | null>;
 }
 

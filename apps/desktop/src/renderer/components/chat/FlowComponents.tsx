@@ -24,19 +24,20 @@ import { request } from "../../rpc";
 import { assetUrl } from "../../lib/assets";
 import { useSmoothText } from "../../lib/useSmoothText";
 import { PhraseSpans } from "./Markdown";
+import { cropLabel, toolPresentation } from "@agri/domain";
 import type {
   Citation,
   ConversationRow,
   DiagnosisCard,
   PreventionPlan,
   SensorFields,
+  ToolCallRow,
+  ToolGlyph,
 } from "@agri/domain";
-
-export type GlyphName = "eye" | "think" | "book" | "globe" | "gauge" | "doc" | "check" | "stop" | "alert" | "search";
 
 type IconCmp = React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
 
-const GLYPHS: Array<[GlyphName, IconCmp]> = [
+const GLYPHS: Array<[ToolGlyph, IconCmp]> = [
   ["eye", Eye],
   ["think", Sparkles],
   ["book", BookOpen],
@@ -50,7 +51,7 @@ const GLYPHS: Array<[GlyphName, IconCmp]> = [
 ];
 
 /** 阶段图标：所有字形叠放，按 data-g 切换（缩放旋转过渡，同原型 .gl）。 */
-export function FlowGlyph({ g }: { g: GlyphName }): React.ReactNode {
+export function FlowGlyph({ g }: { g: ToolGlyph }): React.ReactNode {
   return (
     <span className="gl" data-g={g} aria-hidden="true">
       {GLYPHS.map(([name, Icon]) => (
@@ -190,125 +191,20 @@ export function ReasoningView({ row }: { row: ConversationRow & { kind: "reasoni
 // 工具调用：运行中是状态行，结束后原地变证据行（可点开输出）
 // ---------------------------------------------------------------------------
 
-type ToolRow = ConversationRow & { kind: "toolCall" };
-
-const TOOL_VERBS: Record<string, string> = {
-  archive_search: "查阅知识库",
-  web_search: "联网补充",
-  get_sensor_data: "读取田间环境",
-  get_camera_snapshot: "查看田间实况",
-  recall_memory: "取用记忆",
-  report_diagnosis: "生成诊断结论",
-  propose_memory: "提议保存记忆",
-  show_image_evidence: "标注图像证据",
-  present_prevention_plan: "生成防治建议",
-  ask_user: "向你确认",
-  show_degrade: "列出可能方向",
-  show_notice: "显示提示",
-  show_sources: "列出来源",
-};
-
-const TOOL_GLYPHS: Record<string, GlyphName> = {
-  archive_search: "book",
-  web_search: "globe",
-  get_sensor_data: "gauge",
-  get_camera_snapshot: "eye",
-  recall_memory: "book",
-  report_diagnosis: "doc",
-  propose_memory: "book",
-  show_image_evidence: "eye",
-  present_prevention_plan: "doc",
-  ask_user: "doc",
-  show_degrade: "alert",
-  show_notice: "alert",
-  show_sources: "search",
-};
-
-function recordOf(v: unknown): Record<string, unknown> | null {
-  return v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
-}
-
 function firstLine(text: string | undefined, max = 56): string {
   const line = (text ?? "").split("\n").find((l) => l.trim())?.trim() ?? "";
   return line.length > max ? `${line.slice(0, max)}…` : line;
 }
 
-function argDetail(name: string, args: Record<string, unknown>): string {
-  const str = (key: string): string => (typeof args[key] === "string" ? (args[key] as string) : "");
-  if (name === "archive_search") {
-    const q = str("query");
-    const ai = str("activeIngredient");
-    if (ai) return ai;
-    if (q) return `“${q}”`;
-    const bits = [str("layer"), str("crop")].filter(Boolean);
-    return bits.length > 0 ? bits.join(" · ") : "知识库";
-  }
-  if (name === "web_search") return `“${str("query")}”`;
-  if (name === "get_sensor_data") return "传感器 MCP";
-  if (name === "get_camera_snapshot") return "摄像头 MCP";
-  if (name === "recall_memory") return str("memoryId") || "记忆";
-  if (name === "show_image_evidence") return firstLine(str("title")) || "图像";
-  if (name === "present_prevention_plan") return firstLine(str("title")) || "防治方案";
-  if (name === "ask_user") return firstLine(str("question"), 40);
-  if (name === "show_degrade") return firstLine(str("title")) || "可能方向";
-  if (name === "show_notice") return firstLine(str("text"), 40);
-  if (name === "show_sources") return `${Array.isArray(args["items"]) ? args["items"].length : 0} 条来源`;
-  if (name === "report_diagnosis") return str("entity") || "诊断结论";
-  if (name === "propose_memory") return firstLine(str("title")) || "记忆提案";
-  return "";
-}
-
-function resultDetail(row: ToolRow): string {
-  const s = recordOf(row.structured);
-  if (row.toolName === "archive_search") {
-    if (Array.isArray(row.structured)) return `命中 ${row.structured.length} 条`;
-    return firstLine(row.output);
-  }
-  if (row.toolName === "web_search") {
-    if (Array.isArray(row.structured)) return `命中 ${row.structured.length} 条`;
-    if (row.output?.includes("未能联网")) return "未能联网";
-    if (row.output?.includes("已关闭")) return "已关闭";
-    return firstLine(row.output);
-  }
-  if (row.toolName === "get_sensor_data") return "6 项读数";
-  if (row.toolName === "get_camera_snapshot") return "已抓取当前帧";
-  if (row.toolName === "recall_memory") return "已取用";
-  if (row.toolName === "report_diagnosis") {
-    const entity = s?.["entity"];
-    const conf = s?.["confidence"];
-    if (typeof entity === "string") return `${entity}${typeof conf === "number" ? ` · 置信度 ${conf.toFixed(2)}` : ""}`;
-    return firstLine(row.output);
-  }
-  if (row.toolName === "propose_memory") return "待用户确认";
-  if (row.toolName === "show_image_evidence") {
-    const boxes = s?.["boxes"];
-    return `标出 ${Array.isArray(boxes) ? boxes.length : 0} 处`;
-  }
-  if (row.toolName === "present_prevention_plan") {
-    const plans = s?.["plans"];
-    return `${Array.isArray(plans) ? plans.length : 0} 条建议`;
-  }
-  if (row.toolName === "ask_user") return "等待回答";
-  if (row.toolName === "show_degrade") {
-    const candidates = s?.["candidates"];
-    return `${Array.isArray(candidates) ? candidates.length : 0} 个可能方向`;
-  }
-  if (row.toolName === "show_notice") return "提示已展示";
-  if (row.toolName === "show_sources") {
-    const items = s?.["items"];
-    return `${Array.isArray(items) ? items.length : 0} 条来源`;
-  }
-  return firstLine(row.output);
-}
-
-export function ToolLineView({ row }: { row: ToolRow }): React.ReactNode {
+export function ToolLineView({ row }: { row: ToolCallRow }): React.ReactNode {
   const [open, setOpen] = useState(false);
   const running = row.status === "running";
   const failed = row.status === "error";
   const interrupted = row.status === "interrupted";
-  const verb = TOOL_VERBS[row.toolName] ?? row.label;
-  const glyph: GlyphName = interrupted ? "stop" : failed ? "alert" : (TOOL_GLYPHS[row.toolName] ?? "search");
-  const detail = argDetail(row.toolName, row.args);
+  const presentation = toolPresentation(row.toolName);
+  const verb = presentation?.verb ?? row.label;
+  const glyph: ToolGlyph = interrupted ? "stop" : failed ? "alert" : (presentation?.glyph ?? "search");
+  const detail = presentation?.argDetail(row.args) ?? "";
 
   if (running) {
     return (
@@ -323,7 +219,7 @@ export function ToolLineView({ row }: { row: ToolRow }): React.ReactNode {
     );
   }
 
-  const out = failed ? firstLine(row.output) || "失败" : interrupted ? "已中断" : resultDetail(row);
+  const out = failed ? firstLine(row.output) || "失败" : interrupted ? "已中断" : (presentation?.resultDetail(row) ?? firstLine(row.output));
   const hasOutput = Boolean(row.output && row.output.trim());
   return (
     <div className="ev-wrap">
@@ -501,8 +397,6 @@ export function CiteChip({
   );
 }
 
-const CROP_LABELS: Record<string, string> = { rice: "水稻", wheat: "小麦", maize: "玉米" };
-
 export function DiagnosisCardView({
   card,
   onCite,
@@ -540,7 +434,7 @@ export function DiagnosisCardView({
       </div>
       <dl>
         <dt>作物</dt>
-        <dd>{CROP_LABELS[card.crop] ?? card.crop}</dd>
+        <dd>{cropLabel(card.crop)}</dd>
         {card.site ? (
           <>
             <dt>危害部位</dt>

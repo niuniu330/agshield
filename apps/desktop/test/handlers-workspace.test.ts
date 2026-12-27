@@ -65,8 +65,6 @@ const settings = settingsSchema.parse({
 const store = createSessionStore({
   db,
   packs: { byId: (id: string) => (id === pack.id ? pack : null) } as never,
-  mcp: { toolDeclarations: () => [], workspaceDevices: () => ({ sensor: false, camera: false }) } as never,
-  getSettings: () => settings,
 });
 
 let closeCalls = 0;
@@ -98,8 +96,8 @@ describe("workspace.delete（连带删除 + 关闭失败不阻塞）", () => {
       db.raw.prepare("INSERT INTO workspace (id, name, province, address, created_at) VALUES (?, ?, ?, ?, ?)").run(id, name, "湖南省", null, 1);
     addWs("w1", "东田");
     addWs("w2", "西田");
-    const a = store.create({ workspaceId: "w1", cropPackId: "builtin-rice" }).id;
-    const b = store.create({ workspaceId: "w2", cropPackId: "builtin-rice" }).id;
+    const a = store.create({ workspaceId: "w1", cropPackId: "builtin-rice", modelSnapshot: null }).id;
+    const b = store.create({ workspaceId: "w2", cropPackId: "builtin-rice", modelSnapshot: null }).id;
     store.persistRows(a, [{ op: "appended", row: { rowId: 1, turnId: "t1", kind: "userInput", text: "x", assetIds: [], createdAt: 1 } }]);
     const insMem = db.raw.prepare("INSERT INTO memory (id, workspace_id, crop, created_at, title, brief, body, source_session_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
     insMem.run("m_ws", "w1", "水稻", 1, "工作区记忆", "b", "{}", null);

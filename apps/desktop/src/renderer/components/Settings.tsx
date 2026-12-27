@@ -974,22 +974,14 @@ function DeviceMcpPage({ initialWorkspaceId }: { initialWorkspaceId: string }): 
     if (!wsId) return;
     setBusy(role);
     try {
-      const r = await request<{ ok: boolean; devices: { sensor: boolean; camera: boolean } }>("device.save", {
+      const connected = await useStore.getState().saveDeviceConfig({
         workspaceId: wsId,
         role,
         transport: useVirtual ? "stdio" : transport,
         command: useVirtual ? undefined : command.trim() || undefined,
-        args: [],
-        env: {},
         url: useVirtual ? undefined : url.trim() || undefined,
-        headers: {},
-        timeoutMs: 15000,
-        enabled: true,
       });
-      await saveSettings({});
-      await useStore.getState().refreshDeviceWorkspaces();
-      await useStore.getState().refreshSessionDevices();
-      showToast(r.devices[role] ? `${role === "sensor" ? "传感器" : "摄像头"}已连接` : `${role === "sensor" ? "传感器" : "摄像头"}已保存，但连接未成功（见状态）`);
+      showToast(connected ? `${role === "sensor" ? "传感器" : "摄像头"}已连接` : `${role === "sensor" ? "传感器" : "摄像头"}已保存，但连接未成功（见状态）`);
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err));
     } finally {
@@ -1000,29 +992,13 @@ function DeviceMcpPage({ initialWorkspaceId }: { initialWorkspaceId: string }): 
   const removeDevice = async (role: "sensor" | "camera"): Promise<void> => {
     if (!wsId) return;
     if (!(await useStore.getState().askConfirm(`删除该工作区的${role === "sensor" ? "传感器" : "摄像头"}配置？`, { okText: "删除" }))) return;
-    await request("device.delete", { workspaceId: wsId, role });
-    await saveSettings({});
-    await useStore.getState().refreshDeviceWorkspaces();
-    await useStore.getState().refreshSessionDevices();
+    await useStore.getState().removeDeviceConfig({ workspaceId: wsId, role });
   };
 
   const toggleDevice = async (role: "sensor" | "camera"): Promise<void> => {
     const s = roleOf(role);
     if (!s || !wsId) return;
-    await request("device.save", {
-      workspaceId: wsId,
-      role,
-      transport: s.transport,
-      command: s.command,
-      args: s.args,
-      env: s.env,
-      url: s.url,
-      headers: s.headers,
-      timeoutMs: s.timeoutMs,
-      enabled: !s.enabled,
-    });
-    await saveSettings({});
-    await useStore.getState().refreshSessionDevices();
+    await useStore.getState().toggleDeviceConfig(s);
   };
 
   const saveSettingsDoc = saveSettings;
@@ -1180,7 +1156,6 @@ function DeviceMcpPage({ initialWorkspaceId }: { initialWorkspaceId: string }): 
 function DevicesPage(): React.ReactNode {
   const mcpStatus = useStore((s) => s.mcpStatus);
   const settings = useStore((s) => s.settings);
-  const saveSettings = useStore((s) => s.saveSettings);
   const showToast = useStore((s) => s.showToast);
   const [form, setForm] = useState<McpFormDraft | null>(null);
   const [testState, setTestState] = useState<string>("");
@@ -1241,8 +1216,7 @@ function DevicesPage(): React.ReactNode {
     }
     const setting = draftToSetting(form);
     try {
-      await request("mcp.save", { server: setting });
-      await saveSettings({}); // mcp.save 已持久化；这里刷新设置
+      await useStore.getState().saveMcpServer(setting);
       setForm(null);
       showToast("已保存并连接");
     } catch (err) {
@@ -1263,14 +1237,12 @@ function DevicesPage(): React.ReactNode {
 
   const remove = async (id: string): Promise<void> => {
     if (!(await useStore.getState().askConfirm("删除该 MCP 服务器？", { okText: "删除" }))) return;
-    await request("mcp.delete", { id });
-    await saveSettings({});
+    await useStore.getState().deleteMcpServer(id);
     showToast("已删除");
   };
 
   const toggle = async (s: McpServerSetting): Promise<void> => {
-    await request("mcp.save", { server: { ...s, enabled: !s.enabled } });
-    await saveSettings({});
+    await useStore.getState().saveMcpServer({ ...s, enabled: !s.enabled });
   };
 
   const badgeOf = (id: string): React.ReactNode => {

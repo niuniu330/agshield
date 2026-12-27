@@ -3,7 +3,9 @@
  */
 export * from "./rows.js";
 export * from "./protocol.js";
+export * from "./crop.js";
 export * from "./tools.js";
+export * from "./tool-presentation.js";
 export * from "./prompt.js";
 export * from "./projection.js";
 export * from "./messages.js";

@@ -9,7 +9,6 @@ export interface AgriPreload {
   >;
   onServicePort(): void;
   revealUserData(): Promise<void>;
-  appMeta(): Promise<{ version: string; platform: string; protocolVersion: number; dataDir: string }>;
   winControl(cmd: "minimize" | "maximize" | "close"): void;
   onWinState(cb: (state: { maximized: boolean }) => void): () => void;
 }

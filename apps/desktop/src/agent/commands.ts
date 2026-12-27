@@ -3,7 +3,7 @@
  * 约定：executeAgentCommand 返回即代表命令已被接受；抛出则代表拒绝。
  * 调用方（index.ts）必须为每个 req 发送恰好一个 res（成功或失败），禁止提前 return 吞掉回执。
  */
-import { m2aCommands, type KbSearchResult, type SessionInit } from "@agri/domain";
+import { m2aCommands, type AssetReadResult, type KbSearchResult, type McpCallResult, type MemoryRecallResult, type SessionInit } from "@agri/domain";
 import { createFauxStreamFn } from "@agri/harness";
 import { SessionRuntime, type Bridge } from "./session.js";
 import { smokeFauxScript } from "./smoke-script.js";
@@ -27,7 +27,7 @@ export function createAgentCommandHandler(deps: AgentCommandDeps): {
   let bridgeReqId = 1;
   const sessions = new Map<string, SessionRuntime>();
 
-  const bridgeCall = (cmd: string, params: Record<string, unknown>): Promise<unknown> => {
+  const bridgeCall = <T>(cmd: string, params: Record<string, unknown>): Promise<T> => {
     const id = bridgeReqId++;
     deps.sendBridgeRequest(id, cmd, params);
     return new Promise((resolve, reject) => {
@@ -38,10 +38,30 @@ export function createAgentCommandHandler(deps: AgentCommandDeps): {
       pendingBridge.set(id, (v) => {
         clearTimeout(timer);
         const res = v as { ok: boolean; result?: unknown; error?: { message: string } };
-        if (res?.ok) resolve(res.result);
+        if (res?.ok) resolve(res.result as T);
         else reject(new Error(res?.error?.message ?? "桥请求失败"));
       });
     });
+  };
+
+  /** 唯一的 Bridge 构造处：wire 命令名与返回类型集中在这里，调用方只看见 Bridge。 */
+  const createBridge = (call: typeof bridgeCall): Bridge => ({
+    kbSearch: (p) => call<KbSearchResult[]>("kb.search", { ...p }),
+    memoryRecall: (sessionId, memoryId) => call<MemoryRecallResult | null>("memory.recall", { sessionId, memoryId }),
+    mcpCall: (sessionId, serverId, tool, args) => call<McpCallResult>("mcp.call", { sessionId, serverId, tool, args }),
+    assetRead: (sessionId, assetId) => call<AssetReadResult | null>("asset.read", { sessionId, assetId }),
+  });
+
+  // hello 先于 session.open；bridge 未注入前调用直接抛错，避免每个会话复制一份闭包
+  const requireBridge = (): Bridge => {
+    if (!bridge) throw new Error("桥未就绪");
+    return bridge;
+  };
+  const lazyBridge: Bridge = {
+    kbSearch: (p) => requireBridge().kbSearch(p),
+    memoryRecall: (sessionId, memoryId) => requireBridge().memoryRecall(sessionId, memoryId),
+    mcpCall: (sessionId, serverId, tool, args) => requireBridge().mcpCall(sessionId, serverId, tool, args),
+    assetRead: (sessionId, assetId) => requireBridge().assetRead(sessionId, assetId),
   };
 
   async function openSession(init: SessionInit): Promise<void> {
@@ -49,25 +69,7 @@ export function createAgentCommandHandler(deps: AgentCommandDeps): {
     const streamFn = process.env.AGRI_FAUX_STREAM === "1" ? createFauxStreamFn(smokeFauxScript()) : undefined;
     const runtime = new SessionRuntime(
       init,
-      // bridge 可能尚未注入（hello 顺序保证先于 session.open）；此处闭包引用，运行时已就绪
-      {
-        kbSearch: (p) => {
-          if (!bridge) throw new Error("桥未就绪");
-          return bridge.kbSearch(p) as never;
-        },
-        memoryRecall: (sessionId, memoryId) => {
-          if (!bridge) throw new Error("桥未就绪");
-          return bridge.memoryRecall(sessionId, memoryId) as never;
-        },
-        mcpCall: (sessionId, serverId, tool, args) => {
-          if (!bridge) throw new Error("桥未就绪");
-          return bridge.mcpCall(sessionId, serverId, tool, args) as never;
-        },
-        assetRead: (sessionId, assetId) => {
-          if (!bridge) throw new Error("桥未就绪");
-          return bridge.assetRead(sessionId, assetId) as never;
-        },
-      },
+      lazyBridge,
       {
         sendRows: (sessionId, deltas) => deps.sendEvent({ type: "rows", sessionId, transport: { mode: "deltas", deltas } }),
         sendStatus: (sessionId, status, errorMessage) =>
@@ -87,26 +89,7 @@ export function createAgentCommandHandler(deps: AgentCommandDeps): {
     switch (cmd) {
       case "hello": {
         paramsSchemas.hello.parse(params);
-        bridge = {
-          kbSearch: (p2) => bridgeCall("kb.search", { ...p2 }) as Promise<KbSearchResult[]>,
-          memoryRecall: (sessionId, memoryId) =>
-            bridgeCall("memory.recall", { sessionId, memoryId }) as Promise<{
-              title: string;
-              brief: string;
-              body: unknown;
-              createdAt: number;
-            } | null>,
-          mcpCall: (sessionId, serverId, tool, args) =>
-            bridgeCall("mcp.call", { sessionId, serverId, tool, args }) as Promise<{
-              content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>;
-              isError: boolean;
-              structuredContent?: unknown;
-            }>,
-          assetRead: (sessionId, assetId) =>
-            bridgeCall("asset.read", { sessionId, assetId }) as Promise<
-              { data: string; mimeType: string; width?: number; height?: number } | { error: string } | null
-            >,
-        };
+        bridge = createBridge(bridgeCall);
         return {};
       }
       case "session.open": {

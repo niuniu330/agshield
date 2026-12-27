@@ -1,6 +1,6 @@
-/** renderer store：知识库按作物分区加载、独立缓存、不覆盖他人状态；cropOfPack 映射与第三方包收窄。 */
+/** renderer store：知识库按作物分区加载、独立缓存、不覆盖他人状态；作物分区解析与第三方包收窄。 */
 import { describe, expect, it, beforeEach, vi } from "vitest";
-import type { InstalledPack, KbCrop, KbEntity, KbMeta } from "@agri/domain";
+import { CROP_LABELS, resolvePackCrop, type InstalledPack, type KbCrop, type KbEntity, type KbMeta } from "@agri/domain";
 
 const calls: Array<{ cmd: string; params: unknown }> = [];
 const responses: Record<string, unknown> = {};
@@ -23,7 +23,7 @@ vi.mock("../src/renderer/rpc", () => ({
   isConnected: () => true,
 }));
 
-import { KB_CROP_LABELS, cropOfPack, useStore } from "../src/renderer/store";
+import { useStore } from "../src/renderer/store";
 
 const entity = (crop: KbCrop, id: string): KbEntity => ({
   id,
@@ -76,15 +76,14 @@ beforeEach(() => {
   useStore.setState({ kbCrop: "rice", kbEntities: [], kbMeta: null, kbByCrop: {} });
 });
 
-describe("cropOfPack（按包解析官方知识库分区）", () => {
+describe("resolvePackCrop（按包解析官方知识库分区）", () => {
   it("knowledgePointer 优先，其次 crop 文案/代码；第三方/自由文案返回 null（不假装有官方分区）", () => {
-    expect(cropOfPack(pack({ knowledgePointer: "maize", crop: "水稻" }))).toBe("maize");
-    expect(cropOfPack(pack({ knowledgePointer: null, crop: "小麦" }))).toBe("wheat");
-    expect(cropOfPack(pack({ crop: "玉米" }))).toBe("maize");
-    expect(cropOfPack(pack({ crop: "WHEAT" }))).toBe("wheat");
-    expect(cropOfPack(pack({ official: false, libraries: ["user-archive"], crop: "自定义" }))).toBeNull();
-    expect(cropOfPack(null)).toBeNull();
-    expect(KB_CROP_LABELS).toEqual({ rice: "水稻", wheat: "小麦", maize: "玉米" });
+    expect(resolvePackCrop(pack({ knowledgePointer: "maize", crop: "水稻" }))).toBe("maize");
+    expect(resolvePackCrop(pack({ knowledgePointer: null, crop: "小麦" }))).toBe("wheat");
+    expect(resolvePackCrop(pack({ crop: "玉米" }))).toBe("maize");
+    expect(resolvePackCrop(pack({ crop: "WHEAT" }))).toBe("wheat");
+    expect(resolvePackCrop(pack({ official: false, libraries: ["user-archive"], crop: "自定义" }))).toBeNull();
+    expect(CROP_LABELS).toEqual({ rice: "水稻", wheat: "小麦", maize: "玉米" });
   });
 });
 

@@ -23,7 +23,7 @@ import {
   SourcesView,
   ToolLineView,
 } from "./FlowComponents";
-import type { Citation, ConversationRow } from "@agri/domain";
+import { toolPresentation, type Citation, type ConversationRow } from "@agri/domain";
 
 export interface Turn {
   id: string;
@@ -50,19 +50,6 @@ export function groupTurns(rows: ConversationRow[]): Turn[] {
   }
   return turns;
 }
-
-/** 由专用组件行承载结果的工具：成功后不单独显示工具行（失败/中断仍显示警告行）。 */
-const COMPONENT_TOOLS = new Set([
-  "report_diagnosis",
-  "get_sensor_data",
-  "get_camera_snapshot",
-  "show_image_evidence",
-  "present_prevention_plan",
-  "ask_user",
-  "show_degrade",
-  "show_notice",
-  "show_sources",
-]);
 
 type UserRow = ConversationRow & { kind: "userInput" };
 type AssetMetaLite = { source: "upload" | "camera"; width?: number; height?: number; sizeBytes?: number };
@@ -312,7 +299,7 @@ export function TurnView({
               return <ReasoningView key={row.rowId} row={row} />;
             case "toolCall": {
               if (row.toolName === "propose_memory" && row.status === "done") return <MemoryCardView key={row.rowId} row={row} />;
-              if (COMPONENT_TOOLS.has(row.toolName) && row.status === "done") return null;
+              if (toolPresentation(row.toolName)?.hiddenWhenDone && row.status === "done") return null;
               return <ToolLineView key={row.rowId} row={row} />;
             }
             case "assistantText": {

@@ -14,6 +14,7 @@ import type {
   KbCrop,
   KbMeta,
   MarketEntry,
+  McpServerSetting,
   MemoryItem,
   M2rEventMessage,
   SessionSummary,
@@ -21,28 +22,16 @@ import type {
   SensorLive,
   Workspace,
 } from "@agri/domain";
-import { KB_CROPS } from "@agri/domain";
-
 export type View = "chat" | "market" | "kb";
 export type Flyout = "session" | "workspace" | null;
-
-/** 官方知识库三方作物分区的展示名（与 pack.json 的 crop 文案一致，用于切换器与标题）。 */
-export const KB_CROP_LABELS: Record<KbCrop, string> = { rice: "水稻", wheat: "小麦", maize: "玉米" };
-
-/**
- * 从会话绑定的作物包解析官方知识库分区：优先已校验的 knowledgePointer，其次按 crop 文案/代码映射。
- * 无法识别（第三方包 / 自由文案）返回 null —— 不假装有官方分区。
- */
-export function cropOfPack(pack: Pick<InstalledPack, "crop" | "knowledgePointer"> | null | undefined): KbCrop | null {
-  if (!pack) return null;
-  const pointer = pack.knowledgePointer;
-  if (typeof pointer === "string" && (KB_CROPS as readonly string[]).includes(pointer)) return pointer as KbCrop;
-  const raw = pack.crop.trim().toLowerCase();
-  if ((KB_CROPS as readonly string[]).includes(raw)) return raw as KbCrop;
-  if (raw === "水稻") return "rice";
-  if (raw === "小麦") return "wheat";
-  if (raw === "玉米") return "maize";
-  return null;
+export type DeviceRole = "sensor" | "camera";
+/** 设备配置写入入参（transport 与命令 / URL 由组件换算后传入）。 */
+export interface DeviceConfigInput {
+  workspaceId: string;
+  role: DeviceRole;
+  transport: "stdio" | "http";
+  command?: string;
+  url?: string;
 }
 
 /** 官方知识库某作物的实体清单（按需加载；null 表示尚未加载）。 */
@@ -160,6 +149,16 @@ interface Store {
   refreshDeviceWorkspaces(): Promise<void>;
   /** 设备配置变更后刷新当前会话的设备可用性（输入条设备入口显隐）。 */
   refreshSessionDevices(): Promise<void>;
+  /** 保存/重连工作区设备：写回 settings、刷新设备工作区与当前会话可用性，返回该角色是否已连接。 */
+  saveDeviceConfig(p: DeviceConfigInput): Promise<boolean>;
+  /** 删除工作区设备配置：写回 settings 并刷新设备相关状态。 */
+  removeDeviceConfig(p: { workspaceId: string; role: DeviceRole }): Promise<void>;
+  /** 停用/启用已配置的设备：写回 settings 并刷新当前会话设备可用性。 */
+  toggleDeviceConfig(server: McpServerSetting): Promise<void>;
+  /** 保存第三方 MCP 服务器：写回 settings（main 侧同步连接）。 */
+  saveMcpServer(server: McpServerSetting): Promise<void>;
+  /** 删除第三方 MCP 服务器：写回 settings。 */
+  deleteMcpServer(id: string): Promise<void>;
   saveSettings(patch: Partial<SettingsDoc>): Promise<void>;
   handleEvent(evt: M2rEventMessage): void;
   showToast(msg: string): void;
@@ -467,6 +466,53 @@ export const useStore = create<Store>((set, get) => ({
     } catch (err) {
       set({ sensorLive: { error: err instanceof Error ? err.message : String(err) } });
     }
+  },
+  async saveDeviceConfig(p) {
+    const r = await request<{ ok: boolean; devices: DeviceAvailability; settings: SettingsDoc }>("device.save", {
+      workspaceId: p.workspaceId,
+      role: p.role,
+      transport: p.transport,
+      command: p.transport === "stdio" ? p.command?.trim() || undefined : undefined,
+      args: [],
+      env: {},
+      url: p.transport === "http" ? p.url?.trim() || undefined : undefined,
+      headers: {},
+      timeoutMs: 15000,
+      enabled: true,
+    });
+    set({ settings: r.settings });
+    await Promise.all([get().refreshDeviceWorkspaces(), get().refreshSessionDevices()]);
+    return r.devices[p.role];
+  },
+  async removeDeviceConfig(p) {
+    const r = await request<{ settings: SettingsDoc }>("device.delete", { workspaceId: p.workspaceId, role: p.role });
+    set({ settings: r.settings });
+    await Promise.all([get().refreshDeviceWorkspaces(), get().refreshSessionDevices()]);
+  },
+  async toggleDeviceConfig(server) {
+    if (!server.workspaceId) return;
+    const r = await request<{ settings: SettingsDoc }>("device.save", {
+      workspaceId: server.workspaceId,
+      role: server.id,
+      transport: server.transport,
+      command: server.command,
+      args: server.args,
+      env: server.env,
+      url: server.url,
+      headers: server.headers,
+      timeoutMs: server.timeoutMs,
+      enabled: !server.enabled,
+    });
+    set({ settings: r.settings });
+    await get().refreshSessionDevices();
+  },
+  async saveMcpServer(server) {
+    const r = await request<{ settings: SettingsDoc }>("mcp.save", { server });
+    set({ settings: r.settings });
+  },
+  async deleteMcpServer(id) {
+    const r = await request<{ settings: SettingsDoc }>("mcp.delete", { id });
+    set({ settings: r.settings });
   },
   async saveSettings(patch) {
     const next = await request<SettingsDoc>("settings.set", { patch });
