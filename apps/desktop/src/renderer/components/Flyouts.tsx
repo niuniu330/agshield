@@ -28,6 +28,7 @@ export function Flyouts(): React.ReactNode {
   const [wsProv, setWsProv] = useState("湖南省");
   const [wsAddr, setWsAddr] = useState("");
   const [ddProv, setDdProv] = useState(false);
+  const [ddProvUp, setDdProvUp] = useState(false);
   const [creating, setCreating] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   // 浮层定位：贴着触发按钮（[data-flyout-trigger="session|workspace"]）的右侧，箭头对准按钮中心；视口边缘自动夹紧
@@ -246,11 +247,13 @@ export function Flyouts(): React.ReactNode {
             <div className="f-lab" style={{ marginTop: 8 }}>
               省份
             </div>
-            <div className={`dd ${ddProv ? "open" : ""}`}>
+            <div className={`dd ${ddProv ? "open" : ""} ${ddProvUp ? "up" : ""}`}>
               <button
                 className="selrow"
                 onClick={(e) => {
                   e.stopPropagation();
+                  const r = e.currentTarget.getBoundingClientRect();
+                  setDdProvUp(window.innerHeight - r.bottom < 250);
                   setDdProv((v) => !v);
                 }}
               >

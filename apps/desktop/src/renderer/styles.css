@@ -519,6 +519,7 @@ input,textarea{font-family:inherit}
 .selrow .v small{color:var(--fg-3);font-size:10.5px;margin-left:5px}
 .selrow .cv{color:var(--fg-3);flex:none;transition:transform .16s;display:flex}
 .dd.open .selrow{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.dd.up .poplist{top:auto;bottom:calc(100% + 4px)}
 .dd.open .cv{transform:rotate(180deg)}
 .poplist{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:70;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);max-height:208px;overflow-y:auto;padding:4px;display:none}
 .dd.open .poplist{display:block}
@@ -567,8 +568,8 @@ input,textarea{font-family:inherit}
    显隐由组件级条件渲染控制（App.tsx），不再用 body 类——openSession 等旁路路径曾残留
    body.market-open 把中栏整个藏掉（白屏事故）。市场/知识库组件自带 display:block 内联。 */
 .content-view{flex:1;min-width:0;overflow-y:auto;background:var(--surface);display:none}
-/* 整页视图左对齐限宽（ZCode 惯例：内容贴左随窗伸缩，不做居中——独占宽窗口时两侧巨空白） */
-.mv-inner{max-width:920px;margin:0;padding:28px 34px 40px}
+/* 整页视图：内容居中限宽，不加外框 */
+.mv-inner{width:100%;max-width:1040px;margin:0 auto;padding:28px 34px 40px}
 /* 市场整页：标题区可拖拽窗口（搜索框与操作按钮除外），窗控贴右上角 */
 .mv-head{display:flex;align-items:center;gap:14px;padding-right:104px;-webkit-app-region:drag}
 .mv-head h1{font-size:22px;margin:0}
