@@ -1,12 +1,12 @@
 /**
- * 设置（全窗口视图，原型 1:1）：s-nav 三组 12 页。
- * 模型页 = 自定义供应商 D1 双栏（票 07）；MCP 页 = 官方预置 + 第三方表单（票 06/24）。
+ * 设置（居中模态框）：左栏 12 页，右侧内容区。
+ * 模型页 = 自定义供应商双栏；MCP 页 = 官方预置 + 第三方表单。
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
 import { deviceClientKey, type InstalledPack, type McpServerSetting, type ModelEntry, type ProviderConfig, type Workspace, type MemoryItem } from "@agri/domain";
-import { Leaf, Search, Layers, Cube, Sliders, Smile, Keyboard, Bookmark, CameraIcon, Lock, Info, Back, Plus, Star, Bolt, Edit, Trash } from "./icons";
+import { Search, Layers, Cube, Sliders, Smile, Keyboard, Bookmark, CameraIcon, Lock, Info, Plus, Star, Bolt, Edit, Trash } from "./icons";
 
 type PageId = "appearance" | "general" | "model" | "packs" | "workspace" | "memory" | "search" | "devices" | "device-mcp" | "privacy" | "shortcuts" | "about";
 
@@ -54,61 +54,54 @@ export function Settings(): React.ReactNode {
   const groups = [...new Set(visible.map((p) => p.group))];
 
   return (
-    <div className="settings open">
-      <aside className="s-nav">
-        <div className="s-nav-top">
-          <div className="s-logo">
-            <Leaf size={20} strokeWidth={2} />
+    <div
+      className="settings open"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <div className="s-frame">
+        <aside className="s-nav">
+          <div className="s-nav-top">
+            <div className="s-head">
+              <span className="s-head-title">设置</span>
+            </div>
+            <div className="s-search">
+              <Search size={14} />
+              <input placeholder="搜索设置" value={filter} onChange={(e) => setFilter(e.target.value)} />
+            </div>
           </div>
-          <button className="s-back" onClick={close}>
-            <Back size={15} />
-            返回工作区
-          </button>
-          <div className="s-search">
-            <Search size={14} />
-            <input placeholder="搜索设置" value={filter} onChange={(e) => setFilter(e.target.value)} />
+          <nav className="s-menu">
+            {groups.map((g) => (
+              <React.Fragment key={g}>
+                <div className="s-group">{g}</div>
+                {visible
+                  .filter((p) => p.group === g)
+                  .map((p) => (
+                    <button key={p.id} className={`s-item ${page === p.id ? "active" : ""}`} onClick={() => setPage(p.id)}>
+                      {p.icon}
+                      {p.label}
+                    </button>
+                  ))}
+              </React.Fragment>
+            ))}
+          </nav>
+        </aside>
+        <div className="s-body scroll" ref={bodyRef}>
+          <div className="s-inner">
+            {page === "appearance" && <AppearancePage />}
+            {page === "general" && <GeneralPage />}
+            {page === "model" && <ModelPage />}
+            {page === "packs" && <PacksPage />}
+            {page === "workspace" && <WorkspacePage />}
+            {page === "memory" && <MemoryPage />}
+            {page === "search" && <SearchPage />}
+            {page === "device-mcp" && <DeviceMcpPage initialWorkspaceId={deviceWsParam} />}
+            {page === "devices" && <DevicesPage />}
+            {page === "privacy" && <PrivacyPage />}
+            {page === "shortcuts" && <ShortcutsPage />}
+            {page === "about" && <AboutPage />}
           </div>
-        </div>
-        <nav className="s-menu">
-          {groups.map((g) => (
-            <React.Fragment key={g}>
-              <div className="s-group">{g}</div>
-              {visible
-                .filter((p) => p.group === g)
-                .map((p) => (
-                  <button key={p.id} className={`s-item ${page === p.id ? "active" : ""}`} onClick={() => setPage(p.id)}>
-                    {p.icon}
-                    {p.label}
-                  </button>
-                ))}
-            </React.Fragment>
-          ))}
-        </nav>
-        <div className="s-nav-bottom">
-          <div className="ava2">农</div>
-          <span className="who">农田小助手</span>
-        </div>
-      </aside>
-      <div className="s-body scroll" ref={bodyRef}>
-        <div className="s-dragbar" />
-        <div className="s-win">
-          <button className="icon-btn" style={{ width: 30, height: 30 }} title="关于" onClick={() => setPage("about")}>
-            <Info size={15} strokeWidth={1.7} />
-          </button>
-        </div>
-        <div className="s-inner">
-          {page === "appearance" && <AppearancePage />}
-          {page === "general" && <GeneralPage />}
-          {page === "model" && <ModelPage />}
-          {page === "packs" && <PacksPage />}
-          {page === "workspace" && <WorkspacePage />}
-          {page === "memory" && <MemoryPage />}
-          {page === "search" && <SearchPage />}
-          {page === "device-mcp" && <DeviceMcpPage initialWorkspaceId={deviceWsParam} />}
-          {page === "devices" && <DevicesPage />}
-          {page === "privacy" && <PrivacyPage />}
-          {page === "shortcuts" && <ShortcutsPage />}
-          {page === "about" && <AboutPage />}
         </div>
       </div>
     </div>
@@ -235,7 +228,7 @@ function GeneralPage(): React.ReactNode {
       <div className="scard">
         <Row label="界面语言" hint="应用界面使用的语言。" control={<div className="sel"><span className="v">简体中文</span><span className="cv"><ChevDown /></span></div>} />
         <Row label="启动时打开" hint="应用启动后默认进入的界面。" control={<div className="sel"><span className="v">上次的会话</span><span className="cv"><ChevDown /></span></div>} />
-        <Row label="默认作物技能包" hint="新建会话浮层中默认选中的作物包（建会话仍必选，见 ADR-0020）。" control={<div className="sel"><span className="v">{builtin ? `${builtin.name}（内置）` : "—"}</span><span className="cv"><ChevDown /></span></div>} />
+        <Row label="默认作物技能包" hint="新建会话时默认选中的作物包。" control={<div className="sel"><span className="v">{builtin ? `${builtin.name}（内置）` : "—"}</span><span className="cv"><ChevDown /></span></div>} />
       </div>
       <h2>长期记忆</h2>
       
@@ -243,7 +236,7 @@ function GeneralPage(): React.ReactNode {
         <Row label="启用长期记忆" hint="关闭后不保存、不注入记忆" control={<Toggle checked={settings.memoryEnabled} onChange={(v) => void saveSettings({ memoryEnabled: v })} />} />
       </div>
       <h2>更新</h2>
-      <p className="sdesc">本应用不做自动更新（ADR-0011）：交付源码、由你自行编译运行。</p>
+      <p className="sdesc">源码交付，自行编译运行。</p>
       <div className="scard">
         <Row label="当前版本" hint="0.1.0（源码运行）· 已是最新" control={<span className="badge mute">不做自更新</span>} />
       </div>
@@ -672,7 +665,6 @@ function PacksPage(): React.ReactNode {
     <div>
       <h1>作物技能包</h1>
       <h2>已安装</h2>
-      <p className="sdesc">作物诊断方法论与官方知识库分区索引。</p>
       <div className="scard">
         {packs.map((p) => (
           <div className="packrow" key={p.id}>
@@ -702,22 +694,20 @@ function PacksPage(): React.ReactNode {
       <h2>获取更多技能包</h2>
       
       <div className="scard">
-        <Row label="Skill 市场" hint="官方包静态清单（票 16）：浏览包的介绍与内容，不承担安装。" control={<button className="bp" onClick={openMarket}>打开 Skill 市场</button>} />
+        <Row label="Skill 市场" hint="浏览官方与社区技能包。" control={<button className="bp" onClick={openMarket}>打开 Skill 市场</button>} />
       </div>
       <h2>导入第三方包</h2>
-      <p className="sdesc">
-        第三方包不在市场列出。导入是唯一的安装方式：选择本地 pack 目录 → 校验是否符合 skill 包格式（pack.json + SKILL.md + references/）→ 通过后出现在上方已安装列表；不符合则明确报错并说明原因。git 仓库安装需要本机有 git。
-      </p>
+      <p className="sdesc">支持本地 pack 目录（pack.json + SKILL.md + references/）或 Git 仓库。</p>
       <div className="scard">
-        <Row label="选择本地 pack 目录" hint="包为纯声明式内容，不含可执行脚本；发现 scripts/ 目录将被忽略并警告（票 16）。" control={<button className="bs" disabled={busy === "dir"} onClick={() => void installDir()}>{busy === "dir" ? "…" : "选择目录…"}</button>} />
-        <Row label="从 Git 仓库安装" hint="技能包是一个含 pack.json 的目录。" control={
+        <Row label="选择本地 pack 目录" hint="选择包含 pack.json 的目录。" control={<button className="bs" disabled={busy === "dir"} onClick={() => void installDir()}>{busy === "dir" ? "…" : "选择目录…"}</button>} />
+        <Row label="从 Git 仓库安装" hint="从 Git 仓库拉取并校验。" control={
           <div className="tx" style={{ width: 340 }}>
             <input placeholder="https://…/rice-pack.git" value={gitUrl} onChange={(e) => setGitUrl(e.target.value)} />
           </div>
         } />
         <Row label="安装" control={<button className="bs" disabled={busy === "git" || !gitUrl.trim()} onClick={() => void installGit()}>{busy === "git" ? "…" : "从 Git 安装"}</button>} />
       </div>
-      <p className="snote">技能包为纯声明式内容，不包含可执行脚本；若包内存在 scripts/ 目录将被忽略并提示。第三方内容的正确性与安全后果由使用者自担（ADR-0003 责任边界）。</p>
+      <p className="snote">技能包为纯声明式内容，scripts/ 目录会被忽略；第三方内容由使用者自担。</p>
     </div>
   );
 }
@@ -869,7 +859,7 @@ function MemoryPage(): React.ReactNode {
                 <small>{ws ? `${ws.province} · ${items.length} 条` : key === "__default__" ? "无记忆（默认区不存记忆）" : `${items.length} 条`}</small>
               </div>
               {items.length === 0 && key !== "__default__" ? <div className="mem-off">这块田还没有记忆</div> : null}
-              {key === "__default__" && items.length === 0 ? <div className="mem-off">默认区不存记忆——记忆按工作区存储，默认区不带地域信息（票 39）。</div> : null}
+              {key === "__default__" && items.length === 0 ? <div className="mem-off">默认区不存记忆，记忆按工作区存储。</div> : null}
               {items.map((m) =>
                 editing?.id === m.id ? (
                   <div className="memrow" key={m.id}>
@@ -921,7 +911,7 @@ function MemoryPage(): React.ReactNode {
           );
         })}
         {memories.length === 0 && <div className="scard"><div className="mem-off">还没有记忆。在会话中 agent 提议保存病例、你点击确认后才会落库。</div></div>}
-        <p className="snote">写入路径：对话中由 agent 提议 → 你点击确认卡「记住」才落库（宿主介导，agent 零副作用）。注入：新会话按本田存储、按会话作物过滤，每条带创建时间。采用记忆中的用药建议前，agent 必须先核对现行禁限用名录（ADR-0008）。</p>
+        <p className="snote">记忆由你在对话确认卡中确认后保存；新会话按本田、按作物注入。用药建议以现行禁限用名录为准。</p>
       </div>
     </div>
   );
@@ -978,7 +968,7 @@ function SearchPage(): React.ReactNode {
       <div className="scard">
         <Row label="自动互备" hint="degoog 失败时自动改用 Exa；两者皆失败则在对话中明确标注「未能联网」，由 agent 基于知识库作答，不静默跳过。" control={<span className="badge">始终启用</span>} />
       </div>
-      <p className="snote">查询词与摘要只发往上列出口；正文抓取不做（票 08 边界）。相关隐私说明见「数据与隐私」页。</p>
+      <p className="snote">查询词与摘要只发往上列出口，不抓取正文。</p>
       <button className="bs" style={{ marginLeft: 16 }} onClick={() => setPage("privacy")}>
         前往数据与隐私
       </button>
@@ -1513,7 +1503,7 @@ function PrivacyPage(): React.ReactNode {
       <p className="sdesc">会话、图像与索引数据保存在本机。</p>
       <div className="scard">
         <Row label="数据目录" hint={appInfo?.dataDirDisplay ?? "—"} control={<button className="bs" onClick={() => void window.agri.revealUserData()}>打开目录</button>} />
-        <Row label="本地占用" hint="图像按内容寻址存储原件 + 缩略图；配额软上限 2GB，只提示、绝不自动删（ADR-0005）。" control={<span className="badge mute">{appInfo ? `${(appInfo.usageBytes / 1024 / 1024).toFixed(1)} MB` : "—"}</span>} />
+        <Row label="本地占用" hint="原件 + 缩略图；配额软上限 2GB，只提示不自动删除。" control={<span className="badge mute">{appInfo ? `${(appInfo.usageBytes / 1024 / 1024).toFixed(1)} MB` : "—"}</span>} />
         <Row label="图像本地处理" hint="发往模型前重编码剥离 EXIF/GPS。" control={<span className="badge">始终启用</span>} />
       </div>
       <h2>上传范围</h2>
@@ -1522,7 +1512,7 @@ function PrivacyPage(): React.ReactNode {
         <Row label="发送诊断上下文至云模型" hint="对话内容与所选图像会发送给所配置的模型服务商，用于生成诊断结论。" control={<span className="badge">必需</span>} />
         <Row label="本地资料片段随推理发送" hint="agent 检索到你本地资料并引用时，该片段会随推理发送至所配置的模型服务商；资料文件本身保存在本机。" control={<span className="badge">必需</span>} />
         <Row label="联网搜索（默认免费出口）" hint="查询词发送至公共搜索服务（degoog / Exa）" control={<><span className="badge">默认开启</span><button className="bs" onClick={() => setPage("search")}>更改</button></>} />
-        <Row label="匿名使用统计" hint="本产品不收集任何使用数据与崩溃报告。" control={<span className="badge mute">不收集</span>} />
+        <Row label="匿名使用统计" hint="不收集任何使用数据与崩溃报告。" control={<span className="badge mute">不收集</span>} />
       </div>
       <p className="snote">会话、图像与本地索引数据均保存在本机；除上列出口外，本产品不向任何服务端发送数据。清除操作不可撤销。</p>
     </div>
@@ -1563,7 +1553,7 @@ function AboutPage(): React.ReactNode {
       <h2>Agshield</h2>
       <p className="sdesc">作物病虫害智能诊断与防治决策 · 0.1.0</p>
       <div className="scard">
-        <Row label="版本" hint="开源毕设级项目；交付源码、不做打包（ADR-0011）。" control={<><span className="badge mute">不做自更新</span></>} />
+        <Row label="版本" hint="开源项目；源码交付，不提供打包安装包。" control={<><span className="badge mute">不做自更新</span></>} />
         <Row label="运行时" hint={`${appInfo?.platform ?? ""} · Electron · Node · 自写 harness 底座`} />
         <Row label="内置技能包" hint="水稻 v1.0.0（35 个病虫害实体 + 水稻分区指针；YOLO 为 v2 可选扩展，v1 不含本地检测）" />
         <Row label="数据与隐私" hint="会话与图像保存在本机；仅推理时发送上下文至所配置的模型服务商。" />

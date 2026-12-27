@@ -263,10 +263,9 @@ export function Sidebar(): React.ReactNode {
       </div>
 
       <div className="me">
-        <div className="avatar">农</div>
-        <span className="who">农田小助手</span>
-        <button className="icon-btn" title="设置" onClick={() => openSettings("appearance")}>
+        <button className="me-btn" onClick={() => openSettings("appearance")}>
           <Gear size={15} />
+          <span>设置</span>
         </button>
       </div>
       {menu

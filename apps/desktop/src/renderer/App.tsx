@@ -1,5 +1,5 @@
 /**
- * 应用壳（原型 1:1）：左栏 + 中栏/内容区整页 + 右栏，设置全窗口、浮层、快捷键。
+ * 应用壳（原型 1:1）：左栏 + 中栏/内容区整页 + 右栏，设置模态框、浮层、快捷键。
  * 事件接线：boot 后订阅 rows/status/usage/agent/mcp/tool.confirm/detector。
  */
 import React, { useEffect } from "react";
