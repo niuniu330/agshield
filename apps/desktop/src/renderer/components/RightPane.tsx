@@ -275,10 +275,10 @@ function Dashboard(): React.ReactNode {
       <div className="chartbox" style={{ padding: 11 }}>
         {!viewWsId ? (
           <div style={{ fontSize: 12, color: "var(--fg-3)", paddingBottom: 6 }}>
-            当前会话在默认区，默认区不是一块田、没有设备配置。请新建会话并选择某个工作区，或到工作区设置里为田块配置传感器。
+            默认区没有设备配置
             <br />
-            <button className="btn-o" style={{ marginTop: 6 }} onClick={() => useStore.getState().openSettings("workspace")}>
-              前往工作区设置
+            <button className="btn-o" style={{ marginTop: 6 }} onClick={() => useStore.getState().setFlyout("workspace")}>
+              新建工作区
             </button>
           </div>
         ) : err ? (
@@ -541,9 +541,9 @@ function CamPane(): React.ReactNode {
         <button
           className="btn-o"
           style={{ marginTop: 10 }}
-          onClick={() => useStore.getState().openSettings(activeWsId ? `device-mcp:${activeWsId}` : "workspace")}
+          onClick={() => (activeWsId ? useStore.getState().openSettings(`device-mcp:${activeWsId}`) : useStore.getState().setFlyout("workspace"))}
         >
-          {activeWsId ? "配置该工作区的摄像头" : "前往工作区设置"}
+          {activeWsId ? "配置该工作区的摄像头" : "新建工作区"}
         </button>
       ) : (
         <>

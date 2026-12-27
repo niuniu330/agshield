@@ -1,28 +1,27 @@
 /**
- * 设置（居中模态框）：左栏 12 页，右侧内容区。
- * 模型页 = 自定义供应商双栏；MCP 页 = 官方预置 + 第三方表单。
+ * 设置（居中模态框）：左栏导航 + 右侧内容区。
+ * 各页共用 Row / scard / sfield / sform 一套组件语言。
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
-import { deviceClientKey, type InstalledPack, type McpServerSetting, type ModelEntry, type ProviderConfig, type Workspace, type MemoryItem } from "@agri/domain";
-import { Search, Layers, Cube, Sliders, Smile, Keyboard, Bookmark, CameraIcon, Lock, Info, Plus, Star, Bolt, Edit, Trash } from "./icons";
+import { cropLabel, deviceClientKey, type InstalledPack, type McpServerSetting, type ModelEntry, type ProviderConfig, type Workspace, type MemoryItem } from "@agri/domain";
+import { Search, Layers, Cube, Sliders, Smile, Keyboard, Bookmark, CameraIcon, Lock, Info, Plus, Star, Bolt, Edit, Trash, Leaf } from "./icons";
 
-type PageId = "appearance" | "general" | "model" | "packs" | "workspace" | "memory" | "search" | "devices" | "device-mcp" | "privacy" | "shortcuts" | "about";
+type PageId = "appearance" | "general" | "model" | "packs" | "memory" | "search" | "devices" | "device-mcp" | "privacy" | "shortcuts" | "about";
 
 const PAGES: Array<{ id: PageId; label: string; icon: React.ReactNode; group: string }> = [
-  { id: "model", label: "模型设置", icon: <Layers size={15} />, group: "模型与检测" },
-  { id: "packs", label: "作物技能包", icon: <Cube size={15} />, group: "模型与检测" },
   { id: "general", label: "常规", icon: <Sliders size={15} />, group: "基础设置" },
   { id: "appearance", label: "外观", icon: <Smile size={15} />, group: "基础设置" },
   { id: "shortcuts", label: "键盘快捷键", icon: <Keyboard size={15} />, group: "基础设置" },
-  { id: "workspace", label: "工作区", icon: <Sliders size={15} />, group: "数据与设备" },
+  { id: "model", label: "模型设置", icon: <Layers size={15} />, group: "模型与检测" },
+  { id: "packs", label: "作物技能包", icon: <Cube size={15} />, group: "模型与检测" },
   { id: "device-mcp", label: "传感器与摄像头", icon: <CameraIcon size={15} />, group: "数据与设备" },
   { id: "memory", label: "记忆", icon: <Bookmark size={15} />, group: "数据与设备" },
   { id: "search", label: "联网搜索", icon: <Search size={15} />, group: "数据与设备" },
   { id: "devices", label: "MCP 服务器", icon: <Cube size={15} />, group: "数据与设备" },
   { id: "privacy", label: "数据与隐私", icon: <Lock size={15} />, group: "数据与设备" },
-  { id: "about", label: "关于", icon: <Info size={15} />, group: "数据与设备" },
+  { id: "about", label: "关于", icon: <Info size={15} />, group: "其他" },
 ];
 
 export function Settings(): React.ReactNode {
@@ -93,7 +92,6 @@ export function Settings(): React.ReactNode {
             {page === "general" && <GeneralPage />}
             {page === "model" && <ModelPage />}
             {page === "packs" && <PacksPage />}
-            {page === "workspace" && <WorkspacePage />}
             {page === "memory" && <MemoryPage />}
             {page === "search" && <SearchPage />}
             {page === "device-mcp" && <DeviceMcpPage initialWorkspaceId={deviceWsParam} />}
@@ -124,12 +122,85 @@ function Row({ label, hint, control }: { label: React.ReactNode; hint?: React.Re
   );
 }
 
+function Field({ label, children }: { label: string; children: React.ReactNode }): React.ReactNode {
+  return (
+    <label className="sfield">
+      <span>{label}</span>
+      {children}
+    </label>
+  );
+}
+
 function Toggle({ checked, onChange, title }: { checked: boolean; onChange: (v: boolean) => void; title?: string }): React.ReactNode {
   return (
     <label className="tg" title={title}>
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <i />
     </label>
+  );
+}
+
+function ChevDown(): React.ReactNode {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 常规
+// ---------------------------------------------------------------------------
+
+function GeneralPage(): React.ReactNode {
+  const settings = useStore((s) => s.settings);
+  const packs = useStore((s) => s.packs);
+  if (!settings) return null;
+  const builtin = packs.find((p) => p.official) ?? packs[0];
+  return (
+    <div>
+      <h1>常规</h1>
+      <h2>界面</h2>
+      <div className="scard">
+        <Row
+          label="界面语言"
+          control={
+            <button className="sel">
+              <span className="v">简体中文</span>
+              <span className="cv">
+                <ChevDown />
+              </span>
+            </button>
+          }
+        />
+        <Row
+          label="启动时打开"
+          control={
+            <button className="sel">
+              <span className="v">上次的会话</span>
+              <span className="cv">
+                <ChevDown />
+              </span>
+            </button>
+          }
+        />
+        <Row
+          label="默认作物技能包"
+          control={
+            <button className="sel">
+              <span className="v">{builtin ? builtin.name : "—"}</span>
+              <span className="cv">
+                <ChevDown />
+              </span>
+            </button>
+          }
+        />
+      </div>
+      <h2>版本</h2>
+      <div className="scard">
+        <Row label="当前版本" control={<span className="badge mute">0.1.0 · 源码运行</span>} />
+      </div>
+    </div>
   );
 }
 
@@ -157,13 +228,21 @@ function AppearancePage(): React.ReactNode {
   return (
     <div>
       <h1>外观</h1>
-      <h2>界面设置</h2>
-      
+      <h2>界面</h2>
       <div className="scard">
-        <Row label="界面主题" hint="选择浅色、深色或跟随系统主题。" control={<button className="sel" onClick={cycleTheme}><span className="v">{themeLabel}</span><span className="cv"><ChevDown /></span></button>} />
+        <Row
+          label="界面主题"
+          control={
+            <button className="sel" onClick={cycleTheme}>
+              <span className="v">{themeLabel}</span>
+              <span className="cv">
+                <ChevDown />
+              </span>
+            </button>
+          }
+        />
         <Row
           label="界面字号"
-          hint="调整应用界面的文字大小，图标和布局尺寸不受影响。"
           control={
             <div className="num">
               <input
@@ -181,71 +260,53 @@ function AppearancePage(): React.ReactNode {
           }
         />
       </div>
-      <h2>内容设置</h2>
-      
+      <h2>内容</h2>
       <div className="scard">
-        <Row label="显示思考过程" hint="在对话中显示模型的推理过程（可展开折叠）。" control={<Toggle checked={pref("showReasoning", "on")} onChange={(v) => setPref("showReasoning", v)} />} />
-        <Row label="传感器数值精度" hint="看板与快照中传感器数值保留的小数位数。" control={
-          <button className="sel sm" onClick={() => { const cur = uiPrefs.get("sensorPrecision", "1"); const next = cur === "1" ? "0" : cur === "0" ? "2" : "1"; uiPrefs.set("sensorPrecision", next); force((n) => n + 1); }}>
-            <span className="v">{uiPrefs.get("sensorPrecision", "1")} 位小数</span>
-            <span className="cv"><ChevDown /></span>
-          </button>
-        } />
-        <Row label="时间显示格式" hint="会话列表与对话中时间的显示方式。" control={
-          <button className="sel sm" onClick={() => { const cur = uiPrefs.get("timeFormat", "relative"); uiPrefs.set("timeFormat", cur === "relative" ? "absolute" : "relative"); force((n) => n + 1); }}>
-            <span className="v">{uiPrefs.get("timeFormat", "relative") === "relative" ? "相对时间" : "绝对时间"}</span>
-            <span className="cv"><ChevDown /></span>
-          </button>
-        } />
-      </div>
-    </div>
-  );
-}
-
-function ChevDown(): React.ReactNode {
-  return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// 常规
-// ---------------------------------------------------------------------------
-
-function GeneralPage(): React.ReactNode {
-  const settings = useStore((s) => s.settings);
-  const saveSettings = useStore((s) => s.saveSettings);
-  const packs = useStore((s) => s.packs);
-  if (!settings) return null;
-  const builtin = packs.find((p) => p.official) ?? packs[0];
-  return (
-    <div>
-      <h1>常规</h1>
-      <h2>启动与语言</h2>
-      
-      <div className="scard">
-        <Row label="界面语言" hint="应用界面使用的语言。" control={<div className="sel"><span className="v">简体中文</span><span className="cv"><ChevDown /></span></div>} />
-        <Row label="启动时打开" hint="应用启动后默认进入的界面。" control={<div className="sel"><span className="v">上次的会话</span><span className="cv"><ChevDown /></span></div>} />
-        <Row label="默认作物技能包" hint="新建会话时默认选中的作物包。" control={<div className="sel"><span className="v">{builtin ? `${builtin.name}（内置）` : "—"}</span><span className="cv"><ChevDown /></span></div>} />
-      </div>
-      <h2>长期记忆</h2>
-      
-      <div className="scard">
-        <Row label="启用长期记忆" hint="关闭后不保存、不注入记忆" control={<Toggle checked={settings.memoryEnabled} onChange={(v) => void saveSettings({ memoryEnabled: v })} />} />
-      </div>
-      <h2>更新</h2>
-      <p className="sdesc">源码交付，自行编译运行。</p>
-      <div className="scard">
-        <Row label="当前版本" hint="0.1.0（源码运行）· 已是最新" control={<span className="badge mute">不做自更新</span>} />
+        <Row label="显示思考过程" control={<Toggle checked={pref("showReasoning", "on")} onChange={(v) => setPref("showReasoning", v)} />} />
+        <Row
+          label="传感器数值精度"
+          control={
+            <button
+              className="sel sm"
+              onClick={() => {
+                const cur = uiPrefs.get("sensorPrecision", "1");
+                const next = cur === "1" ? "0" : cur === "0" ? "2" : "1";
+                uiPrefs.set("sensorPrecision", next);
+                force((n) => n + 1);
+              }}
+            >
+              <span className="v">{uiPrefs.get("sensorPrecision", "1")} 位小数</span>
+              <span className="cv">
+                <ChevDown />
+              </span>
+            </button>
+          }
+        />
+        <Row
+          label="时间显示格式"
+          control={
+            <button
+              className="sel sm"
+              onClick={() => {
+                const cur = uiPrefs.get("timeFormat", "relative");
+                uiPrefs.set("timeFormat", cur === "relative" ? "absolute" : "relative");
+                force((n) => n + 1);
+              }}
+            >
+              <span className="v">{uiPrefs.get("timeFormat", "relative") === "relative" ? "相对时间" : "绝对时间"}</span>
+              <span className="cv">
+                <ChevDown />
+              </span>
+            </button>
+          }
+        />
       </div>
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// 模型设置（D1 双栏供应商管理，票 07）
+// 模型设置（供应商管理）
 // ---------------------------------------------------------------------------
 
 function ModelPage(): React.ReactNode {
@@ -307,15 +368,12 @@ function ModelPage(): React.ReactNode {
 
   const addProvider = async (): Promise<void> => {
     const id = `p_${Date.now().toString(36)}`;
-    await updateProviders([
-      ...providers,
-      { id, name: `供应商 ${providers.length + 1}`, baseUrl: "", apiKey: "", status: "untested", enabled: true, models: [] },
-    ]);
+    await updateProviders([...providers, { id, name: `供应商 ${providers.length + 1}`, baseUrl: "", apiKey: "", status: "untested", enabled: true, models: [] }]);
     setSelId(id);
   };
 
   const removeProvider = async (id: string): Promise<void> => {
-    if (!(await useStore.getState().askConfirm("删除该供应商？将连带删除其模型列表（二次确认）。", { okText: "删除" }))) return;
+    if (!(await useStore.getState().askConfirm("删除该供应商及其模型列表？", { okText: "删除" }))) return;
     await updateProviders(providers.filter((p) => p.id !== id));
     if (ms.activeProviderId === id) await saveSettings({ model: { ...ms, activeProviderId: undefined, activeModelId: undefined } });
     setSelId(null);
@@ -356,25 +414,16 @@ function ModelPage(): React.ReactNode {
   return (
     <div>
       <h1>模型设置</h1>
-      <h2>供应商</h2>
-      <p className="sdesc">
-        添加 OpenAI Chat Completions 兼容服务：填 Base URL、API Key 和模型列表。启用的模型会出现在聊天可选列表里；带 ★ 的是默认模型，新会话初始选中。
-      </p>
       <div className="mset">
         <div className="mprov">
           {providers.map((p) => {
             const active = sel?.id === p.id;
             return (
-              <button
-                key={p.id}
-                type="button"
-                className={`mprov-item ${active ? "on" : ""} ${p.enabled ? "" : "off"}`}
-                onClick={() => setSelId(p.id)}
-              >
+              <button key={p.id} type="button" className={`mprov-item ${active ? "on" : ""} ${p.enabled ? "" : "off"}`} onClick={() => setSelId(p.id)}>
                 <span className="mprov-ic">{p.name.trim().slice(0, 1) || "?"}</span>
                 <span className="mprov-tx">
                   <b>{p.name || "未命名"}</b>
-                  <small>{p.models.length > 0 ? `${p.models.length} 个模型` : "还没有模型"}</small>
+                  <small>{p.models.length > 0 ? `${p.models.length} 个模型` : "暂无模型"}</small>
                 </span>
                 <i className="mprov-st" style={{ background: statusColor(p.status) }} title={statusText(p.status)} />
               </button>
@@ -395,44 +444,19 @@ function ModelPage(): React.ReactNode {
                   <DotStat color={statusColor(sel.status)} /> {statusText(sel.status)}
                 </small>
               </div>
-              <button
-                type="button"
-                className="mpanel-del"
-                title="删除该供应商"
-                onClick={() => void removeProvider(sel.id)}
-              >
+              <button type="button" className="mpanel-del" title="删除供应商" onClick={() => void removeProvider(sel.id)}>
                 <Trash size={14} />
               </button>
-              <Toggle checked={sel.enabled} title="启用后出现在聊天可选列表" onChange={(v) => void patchProvider(sel.id, { enabled: v })} />
+              <Toggle checked={sel.enabled} title="启用" onChange={(v) => void patchProvider(sel.id, { enabled: v })} />
             </div>
             <div className="mform">
-              <label className="mfield">
-                <span>名称</span>
-                <div className="inp-wrap">
-                  <input
-                    className="inp"
-                    value={nameDraft}
-                    maxLength={40}
-                    spellCheck={false}
-                    placeholder="给这个供应商起个名字"
-                    onChange={(e) => setNameDraft(e.target.value)}
-                  />
-                </div>
-              </label>
-              <label className="mfield">
-                <span>Base URL</span>
-                <div className="inp-wrap">
-                  <input
-                    className="inp"
-                    value={urlDraft}
-                    spellCheck={false}
-                    placeholder="https://api.example.com/v1"
-                    onChange={(e) => setUrlDraft(e.target.value)}
-                  />
-                </div>
-              </label>
-              <label className="mfield">
-                <span>API Key</span>
+              <Field label="名称">
+                <input className="inp" value={nameDraft} maxLength={40} spellCheck={false} placeholder="供应商名称" onChange={(e) => setNameDraft(e.target.value)} />
+              </Field>
+              <Field label="Base URL">
+                <input className="inp" value={urlDraft} spellCheck={false} placeholder="https://api.example.com/v1" onChange={(e) => setUrlDraft(e.target.value)} />
+              </Field>
+              <Field label="API Key">
                 <div className="inp-wrap">
                   <input
                     className="inp"
@@ -442,28 +466,23 @@ function ModelPage(): React.ReactNode {
                     placeholder="sk-…"
                     onChange={(e) => setKeyDraft(e.target.value)}
                   />
-                  <button
-                    type="button"
-                    className="mfield-act"
-                    onClick={() => setKeyVis((v) => ({ ...v, [sel.id]: !v[sel.id] }))}
-                  >
+                  <button type="button" className="bs" onClick={() => setKeyVis((v) => ({ ...v, [sel.id]: !v[sel.id] }))}>
                     {keyVis[sel.id] ? "隐藏" : "显示"}
                   </button>
                 </div>
-              </label>
+              </Field>
             </div>
             <div className="mpanel-arm">
               <button type="button" className="bs" disabled={testing} onClick={() => void testProvider(sel)}>
                 <Bolt size={13} />
                 {testing ? "测试中…" : "测试连接"}
               </button>
-              <span className="mpanel-hint">凭据仅存本机</span>
             </div>
             <div className="mlist-head">
-              <span>模型列表</span>
+              <span>模型</span>
               <button
                 type="button"
-                className="bs sm"
+                className="bs"
                 onClick={() => {
                   setAddingModel(sel.id);
                   setEditingModel(null);
@@ -505,7 +524,7 @@ function ModelPage(): React.ReactNode {
                     <button
                       type="button"
                       className={`star ${isDefault ? "on" : ""}`}
-                      title={isDefault ? "默认模型（新会话初始选中）" : "设为默认"}
+                      title={isDefault ? "默认模型" : "设为默认"}
                       onClick={() => void saveSettings({ model: { ...ms, activeProviderId: sel.id, activeModelId: m.id } })}
                     >
                       <Star size={14} filled={isDefault} />
@@ -514,12 +533,12 @@ function ModelPage(): React.ReactNode {
                     <span className="mmeta">{Math.round(m.contextWindow / 1000)}K ctx</span>
                     <span className="mmeta">{Math.round(m.maxOutputTokens / 1000)}K out</span>
                     <div className="macts">
-                      <button type="button" title="测试该模型" onClick={() => void testProvider(sel, m.id)}>
+                      <button type="button" title="测试" onClick={() => void testProvider(sel, m.id)}>
                         <Bolt size={13} />
                       </button>
                       <button
                         type="button"
-                        title="编辑模型"
+                        title="编辑"
                         onClick={() => {
                           setEditingModel({ providerId: sel.id, index: mi, draft: { ...m } });
                           setAddingModel(null);
@@ -529,13 +548,16 @@ function ModelPage(): React.ReactNode {
                       </button>
                       <button
                         type="button"
-                        title="删除模型"
+                        title="删除"
                         onClick={() => {
                           if (sel.models.length <= 1) {
                             showToast("至少保留一个模型");
                             return;
                           }
-                          void saveModels(sel.id, sel.models.filter((_, i) => i !== mi));
+                          void saveModels(
+                            sel.id,
+                            sel.models.filter((_, i) => i !== mi),
+                          );
                         }}
                       >
                         <Trash size={13} />
@@ -544,16 +566,13 @@ function ModelPage(): React.ReactNode {
                   </div>
                 );
               })}
-              {sel.models.length === 0 && (
-                <div className="mempty">还没有模型——点上方「添加模型」。</div>
-              )}
+              {sel.models.length === 0 && <div className="mempty">暂无模型</div>}
             </div>
           </div>
         ) : (
-          <div className="mpanel mempty">还没有供应商——点左侧「添加供应商」。</div>
+          <div className="mpanel mempty">暂无供应商</div>
         )}
       </div>
-      <p className="snote">诊断结论由模型生成，仅供参考。用药请以标签登记与当地植保部门指导为准。</p>
     </div>
   );
 }
@@ -566,37 +585,30 @@ function ModelDraft({ initial, onSubmit, onCancel }: { initial: ModelEntry; onSu
   const [draft, setDraft] = useState<ModelEntry>({ ...initial });
   return (
     <div className="mdraft">
-      <label className="mfield">
-        <span>模型 ID</span>
-        <div className="inp-wrap">
-          <input className="inp" placeholder="如 qwen-vl-max" value={draft.id} spellCheck={false} onChange={(e) => setDraft({ ...draft, id: e.target.value })} />
-        </div>
-      </label>
-      <div className="mdraft-row">
-        <label className="mfield">
-          <span>上下文窗口</span>
-          <div className="inp-wrap">
+      <Field label="模型 ID">
+        <input className="inp" placeholder="如 qwen-vl-max" value={draft.id} spellCheck={false} onChange={(e) => setDraft({ ...draft, id: e.target.value })} />
+      </Field>
+      <div className="sform-grid">
+        <Field label="上下文窗口">
+          <div className="num">
             <input
-              className="inp"
               value={draft.contextWindow}
               inputMode="numeric"
               onChange={(e) => setDraft({ ...draft, contextWindow: Math.max(1024, parseInt(e.target.value, 10) || 131072) })}
             />
-            <span className="mfield-unit">tokens</span>
+            <span>tokens</span>
           </div>
-        </label>
-        <label className="mfield">
-          <span>最大输出</span>
-          <div className="inp-wrap">
+        </Field>
+        <Field label="最大输出">
+          <div className="num">
             <input
-              className="inp"
               value={draft.maxOutputTokens}
               inputMode="numeric"
               onChange={(e) => setDraft({ ...draft, maxOutputTokens: Math.max(256, parseInt(e.target.value, 10) || 8192) })}
             />
-            <span className="mfield-unit">tokens</span>
+            <span>tokens</span>
           </div>
-        </label>
+        </Field>
       </div>
       <div className="mdraft-acts">
         <button type="button" className="bs" onClick={onCancel}>
@@ -651,7 +663,7 @@ function PacksPage(): React.ReactNode {
   };
 
   const uninstall = async (p: InstalledPack): Promise<void> => {
-    if (!(await useStore.getState().askConfirm(`卸载技能包「${p.name}」？官方知识库不受影响（包不携带知识）。`, { okText: "卸载" }))) return;
+    if (!(await useStore.getState().askConfirm(`卸载技能包「${p.name}」？`, { okText: "卸载" }))) return;
     try {
       const r = await request<{ ok: boolean; message: string }>("pack.uninstall", { id: p.id });
       showToast(r.message);
@@ -674,11 +686,15 @@ function PacksPage(): React.ReactNode {
             <div className="pn">
               <b>
                 {p.name}
-                {p.builtin ? <span className="badge mute" style={{ marginLeft: 6 }}>内置</span> : null}
+                {p.builtin ? (
+                  <span className="badge mute" style={{ marginLeft: 6 }}>
+                    内置
+                  </span>
+                ) : null}
               </b>
               <span>
-                v{p.version} · {p.official ? "官方包：可检索官方库三值全允许" : "第三方包：检索面收窄为仅本地知识库"}
-                {p.scriptsIgnored ? " · 包内 scripts/ 已忽略并警告" : ""}
+                v{p.version} · {p.official ? "官方" : "第三方"}
+                {p.scriptsIgnored ? " · 已忽略 scripts" : ""}
               </span>
             </div>
             <div className="sctl">
@@ -690,113 +706,42 @@ function PacksPage(): React.ReactNode {
             </div>
           </div>
         ))}
+        {packs.length === 0 && <div className="mempty">暂无技能包</div>}
       </div>
-      <h2>获取更多技能包</h2>
-      
+      <h2>获取技能包</h2>
       <div className="scard">
-        <Row label="Skill 市场" hint="浏览官方与社区技能包。" control={<button className="bp" onClick={openMarket}>打开 Skill 市场</button>} />
+        <Row
+          label="Skill 市场"
+          control={
+            <button className="bp" onClick={openMarket}>
+              打开 Skill 市场
+            </button>
+          }
+        />
       </div>
       <h2>导入第三方包</h2>
-      <p className="sdesc">支持本地 pack 目录（pack.json + SKILL.md + references/）或 Git 仓库。</p>
       <div className="scard">
-        <Row label="选择本地 pack 目录" hint="选择包含 pack.json 的目录。" control={<button className="bs" disabled={busy === "dir"} onClick={() => void installDir()}>{busy === "dir" ? "…" : "选择目录…"}</button>} />
-        <Row label="从 Git 仓库安装" hint="从 Git 仓库拉取并校验。" control={
-          <div className="tx" style={{ width: 340 }}>
-            <input placeholder="https://…/rice-pack.git" value={gitUrl} onChange={(e) => setGitUrl(e.target.value)} />
-          </div>
-        } />
-        <Row label="安装" control={<button className="bs" disabled={busy === "git" || !gitUrl.trim()} onClick={() => void installGit()}>{busy === "git" ? "…" : "从 Git 安装"}</button>} />
-      </div>
-      <p className="snote">技能包为纯声明式内容，scripts/ 目录会被忽略；第三方内容由使用者自担。</p>
-    </div>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// 工作区（票 33/39：不可变实体 + 删除连带）
-// ---------------------------------------------------------------------------
-
-function WorkspacePage(): React.ReactNode {
-  const workspaces = useStore((s) => s.workspaces);
-  const refresh = useStore((s) => s.refreshWorkspaces);
-  const deleteWorkspace = useStore((s) => s.deleteWorkspace);
-  const setFlyout = useStore((s) => s.setFlyout);
-  const closeSettings = useStore((s) => s.closeSettings);
-  const showToast = useStore((s) => s.showToast);
-
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
-
-  const del = async (w: Workspace): Promise<void> => {
-    let preview: { sessions: number; memories: number };
-    try {
-      preview = await request<{ sessions: number; memories: number }>("workspace.deletePreview", { id: w.id });
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : String(err));
-      return;
-    }
-    if (
-      !(await useStore
-        .getState()
-        .askConfirm(`删除工作区「${w.name}」将连带删除 ${preview.sessions} 条会话、${preview.memories} 条记忆。\n该操作不可恢复，确定删除？`, {
-          okText: "删除",
-        }))
-    ) {
-      return;
-    }
-    try {
-      await deleteWorkspace(w.id);
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : String(err));
-    }
-  };
-
-  return (
-    <div>
-      <h1>工作区</h1>
-      <p className="sdesc" style={{ margin: "0 0 20px 16px" }}>
-        纯领域实体：名字 + 省份 + 田址；创建后不可修改。删除工作区会连带删除其全部会话与记忆（二次确认）。
-        <button
-          className="bp"
-          style={{ marginLeft: 10, verticalAlign: "middle" }}
-          onClick={() => {
-            closeSettings();
-            setFlyout("workspace");
-          }}
-          data-flyout-trigger="workspace"
-        >
-          新建工作区
-        </button>
-      </p>
-      <div className="scard">
-        {workspaces.map((w) => (
-          <Row
-            key={w.id}
-            label={
-              <>
-                {w.name}
-                <span className="badge mute" style={{ marginLeft: 6 }}>
-                  {w.province}
-                </span>
-              </>
-            }
-            hint={`${w.address ? `${w.address} · ` : ""}${w.sessionCount ?? 0} 条会话 · ${w.memoryCount ?? 0} 条记忆`}
-            control={
-              <button className="bs danger" onClick={() => void del(w)}>
-                删除
+        <Row label="本地目录" control={<button className="bs" disabled={busy === "dir"} onClick={() => void installDir()}>{busy === "dir" ? "…" : "选择目录…"}</button>} />
+        <Row
+          label="Git 仓库"
+          control={
+            <>
+              <div className="tx">
+                <input placeholder="https://…/rice-pack.git" value={gitUrl} onChange={(e) => setGitUrl(e.target.value)} />
+              </div>
+              <button className="bs" disabled={busy === "git" || !gitUrl.trim()} onClick={() => void installGit()}>
+                {busy === "git" ? "…" : "安装"}
               </button>
-            }
-          />
-        ))}
-        <Row label="默认区" hint="不属于任何田块的会话所在区域。可以正常诊断，但没有长期记忆（记忆按田存储）。" />
+            </>
+          }
+        />
       </div>
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// 记忆（票 34）
+// 记忆
 // ---------------------------------------------------------------------------
 
 function MemoryPage(): React.ReactNode {
@@ -843,23 +788,19 @@ function MemoryPage(): React.ReactNode {
   return (
     <div>
       <h1>记忆</h1>
-      <h2>长期记忆</h2>
-      <p className="sdesc">按工作区存储，新会话按作物注入，仅存本机。</p>
       <div className="scard">
-        <Row label="启用长期记忆" hint="关闭后不保存、不注入记忆" control={<Toggle checked={on} onChange={(v) => void saveSettings({ memoryEnabled: v })} />} />
+        <Row label="启用长期记忆" control={<Toggle checked={on} onChange={(v) => void saveSettings({ memoryEnabled: v })} />} />
       </div>
-      {!on && <p className="snote" style={{ display: "block" }}>记忆系统已关闭：下方列表仅作展示。开启后 agent 可在低置信时提议保存，由你逐条确认。</p>}
-      <div style={on ? undefined : { opacity: 0.4, pointerEvents: "none" } as React.CSSProperties}>
+      <div style={on ? undefined : ({ opacity: 0.4, pointerEvents: "none" } as React.CSSProperties)}>
         {[...groups.entries()].map(([key, items]) => {
           const ws = key === "__default__" ? null : wsOf(key);
           return (
             <div className="scard" key={key}>
               <div className="memgroup-h">
                 <b>{ws ? ws.name : "默认区"}</b>
-                <small>{ws ? `${ws.province} · ${items.length} 条` : key === "__default__" ? "无记忆（默认区不存记忆）" : `${items.length} 条`}</small>
+                <small>{ws ? `${ws.province} · ${items.length} 条` : "不存记忆"}</small>
               </div>
-              {items.length === 0 && key !== "__default__" ? <div className="mem-off">这块田还没有记忆</div> : null}
-              {key === "__default__" && items.length === 0 ? <div className="mem-off">默认区不存记忆，记忆按工作区存储。</div> : null}
+              {items.length === 0 && key !== "__default__" ? <div className="mem-off">暂无记忆</div> : null}
               {items.map((m) =>
                 editing?.id === m.id ? (
                   <div className="memrow" key={m.id}>
@@ -881,7 +822,9 @@ function MemoryPage(): React.ReactNode {
                     <div className="mn">
                       <b>{m.title}</b>
                       <p>{m.brief}</p>
-                      <small>{m.crop} · {new Date(m.createdAt).toLocaleDateString("zh-CN")} 创建</small>
+                      <small>
+                        {cropLabel(m.crop)} · {new Date(m.createdAt).toLocaleDateString("zh-CN")}
+                      </small>
                     </div>
                     <div className="sctl">
                       <button
@@ -910,8 +853,11 @@ function MemoryPage(): React.ReactNode {
             </div>
           );
         })}
-        {memories.length === 0 && <div className="scard"><div className="mem-off">还没有记忆。在会话中 agent 提议保存病例、你点击确认后才会落库。</div></div>}
-        <p className="snote">记忆由你在对话确认卡中确认后保存；新会话按本田、按作物注入。用药建议以现行禁限用名录为准。</p>
+        {memories.length === 0 && (
+          <div className="scard">
+            <div className="mem-off">暂无记忆</div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -924,36 +870,29 @@ function MemoryPage(): React.ReactNode {
 function SearchPage(): React.ReactNode {
   const settings = useStore((s) => s.settings);
   const saveSettings = useStore((s) => s.saveSettings);
-  const setPage = useStore((s) => s.openSettings);
   if (!settings) return null;
   const ws = settings.webSearch;
   return (
     <div>
       <h1>联网搜索</h1>
-      <h2>当前出口</h2>
-      <p className="sdesc">天气、区域病虫情报与长尾病虫害的查询渠道。</p>
+      <h2>搜索出口</h2>
       <div className="scard">
+        <Row label="启用联网搜索" control={<Toggle checked={ws.enabled} onChange={(v) => void saveSettings({ webSearch: { ...ws, enabled: v } })} />} />
         <Row
-          label="免费公共出口"
-          hint={<>查询词会发送至公共搜索服务（degoog 优先、Exa 兜底）。这是我们选定的默认值，<b>不是你自己配置的服务</b>；不使用时可关闭或改用自己的服务商。</>}
+          label="当前出口"
           control={
             <>
-              <span className={`badge ${ws.enabled ? "" : "mute"}`}>{ws.enabled ? (ws.mode === "default" ? "使用中" : "已改自配") : "已停用"}</span>
-              <button className="bs" onClick={() => void saveSettings({ webSearch: { ...ws, enabled: !ws.enabled } })}>
-                {ws.enabled ? "关闭" : "启用"}
-              </button>
+              <span className={`badge ${ws.enabled ? "" : "mute"}`}>{ws.enabled ? (ws.mode === "custom" ? "自建 SearXNG" : "degoog · Exa") : "已停用"}</span>
             </>
           }
         />
       </div>
-      <h2>改用自己的服务商</h2>
-      <p className="sdesc">填写后仅发送至自己的服务商。</p>
+      <h2>自建服务</h2>
       <div className="scard">
         <Row
-          label="自建 degoog 实例 / 自建 SearXNG"
-          hint="自托管元搜索；一条 Docker 命令即可自部署。填地址后公共出口自动停用。"
+          label="SearXNG 地址"
           control={
-            <div className="tx" style={{ width: 300 }}>
+            <div className="tx">
               <input
                 placeholder="https://searx.example.com"
                 value={ws.customSearxngUrl ?? ""}
@@ -962,22 +901,18 @@ function SearchPage(): React.ReactNode {
             </div>
           }
         />
-        <Row label="商业搜索 API" hint="Brave / Tavily / Serper / Exa 等——v1 走 MCP 接入（见「MCP 服务器」页），此处暂不单独配置。" control={<span className="badge mute">经 MCP 接入</span>} />
+        <Row label="商业搜索 API" control={<span className="badge mute">经 MCP 接入</span>} />
       </div>
       <h2>失败时</h2>
       <div className="scard">
-        <Row label="自动互备" hint="degoog 失败时自动改用 Exa；两者皆失败则在对话中明确标注「未能联网」，由 agent 基于知识库作答，不静默跳过。" control={<span className="badge">始终启用</span>} />
+        <Row label="自动互备" control={<span className="badge">始终启用</span>} />
       </div>
-      <p className="snote">查询词与摘要只发往上列出口，不抓取正文。</p>
-      <button className="bs" style={{ marginLeft: 16 }} onClick={() => setPage("privacy")}>
-        前往数据与隐私
-      </button>
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// MCP 服务器（票 06/24：官方预置 + 任意第三方）
+// 传感器与摄像头
 // ---------------------------------------------------------------------------
 
 interface McpFormDraft {
@@ -995,9 +930,8 @@ interface McpFormDraft {
 }
 
 /**
- * 传感器与摄像头（票 43：设备属于田，不属于应用）。
- * 每个工作区各自配置传感器与摄像头，新建工作区默认空；默认区没有设备配置。
- * 应用自带的两个虚拟进程是该页的「用虚拟设备试用」选项（stdio 启动命令留空即用虚拟进程）。
+ * 传感器与摄像头（设备属于田，不属于应用）。
+ * 每个工作区各自配置传感器与摄像头；默认区没有设备配置。
  */
 function DeviceMcpPage({ initialWorkspaceId }: { initialWorkspaceId: string }): React.ReactNode {
   const workspaces = useStore((s) => s.workspaces);
@@ -1008,6 +942,7 @@ function DeviceMcpPage({ initialWorkspaceId }: { initialWorkspaceId: string }): 
   const showToast = useStore((s) => s.showToast);
   const [wsId, setWsId] = useState<string>(initialWorkspaceId);
   const [busy, setBusy] = useState<string>("");
+  const [editing, setEditing] = useState<{ role: "sensor" | "camera"; mode: "virtual" | "stdio" | "http"; command: string; url: string } | null>(null);
 
   useEffect(() => {
     void refreshWorkspaces();
@@ -1030,7 +965,11 @@ function DeviceMcpPage({ initialWorkspaceId }: { initialWorkspaceId: string }): 
     const st = mcpStatus[key]?.status ?? "connecting";
     const cls = st === "ready" ? "" : st === "error" ? "warn" : "mute";
     const label = st === "ready" ? "已就绪" : st === "error" ? "连接失败" : st === "connecting" ? "连接中" : st;
-    return <span className={`badge ${cls}`} title={mcpStatus[key]?.message}>{label}</span>;
+    return (
+      <span className={`badge ${cls}`} title={mcpStatus[key]?.message}>
+        {label}
+      </span>
+    );
   };
 
   const saveDevice = async (role: "sensor" | "camera", useVirtual: boolean, transport: "stdio" | "http", command: string, url: string): Promise<void> => {
@@ -1044,7 +983,7 @@ function DeviceMcpPage({ initialWorkspaceId }: { initialWorkspaceId: string }): 
         command: useVirtual ? undefined : command.trim() || undefined,
         url: useVirtual ? undefined : url.trim() || undefined,
       });
-      showToast(connected ? `${role === "sensor" ? "传感器" : "摄像头"}已连接` : `${role === "sensor" ? "传感器" : "摄像头"}已保存，但连接未成功（见状态）`);
+      showToast(connected ? `${role === "sensor" ? "传感器" : "摄像头"}已连接` : `${role === "sensor" ? "传感器" : "摄像头"}已保存，但连接未成功`);
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err));
     } finally {
@@ -1064,26 +1003,66 @@ function DeviceMcpPage({ initialWorkspaceId }: { initialWorkspaceId: string }): 
     await useStore.getState().toggleDeviceConfig(s);
   };
 
-  const saveSettingsDoc = saveSettings;
+  const openEditor = (role: "sensor" | "camera"): void => {
+    const s = roleOf(role);
+    if (!s) {
+      setEditing({ role, mode: "virtual", command: "", url: "" });
+    } else if (s.transport === "http") {
+      setEditing({ role, mode: "http", command: "", url: s.url ?? "" });
+    } else if (s.command?.trim()) {
+      setEditing({ role, mode: "stdio", command: s.command, url: "" });
+    } else {
+      setEditing({ role, mode: "virtual", command: "", url: "" });
+    }
+  };
+
+  const submitDevice = async (): Promise<void> => {
+    if (!editing) return;
+    await saveDevice(editing.role, editing.mode === "virtual", editing.mode === "http" ? "http" : "stdio", editing.command, editing.url);
+    setEditing(null);
+  };
+
+  const endpointOf = (role: "sensor" | "camera"): string | null => {
+    const s = roleOf(role);
+    if (!s) return null;
+    if (s.transport === "stdio") {
+      if (!s.command?.trim()) return null;
+      return `stdio · ${s.command} ${(s.args ?? []).join(" ")}`.trim();
+    }
+    return `HTTP · ${s.url ?? ""}`;
+  };
+
+  const deviceRow = (role: "sensor" | "camera", label: string): React.ReactNode => {
+    const s = roleOf(role);
+    return (
+      <Row
+        label={label}
+        control={
+          <>
+            {badgeOf(role)}
+            {s ? <Toggle checked={s.enabled} onChange={() => void toggleDevice(role)} /> : null}
+            <button className="bs" disabled={busy === role} onClick={() => openEditor(role)}>
+              {s ? "配置" : "添加"}
+            </button>
+            {s ? (
+              <button className="bs" onClick={() => void removeDevice(role)}>
+                删除
+              </button>
+            ) : null}
+          </>
+        }
+      />
+    );
+  };
 
   return (
     <div>
       <h1>传感器与摄像头</h1>
-      <p className="sdesc">
-        设备属于田，不属于应用：每块田（工作区）各自配置传感器与摄像头，新建工作区默认空；<b>默认区没有设备配置</b>。会话只使用它所属工作区的设备（工具名固定为
-        get_sensor_data / get_camera_snapshot）；没配置时模型看不到这两个工具，系统提示词也不提设备。
-      </p>
       <div className="scard">
         <Row
-          label="选择工作区"
-          hint={workspaces.length === 0 ? "还没有工作区；先到「工作区」页新建一块田。" : "以下配置只属于所选工作区。"}
+          label="工作区"
           control={
-            <select
-              className="sel"
-              value={wsId}
-              onChange={(e) => setWsId(e.target.value)}
-              disabled={workspaces.length === 0}
-            >
+            <select className="sel" value={wsId} onChange={(e) => setWsId(e.target.value)} disabled={workspaces.length === 0}>
               {workspaces.map((w) => (
                 <option key={w.id} value={w.id}>
                   {w.name}（{w.province}）
@@ -1096,78 +1075,22 @@ function DeviceMcpPage({ initialWorkspaceId }: { initialWorkspaceId: string }): 
 
       {wsId ? (
         <>
-          <h2>设备 MCP</h2>
-          <p className="sdesc">
-            走标准 MCP 协议：留空「启动命令」即用应用自带的虚拟设备（模拟数值 / 预置帧，数据假但协议路径真）；接真实硬件时把启动命令/端点换成真设备即可。
-          </p>
+          <h2>设备</h2>
           <div className="scard">
-            <Row
-              label="传感器 MCP"
-              hint="get_sensor_data · 空气温湿度、叶面湿度、光照、土壤温湿度六字段，原始数值 + 单位。"
-              control={
-                <>
-                  {badgeOf("sensor")}
-                  {roleOf("sensor") ? <Toggle checked={roleOf("sensor")?.enabled ?? false} onChange={() => void toggleDevice("sensor")} /> : null}
-                  <button
-                    className="bs"
-                    disabled={busy === "sensor"}
-                    onClick={() => void saveDevice("sensor", true, "stdio", "", "")}
-                    title="使用应用自带的虚拟传感器进程（stdio 命令留空）"
-                  >
-                    {roleOf("sensor") ? "重连虚拟设备" : "用虚拟设备试用"}
-                  </button>
-                  {roleOf("sensor") ? (
-                    <button className="bs" onClick={() => void removeDevice("sensor")}>
-                      删除
-                    </button>
-                  ) : null}
-                </>
-              }
-            />
-            {roleOf("sensor") && !(roleOf("sensor")?.transport === "stdio" && !roleOf("sensor")?.command?.trim()) ? (
+            {deviceRow("sensor", "传感器")}
+            {endpointOf("sensor") ? (
               <div className="srow">
-                <div className="slab">
-                  <span className="mmono">
-                    {roleOf("sensor")?.transport === "stdio" ? `stdio · ${roleOf("sensor")?.command ?? ""} ${(roleOf("sensor")?.args ?? []).join(" ")}` : `streamable-HTTP · ${roleOf("sensor")?.url ?? ""}`}
-                  </span>
-                </div>
+                <span className="mmono">{endpointOf("sensor")}</span>
+              </div>
+            ) : null}
+            {deviceRow("camera", "摄像头")}
+            {endpointOf("camera") ? (
+              <div className="srow">
+                <span className="mmono">{endpointOf("camera")}</span>
               </div>
             ) : null}
             <Row
-              label="摄像头 MCP"
-              hint="get_camera_snapshot · 仅当前帧，base64 返回，由宿主落为本会话资产。"
-              control={
-                <>
-                  {badgeOf("camera")}
-                  {roleOf("camera") ? <Toggle checked={roleOf("camera")?.enabled ?? false} onChange={() => void toggleDevice("camera")} /> : null}
-                  <button
-                    className="bs"
-                    disabled={busy === "camera"}
-                    onClick={() => void saveDevice("camera", true, "stdio", "", "")}
-                    title="使用应用自带的虚拟摄像头进程（预置帧）"
-                  >
-                    {roleOf("camera") ? "重连虚拟设备" : "用虚拟设备试用"}
-                  </button>
-                  {roleOf("camera") ? (
-                    <button className="bs" onClick={() => void removeDevice("camera")}>
-                      删除
-                    </button>
-                  ) : null}
-                </>
-              }
-            />
-            {roleOf("camera") && !(roleOf("camera")?.transport === "stdio" && !roleOf("camera")?.command?.trim()) ? (
-              <div className="srow">
-                <div className="slab">
-                  <span className="mmono">
-                    {roleOf("camera")?.transport === "stdio" ? `stdio · ${roleOf("camera")?.command ?? ""} ${(roleOf("camera")?.args ?? []).join(" ")}` : `streamable-HTTP · ${roleOf("camera")?.url ?? ""}`}
-                  </span>
-                </div>
-              </div>
-            ) : null}
-            <Row
-              label="看板刷新间隔"
-              hint="实时看板 / 传感器实时读数的轮询间隔（秒）。"
+              label="刷新间隔"
               control={
                 <div className="num">
                   <input
@@ -1175,7 +1098,7 @@ function DeviceMcpPage({ initialWorkspaceId }: { initialWorkspaceId: string }): 
                     inputMode="decimal"
                     onBlur={(e) => {
                       const v = Math.max(1, Math.min(60, parseFloat(e.target.value) || 2.5));
-                      if (v !== (settings?.sensorPollSeconds ?? 2.5)) void saveSettingsDoc({ sensorPollSeconds: v });
+                      if (v !== (settings?.sensorPollSeconds ?? 2.5)) void saveSettings({ sensorPollSeconds: v });
                       e.target.value = String(v);
                     }}
                     onKeyDown={(e) => {
@@ -1188,7 +1111,6 @@ function DeviceMcpPage({ initialWorkspaceId }: { initialWorkspaceId: string }): 
             />
             <Row
               label="测试读取"
-              hint="立即按所选工作区读一次传感器（右栏看板共用此通路）。"
               control={
                 <button
                   className="bs"
@@ -1202,19 +1124,62 @@ function DeviceMcpPage({ initialWorkspaceId }: { initialWorkspaceId: string }): 
                       })
                   }
                 >
-                  读一次传感器
+                  读取一次
                 </button>
               }
             />
           </div>
         </>
       ) : null}
-      <p className="snote">
-        配了但握手/连接失败 → 不注册工具（模型看不到），状态在本页标红并提供重试；失败原因不写进系统提示词。删除工作区会连带删除其设备配置。
-      </p>
+
+      {editing && (
+        <div className="sform">
+          <div className="sform-h">
+            <b>{editing.role === "sensor" ? "传感器" : "摄像头"}配置</b>
+          </div>
+          <div className="sform-b">
+            <div className="sfield">
+              <span>类型</span>
+              <div className="seg" style={{ width: 280 }}>
+                <button className={editing.mode === "virtual" ? "on" : ""} onClick={() => setEditing({ ...editing, mode: "virtual" })}>
+                  虚拟设备
+                </button>
+                <button className={editing.mode === "stdio" ? "on" : ""} onClick={() => setEditing({ ...editing, mode: "stdio" })}>
+                  本地进程
+                </button>
+                <button className={editing.mode === "http" ? "on" : ""} onClick={() => setEditing({ ...editing, mode: "http" })}>
+                  HTTP
+                </button>
+              </div>
+            </div>
+            {editing.mode === "stdio" ? (
+              <Field label="启动命令">
+                <input className="inp" value={editing.command} onChange={(e) => setEditing({ ...editing, command: e.target.value })} placeholder="node / npx / 可执行文件" />
+              </Field>
+            ) : null}
+            {editing.mode === "http" ? (
+              <Field label="端点 URL">
+                <input className="inp" value={editing.url} onChange={(e) => setEditing({ ...editing, url: e.target.value })} placeholder="https://example.com/mcp" />
+              </Field>
+            ) : null}
+          </div>
+          <div className="sform-acts">
+            <button className="bs" onClick={() => setEditing(null)}>
+              取消
+            </button>
+            <button className="bp" disabled={busy !== ""} onClick={() => void submitDevice()}>
+              保存
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
+
+// ---------------------------------------------------------------------------
+// MCP 服务器
+// ---------------------------------------------------------------------------
 
 function DevicesPage(): React.ReactNode {
   const mcpStatus = useStore((s) => s.mcpStatus);
@@ -1236,9 +1201,13 @@ function DevicesPage(): React.ReactNode {
             transport: s.transport,
             command: s.command ?? "",
             args: s.args.join(" "),
-            env: Object.entries(s.env).map(([k, v]) => `${k}=${v}`).join("; "),
+            env: Object.entries(s.env)
+              .map(([k, v]) => `${k}=${v}`)
+              .join("; "),
             url: s.url ?? "",
-            cred: Object.entries(s.headers).map(([k, v]) => `${k}: ${v}`).join("; "),
+            cred: Object.entries(s.headers)
+              .map(([k, v]) => `${k}: ${v}`)
+              .join("; "),
             timeoutMs: s.timeoutMs,
             exposure: s.exposure,
             enabled: s.enabled,
@@ -1263,9 +1232,7 @@ function DevicesPage(): React.ReactNode {
         .map((x) => [x.slice(0, x.indexOf("=")).trim(), x.slice(x.indexOf("=") + 1).trim()]),
     ),
     url: f.url.trim() || undefined,
-    headers: f.cred.trim().startsWith("authorization:")
-      ? { authorization: f.cred.trim().slice("authorization:".length).trim() }
-      : {},
+    headers: f.cred.trim().startsWith("authorization:") ? { authorization: f.cred.trim().slice("authorization:".length).trim() } : {},
     timeoutMs: f.timeoutMs,
     exposure: f.exposure,
     enabled: f.enabled,
@@ -1281,7 +1248,7 @@ function DevicesPage(): React.ReactNode {
     try {
       await useStore.getState().saveMcpServer(setting);
       setForm(null);
-      showToast("已保存并连接");
+      showToast("已保存");
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err));
     }
@@ -1316,25 +1283,19 @@ function DevicesPage(): React.ReactNode {
 
   return (
     <div>
-      <h1>MCP 服务器</h1>
-      <p className="sdesc">
-        通过标准 MCP 协议接入外部工具：本地进程（stdio）或远程端点（streamable-HTTP）。接入后工具注入对话，可随时停用。
-        传感器与摄像头是<b>按工作区配置</b>的设备 MCP，在「传感器与摄像头」页管理。
-      </p>
-      <p className="sdesc">
-        <button className="bs" onClick={() => useStore.getState().openSettings("device-mcp")}>
-          前往「传感器与摄像头」设置
+      <div className="s-pagehead">
+        <h1>MCP 服务器</h1>
+        <button className="bp" onClick={() => openForm()}>
+          <Plus size={13} strokeWidth={2} />
+          添加服务器
         </button>
-      </p>
+      </div>
 
-      <h2>服务器列表</h2>
-      
       <div className="scard">
         {servers.length === 0 ? (
           <div className="srow">
             <div className="slab">
-              <b>还没有第三方服务器</b>
-              <span>点下方按钮添加任意 stdio 进程或 streamable-HTTP 端点。</span>
+              <b>暂无服务器</b>
             </div>
           </div>
         ) : (
@@ -1342,13 +1303,7 @@ function DevicesPage(): React.ReactNode {
             <Row
               key={s.id}
               label={s.name}
-              hint={
-                <span className="mmono">
-                  {s.transport === "stdio" ? `stdio · ${s.command ?? ""} ${s.args.join(" ")}` : `streamable-HTTP · ${s.url ?? ""}`}
-                  {" · "}
-                  {s.exposure === "hidden" ? "工具隐藏中" : "工具直接注入"}
-                </span>
-              }
+              hint={<span className="mmono">{s.transport === "stdio" ? `stdio · ${s.command ?? ""} ${s.args.join(" ")}`.trim() : `HTTP · ${s.url ?? ""}`}</span>}
               control={
                 <>
                   {badgeOf(s.id)}
@@ -1365,126 +1320,84 @@ function DevicesPage(): React.ReactNode {
           ))
         )}
       </div>
-      <div style={{ marginTop: 10, marginBottom: 24 }}>
-        <button className="bp" onClick={() => openForm()}>
-          ＋ 添加服务器
-        </button>
-      </div>
 
       {form && (
-        <div className="scard" style={{ marginTop: 14 }}>
-          <div className="frow" style={{ borderTop: "none" }}>
-            <span className="fl">名称</span>
-            <div className="fv">
-              <div className="tx" style={{ width: 300 }}>
-                <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="例如：天气数据" />
-              </div>
-            </div>
+        <div className="sform">
+          <div className="sform-h">
+            <b>{form.id ? "编辑服务器" : "添加服务器"}</b>
           </div>
-          <div className="frow">
-            <span className="fl">传输类型</span>
-            <div className="fv">
-              <div className="seg" style={{ width: 240 }}>
+          <div className="sform-b">
+            <Field label="名称">
+              <input className="inp" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="例如：天气数据" />
+            </Field>
+            <div className="sfield">
+              <span>传输类型</span>
+              <div className="seg" style={{ width: 280 }}>
                 <button className={form.transport === "stdio" ? "on" : ""} onClick={() => setForm({ ...form, transport: "stdio" })}>
-                  stdio · 本地进程
+                  stdio
                 </button>
                 <button className={form.transport === "http" ? "on" : ""} onClick={() => setForm({ ...form, transport: "http" })}>
                   streamable-HTTP
                 </button>
               </div>
             </div>
-          </div>
-          {form.transport === "stdio" ? (
-            <>
-              <div className="frow">
-                <span className="fl">启动命令</span>
-                <div className="fv">
-                  <div className="tx" style={{ width: 400 }}>
-                    <input value={form.command} onChange={(e) => setForm({ ...form, command: e.target.value })} placeholder="node / npx / 可执行文件" />
-                  </div>
+            {form.transport === "stdio" ? (
+              <>
+                <Field label="启动命令">
+                  <input className="inp" value={form.command} onChange={(e) => setForm({ ...form, command: e.target.value })} placeholder="node / npx / 可执行文件" />
+                </Field>
+                <Field label="参数">
+                  <input className="inp" value={form.args} onChange={(e) => setForm({ ...form, args: e.target.value })} placeholder="-y @example/sensor-mcp.mjs" />
+                </Field>
+                <Field label="环境变量">
+                  <input className="inp" value={form.env} onChange={(e) => setForm({ ...form, env: e.target.value })} placeholder="KEY=VALUE; KEY2=VALUE2" />
+                </Field>
+              </>
+            ) : (
+              <>
+                <Field label="端点 URL">
+                  <input className="inp" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://example.com/mcp" />
+                </Field>
+                <Field label="凭据">
+                  <input className="inp" value={form.cred} onChange={(e) => setForm({ ...form, cred: e.target.value })} placeholder="Authorization: Bearer …" />
+                </Field>
+              </>
+            )}
+            <div className="sform-grid">
+              <Field label="超时">
+                <div className="num">
+                  <input value={form.timeoutMs} inputMode="numeric" onChange={(e) => setForm({ ...form, timeoutMs: Math.max(1000, parseInt(e.target.value, 10) || 30000) })} />
+                  <span>ms</span>
                 </div>
-              </div>
-              <div className="frow">
-                <span className="fl">参数</span>
-                <div className="fv">
-                  <div className="tx" style={{ width: 400 }}>
-                    <input value={form.args} onChange={(e) => setForm({ ...form, args: e.target.value })} placeholder="-y @example/sensor-mcp.mjs" />
-                  </div>
+              </Field>
+              <div className="sfield">
+                <span>工具暴露</span>
+                <div className="seg" style={{ width: 220 }}>
+                  <button className={form.exposure === "direct" ? "on" : ""} onClick={() => setForm({ ...form, exposure: "direct" })}>
+                    直接注入
+                  </button>
+                  <button className={form.exposure === "hidden" ? "on" : ""} onClick={() => setForm({ ...form, exposure: "hidden" })}>
+                    隐藏
+                  </button>
                 </div>
-              </div>
-              <div className="frow">
-                <span className="fl">环境变量</span>
-                <div className="fv">
-                  <div className="tx" style={{ width: 400 }}>
-                    <input value={form.env} onChange={(e) => setForm({ ...form, env: e.target.value })} placeholder="KEY=VALUE，多个用分号分隔" />
-                  </div>
-                </div>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="frow">
-                <span className="fl">端点 URL</span>
-                <div className="fv">
-                  <div className="tx" style={{ width: 400 }}>
-                    <input value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://example.com/mcp" />
-                  </div>
-                </div>
-              </div>
-              <div className="frow">
-                <span className="fl">凭据</span>
-                <div className="fv">
-                  <div className="tx" style={{ width: 400 }}>
-                    <input value={form.cred} onChange={(e) => setForm({ ...form, cred: e.target.value })} placeholder="Authorization: Bearer …（明文存储在本机）" />
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
-          <div className="frow">
-            <span className="fl">超时</span>
-            <div className="fv">
-              <div className="num">
-                <input value={form.timeoutMs} inputMode="numeric" onChange={(e) => setForm({ ...form, timeoutMs: Math.max(1000, parseInt(e.target.value, 10) || 30000) })} />
-                <span>ms</span>
               </div>
             </div>
           </div>
-          <div className="frow">
-            <span className="fl">工具暴露</span>
-            <div className="fv">
-              <div className="seg" style={{ width: 240 }}>
-                <button className={form.exposure === "direct" ? "on" : ""} onClick={() => setForm({ ...form, exposure: "direct" })}>
-                  直接注入
-                </button>
-                <button className={form.exposure === "hidden" ? "on" : ""} onClick={() => setForm({ ...form, exposure: "hidden" })}>
-                  隐藏
-                </button>
-              </div>
-              <span style={{ fontSize: 11.5, color: "var(--fg-3)" }}>隐藏 = 工具保留登记但暂不下发</span>
-            </div>
-          </div>
-          <div className="frow">
-            <span className="fl" />
-            <div className="fv">
-                <button className="bp" onClick={() => void test()}>
-                  测试连接
-                </button>
-              <button className="bp" onClick={() => void save()}>
-                保存
-              </button>
-              <button className="bs" onClick={() => setForm(null)}>
-                取消
-              </button>
-              {testState ? <span className={testState.includes("成功") ? "badge" : "badge warn"}>{testState}</span> : null}
-            </div>
+          <div className="sform-acts">
+            <button className="bs" onClick={() => void test()}>
+              测试连接
+            </button>
+            {testState ? <span className={testState.includes("成功") ? "badge" : "badge warn"}>{testState}</span> : null}
+            <span style={{ flex: 1 }} />
+            <button className="bs" onClick={() => setForm(null)}>
+              取消
+            </button>
+            <button className="bp" onClick={() => void save()}>
+              保存
+            </button>
           </div>
         </div>
       )}
-
-      <p className="snote">
-        连接 MCP 本身就是副作用：stdio 会启动本机进程，HTTP 端点会产生网络请求。内置工具面的只读约束不覆盖第三方进程，接入前请自行确认来源可信；headers / 环境变量中的凭据明文存储在本机。
-      </p>
     </div>
   );
 }
@@ -1500,21 +1413,28 @@ function PrivacyPage(): React.ReactNode {
     <div>
       <h1>数据与隐私</h1>
       <h2>本地存储</h2>
-      <p className="sdesc">会话、图像与索引数据保存在本机。</p>
       <div className="scard">
         <Row label="数据目录" hint={appInfo?.dataDirDisplay ?? "—"} control={<button className="bs" onClick={() => void window.agri.revealUserData()}>打开目录</button>} />
-        <Row label="本地占用" hint="原件 + 缩略图；配额软上限 2GB，只提示不自动删除。" control={<span className="badge mute">{appInfo ? `${(appInfo.usageBytes / 1024 / 1024).toFixed(1)} MB` : "—"}</span>} />
-        <Row label="图像本地处理" hint="发往模型前重编码剥离 EXIF/GPS。" control={<span className="badge">始终启用</span>} />
+        <Row label="本地占用" control={<span className="badge mute">{appInfo ? `${(appInfo.usageBytes / 1024 / 1024).toFixed(1)} MB` : "—"}</span>} />
+        <Row label="图像 EXIF 清除" control={<span className="badge">始终启用</span>} />
       </div>
       <h2>上传范围</h2>
-      <p className="sdesc">除模型调用外，是否向云端发送其他数据。</p>
       <div className="scard">
-        <Row label="发送诊断上下文至云模型" hint="对话内容与所选图像会发送给所配置的模型服务商，用于生成诊断结论。" control={<span className="badge">必需</span>} />
-        <Row label="本地资料片段随推理发送" hint="agent 检索到你本地资料并引用时，该片段会随推理发送至所配置的模型服务商；资料文件本身保存在本机。" control={<span className="badge">必需</span>} />
-        <Row label="联网搜索（默认免费出口）" hint="查询词发送至公共搜索服务（degoog / Exa）" control={<><span className="badge">默认开启</span><button className="bs" onClick={() => setPage("search")}>更改</button></>} />
-        <Row label="匿名使用统计" hint="不收集任何使用数据与崩溃报告。" control={<span className="badge mute">不收集</span>} />
+        <Row label="对话与图像" control={<span className="badge">必需</span>} />
+        <Row label="本地资料片段" control={<span className="badge">必需</span>} />
+        <Row
+          label="联网搜索"
+          control={
+            <>
+              <span className="badge">默认开启</span>
+              <button className="bs" onClick={() => setPage("search")}>
+                更改
+              </button>
+            </>
+          }
+        />
+        <Row label="匿名统计" control={<span className="badge mute">不收集</span>} />
       </div>
-      <p className="snote">会话、图像与本地索引数据均保存在本机；除上列出口外，本产品不向任何服务端发送数据。清除操作不可撤销。</p>
     </div>
   );
 }
@@ -1534,11 +1454,9 @@ function ShortcutsPage(): React.ReactNode {
   return (
     <div>
       <h1>键盘快捷键</h1>
-      <h2>全局</h2>
-      <p className="sdesc">常用操作的快捷键。</p>
       <div className="scard">
         {keys.map(([label, k]) => (
-          <Row key={k} label={label} control={<span className="mono">{k}</span>} />
+          <Row key={k} label={label} control={<kbd className="kbd">{k}</kbd>} />
         ))}
       </div>
     </div>
@@ -1550,15 +1468,21 @@ function AboutPage(): React.ReactNode {
   return (
     <div>
       <h1>关于</h1>
-      <h2>Agshield</h2>
-      <p className="sdesc">作物病虫害智能诊断与防治决策 · 0.1.0</p>
-      <div className="scard">
-        <Row label="版本" hint="开源项目；源码交付，不提供打包安装包。" control={<><span className="badge mute">不做自更新</span></>} />
-        <Row label="运行时" hint={`${appInfo?.platform ?? ""} · Electron · Node · 自写 harness 底座`} />
-        <Row label="内置技能包" hint="水稻 v1.0.0（35 个病虫害实体 + 水稻分区指针；YOLO 为 v2 可选扩展，v1 不含本地检测）" />
-        <Row label="数据与隐私" hint="会话与图像保存在本机；仅推理时发送上下文至所配置的模型服务商。" />
+      <div className="about-hero">
+        <div className="brand-mark">
+          <Leaf size={20} strokeWidth={2} />
+        </div>
+        <div>
+          <b>Agshield</b>
+          <span>版本 0.1.0</span>
+        </div>
       </div>
-      <p className="snote">诊断结论由模型生成，仅供参考。用药请以农药标签登记与当地植保部门指导为准；超出知识范围时降级输出并说明缺少的依据。</p>
+      <div className="scard">
+        <Row label="运行时" control={<span className="badge mute">{appInfo?.platform ?? "—"} · Electron</span>} />
+        <Row label="内置技能包" control={<span className="badge mute">水稻 1.0.0</span>} />
+        <Row label="数据存储" control={<span className="badge mute">仅本机</span>} />
+      </div>
+      <p className="s-footnote">诊断结果仅供参考，用药请以标签登记与当地植保指导为准。</p>
     </div>
   );
 }

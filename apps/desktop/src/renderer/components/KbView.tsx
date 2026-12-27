@@ -186,7 +186,7 @@ export function KbView(): React.ReactNode {
         </div>
         {scanResult ? <pre className="mono" style={{ whiteSpace: "pre-wrap", maxWidth: "none", marginBottom: 20 }}>{scanResult}</pre> : null}
 
-        <p className="snote">官方库内容不随包装卸而变化；本地资料原地索引，文件被移动或删除后用「重新扫描」自愈。检索到的片段会随推理发送至你配置的模型端点（RAG 的必然，ADR-0017）——文件本身不上传。</p>
+        <p className="snote">本地文件移动或删除后需重新扫描；检索片段会随推理发送至模型端点。</p>
       </div>
     </section>
   );

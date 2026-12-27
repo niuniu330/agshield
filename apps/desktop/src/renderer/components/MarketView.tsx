@@ -84,7 +84,7 @@ export function MarketView(): React.ReactNode {
               <div className="srow">
                 <div className="slab">
                   <b>诊断方法论</b>
-                  <span>skills/{detail.id}-diagnosis/SKILL.md — Agent 按需读取：问诊要点、症状鉴别、用药与农艺开方顺序。启动只注入名称与简介，命中才载入全文。</span>
+                  <span>skills/{detail.id}-diagnosis/SKILL.md · 按需读取</span>
                 </div>
               </div>
               <div className="srow">
