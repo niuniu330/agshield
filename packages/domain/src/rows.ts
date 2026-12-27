@@ -29,19 +29,24 @@ export const citationSchema = z.object({
   url: z.string().optional(),
 });
 
-/** 防治决策块中的一条方案（药剂或农艺措施）。 */
+/**
+ * 防治决策块中的一条方案（药剂或农艺措施）。
+ * 带 dosage 的方案必须有至少一个 citationIds；没有出处的药剂建议不得给剂量。
+ */
 export const preventionPlanSchema = z.object({
   /** 药剂通用名或农艺措施名。 */
   name: z.string(),
+  /** 具体用量（没有出处不得给剂量；来自 archive_search 的 L3 剂量/登记数据）。 */
   dosage: z.string().optional(),
-  /** 施药时机（用生育期语言表达，如「破口前 3–5 天」）。 */
+  /** 施药时机（用生育期语言表达，如「破口前 3–5 天」，不用日历日期）。 */
   timing: z.string().optional(),
-  /** 安全间隔期（天）。 */
+  /** 安全间隔期（天）；官方数据含该字段时给出，无依据不写。 */
   phiDays: z.number().optional(),
+  /** 指向本卡 citations[].id；不能悬空；带 dosage 的方案至少一个。 */
   citationIds: z.array(z.string()).default([]),
   /** 红线核对：本条用药是否已核对现行禁限用名录（模型按提示词自查，无独立校验工具）。 */
   redLineChecked: z.boolean().default(false),
-  /** 红线核对说明 / 缺失依据说明。 */
+  /** 红线核对说明 / 缺失依据说明（红线依据、缺口等）。 */
   note: z.string().optional(),
 });
 export type PreventionPlan = z.infer<typeof preventionPlanSchema>;
@@ -60,6 +65,7 @@ export const differentialSchema = z.object({
 });
 
 export const diagnosisCardSchema = z.object({
+  /** 病虫害名（或拒答时的对象名）。 */
   entity: z.string(),
   /** 实体类型（用于 UI 徽标）。 */
   entityType: z.enum(["disease", "insect", "other"]).default("other"),
@@ -67,16 +73,28 @@ export const diagnosisCardSchema = z.object({
   /** 危害部位 / 生育期。 */
   site: z.string().optional(),
   severity: z.string().optional(),
+  /** 置信度 0–1。 */
   confidence: z.number().min(0).max(1),
+  /** 诊断依据清单。 */
   evidence: z.array(z.string()).default([]),
+  /** 鉴别要点。 */
   differentials: z.array(differentialSchema).default([]),
+  /**
+   * 出处：library = shared（官方共享：红线+权威源目录）/ pack（官方作物分区）/ user-archive（本地资料）/ web / memory；
+   * ref 定位：官方数据写「GB/T 8321.x 表/行」或「农业农村部公告第xxxx号」；实体卡写「官方知识库·<作物>分区·实体名」；网页写完整 URL；记忆写记忆 id。
+   */
   citations: z.array(citationSchema).default([]),
-  /** 防治决策块（分块：与诊断结论分开；无合法依据时缺省）。 */
+  /** 防治决策块（与诊断结论分块；无合法依据时缺省，并在 caveats 说明）。 */
   prevention: preventionBlockSchema.optional(),
-  /** 不确定性说明 / 拒答说明。 */
+  /** 不确定性说明 / 拒答说明（拿不准、覆盖面外、数据缺口）。 */
   caveats: z.array(z.string()).default([]),
-  /** true 表示这是一张「拒答卡」（超范围/无法判断）。 */
+  /** true 表示这是一张「拒答卡」（超范围/无法判断）：不编剂量、不转人工、不外部转介，在 caveats 说明缺什么依据。 */
   refused: z.boolean().default(false),
+  /**
+   * 无法给出带出处剂量时的分级处置：零星发生只观察记录不推荐用药；局部成片请当地植保站确认或送检；
+   * 大面积暴发立即上报县级植保机构。按严重度取其中一档写在这里。
+   */
+  escalate: z.string().optional(),
   /** 数据版本语境（官方库构建 / 禁限用名录生效日期等），显示在卡底；缺省由 UI 用当前知识库元数据兜底。 */
   dataVersion: z.string().optional(),
 });

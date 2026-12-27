@@ -10,6 +10,7 @@ import {
   rowsToMessages,
   trimContextMessages,
   createProjection,
+  cropProfileForPack,
   librariesForPack,
   type AgentBridge,
   type AssetReadResult,
@@ -115,6 +116,8 @@ export class SessionRuntime {
       memoryAvailable: this.init.memories.length > 0 && this.init.settings.memoryEnabled,
       // 记忆按工作区隔离：默认区（无 workspace）与关闭全局记忆时不允许提议保存，避免死路卡片
       memoryWritable: Boolean(this.init.workspace) && this.init.settings.memoryEnabled,
+      official: this.init.cropPack.official,
+      cropLabel: cropProfileForPack(this.init.cropPack).label,
     };
     return buildToolset(deps);
   }

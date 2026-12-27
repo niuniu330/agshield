@@ -61,11 +61,78 @@ export interface ToolDeps {
   memoryAvailable: boolean;
   /** 当前会话是否允许提议保存记忆（必须有工作区且全局记忆开启；默认区为 false）。 */
   memoryWritable: boolean;
+  /** 当前技能包是否官方包（决定 report_diagnosis 的出处写法说明：官方 shared/pack 写法 vs 仅本地/联网/记忆）。 */
+  official: boolean;
+  /** 当前作物标签（水稻/小麦/玉米…），用于出处说明里的分区名。 */
+  cropLabel: string;
 }
 
-/** report_diagnosis 的入参 JSON Schema（Zod v4 生成；模型据此按类型产出参数）。 */
+/** report_diagnosis 的入参 JSON Schema（Zod v4 生成；模型据此按类型产出参数；属性说明来自 rows.ts 的注释，解析不到时由下面兜底）。 */
 const diagnosisParameters: Record<string, unknown> = { ...z.toJSONSchema(diagnosisCardSchema, { io: "input" }) };
 delete diagnosisParameters["$schema"];
+
+/** 工具描述里只保留「这个工具干什么 + 校验会拒绝什么」，字段语义放 schema 的属性说明与工具云输出里（2026-12-27）。 */
+const DIAGNOSIS_FIELD_DOCS: Record<string, string> = {
+  entity: "病虫害名（拒答卡写对象名）",
+  entityType: "实体类型，用于界面徽标",
+  crop: "作物",
+  site: "危害部位 / 生育期",
+  severity: "严重程度",
+  confidence: "置信度 0–1",
+  evidence: "诊断依据清单",
+  differentials: "鉴别要点（2–3 个候选各自的区分点）",
+  citations: "出处条目 {id, library, ref, title}",
+  prevention: "防治决策块（无合法依据时缺省）",
+  caveats: "不确定性说明 / 拒答说明（拿不准、覆盖面外、数据缺口）",
+  refused: "是否为拒答卡（超范围/无法判断）；拒答时不编剂量、不转人工、不外部转介",
+  escalate: "无法给出带出处剂量时的分级处置：零星观察记录 / 局部请当地植保站确认或送检 / 大面积上报县级植保机构，按严重度取一档",
+  dataVersion: "数据版本语境（可省，界面用元数据兜底）",
+};
+type JsonObj = Record<string, unknown>;
+/** 递归给 JSON Schema 的属性补 description：docs 的键是点分路径（如 "citations.items.library"），能处理内联对象与 $ref。 */
+function annotateSchema(node: unknown, docs: Record<string, string>, path = ""): void {
+  if (!node || typeof node !== "object") return;
+  const n = node as JsonObj;
+  const props = n["properties"] as Record<string, JsonObj> | undefined;
+  if (props) {
+    for (const [k, v] of Object.entries(props)) {
+      if (!v || typeof v !== "object") continue;
+      const key = path ? `${path}.${k}` : k;
+      if (typeof docs[key] === "string") v["description"] = docs[key];
+      annotateSchema(v, docs, key);
+    }
+  }
+  const items = n["items"];
+  if (Array.isArray(items)) {
+    for (const item of items as unknown[]) annotateSchema(item, docs, `${path}.items`);
+  } else if (items && typeof items === "object") {
+    annotateSchema(items, docs, `${path}.items`);
+  }
+  const defs = n["$defs"] as Record<string, JsonObj> | undefined;
+  if (defs) {
+    for (const def of Object.values(defs)) annotateSchema(def, docs, path);
+  }
+}
+
+/** 出处相关的硬约束与 library/ref 写法（随 report_diagnosis 的入参交给模型；不再在系统提示词里重复一整段）。 */
+function citationRuleText(official: boolean, cropLabel: string): string {
+  return official
+    ? `出处在 citations 数组：每条 {id, library, ref, title}；library 取 shared（官方·共享分区）/ pack（官方·作物分区：${cropLabel}最小诊断框架）/ user-archive（本地知识库）/ web（联网）/ memory（记忆）。ref 定位：官方数据写「GB/T 8321.x 表/行」或「农业农村部公告第xxxx号」；实体卡写「官方知识库·${cropLabel}分区·实体名」；网页写完整 URL；记忆写记忆 id。硬约束：先写 citations 再写 prevention；每条 plan 的 citationIds 都必须是 citations 中已存在的 id（不能悬空）；带 dosage 的方案必须有至少一个 citationIds（没有出处的药剂建议不得给剂量）；校验不通过会被拒绝并回错误，需修正后重报。`
+    : `出处在 citations 数组：每条 {id, library, ref, title}；本会话使用第三方技能包，library 只能取 user-archive（本地知识库）/ web / memory，没有官方 shared/pack 出处；ref 写本地文件出处、完整 URL 或记忆 id。硬约束：先写 citations 再写 prevention；每条 plan 的 citationIds 都必须是 citations 中已存在的 id（不能悬空）；带 dosage 的方案必须有至少一个 citationIds；校验不通过会被拒绝并回错误，需修正后重报。`;
+}
+annotateSchema(diagnosisParameters, {
+  ...DIAGNOSIS_FIELD_DOCS,
+  "prevention.plans": "防治方案（药剂或农艺措施）；无合法依据时 prevention 缺省并在 caveats 说明",
+  "prevention.plans.items.dosage": "具体用量（带 dosage 的方案必须有 citationIds；没有出处的药剂建议不得给剂量）",
+  "prevention.plans.items.timing": "施药时机（用生育期语言表达，如「破口前 3–5 天」，不用日历日期）",
+  "prevention.plans.items.phiDays": "安全间隔期（天）；官方数据含该字段时给出，无依据不写",
+  "prevention.plans.items.citationIds": "指向本卡 citations[].id；不能悬空",
+  "prevention.plans.items.redLineChecked": "红线核对：本条用药是否已核对现行禁限用名录（模型按提示词自查，无独立校验工具）",
+  "prevention.plans.items.note": "红线核对说明 / 缺失依据说明",
+  "prevention.redLineSummary": "红线核对整体结论（如「已核对现行禁限用名录（公告第 1039 号）」）",
+  "citations.items.library": "出处来源：shared（官方共享：红线+权威源目录）/ pack（官方作物分区）/ user-archive（本地资料）/ web / memory",
+  "citations.items.ref": "定位：官方数据写「GB/T 8321.x 表/行」或「农业农村部公告第xxxx号」；实体卡写「官方知识库·<作物>分区·实体名」；网页写完整 URL；记忆写记忆 id",
+});
 
 /** 兼容部分 OpenAI 兼容网关把嵌套参数序列化为字符串的行为；schema 仍是最终裁判。 */
 function normalizeDiagnosisParams(input: unknown): unknown {
@@ -411,13 +478,16 @@ export function makeRecallMemoryTool(deps: ToolDeps): AgentTool | null {
 // 6. report_diagnosis —— 结构化诊断结论（票 14 路线 A'：结构化回报工具，零副作用）
 // ---------------------------------------------------------------------------
 
-export function makeReportDiagnosisTool(): AgentTool {
+export function makeReportDiagnosisTool(official: boolean, cropLabel: string): AgentTool {
   return {
     name: "report_diagnosis",
     label: "生成诊断结论",
     kind: "report",
-    description:
-      "给出结构化诊断结论卡（一次诊断的收束动作）。诊断结论与防治决策分块：诊断结论字段 = entity（病虫害名）、confidence（0-1）、crop、site（危害部位/生育期）、severity、evidence（依据清单）、differentials（鉴别要点）、citations（出处：library+ref+title）、caveats（不确定性说明）、refused（是否为拒答卡）；防治方案放独立的 prevention 块（plans：每条药剂/措施带 timing 生育期时机、phiDays 安全间隔期、citationIds 指向 citations、redLineChecked 是否已核对现行禁限用名录、note），无合法依据时 prevention 缺省并在 caveats 说明。超出官方资料范围的用药问题必须 refused=true 并在 caveats 说明（不转人工、不外部转介）。",
+    description: [
+      "给出结构化诊断结论卡（一次诊断的收束动作）：诊断结论与防治决策分块，字段含义见参数 schema。",
+      citationRuleText(official, cropLabel),
+      "超出官方资料范围/无法判断的用药问题必须 refused=true，并在 caveats 说明缺少什么依据（不转人工、不外部转介）。",
+    ].join(""),
     parameters: diagnosisParameters,
     outputSchema: { type: "object" },
     execute: async (_id, params) => {
@@ -538,7 +608,7 @@ export function buildToolset(deps: ToolDeps): AgentTool[] {
   if (deps.devices.camera) tools.push(makeGetCameraSnapshotTool(deps));
   const recall = makeRecallMemoryTool(deps);
   if (recall) tools.push(recall);
-  tools.push(makeReportDiagnosisTool());
+  tools.push(makeReportDiagnosisTool(deps.official, deps.cropLabel));
   // 默认区没有工作区（记忆按工作区隔离，ADR-0020/0021）：不暴露 propose_memory，避免产生无法落库的死路卡片。
   if (deps.memoryWritable) tools.push(makeProposeMemoryTool());
   for (const decl of deps.mcpTools) {

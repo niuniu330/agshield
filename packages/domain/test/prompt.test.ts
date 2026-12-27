@@ -59,20 +59,35 @@ describe("系统提示词分段（票 07/41，2026-12-22 新框架）", () => {
     expect(withoutWs).toContain("默认区");
   });
 
-  it("设备段与第 7 条按工作区设备配置存在性开关（票 43）：默认区/未配置没有设备文案，配了才有", () => {
+  it("设备与记忆说明不再进系统提示词（票 43/2026-12-27 精简）：工具没注册就不出现，注册了也只由工具描述说", () => {
     const none = assembleSystemPrompt(baseInit());
-    expect(none).not.toContain("【设备数据】");
-    expect(none).not.toContain("get_sensor_data");
-    expect(none).not.toContain("get_camera_snapshot");
-
     const sensorOnly = assembleSystemPrompt(sessionInitSchema.parse({ ...baseInit(), workspace: { id: "w", name: "东田", province: "湖南省" }, devices: { sensor: true, camera: false } }));
-    expect(sensorOnly).toContain("【设备数据】");
-    expect(sensorOnly).toContain("get_sensor_data");
-    expect(sensorOnly).not.toContain("get_camera_snapshot");
+    for (const p of [none, sensorOnly]) {
+      expect(p).not.toContain("【设备数据】");
+      expect(p).not.toContain("get_sensor_data");
+      expect(p).not.toContain("get_camera_snapshot");
+      expect(p).not.toContain("【记忆保存约束】");
+      expect(p).not.toContain("不要提议保存记忆");
+      expect(p).not.toContain("【出处格式】");
+    }
+    // 有记忆只拼清单（id + 标题 + 日期 + 简述），不再写使用说明
+    const withMem = assembleSystemPrompt(sessionInitSchema.parse({ ...baseInit(), memories: [{ id: "m1", title: "东田稻飞虱偏重发生", brief: "8 月中旬密度偏高", createdAt: 1700000000000 }] }));
+    expect(withMem).toContain("【长期记忆】");
+    expect(withMem).toContain("m1｜东田稻飞虱偏重发生");
+    expect(withMem).not.toContain("用户显式保存的病例记忆");
+    expect(withMem).not.toContain("须核对现行禁限用名录）\n- id");
+  });
 
-    const cameraOnly = assembleSystemPrompt(sessionInitSchema.parse({ ...baseInit(), workspace: { id: "w", name: "东田", province: "湖南省" }, devices: { sensor: false, camera: true } }));
-    expect(cameraOnly).toContain("get_camera_snapshot");
-    expect(cameraOnly).not.toContain("get_sensor_data");
+  it("默认区/第三方包都不出现设备与记忆保存约束文案（由工具面决定；系统提示词保持精简）", () => {
+    const third = sessionInitSchema.parse({
+      ...baseInit(),
+      cropPack: { id: "third-wheat", name: "我的小麦方案", crop: "小麦", version: "0.1.0", official: false, libraries: ["user-archive"], skills: [] },
+    });
+    for (const p of [assembleSystemPrompt(baseInit()), assembleSystemPrompt(third)]) {
+      expect(p).not.toContain("【设备数据】");
+      expect(p).not.toContain("【记忆保存约束】");
+      expect(p).not.toContain("【出处格式】");
+    }
   });
 
   it("无检测器段（YOLO 为 v2 可选扩展，v1 不含）", () => {
@@ -105,14 +120,17 @@ describe("三作物提示词装配（2026-12-25 多作物）", () => {
       expect(prompt).toContain(`你是「Agshield」的${c.label}病虫害诊断助手`);
       expect(prompt).toContain(c.stage);
       expect(prompt).toContain(c.region);
-      expect(prompt).toContain(`官方知识库·${c.label}分区·实体名`);
-      expect(prompt).toContain(`pack（官方·作物分区：${c.label}最小诊断框架）`);
+      expect(prompt).toContain("crop/layer");
       expect(prompt).toContain("entityId/activeIngredient/registrationNumber/foodCategory");
-      expect(prompt).toContain(`pack 查询由当前会话作物包限定（${c.label}），不得跨作物`);
+      expect(prompt).toContain(`pack 查询限定当前作物包（${c.label}），不跨作物`);
+      // 出处写法搬到 report_diagnosis 工具 schema，不再常驻系统提示词
+      expect(prompt).not.toContain(`官方知识库·${c.label}分区·实体名`);
+      expect(prompt).not.toContain("【出处格式】");
       // 其它作物的身份/分区文案不得泄漏进当前会话提示词
       for (const other of cropCases.filter((o) => o.code !== c.code)) {
         expect(prompt).not.toContain(`Agshield」的${other.label}`);
         expect(prompt).not.toContain(`官方知识库·${other.label}分区`);
+        expect(prompt).not.toContain(`pack（官方·作物分区：${other.label}`);
       }
     });
   }

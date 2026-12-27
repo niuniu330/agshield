@@ -27,6 +27,8 @@ function deps(overrides: Partial<AgentBridge> = {}, extra: Partial<ToolDeps> = {
     devices: { sensor: false, camera: false },
     memoryAvailable: false,
     memoryWritable: false,
+    official: true,
+    cropLabel: "水稻",
     ...extra,
   };
 }
@@ -295,6 +297,20 @@ describe("设备工具消费结构化结果", () => {
     const namesWith = buildToolset(deps({}, { memoryAvailable: true, memoryWritable: true })).map((t) => t.name);
     expect(namesWith).toContain("propose_memory");
     expect(namesWith).toContain("recall_memory");
+  });
+
+  it("出处规则搬到 report_diagnosis 工具（2026-12-27 精简）：官方包列出 shared/pack 写法，第三方包只列本地/联网/记忆，字段说明在 schema", () => {
+    const official = buildToolset(deps()).find((t) => t.name === "report_diagnosis")!;
+    expect(official.description).toContain("官方·作物分区：水稻最小诊断框架");
+    expect(official.description).toContain("GB/T 8321.x 表/行");
+    expect(official.description).toContain("citationIds");
+    const schema = official.parameters as {
+      properties: Record<string, { description?: string; items?: { properties: Record<string, { description?: string }> } }>;
+    };
+    expect(schema.properties["citations"]?.items?.properties["library"]?.description).toContain("shared");
+    const third = buildToolset(deps({}, { official: false, cropLabel: "小麦", libraries: ["user-archive"] })).find((t) => t.name === "report_diagnosis")!;
+    expect(third.description).not.toContain("官方·作物分区");
+    expect(third.description).toContain("只能取 user-archive");
   });
 
   it("设备工具按会话所属工作区的设备配置注册（票 43）：没配不注册，只配传感器只注册 get_sensor_data", () => {
