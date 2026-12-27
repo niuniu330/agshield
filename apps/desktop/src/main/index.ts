@@ -2,7 +2,7 @@
  * 主进程入口（票 02/03）：单实例单窗口、agri-asset:// 协议、MessagePort RPC、
  * 启动顺序 = sqlite/迁移 → 窗口（并行）→ agent spawn + 握手 → 就绪。
  */
-import { app, BrowserWindow, ipcMain, protocol, dialog, shell, MessageChannelMain } from "electron";
+import { app, BrowserWindow, ipcMain, nativeImage, protocol, dialog, shell, MessageChannelMain } from "electron";
 import path from "node:path";
 import { existsSync, readFileSync, statSync, createReadStream, appendFileSync } from "node:fs";
 import { Readable } from "node:stream";
@@ -106,12 +106,15 @@ async function serveAsset(req: Request): Promise<Response> {
 }
 
 function createWindow(dirs: AppDirs): BrowserWindow {
+  // 应用图标：与左上角品牌叶子一致（assets/icon/icon-256.png）
+  const iconFile = path.join(appAssetsDir(), "icon", "icon-256.png");
   win = new BrowserWindow({
     width: 1440,
     height: 900,
     minWidth: 1080,
     minHeight: 680,
     title: "Agshield",
+    ...(existsSync(iconFile) ? { icon: nativeImage.createFromPath(iconFile) } : {}),
     backgroundColor: "#f5f5f6",
     autoHideMenuBar: true,
     // 无边框融入（原型 win-dots 设计）：隐藏系统标题栏，内容延伸到顶，窗口控制自绘（票 02 Q6 扩展）
@@ -220,6 +223,9 @@ async function handlePortMessage(data: unknown, port: Electron.MessagePortMain):
 function sendToRenderer(evt: M2rEventMessage): void {
   rendererPort?.postMessage({ t: "evt", evt });
 }
+
+// Windows 任务栏需要显式 AppUserModelID 才会使用窗口图标（Electron 文档约定）
+if (process.platform === "win32") app.setAppUserModelId("com.agshield.app");
 
 app.whenReady().then(async () => {
   const dirs = resolveDirs(app.getPath("userData"), appAssetsDir());

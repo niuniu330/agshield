@@ -7,6 +7,7 @@ import path from "node:path";
 export default defineConfig({
   root: path.resolve(__dirname, "src/renderer"),
   base: "./",
+  publicDir: path.resolve(__dirname, "src/renderer/public"),
   plugins: [react(), tailwindcss()],
   build: {
     outDir: path.resolve(__dirname, "dist/renderer"),
