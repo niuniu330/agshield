@@ -3,21 +3,25 @@
  * 样式与动效对齐原型 prototype-ui-shell.html 的「聊天区 · 回合动效与交互」。
  */
 import React, { useEffect, useRef, useState } from "react";
+import { ChevronRight } from "lucide-react";
 import {
-  AlertTriangle,
-  BookOpen,
-  Bookmark,
+  Alert,
+  BannedRedline,
+  Book,
+  ChatThread,
   Check,
-  ChevronRight,
-  Eye,
-  FileText,
-  Gauge,
-  Globe,
-  MessageCircle,
+  DegradeNotice,
+  DiagnosisCard as DiagnosisCardIcon,
+  EyeLive,
+  FileIcon,
+  GaugeEnv,
+  GlobeWeb,
+  MemoryProposal,
+  PreventionSpray,
   Search,
-  Sparkles,
-  Square,
-} from "lucide-react";
+  StopGenerate,
+  ThinkSpark,
+} from "../icons";
 import { useStore, uiPrefs } from "../../store";
 import { request } from "../../rpc";
 import { assetUrl } from "../../lib/assets";
@@ -34,18 +38,18 @@ import type {
   ToolGlyph,
 } from "@agri/domain";
 
-type IconCmp = React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
+type IconCmp = (props: { size?: number; strokeWidth?: number; className?: string }) => React.ReactNode;
 
 const GLYPHS: Array<[ToolGlyph, IconCmp]> = [
-  ["eye", Eye],
-  ["think", Sparkles],
-  ["book", BookOpen],
-  ["globe", Globe],
-  ["gauge", Gauge],
-  ["doc", FileText],
+  ["eye", EyeLive],
+  ["think", ThinkSpark],
+  ["book", Book],
+  ["globe", GlobeWeb],
+  ["gauge", GaugeEnv],
+  ["doc", FileIcon],
   ["check", Check],
-  ["stop", Square],
-  ["alert", AlertTriangle],
+  ["stop", StopGenerate],
+  ["alert", Alert],
   ["search", Search],
 ];
 
@@ -55,7 +59,7 @@ export function FlowGlyph({ g }: { g: ToolGlyph }): React.ReactNode {
     <span className="gl" data-g={g} aria-hidden="true">
       {GLYPHS.map(([name, Icon]) => (
         <span key={name} className={`gi g-${name}`}>
-          <Icon size={16} strokeWidth={1.7} />
+          <Icon size={17} strokeWidth={1.7} />
         </span>
       ))}
     </span>
@@ -166,7 +170,7 @@ export function ReasoningView({ row }: { row: ConversationRow & { kind: "reasoni
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        <Sparkles size={14} className="mi" />
+        <ThinkSpark size={15} className="mi" />
         <span>思考了 {fmtSec(ms)} 秒</span>
         <ChevronRight size={12} className="ch" />
       </button>
@@ -446,11 +450,11 @@ export function DiagnosisCardView({
   return (
     <div className={`blk dx ${low ? "low" : ""}`}>
       <div className="ov">
-        <FileText size={13} />
+        <DiagnosisCardIcon size={15} />
         <span>诊断结论</span>
         {card.refused ? (
           <span className="right">
-            <AlertTriangle size={12} />
+            <Alert size={15} />
             拒答卡
           </span>
         ) : null}
@@ -548,7 +552,7 @@ export function PreventionPlanView({
   return (
     <div className="blk plan">
       <div className="ov">
-        <FileText size={13} />
+        <PreventionSpray size={15} />
         <span>{title || "防治建议"}</span>
       </div>
       {plans.map((p, i) => {
@@ -579,7 +583,7 @@ export function PreventionPlanView({
         );
       })}
       <div className={`red ${redWarn ? "warn" : ""}`}>
-        {redWarn ? <AlertTriangle size={14} /> : <Check size={14} />}
+        {redWarn ? <BannedRedline size={15} /> : <Check size={15} />}
         <span>{red}</span>
       </div>
     </div>
@@ -622,7 +626,7 @@ export function DegradeView({
   return (
     <div className="blk deg">
       <div className="ov">
-        <AlertTriangle size={13} />
+        <DegradeNotice size={15} />
         <span>{title || "依据不足，先给方向"}</span>
       </div>
       {candidates.map((c, i) => (
@@ -684,7 +688,7 @@ export function AskUserView({
                 onReply(o.reply);
               }}
             >
-              <MessageCircle size={14} />
+              <ChatThread size={15} />
               <span>{o.label}</span>
             </button>
           ))}
@@ -697,7 +701,7 @@ export function AskUserView({
 export function NoticeView({ tone, text }: { tone: "info" | "warn"; text: string }): React.ReactNode {
   return (
     <div className={`blk note ${tone === "warn" ? "warn" : ""}`}>
-      {tone === "warn" ? <AlertTriangle size={14} /> : <MessageCircle size={14} />}
+      {tone === "warn" ? <Alert size={15} /> : <ChatThread size={15} />}
       <span>{text}</span>
     </div>
   );
@@ -724,7 +728,7 @@ export function MemoryCardView({ row }: { row: ConversationRow & { kind: "toolCa
   if (state === "saved") {
     return (
       <div className="blk mem ok">
-        <Check size={16} />
+        <Check size={17} />
         <span>已记住。下次在「{ws?.name ?? "默认区"}」的新会话里会用到，可在 设置 › 记忆 里修改或删除。</span>
       </div>
     );
@@ -750,7 +754,7 @@ export function MemoryCardView({ row }: { row: ConversationRow & { kind: "toolCa
   return (
     <div className="blk mem">
       <div className="mh">
-        <Bookmark size={16} />
+        <MemoryProposal size={18} />
         <h4>记住这次诊断？</h4>
         <span className="to">存入 {ws?.name ?? "默认区"}</span>
       </div>

@@ -31,7 +31,7 @@ export function MarketView(): React.ReactNode {
         <div className="mv-head">
           <h1>Skill 市场</h1>
           <div className="mv-search">
-            <Search size={14} />
+            <Search size={16} />
             <input placeholder="搜索作物或病害" value={query} onChange={(e) => setQuery(e.target.value)} />
           </div>
         </div>

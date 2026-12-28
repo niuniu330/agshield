@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { SessionSummary, Workspace } from "@agri/domain";
 import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
-import { Leaf, Plus, Book, Market, Search, Gear } from "./icons";
+import { Leaf, NewChat, Plus, Book, Market, Search, Gear } from "./icons";
 
 function relTime(ts: number, absolute: boolean): string {
   if (absolute) return new Date(ts).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -149,7 +149,7 @@ export function Sidebar(): React.ReactNode {
     <aside className="col-side">
       <div className="brand">
         <div className="brand-mark">
-          <Leaf size={15} />
+          <Leaf size={17} />
         </div>
         <div>
           <div className="brand-name">Agshield</div>
@@ -168,15 +168,15 @@ export function Sidebar(): React.ReactNode {
             setFlyout("session");
           }}
         >
-          <Plus size={15} />
+          <NewChat size={17} />
           新建对话<span className="kbd">Ctrl+N</span>
         </button>
         <button className={`nav-item ${view === "kb" ? "active" : ""}`} onClick={() => setView(view === "kb" ? "chat" : "kb")}>
-          <Book size={15} />
+          <Book size={17} />
           知识库
         </button>
         <button className={`nav-item ${view === "market" ? "active" : ""}`} onClick={() => setView(view === "market" ? "chat" : "market")}>
-          <Market size={15} />
+          <Market size={17} />
           Skill 市场
         </button>
       </nav>
@@ -191,14 +191,14 @@ export function Sidebar(): React.ReactNode {
               setTimeout(() => filterRef.current?.focus(), 30);
             }}
           >
-            <Search size={12} />
+            <Search size={16} />
           </button>
         </span>
       </div>
       {filterOpen && (
         <div style={{ padding: "0 10px 6px" }}>
           <div className="s-search" style={{ height: 28 }}>
-            <Search size={12} />
+            <Search size={16} />
             <input ref={filterRef} placeholder="搜索会话" value={filter} onChange={(e) => setFilter(e.target.value)} />
           </div>
         </div>
@@ -257,14 +257,14 @@ export function Sidebar(): React.ReactNode {
           );
         })}
         <button className="ghost-add" data-flyout-trigger="workspace" onClick={() => setFlyout("workspace")}>
-          <Plus size={13} strokeWidth={2} />
+          <Plus size={15} strokeWidth={2} />
           新建工作区
         </button>
       </div>
 
       <div className="me">
         <button className="me-btn" onClick={() => openSettings("appearance")}>
-          <Gear size={15} />
+          <Gear size={17} />
           <span>设置</span>
         </button>
       </div>

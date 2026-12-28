@@ -6,22 +6,22 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
 import { cropLabel, deviceClientKey, emptyMcpFormDraft, mcpFormToSetting, settingToMcpForm, type InstalledPack, type McpFormDraft, type McpServerSetting, type ModelEntry, type ProviderConfig, type Workspace, type MemoryItem } from "@agri/domain";
-import { Search, Layers, Cube, Sliders, Smile, Keyboard, Bookmark, CameraIcon, Lock, Info, Plus, Star, Bolt, Edit, Trash, Leaf } from "./icons";
+import { Search, ModelLayers, CropPack, McpServer, Sliders, ThemeSun, Keyboard, MemoryCase, CameraIcon, Lock, Info, Plus, Star, Bolt, Edit, Trash, Leaf } from "./icons";
 
 type PageId = "appearance" | "general" | "model" | "packs" | "memory" | "search" | "devices" | "device-mcp" | "privacy" | "shortcuts" | "about";
 
 const PAGES: Array<{ id: PageId; label: string; icon: React.ReactNode; group: string }> = [
-  { id: "general", label: "常规", icon: <Sliders size={15} />, group: "基础设置" },
-  { id: "appearance", label: "外观", icon: <Smile size={15} />, group: "基础设置" },
-  { id: "shortcuts", label: "键盘快捷键", icon: <Keyboard size={15} />, group: "基础设置" },
-  { id: "model", label: "模型设置", icon: <Layers size={15} />, group: "模型与检测" },
-  { id: "packs", label: "作物技能包", icon: <Cube size={15} />, group: "模型与检测" },
-  { id: "device-mcp", label: "传感器与摄像头", icon: <CameraIcon size={15} />, group: "数据与设备" },
-  { id: "memory", label: "记忆", icon: <Bookmark size={15} />, group: "数据与设备" },
-  { id: "search", label: "联网搜索", icon: <Search size={15} />, group: "数据与设备" },
-  { id: "devices", label: "MCP 服务器", icon: <Cube size={15} />, group: "数据与设备" },
-  { id: "privacy", label: "数据与隐私", icon: <Lock size={15} />, group: "数据与设备" },
-  { id: "about", label: "关于", icon: <Info size={15} />, group: "其他" },
+  { id: "general", label: "常规", icon: <Sliders size={18} />, group: "基础设置" },
+  { id: "appearance", label: "外观", icon: <ThemeSun size={18} />, group: "基础设置" },
+  { id: "shortcuts", label: "键盘快捷键", icon: <Keyboard size={18} />, group: "基础设置" },
+  { id: "model", label: "模型设置", icon: <ModelLayers size={18} />, group: "模型与检测" },
+  { id: "packs", label: "作物技能包", icon: <CropPack size={18} />, group: "模型与检测" },
+  { id: "device-mcp", label: "传感器与摄像头", icon: <CameraIcon size={18} />, group: "数据与设备" },
+  { id: "memory", label: "记忆", icon: <MemoryCase size={18} />, group: "数据与设备" },
+  { id: "search", label: "联网搜索", icon: <Search size={18} />, group: "数据与设备" },
+  { id: "devices", label: "MCP 服务器", icon: <McpServer size={18} />, group: "数据与设备" },
+  { id: "privacy", label: "数据与隐私", icon: <Lock size={18} />, group: "数据与设备" },
+  { id: "about", label: "关于", icon: <Info size={18} />, group: "其他" },
 ];
 
 export function Settings(): React.ReactNode {
@@ -66,7 +66,7 @@ export function Settings(): React.ReactNode {
               <span className="s-head-title">设置</span>
             </div>
             <div className="s-search">
-              <Search size={14} />
+              <Search size={16} />
               <input placeholder="搜索设置" value={filter} onChange={(e) => setFilter(e.target.value)} />
             </div>
           </div>
@@ -462,7 +462,7 @@ function ModelPage(): React.ReactNode {
             );
           })}
           <button type="button" className="mprov-add" onClick={() => void addProvider()}>
-            <Plus size={14} strokeWidth={2} />
+            <Plus size={16} strokeWidth={2} />
             添加供应商
           </button>
         </div>
@@ -477,7 +477,7 @@ function ModelPage(): React.ReactNode {
                 </small>
               </div>
               <button type="button" className="mpanel-del" title="删除供应商" onClick={() => void removeProvider(sel.id)}>
-                <Trash size={14} />
+                <Trash size={16} />
               </button>
               <Toggle checked={sel.enabled} title="启用" onChange={(v) => void patchProvider(sel.id, { enabled: v })} />
             </div>
@@ -506,7 +506,7 @@ function ModelPage(): React.ReactNode {
             </div>
             <div className="mpanel-arm">
               <button type="button" className="bs" disabled={testing} onClick={() => void testProvider(sel)}>
-                <Bolt size={13} />
+                <Bolt size={15} />
                 {testing ? "测试中…" : "测试连接"}
               </button>
             </div>
@@ -520,7 +520,7 @@ function ModelPage(): React.ReactNode {
                   setEditingModel(null);
                 }}
               >
-                <Plus size={13} strokeWidth={2} />
+                <Plus size={15} strokeWidth={2} />
                 添加模型
               </button>
             </div>
@@ -559,14 +559,14 @@ function ModelPage(): React.ReactNode {
                       title={isDefault ? "默认模型" : "设为默认"}
                       onClick={() => void saveSettings({ model: { ...ms, activeProviderId: sel.id, activeModelId: m.id } })}
                     >
-                      <Star size={14} filled={isDefault} />
+                      <Star size={16} filled={isDefault} />
                     </button>
                     <span className="id">{m.id}</span>
                     <span className="mmeta">{Math.round(m.contextWindow / 1000)}K ctx</span>
                     <span className="mmeta">{Math.round(m.maxOutputTokens / 1000)}K out</span>
                     <div className="macts">
                       <button type="button" title="测试" onClick={() => void testProvider(sel, m.id)}>
-                        <Bolt size={13} />
+                        <Bolt size={15} />
                       </button>
                       <button
                         type="button"
@@ -576,7 +576,7 @@ function ModelPage(): React.ReactNode {
                           setAddingModel(null);
                         }}
                       >
-                        <Edit size={13} />
+                        <Edit size={15} />
                       </button>
                       <button
                         type="button"
@@ -592,7 +592,7 @@ function ModelPage(): React.ReactNode {
                           );
                         }}
                       >
-                        <Trash size={13} />
+                        <Trash size={15} />
                       </button>
                     </div>
                   </div>
@@ -713,7 +713,7 @@ function PacksPage(): React.ReactNode {
         {packs.map((p) => (
           <div className="packrow" key={p.id}>
             <div className="packic">
-              <Cube size={17} />
+              <CropPack size={17} />
             </div>
             <div className="pn">
               <b>
@@ -1262,7 +1262,7 @@ function DevicesPage(): React.ReactNode {
       <div className="s-pagehead">
         <h1>MCP 服务器</h1>
         <button className="bp" onClick={() => openForm()}>
-          <Plus size={13} strokeWidth={2} />
+          <Plus size={15} strokeWidth={2} />
           添加服务器
         </button>
       </div>

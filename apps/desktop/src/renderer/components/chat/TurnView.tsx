@@ -2,8 +2,9 @@
  * 单个回合：用户消息（发送后从输入框飞入）+ 随文过程流（思考 / 工具 / 正文 / 特殊组件）+ 操作条。
  */
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Copy, RotateCcw, ThumbsDown, ThumbsUp } from "lucide-react";
+import { ThumbsDown } from "lucide-react";
 import { useStore } from "../../store";
+import { CopyAction, FeedbackLike, RetryAction } from "../icons";
 import { assetUrl } from "../../lib/assets";
 import { MarkdownView } from "./Markdown";
 import {
@@ -421,7 +422,7 @@ export function TurnView({
         <div className="acts">
           {answerText ? (
             <button className="abtn" type="button" title="复制回答" aria-label="复制回答" onClick={() => void copyAnswer()}>
-              <Copy size={15} />
+              <CopyAction size={15} />
             </button>
           ) : null}
           {firstUser ? (
@@ -433,7 +434,7 @@ export function TurnView({
               aria-label="重新生成"
               onClick={() => onRegenerate(turn.id)}
             >
-              <RotateCcw size={15} />
+              <RetryAction size={15} />
             </button>
           ) : null}
           <button
@@ -443,7 +444,7 @@ export function TurnView({
             aria-label="有帮助"
             onClick={() => setFeedback((f) => (f === "up" ? null : "up"))}
           >
-            <ThumbsUp size={15} />
+            <FeedbackLike size={15} />
           </button>
           <button
             className={`abtn ${feedback === "down" ? "on" : ""}`}

@@ -10,7 +10,7 @@ import { useStore, type Attachment, type QueuedMessage } from "../store";
 import { request } from "../rpc";
 import { assetUrl, fileToBase64, resolvePickedImages } from "../lib/assets";
 import type { Citation, ConversationRow, ModelSettings, ProviderConfig } from "@agri/domain";
-import { ChevR, FileIcon, Sun, PaneOpen, ImageIcon, SensorIcon, CameraIcon, Plus, X, Back, Check, Leaf } from "./icons";
+import { ChevR, FileIcon, Sun, PaneOpen, ImageIcon, SensorIcon, CameraIcon, Plus, X, Back, Check, Leaf, Send, StopGenerate } from "./icons";
 import { Lightbox } from "./chat/FlowComponents";
 import { groupTurns, TurnView, type FlySource } from "./chat/TurnView";
 
@@ -389,7 +389,7 @@ export function Chat(): React.ReactNode {
     <main className={draft ? "col-main at-draft" : "col-main"}>
       <header className="titlebar">
         <div className="tb-title">
-          <FileIcon size={14} />
+          <FileIcon size={17} />
           {session ? (
             <span
               style={{ cursor: "text" }}
@@ -422,7 +422,7 @@ export function Chat(): React.ReactNode {
         <div className="tb-actions">
           {session && session.id ? (
             <button className="icon-btn" title="导出当前会话为 Markdown…" aria-label="导出当前会话" onClick={() => void exportCurrent()}>
-              <FileIcon size={15} />
+              <FileIcon size={17} />
             </button>
           ) : null}
           <button
@@ -430,11 +430,11 @@ export function Chat(): React.ReactNode {
             title="切换主题"
             onClick={() => void useStore.getState().saveSettings({ theme: useStore.getState().settings?.theme === "dark" ? "light" : "dark" })}
           >
-            <Sun size={15} />
+            <Sun size={17} />
           </button>
           {paneCollapsed ? (
             <button className="icon-btn" title="展开右栏工作台" onClick={togglePane}>
-              <PaneOpen size={15} />
+              <PaneOpen size={17} />
             </button>
           ) : null}
         </div>
@@ -507,7 +507,7 @@ export function Chat(): React.ReactNode {
               a.kind === "sensor" ? (
                 <span key={a.assetId} className="attchip" data-asset-id={a.assetId}>
                   <span className="ati">
-                    <SensorIcon size={15} />
+                    <SensorIcon size={17} />
                   </span>
                   <span>传感器快照</span>
                   <button type="button" className="x" aria-label="移除附件" onClick={() => removeAttachment(a.assetId)}>
@@ -611,7 +611,7 @@ export function Chat(): React.ReactNode {
                   setModelPop("closed");
                 }}
               >
-                <Plus size={14} strokeWidth={2} />
+                <Plus size={16} strokeWidth={2} />
               </button>
               <div className="plusmenu">
                 <button
@@ -620,7 +620,7 @@ export function Chat(): React.ReactNode {
                     void pickImages();
                   }}
                 >
-                  <ImageIcon size={14} />
+                  <ImageIcon size={17} />
                   上传图片…
                 </button>
                 {/* 设备入口只在当前会话所属工作区已配置且连接成功时出现（票 43） */}
@@ -633,7 +633,7 @@ export function Chat(): React.ReactNode {
                         attachSensor();
                       }}
                     >
-                      <SensorIcon size={14} />
+                      <SensorIcon size={17} />
                       引用传感器快照
                     </button>
                   </>
@@ -645,7 +645,7 @@ export function Chat(): React.ReactNode {
                       void grabCamera();
                     }}
                   >
-                    <CameraIcon size={14} />
+                    <CameraIcon size={17} />
                     抓取摄像头帧
                   </button>
                 ) : null}
@@ -743,12 +743,8 @@ export function Chat(): React.ReactNode {
                   else void submit();
                 }}
               >
-                <svg className="ic-up" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 19V5M5 12l7-7 7 7" />
-                </svg>
-                <svg className="ic-stop" width="14" height="14" viewBox="0 0 24 24">
-                  <rect x="6" y="6" width="12" height="12" rx="3" fill="currentColor" />
-                </svg>
+                <Send className="ic-up" size={16} />
+                <StopGenerate className="ic-stop" size={16} />
               </button>
             </div>
           </div>
@@ -756,11 +752,11 @@ export function Chat(): React.ReactNode {
         {draft && (
           <div className="hero-chips">
             <button className="hero-chip" onClick={() => void pickImages()}>
-              <ImageIcon size={14} />
+              <ImageIcon size={17} />
               拍照识病
             </button>
             <button className="hero-chip" onClick={() => taRef.current?.focus()}>
-              <FileIcon size={14} />
+              <FileIcon size={17} />
               描述症状
             </button>
             <button
@@ -770,7 +766,7 @@ export function Chat(): React.ReactNode {
                 taRef.current?.focus();
               }}
             >
-              <Leaf size={14} />
+              <Leaf size={17} />
               用药安全查询
             </button>
             {sessionDevices.sensor ? (
@@ -781,7 +777,7 @@ export function Chat(): React.ReactNode {
                   taRef.current?.focus();
                 }}
               >
-                <SensorIcon size={14} />
+                <SensorIcon size={17} />
                 田块环境
               </button>
             ) : null}
@@ -846,7 +842,7 @@ function ModelPicker({ provider, onBack }: { provider: ProviderConfig | undefine
             </span>
             <span className="wbadge">{kLabel(m.contextWindow)}</span>
             <span className="ck">
-              <Check size={13} />
+              <Check size={17} />
             </span>
           </button>
         );

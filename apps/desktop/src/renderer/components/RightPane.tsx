@@ -6,15 +6,15 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
 import { CROP_LABELS, deviceClientKey, type DiagnosisRecentItem, type SensorFields } from "@agri/domain";
-import { Chart, Book, CameraIcon, X, Plus, PaneToggle } from "./icons";
+import { Chart, Book, CameraIcon, X, Plus, PaneToggle, Search } from "./icons";
 import { KbCropSwitcher, KbEntityList, filterKbEntities } from "./KbCropSwitch";
 
 type TabId = "dash" | "kb" | "cam";
 
 const TAB_META: Record<TabId, { label: string; icon: React.ReactNode }> = {
-  dash: { label: "数据看板", icon: <Chart size={13} /> },
-  kb: { label: "知识库", icon: <Book size={13} /> },
-  cam: { label: "摄像头画面", icon: <CameraIcon size={13} /> },
+  dash: { label: "数据看板", icon: <Chart size={17} /> },
+  kb: { label: "知识库", icon: <Book size={17} /> },
+  cam: { label: "摄像头画面", icon: <CameraIcon size={17} /> },
 };
 
 /** 右栏宽度：localStorage 记忆，夹在 300–640px（domain 的 ui-prefs 负责夹取）。 */
@@ -105,7 +105,7 @@ export function RightPane(): React.ReactNode {
           ))}
           {active === "new" && (
             <button className="tab active">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
                 <rect x="3" y="4" width="18" height="16" rx="2" />
                 <path d="M3 10h18" />
               </svg>
@@ -122,7 +122,7 @@ export function RightPane(): React.ReactNode {
             </button>
           )}
           <button className="tab-add" title="新标签页" onClick={() => setActive("new")}>
-            <Plus size={14} strokeWidth={2} />
+            <Plus size={16} strokeWidth={2} />
           </button>
         </div>
         <div className="pane-tb-right">
@@ -138,9 +138,9 @@ export function RightPane(): React.ReactNode {
       {active === "new" && (
         <div className="pane-body scroll">
           <h3 style={{ fontSize: 16, fontWeight: 600, margin: "2px 0 8px" }}>工作台</h3>
-          <NewTabRow icon={<Chart size={15} />} title="数据看板" desc="本周诊断、趋势图与田块传感器实时读数（2.5 秒刷新）" onOpen={() => openFromNew("dash")} />
-          <NewTabRow icon={<Book size={15} />} title="知识库" desc="官方/本地知识库的病虫害实体、别名与数据出处" onOpen={() => openFromNew("kb")} />
-          <NewTabRow icon={<CameraIcon size={15} />} title="摄像头画面" desc="摄像头 MCP 当前帧的实时预览，可抓帧发给 agent" onOpen={() => openFromNew("cam")} />
+          <NewTabRow icon={<Chart size={18} />} title="数据看板" desc="本周诊断、趋势图与田块传感器实时读数（2.5 秒刷新）" onOpen={() => openFromNew("dash")} />
+          <NewTabRow icon={<Book size={18} />} title="知识库" desc="官方/本地知识库的病虫害实体、别名与数据出处" onOpen={() => openFromNew("kb")} />
+          <NewTabRow icon={<CameraIcon size={18} />} title="摄像头画面" desc="摄像头 MCP 当前帧的实时预览，可抓帧发给 agent" onOpen={() => openFromNew("cam")} />
         </div>
       )}
     </aside>
@@ -150,7 +150,7 @@ export function RightPane(): React.ReactNode {
 function NewTabRow({ icon, title, desc, onOpen }: { icon: React.ReactNode; title: string; desc: string; onOpen: () => void }): React.ReactNode {
   return (
     <div className="newtab">
-      <span className="ic">{icon}</span>
+      <span className="ntic">{icon}</span>
       <span className="ntx">
         <b>{title}</b>
         <small>{desc}</small>
@@ -379,7 +379,7 @@ function KnowledgePane(): React.ReactNode {
     <div className="pane-body scroll">
       <KbCropSwitcher />
       <div className="s-search" style={{ marginBottom: 10 }}>
-        <SearchIco />
+        <Search size={15} />
         <input placeholder="搜索病虫害或别名" value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
       <div className="pane-h" style={{ marginTop: 0 }}>
@@ -450,15 +450,6 @@ function KnowledgePane(): React.ReactNode {
   );
 }
 
-function SearchIco(): React.ReactNode {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-3.5-3.5" />
-    </svg>
-  );
-}
-
 // ---------------------------------------------------------------------------
 // 摄像头画面（票 24 虚拟设备）
 // ---------------------------------------------------------------------------
@@ -524,7 +515,7 @@ function CamPane(): React.ReactNode {
           </div>
         )}
         <div className="cammeta">
-          <CameraIcon size={12} />
+          <CameraIcon size={14} />
           最近帧 · {frame?.time ?? "—"}
           <span className="right">
             {activeWsId && !err ? (

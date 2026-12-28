@@ -121,7 +121,7 @@ export function Flyouts(): React.ReactNode {
           <div className="f-h">
             <h4>新建会话</h4>
             <button className="x" onClick={() => setFlyout(null)}>
-              <X size={13} />
+              <X size={14} />
             </button>
           </div>
           <div className="f-b">
@@ -140,7 +140,7 @@ export function Flyouts(): React.ReactNode {
                   {selectedWs ? <small>{selectedWs.province}</small> : null}
                 </span>
                 <span className="cv">
-                  <ChevD size={12} />
+                  <ChevD size={14} />
                 </span>
               </button>
               <div className="poplist">
@@ -185,7 +185,7 @@ export function Flyouts(): React.ReactNode {
                   <small>{selectedPack?.official ? (selectedPack.builtin ? "内置" : "官方") : "第三方"}</small>
                 </span>
                 <span className="cv">
-                  <ChevD size={12} />
+                  <ChevD size={14} />
                 </span>
               </button>
               <div className="poplist">
@@ -212,7 +212,7 @@ export function Flyouts(): React.ReactNode {
                     openSettings("packs");
                   }}
                 >
-                  <Plus size={12} strokeWidth={2} />
+                  <Plus size={14} strokeWidth={2} />
                   <span className="nm">去设置安装更多…</span>
                 </button>
               </div>
@@ -238,7 +238,7 @@ export function Flyouts(): React.ReactNode {
           <div className="f-h">
             <h4>新建工作区</h4>
             <button className="x" onClick={() => setFlyout(null)}>
-              <X size={13} />
+              <X size={14} />
             </button>
           </div>
           <div className="f-b">
@@ -259,7 +259,7 @@ export function Flyouts(): React.ReactNode {
               >
                 <span className="v">{wsProv || "选择省份…"}</span>
                 <span className="cv">
-                  <ChevD size={12} />
+                  <ChevD size={14} />
                 </span>
               </button>
               <div className="poplist">
