@@ -750,7 +750,6 @@ export const r2mResults = {
   }),
   "session.delete": z.object({}),
   "session.rename": z.object({}),
-  "session.send": z.object({}),
   "session.send": z.object({ turnId: z.string() }),
   "session.abort": z.object({}),
   "session.regenerate": z.object({}),

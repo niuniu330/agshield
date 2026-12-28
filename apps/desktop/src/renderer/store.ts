@@ -3,7 +3,6 @@
  * view：chat / market / kb（市场与知识库为内容区整页，左栏保留——票 16 布局）。
  */
 import { create } from "zustand";
-import { applyRowDeltas, createUiPrefs, deviceSaveParams, type DeviceConfigInput } from "@agri/domain";
 import { activeWorkspaceIdOf, applyRowDeltas, createUiPrefs, deviceSaveParams, type DeviceConfigInput } from "@agri/domain";
 import { request } from "./rpc";
 import type {
@@ -483,7 +482,6 @@ export const useStore = create<Store>((set, get) => ({
       case "rows": {
         const { sessionId, transport } = evt;
         set((s) => {
-          return { rows: { ...s.rows, [sessionId]: applyRowDeltas(s.rows[sessionId] ?? [], transport.deltas) } };
           const cur = s.bySession[sessionId] ?? { rows: [], status: "idle" as const, queue: [] };
           const rows = transport.mode === "snapshot" ? transport.rows : applyRowDeltas(cur.rows, transport.deltas);
           return { bySession: { ...s.bySession, [sessionId]: { ...cur, rows } } };
