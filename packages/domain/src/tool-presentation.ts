@@ -23,6 +23,8 @@ export interface ToolPresentation {
   glyph: ToolGlyph;
   /** 成功后是否由专用组件行承载结果（隐藏工具行；失败/中断仍显示）。 */
   hiddenWhenDone?: boolean;
+  /** 运行态行最短展示时长（毫秒；缺省不压节奏）。报告类工具用它保证「生成中」至少 2 秒。 */
+  minRunMs?: number;
   /** 完成后由哪个专用结果卡承载（renderer 只消费此声明，不按 toolName 分派）。 */
   resultCard?: ToolResultCard;
   /** 参数摘要（运行中/折叠行展示）。 */
@@ -39,6 +41,13 @@ export interface ToolPresentation {
 export const sensorStructuredSchema = z.object({ fields: sensorFieldsSchema, capturedAt: z.number().optional() });
 /** get_camera_snapshot：main 侧 mcp.call 存帧后写入 assetId。 */
 export const cameraStructuredSchema = z.object({ assetId: z.string(), capturedAt: z.number().optional() });
+/** propose_memory：记忆确认卡消费的载荷（title / brief / 结构化病例 body）。 */
+export const memoryProposalStructuredSchema = z.object({
+  title: z.string().default(""),
+  brief: z.string().default(""),
+  body: z.unknown().default({}),
+});
+export type MemoryProposalStructured = z.infer<typeof memoryProposalStructuredSchema>;
 
 const searchResultsStructuredSchema = z.array(z.unknown());
 
@@ -123,6 +132,7 @@ export const TOOL_PRESENTATION: Record<string, ToolPresentation> = {
     verb: "诊断报告正在生成中",
     doneVerb: "诊断报告",
     glyph: "diagnosis",
+    minRunMs: 2000,
     argDetail: (args) => str(args, "entity") || "",
     resultDetail: (row) => {
       const card = diagnosisCardSchema.safeParse(row.structured);
@@ -134,6 +144,7 @@ export const TOOL_PRESENTATION: Record<string, ToolPresentation> = {
     verb: "防治建议正在生成中",
     doneVerb: "防治建议",
     glyph: "prevention",
+    minRunMs: 2000,
     argDetail: (args) => `${Array.isArray(args["plans"]) ? args["plans"].length : 0} 条建议`,
     resultDetail: (row) => {
       const block = preventionBlockSchema.safeParse(row.structured);
@@ -213,10 +224,14 @@ export function toolResultCard(row: ToolCallRow): ToolResultCard | null {
   return TOOL_PRESENTATION[row.toolName]?.resultCard ?? null;
 }
 
-/** projection 写 row.label 用；未登记的工具退回原名。 */
 /** 卡片结果行是否完成后隐藏工具行（旧工具 show_sources 等）。 */
 export function isToolHiddenWhenDone(row: ToolCallRow): boolean {
   return row.status === "done" && TOOL_PRESENTATION[row.toolName]?.hiddenWhenDone === true;
+}
+
+/** 工具运行态最短展示时长（毫秒）；未声明返回 0。 */
+export function toolMinRunMs(toolName: string): number {
+  return TOOL_PRESENTATION[toolName]?.minRunMs ?? 0;
 }
 
 export function toolLabel(toolName: string): string {

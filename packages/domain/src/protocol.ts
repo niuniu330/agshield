@@ -104,6 +104,12 @@ export const sessionSummarySchema = z.object({
 });
 export type SessionSummary = z.infer<typeof sessionSummarySchema>;
 
+/** 当前会话所属工作区 id（默认区为 null）；renderer 各处不再各自 sessions.find。 */
+export function activeWorkspaceIdOf(sessions: ReadonlyArray<Pick<SessionSummary, "id" | "workspaceId">>, activeSessionId: string | null): string | null {
+  if (!activeSessionId) return null;
+  return sessions.find((s) => s.id === activeSessionId)?.workspaceId ?? null;
+}
+
 export const modelConfigSchema = z.object({
   baseUrl: z.string().default(""),
   apiKey: z.string().default(""),
@@ -260,6 +266,49 @@ export const settingsSchema = z.object({
 export type SettingsDoc = z.infer<typeof settingsSchema>;
 
 // ---------------------------------------------------------------------------
+// 设置增量（settings.set）：键级整体替换，仅 model / webSearch 一层合并。
+// 形状在本 schema 收窄：调用者只传意图字段，不搬运整包快照；合并规则只此一处。
+// ---------------------------------------------------------------------------
+
+export const modelSettingsPatchSchema = z
+  .object({
+    providers: z.array(providerConfigSchema).optional(),
+    activeProviderId: z.string().optional(),
+    activeModelId: z.string().optional(),
+    think: z.enum(["low", "mid", "high"]).optional(),
+  })
+  .strict();
+export const webSearchPatchSchema = z
+  .object({
+    enabled: z.boolean().optional(),
+    mode: z.enum(["default", "custom"]).optional(),
+    customSearxngUrl: z.string().optional(),
+  })
+  .strict();
+export const settingsPatchSchema = z
+  .object({
+    theme: z.enum(["light", "dark", "system"]).optional(),
+    model: modelSettingsPatchSchema.optional(),
+    webSearch: webSearchPatchSchema.optional(),
+    memoryEnabled: z.boolean().optional(),
+    sensorPollSeconds: z.number().min(1).max(60).optional(),
+    archiveDir: z.string().optional(),
+    mcpServers: z.array(mcpServerSettingSchema).optional(),
+  })
+  .strict();
+export type SettingsPatch = z.infer<typeof settingsPatchSchema>;
+
+/** 应用增量到设置文档：键级替换，model / webSearch 各合并一层。 */
+export function patchSettings(doc: SettingsDoc, patch: SettingsPatch): SettingsDoc {
+  return settingsSchema.parse({
+    ...doc,
+    ...patch,
+    model: { ...doc.model, ...patch.model },
+    webSearch: { ...doc.webSearch, ...patch.webSearch },
+  });
+}
+
+// ---------------------------------------------------------------------------
 // 作物技能包（ADR-0006：两块结构，包不携带知识；2026-12-22 起 YOLO 为 v2 可选扩展，v1 不含检测器）
 // ---------------------------------------------------------------------------
 
@@ -390,7 +439,7 @@ export const r2mCommands = {
   "memory.delete": z.object({ id: z.string() }).strict(),
   "memory.setEnabled": z.object({ enabled: z.boolean() }).strict(),
   "settings.get": z.object({}).strict(),
-  "settings.set": z.object({ patch: z.record(z.string(), z.unknown()) }).strict(),
+  "settings.set": z.object({ patch: settingsPatchSchema }).strict(),
   "model.test": z.object({ baseUrl: z.string().url(), apiKey: z.string(), model: z.string() }).strict(),
   "pack.list": z.object({}).strict(),
   "pack.installFromDir": z.object({}).strict(),
@@ -702,6 +751,7 @@ export const r2mResults = {
   "session.delete": z.object({}),
   "session.rename": z.object({}),
   "session.send": z.object({}),
+  "session.send": z.object({ turnId: z.string() }),
   "session.abort": z.object({}),
   "session.regenerate": z.object({}),
   "session.export": z.object({ path: z.string(), images: z.number() }),

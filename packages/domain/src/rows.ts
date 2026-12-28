@@ -153,6 +153,16 @@ export const sensorFieldsSchema = z.object({
 });
 export type SensorFields = z.infer<typeof sensorFieldsSchema>;
 
+/** 六字段展示标签（顺序即展示顺序）；renderer 的看板与快照行共用这一份。 */
+export const SENSOR_FIELD_LABELS: Array<[keyof SensorFields, string]> = [
+  ["airTempC", "气温 ℃"],
+  ["airHumidityPct", "空气湿度 %"],
+  ["leafWetnessPct", "叶面湿度 %"],
+  ["lightUmol", "光照 μmol/m²·s"],
+  ["soilTempC", "土壤温度 ℃"],
+  ["soilHumidityPct", "土壤湿度 %"],
+];
+
 // ---------------------------------------------------------------------------
 // 7 种行
 // ---------------------------------------------------------------------------
