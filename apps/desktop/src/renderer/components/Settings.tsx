@@ -2,7 +2,8 @@
  * 设置（居中模态框）：左栏导航 + 右侧内容区。
  * 各页共用 Row / scard / sfield / sform 一套组件语言。
  */
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import { usePopover } from "../lib/popover";
 import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
 import { cropLabel, deviceClientKey, emptyMcpFormDraft, mcpFormToSetting, settingToMcpForm, type InstalledPack, type McpFormDraft, type McpServerSetting, type ModelEntry, type ProviderConfig, type Workspace, type MemoryItem } from "@agri/domain";
@@ -149,26 +150,18 @@ function ChevDown(): React.ReactNode {
 }
 
 function Dropdown<T extends string>({ value, options, onChange, className }: { value: T; options: Array<{ value: T; label: string }>; onChange: (v: T) => void; className?: string }): React.ReactNode {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDoc = (e: MouseEvent): void => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onDoc);
-    return () => document.removeEventListener("mousedown", onDoc);
-  }, [open]);
+  const ddId = useId();
+  const pop = usePopover(`settings:dd:${ddId}`);
   const cur = options.find((o) => o.value === value) ?? options[0];
   return (
-    <div className={`sdd ${open ? "open" : ""}`} ref={ref}>
-      <button type="button" className={`sel ${className ?? ""}`} onClick={() => setOpen((v) => !v)}>
+    <div className={`sdd ${pop.open ? "open" : ""}`} data-popover-root>
+      <button type="button" className={`sel ${className ?? ""}`} data-popover-trigger onClick={() => pop.toggle()}>
         <span className="v">{cur?.label ?? ""}</span>
         <span className="cv">
           <ChevDown />
         </span>
       </button>
-      {open ? (
+      {pop.open ? (
         <div className="sdd-menu">
           {options.map((o) => (
             <button
@@ -177,7 +170,7 @@ function Dropdown<T extends string>({ value, options, onChange, className }: { v
               className={`sdd-item ${o.value === value ? "on" : ""}`}
               onClick={() => {
                 onChange(o.value);
-                setOpen(false);
+                pop.close();
               }}
             >
               {o.label}
@@ -379,7 +372,6 @@ function ModelPage(): React.ReactNode {
       if (cur.baseUrl !== urlDraft || cur.apiKey !== keyDraft || cur.name !== name) {
         void st.saveSettings({
           model: {
-            ...msNow,
             providers: msNow.providers.map((p) => (p.id === cur.id ? { ...p, name, baseUrl: urlDraft, apiKey: keyDraft } : p)),
           },
         });
@@ -394,7 +386,7 @@ function ModelPage(): React.ReactNode {
 
   if (!settings || !ms) return null;
 
-  const updateProviders = (next: ProviderConfig[]): Promise<void> => saveSettings({ model: { ...ms, providers: next } });
+  const updateProviders = (next: ProviderConfig[]): Promise<void> => saveSettings({ model: { providers: next } });
 
   const patchProvider = (id: string, patch: Partial<ProviderConfig>): Promise<void> => updateProviders(providers.map((p) => (p.id === id ? { ...p, ...patch } : p)));
 
@@ -407,7 +399,7 @@ function ModelPage(): React.ReactNode {
   const removeProvider = async (id: string): Promise<void> => {
     if (!(await useStore.getState().askConfirm("删除该供应商及其模型列表？", { okText: "删除" }))) return;
     await updateProviders(providers.filter((p) => p.id !== id));
-    if (ms.activeProviderId === id) await saveSettings({ model: { ...ms, activeProviderId: undefined, activeModelId: undefined } });
+    if (ms.activeProviderId === id) await saveSettings({ model: { activeProviderId: undefined, activeModelId: undefined } });
     setSelId(null);
   };
 
@@ -557,7 +549,7 @@ function ModelPage(): React.ReactNode {
                       type="button"
                       className={`star ${isDefault ? "on" : ""}`}
                       title={isDefault ? "默认模型" : "设为默认"}
-                      onClick={() => void saveSettings({ model: { ...ms, activeProviderId: sel.id, activeModelId: m.id } })}
+                      onClick={() => void saveSettings({ model: { activeProviderId: sel.id, activeModelId: m.id } })}
                     >
                       <Star size={16} filled={isDefault} />
                     </button>
@@ -909,7 +901,7 @@ function SearchPage(): React.ReactNode {
       <h1>联网搜索</h1>
       <h2>搜索出口</h2>
       <div className="scard">
-        <Row label="启用联网搜索" control={<Toggle checked={ws.enabled} onChange={(v) => void saveSettings({ webSearch: { ...ws, enabled: v } })} />} />
+        <Row label="启用联网搜索" control={<Toggle checked={ws.enabled} onChange={(v) => void saveSettings({ webSearch: { enabled: v } })} />} />
         <Row
           label="当前出口"
           control={
@@ -928,7 +920,7 @@ function SearchPage(): React.ReactNode {
               <input
                 placeholder="https://searx.example.com"
                 value={ws.customSearxngUrl ?? ""}
-                onChange={(e) => void saveSettings({ webSearch: { ...ws, mode: e.target.value ? "custom" : "default", customSearxngUrl: e.target.value || undefined } })}
+                onChange={(e) => void saveSettings({ webSearch: { mode: e.target.value ? "custom" : "default", customSearxngUrl: e.target.value || undefined } })}
               />
             </div>
           }

@@ -9,10 +9,11 @@ import { ArrowDown } from "lucide-react";
 import { useStore, type Attachment, type QueuedMessage } from "../store";
 import { request } from "../rpc";
 import { assetUrl, fileToBase64, resolvePickedImages } from "../lib/assets";
-import type { Citation, ConversationRow, ModelSettings, ProviderConfig } from "@agri/domain";
+import { activeWorkspaceIdOf, resolveModelConfig, type Citation, type ConversationRow, type ProviderConfig } from "@agri/domain";
 import { ChevR, FileIcon, Sun, PaneOpen, ImageIcon, SensorIcon, CameraIcon, Plus, X, Back, Check, Leaf, Send, StopGenerate } from "./icons";
 import { Lightbox } from "./chat/FlowComponents";
 import { groupTurns, TurnView, type FlySource } from "./chat/TurnView";
+import { usePopover } from "../lib/popover";
 
 /** 稳定空数组引用：zustand v5 选择器返回新 [] 会导致无限重渲染（React #185） */
 const EMPTY_ROWS: ConversationRow[] = [];
@@ -29,8 +30,8 @@ const LIBRARY_LABELS: Record<Citation["library"], string> = {
 export function Chat(): React.ReactNode {
   const activeId = useStore((s) => s.activeSessionId);
   const sessions = useStore((s) => s.sessions);
-  const rows = useStore((s) => s.rows[activeId ?? ""] ?? EMPTY_ROWS);
-  const status = useStore((s) => s.sessionStatus[activeId ?? ""] ?? "idle");
+  const rows = useStore((s) => s.bySession[activeId ?? ""]?.rows ?? EMPTY_ROWS);
+  const status = useStore((s) => s.bySession[activeId ?? ""]?.status ?? "idle");
   const packs = useStore((s) => s.packs);
   const workspaces = useStore((s) => s.workspaces);
   const send = useStore((s) => s.send);
@@ -39,7 +40,7 @@ export function Chat(): React.ReactNode {
   const enqueue = useStore((s) => s.enqueue);
   const removeQueued = useStore((s) => s.removeQueued);
   const shiftQueued = useStore((s) => s.shiftQueued);
-  const queue = useStore((s) => (activeId ? s.queues[activeId] ?? EMPTY_QUEUE : EMPTY_QUEUE));
+  const queue = useStore((s) => (activeId ? s.bySession[activeId]?.queue ?? EMPTY_QUEUE : EMPTY_QUEUE));
   const renameSession = useStore((s) => s.renameSession);
   const settings = useStore((s) => s.settings);
   const paneCollapsed = useStore((s) => s.paneCollapsed);
@@ -51,14 +52,16 @@ export function Chat(): React.ReactNode {
   const sessionDevices = useStore((s) => s.sessionDevices);
   const removeAttachment = useStore((s) => s.removeAttachment);
   const clearAttachments = useStore((s) => s.clearAttachments);
-  const lastUsage = useStore((s) => (activeId ? s.lastUsage[activeId] : undefined));
+  const lastUsage = useStore((s) => (activeId ? s.bySession[activeId]?.usage : undefined));
   const showToast = useStore((s) => s.showToast);
 
   const [text, setText] = useState("");
-  const [plusOpen, setPlusOpen] = useState(false);
-  const [ctxPop, setCtxPop] = useState(false);
-  const [modelPop, setModelPop] = useState<"closed" | "providers" | "models">("closed");
+  // 三个弹层共用 popover module：互斥与点外部/Escape 关闭由 module 保证
+  const plusPop = usePopover("chat:plus");
+  const ctxPop = usePopover("chat:ctx");
+  const modelPop = usePopover("chat:model");
   const [modelPopProvider, setModelPopProvider] = useState(0);
+  const [modelSub, setModelSub] = useState(false);
   const [jumpVisible, setJumpVisible] = useState(false);
   const [lightbox, setLightbox] = useState<{ src: string; caption?: string } | null>(null);
   const [citePop, setCitePop] = useState<{ x: number; y: number; below: boolean; citation: Citation } | null>(null);
@@ -69,15 +72,14 @@ export function Chat(): React.ReactNode {
   const chatRef = useRef<HTMLDivElement>(null);
   const threadRef = useRef<HTMLDivElement>(null);
   const taRef = useRef<HTMLTextAreaElement>(null);
-  const composerRef = useRef<HTMLDivElement>(null);
   const attRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef(true);
-  const pendingFlyRef = useRef<FlySource | null>(null);
+  const [pendingFly, setPendingFly] = useState<{ turnId: string; source: FlySource } | null>(null);
   const sendingRef = useRef(false);
 
   const session = sessions.find((s) => s.id === activeId);
   const modelSettings = settings?.model;
-  const modelConfigured = Boolean(activeModel(modelSettings));
+  const modelConfigured = Boolean(modelSettings && resolveModelConfig({ model: modelSettings }));
   const streaming = status === "streaming";
 
   const activePack = useMemo(() => packs.find((p) => p.id === session?.cropPackId), [packs, session]);
@@ -103,19 +105,6 @@ export function Chat(): React.ReactNode {
     ta.style.height = "auto";
     ta.style.height = `${Math.min(ta.scrollHeight, 132)}px`;
   };
-
-  // 点击输入条外部关闭弹层
-  useEffect(() => {
-    const onDoc = (e: MouseEvent): void => {
-      if (composerRef.current && !composerRef.current.contains(e.target as Node)) {
-        setPlusOpen(false);
-        setCtxPop(false);
-        setModelPop("closed");
-      }
-    };
-    document.addEventListener("click", onDoc);
-    return () => document.removeEventListener("click", onDoc);
-  }, []);
 
   // 吸底跟随：用户滚离底部后不再自动追，改出「有新内容」按钮
   const scrollToBottom = (behavior: ScrollBehavior = "auto"): void => {
@@ -183,7 +172,7 @@ export function Chat(): React.ReactNode {
     if (!activeId || status !== "idle" || queue.length === 0 || !modelConfigured || awaitingStream) return;
     const timer = setTimeout(() => {
       const st = useStore.getState();
-      if (sendingRef.current || st.sessionStatus[activeId] !== "idle") return;
+      if (sendingRef.current || (st.bySession[activeId]?.status ?? "idle") !== "idle") return;
       const next = shiftQueued(activeId);
       if (!next) return;
       setAwaitingStream(true);
@@ -250,10 +239,11 @@ export function Chat(): React.ReactNode {
     sendingRef.current = true;
     setAwaitingStream(true);
     try {
-      pendingFlyRef.current = fly;
-      await send(msgText, assetIds);
+      const turnId = await send(msgText, assetIds);
+      // 回合身份来自 session.send 回执（seam 带出），不再靠文本相等反推
+      if (turnId && fly) setPendingFly({ turnId, source: fly });
     } catch (err) {
-      pendingFlyRef.current = null;
+      setPendingFly(null);
       setAwaitingStream(false);
       if (fromComposer) {
         setText(rawText);
@@ -307,7 +297,7 @@ export function Chat(): React.ReactNode {
 
   const grabCamera = async (): Promise<void> => {
     try {
-      const workspaceId = sessions.find((x) => x.id === activeId)?.workspaceId ?? null;
+      const workspaceId = activeWorkspaceIdOf(sessions, activeId);
       if (!workspaceId) {
         showToast("当前会话在默认区，没有设备配置；请到工作区里配置摄像头");
         return;
@@ -357,33 +347,13 @@ export function Chat(): React.ReactNode {
   };
 
   // 上下文圆环百分比：本轮用量未知时用当前模型条目的上下文窗口兜底，不再显示 "?"
-  const activeModelEntry = activeModel(modelSettings);
+  const activeModelEntry = modelSettings ? resolveModelConfig({ model: modelSettings }) : null;
   const ctxWindow = lastUsage?.contextWindow ?? activeModelEntry?.contextWindow ?? 0;
   const ctxPct = lastUsage && ctxWindow > 0 ? Math.round((lastUsage.promptTokens / ctxWindow) * 100) : 0;
   const ctxUsageText = lastUsage ? `${(lastUsage.promptTokens / 10000).toFixed(1)} 万` : "本轮未计入";
   const ctxTotalText = ctxWindow > 0 ? `${(ctxWindow / 10000).toFixed(1)} 万` : "上下文窗口未配置";
   const canSend = Boolean(text.trim() || attachments.length > 0);
-  const modelId = activeModelEntry?.id ?? "模型";
-
-  // 待飞入的用户消息：只对匹配的新回合传递一次
-  const flyPending = pendingFlyRef.current;
-  const flyTurnId =
-    flyPending && turns.length > 0
-      ? (() => {
-          const last = turns[turns.length - 1];
-          const u = last?.rows.find((r) => r.kind === "userInput");
-          if (
-            u &&
-            u.kind === "userInput" &&
-            u.text === flyPending.text &&
-            u.assetIds.length === flyPending.assetIds.length &&
-            u.assetIds.every((id, i) => id === flyPending.assetIds[i])
-          ) {
-            return last?.id ?? null;
-          }
-          return null;
-        })()
-      : null;
+  const modelId = activeModelEntry?.model ?? "模型";
 
   return (
     <main className={draft ? "col-main at-draft" : "col-main"}>
@@ -456,10 +426,8 @@ export function Chat(): React.ReactNode {
                   onLightbox={(src, caption) => setLightbox({ src, caption })}
                   onCite={showCite}
                   onCiteHide={() => setCitePop(null)}
-                  fly={turn.id === flyTurnId ? flyPending : null}
-                  onFlyDone={() => {
-                    pendingFlyRef.current = null;
-                  }}
+                  fly={pendingFly && turn.id === pendingFly.turnId ? pendingFly.source : null}
+                  onFlyDone={() => setPendingFly(null)}
                 />
               ))}
             </div>
@@ -492,7 +460,7 @@ export function Chat(): React.ReactNode {
         </div>
       )}
 
-      <div className={`composer-wrap${draft ? " hero" : ""}`} ref={composerRef}>
+      <div className={`composer-wrap${draft ? " hero" : ""}`}>
         {draft && (
           <div className="hero-mark" aria-hidden="true">
             <Leaf size={320} strokeWidth={0.7} />
@@ -597,23 +565,19 @@ export function Chat(): React.ReactNode {
               <span className="dot" />
               {activePack?.name ?? "作物诊断"}
             </button>
-            <div className={`plus ${plusOpen ? "open" : ""}`}>
+            <div className={`plus ${plusPop.open ? "open" : ""}`} data-popover-root>
               <button
                 className="chip ghost"
                 title="添加附件"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setPlusOpen((v) => !v);
-                  setCtxPop(false);
-                  setModelPop("closed");
-                }}
+                data-popover-trigger
+                onClick={() => plusPop.toggle()}
               >
                 <Plus size={16} strokeWidth={2} />
               </button>
               <div className="plusmenu">
                 <button
                   onClick={() => {
-                    setPlusOpen(false);
+                    plusPop.close();
                     void pickImages();
                   }}
                 >
@@ -626,7 +590,7 @@ export function Chat(): React.ReactNode {
                     <div className="dv" />
                     <button
                       onClick={() => {
-                        setPlusOpen(false);
+                        plusPop.close();
                         attachSensor();
                       }}
                     >
@@ -638,7 +602,7 @@ export function Chat(): React.ReactNode {
                 {sessionDevices.camera ? (
                   <button
                     onClick={() => {
-                      setPlusOpen(false);
+                      plusPop.close();
                       void grabCamera();
                     }}
                   >
@@ -649,20 +613,16 @@ export function Chat(): React.ReactNode {
               </div>
             </div>
             <div className="bar-right">
-              <div className="rel">
+              <div className="rel" data-popover-root>
                 <button
                   className="chip ghost"
                   title={`上下文容量 ${ctxUsageText} / ${ctxTotalText}（${ctxPct}%）`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setCtxPop((v) => !v);
-                    setPlusOpen(false);
-                    setModelPop("closed");
-                  }}
+                  data-popover-trigger
+                  onClick={() => ctxPop.toggle()}
                 >
                   <span className="ringc" style={{ "--p": ctxPct, "--rc": ctxPct > 80 ? "var(--danger)" : "var(--accent)" } as React.CSSProperties} />
                 </button>
-                <div className={`mpop ${ctxPop ? "open" : ""}`}>
+                <div className={`mpop ${ctxPop.open ? "open" : ""}`}>
                   <div className="cap">
                     <b>
                       上下文容量 <i>{ctxUsageText} / {ctxTotalText}</i>
@@ -675,22 +635,27 @@ export function Chat(): React.ReactNode {
                   <div className="mnote">尚无用量的会话按所选模型的上下文窗口估算。接近上限（80%）时，最旧的对话轮次会被整轮省略并附说明；对话历史仍完整保存在本地，快照与结论行不受影响。</div>
                 </div>
               </div>
-              <div className="rel">
+              <div className="rel" data-popover-root>
                 <button
                   className="chip ghost"
                   id="mc"
                   title="切换供应商 / 模型 / 思考强度"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setModelPop((v) => (v === "closed" ? "providers" : "closed"));
-                    setCtxPop(false);
-                    setPlusOpen(false);
+                  data-popover-trigger
+                  onClick={() => {
+                    modelPop.toggle();
+                    setModelPopProvider(0);
+                    setModelSub(false);
                   }}
                 >
-                  <span style={{ fontSize: 13.5 }}>{activeModel(modelSettings)?.id || "未配置模型"}</span>
+                  <span style={{ fontSize: 13.5 }}>{activeModelEntry?.model || "未配置模型"}</span>
                 </button>
-                <div className={`mpop ${modelPop !== "closed" ? "open" : ""}`}>
-                  {modelPop === "providers" ? (
+                <div className={`mpop ${modelPop.open ? "open" : ""}`}>
+                  {modelPop.open && modelSub ? (
+                    <ModelPicker
+                      provider={(modelSettings?.providers ?? []).filter((p) => p.enabled && p.models.length > 0)[modelPopProvider]}
+                      onBack={() => setModelSub(false)}
+                    />
+                  ) : (
                     <>
                       <div className="mlab">供应商</div>
                       {(modelSettings?.providers ?? []).filter((p) => p.enabled && p.models.length > 0).map((p, i) => (
@@ -700,7 +665,7 @@ export function Chat(): React.ReactNode {
                           onClick={(e) => {
                             e.stopPropagation();
                             setModelPopProvider(i);
-                            setModelPop("models");
+                            setModelSub(true);
                           }}
                         >
                           <span className="mn">
@@ -721,12 +686,7 @@ export function Chat(): React.ReactNode {
                         </div>
                       )}
                     </>
-                  ) : modelPop === "models" ? (
-                    <ModelPicker
-                      provider={(modelSettings?.providers ?? []).filter((p) => p.enabled && p.models.length > 0)[modelPopProvider]}
-                      onBack={() => setModelPop("providers")}
-                    />
-                  ) : null}
+                  )}
                 </div>
               </div>
               <button
@@ -734,7 +694,6 @@ export function Chat(): React.ReactNode {
                 title={streaming ? "停止（Esc）" : "发送（Enter）"}
                 aria-label={streaming ? "停止" : "发送"}
                 disabled={!streaming && !canSend}
-                data-flyout-trigger
                 onClick={() => {
                   if (streaming) void abort();
                   else void submit();
@@ -787,16 +746,6 @@ export function Chat(): React.ReactNode {
   );
 }
 
-/** 当前生效的模型条目（供应商 + 模型）。 */
-function activeModel(ms: ModelSettings | undefined): { id: string; provider: ProviderConfig; contextWindow: number } | null {
-  if (!ms) return null;
-  const providers = ms.providers.filter((p) => p.enabled && p.models.length > 0);
-  const provider = providers.find((p) => p.id === ms.activeProviderId) ?? providers[0];
-  if (!provider) return null;
-  const entry = provider.models.find((m) => m.id === ms.activeModelId) ?? provider.models[0];
-  return entry ? { id: entry.id, provider, contextWindow: entry.contextWindow } : null;
-}
-
 /** 模型二级弹层：模型列表 + 思考强度（票 07 UI）。 */
 function ModelPicker({ provider, onBack }: { provider: ProviderConfig | undefined; onBack: () => void }): React.ReactNode {
   const settings = useStore((s) => s.settings);
@@ -831,7 +780,7 @@ function ModelPicker({ provider, onBack }: { provider: ProviderConfig | undefine
             className={`mitem ${on ? "on" : ""}`}
             onClick={(e) => {
               e.stopPropagation();
-              void saveSettings({ model: { ...ms, activeProviderId: provider.id, activeModelId: m.id } });
+              void saveSettings({ model: { activeProviderId: provider.id, activeModelId: m.id } });
             }}
           >
             <span className="mn">
@@ -856,7 +805,7 @@ function ModelPicker({ provider, onBack }: { provider: ProviderConfig | undefine
               className={thinkIdx === i ? "on" : ""}
               onClick={(e) => {
                 e.stopPropagation();
-                void saveSettings({ model: { ...ms, think: level } });
+                void saveSettings({ model: { think: level } });
               }}
             >
               {t}

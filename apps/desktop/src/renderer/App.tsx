@@ -42,13 +42,18 @@ export default function App(): React.ReactNode {
         if (last) await st.openSession(last.id);
       }
     })();
+  }, [handleEvent]);
+
+  // 看板轮询周期跟随设置（传感器与摄像头页「刷新间隔」）；未配置传感器时轮空
+  const sensorPollMs = Math.max(1, Math.min(60, settings?.sensorPollSeconds ?? 2.5)) * 1000;
+  useEffect(() => {
     const timer = setInterval(() => {
       if (useStore.getState().sensorLive !== null) {
         void useStore.getState().refreshSensor();
       }
-    }, 2500);
+    }, sensorPollMs);
     return () => clearInterval(timer);
-  }, [handleEvent]);
+  }, [sensorPollMs]);
 
   useEffect(() => {
     if (settings?.theme) applyTheme(settings.theme);

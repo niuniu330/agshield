@@ -57,13 +57,3 @@ export function loadSettings(file: string): SettingsDoc {
 export function saveSettings(file: string, doc: SettingsDoc): void {
   writeFileSync(file, JSON.stringify(doc, null, 2), "utf8");
 }
-
-/** 增量合并（键级整体替换，不深合并——协议语义与 zcode state.updated 一致）。 */
-export function patchSettings(doc: SettingsDoc, patch: Record<string, unknown>): SettingsDoc {
-  return settingsSchema.parse({
-    ...doc,
-    ...patch,
-    model: { ...doc.model, ...((patch.model as object) ?? {}) },
-    webSearch: { ...doc.webSearch, ...((patch.webSearch as object) ?? {}) },
-  });
-}

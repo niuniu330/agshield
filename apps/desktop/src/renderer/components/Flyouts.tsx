@@ -6,6 +6,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
 import { PROVINCES } from "@agri/domain";
+import { usePopover } from "../lib/popover";
 import { X, Plus, ChevD } from "./icons";
 
 export function Flyouts(): React.ReactNode {
@@ -21,13 +22,13 @@ export function Flyouts(): React.ReactNode {
   // 新建会话
   const [selWs, setSelWs] = useState<string>("__default__");
   const [selPack, setSelPack] = useState<string>("");
-  const [ddWs, setDdWs] = useState(false);
-  const [ddPack, setDdPack] = useState(false);
+  const ddWs = usePopover("flyout:ws");
+  const ddPack = usePopover("flyout:pack");
   // 新建工作区
   const [wsName, setWsName] = useState("");
   const [wsProv, setWsProv] = useState("湖南省");
   const [wsAddr, setWsAddr] = useState("");
-  const [ddProv, setDdProv] = useState(false);
+  const ddProv = usePopover("flyout:prov");
   const [ddProvUp, setDdProvUp] = useState(false);
   const [creating, setCreating] = useState(false);
   const [nameErr, setNameErr] = useState(false);
@@ -42,9 +43,9 @@ export function Flyouts(): React.ReactNode {
       const builtin = packs.find((p) => p.official) ?? packs[0];
       const preferred = packs.find((p) => p.id === uiPrefs.get("defaultPack"));
       setSelPack(preferred?.id ?? builtin?.id ?? "");
-      setDdWs(false);
-      setDdPack(false);
-      setDdProv(false);
+      ddWs.close();
+      ddPack.close();
+      ddProv.close();
     }
   }, [flyout, packs]);
 
@@ -58,9 +59,9 @@ export function Flyouts(): React.ReactNode {
         return;
       }
       if (!el.closest(".dd")) {
-        setDdWs(false);
-        setDdPack(false);
-        setDdProv(false);
+        ddWs.close();
+        ddPack.close();
+        ddProv.close();
       }
     };
     document.addEventListener("click", onDoc);
@@ -132,14 +133,11 @@ export function Flyouts(): React.ReactNode {
           </div>
           <div className="f-b">
             <div className="f-lab">工作区</div>
-            <div className={`dd ${ddWs ? "open" : ""}`}>
+            <div className={`dd ${ddWs.open ? "open" : ""}`} data-popover-root>
               <button
                 className="selrow"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setDdWs((v) => !v);
-                  setDdPack(false);
-                }}
+                data-popover-trigger
+                onClick={() => ddWs.toggle()}
               >
                 <span className="v">
                   {selectedWs ? `${selectedWs.name}` : "默认区"}
@@ -154,7 +152,7 @@ export function Flyouts(): React.ReactNode {
                   className={`pop-it ${selWs === "__default__" ? "on" : ""}`}
                   onClick={() => {
                     setSelWs("__default__");
-                    setDdWs(false);
+                    ddWs.close();
                   }}
                 >
                   <span className="nm">默认区</span>
@@ -165,7 +163,7 @@ export function Flyouts(): React.ReactNode {
                     className={`pop-it ${selWs === w.id ? "on" : ""}`}
                     onClick={() => {
                       setSelWs(w.id);
-                      setDdWs(false);
+                      ddWs.close();
                     }}
                   >
                     <span className="nm">{w.name}</span>
@@ -177,14 +175,11 @@ export function Flyouts(): React.ReactNode {
             <div className="f-lab" style={{ marginTop: 6 }}>
               作物技能包
             </div>
-            <div className={`dd ${ddPack ? "open" : ""}`}>
+            <div className={`dd ${ddPack.open ? "open" : ""}`} data-popover-root>
               <button
                 className="selrow"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setDdPack((v) => !v);
-                  setDdWs(false);
-                }}
+                data-popover-trigger
+                onClick={() => ddPack.toggle()}
               >
                 <span className="v">
                   {selectedPack ? `${selectedPack.name} v${selectedPack.version}` : "选择技能包"}
@@ -201,7 +196,7 @@ export function Flyouts(): React.ReactNode {
                     className={`pop-it ${selPack === p.id ? "on" : ""}`}
                     onClick={() => {
                       setSelPack(p.id);
-                      setDdPack(false);
+                      ddPack.close();
                     }}
                   >
                     <span className="nm">
@@ -263,14 +258,14 @@ export function Flyouts(): React.ReactNode {
             <div className="f-lab" style={{ marginTop: 8 }}>
               省份
             </div>
-            <div className={`dd ${ddProv ? "open" : ""} ${ddProvUp ? "up" : ""}`}>
+            <div className={`dd ${ddProv.open ? "open" : ""} ${ddProvUp ? "up" : ""}`} data-popover-root>
               <button
                 className="selrow"
+                data-popover-trigger
                 onClick={(e) => {
-                  e.stopPropagation();
                   const r = e.currentTarget.getBoundingClientRect();
                   setDdProvUp(window.innerHeight - r.bottom < 250);
-                  setDdProv((v) => !v);
+                  ddProv.toggle();
                 }}
               >
                 <span className="v">{wsProv || "选择省份…"}</span>
@@ -285,7 +280,7 @@ export function Flyouts(): React.ReactNode {
                     className={`pop-it ${wsProv === p ? "on" : ""}`}
                     onClick={() => {
                       setWsProv(p);
-                      setDdProv(false);
+                      ddProv.close();
                     }}
                   >
                     <span className="nm">{p}</span>

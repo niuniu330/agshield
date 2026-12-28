@@ -27,13 +27,12 @@ import { request } from "../../rpc";
 import { assetUrl } from "../../lib/assets";
 import { useSmoothText } from "../../lib/useSmoothText";
 import { PhraseSpans } from "./Markdown";
-import { cropLabel, toolPresentation } from "@agri/domain";
+import { SENSOR_FIELD_LABELS, cropLabel, memoryProposalStructuredSchema, toolPresentation } from "@agri/domain";
 import type {
   Citation,
   ConversationRow,
   DiagnosisCard,
   PreventionPlan,
-  SensorFields,
   ToolCallRow,
   ToolGlyph,
 } from "@agri/domain";
@@ -362,15 +361,6 @@ export function ImageEvidenceView({
 // 传感器快照（不可变证据）
 // ---------------------------------------------------------------------------
 
-const SENSOR_CELLS: Array<[keyof SensorFields, string]> = [
-  ["airTempC", "气温 ℃"],
-  ["airHumidityPct", "空气湿度 %"],
-  ["leafWetnessPct", "叶面湿度 %"],
-  ["lightUmol", "光照 µmol/m²·s"],
-  ["soilTempC", "土壤温度 ℃"],
-  ["soilHumidityPct", "土壤湿度 %"],
-];
-
 export function SensorSnapshotView({ row }: { row: ConversationRow & { kind: "sensorSnapshot" } }): React.ReactNode {
   const [open, setOpen] = useState(false);
   const time = new Date(row.capturedAt).toLocaleTimeString("zh-CN", { hour12: false });
@@ -393,7 +383,7 @@ export function SensorSnapshotView({ row }: { row: ConversationRow & { kind: "se
       {open ? (
         <div className="blk snap">
           <div className="sgrid">
-            {SENSOR_CELLS.map(([key, label], i) => (
+            {SENSOR_FIELD_LABELS.map(([key, label], i) => (
               <div key={key} className="sc" style={{ "--i": i } as React.CSSProperties}>
                 <b>{row.fields[key]}</b>
                 <small>{label}</small>
@@ -722,7 +712,8 @@ export function MemoryCardView({ row }: { row: ConversationRow & { kind: "toolCa
   const state = memCards[cardKey];
   if (state === "dismissed") return null;
 
-  const p = (row.structured ?? {}) as { title?: string; brief?: string; body?: unknown };
+  const parsed = memoryProposalStructuredSchema.safeParse(row.structured ?? {});
+  const p = parsed.success ? parsed.data : { title: "", brief: "", body: {} };
   const session = sessions.find((s) => s.id === activeId);
   const ws = workspaces.find((w) => w.id === session?.workspaceId);
   const pack = packs.find((x) => x.id === session?.cropPackId);
@@ -740,10 +731,10 @@ export function MemoryCardView({ row }: { row: ConversationRow & { kind: "toolCa
     try {
       await request("memory.create", {
         workspaceId: session?.workspaceId ?? null,
-        crop: pack?.crop ?? "水稻",
-        title: p.title ?? "",
-        brief: p.brief ?? "",
-        body: p.body ?? {},
+        crop: pack ? cropLabel(pack.crop) : "",
+        title: p.title,
+        brief: p.brief,
+        body: p.body,
         sourceSessionId: session?.id,
       });
       setMemCard(cardKey, "saved");
@@ -761,9 +752,9 @@ export function MemoryCardView({ row }: { row: ConversationRow & { kind: "toolCa
         <span className="to">存入 {ws?.name ?? "默认区"}</span>
       </div>
       <div className="msum">
-        <b>{p.title ?? "本次诊断"}</b>
+        <b>{p.title || "本次诊断"}</b>
         <br />
-        {p.brief ?? ""}
+        {p.brief}
       </div>
       {session?.workspaceId ? (
         <div className="macts">

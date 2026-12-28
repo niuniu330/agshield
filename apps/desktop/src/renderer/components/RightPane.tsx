@@ -5,7 +5,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
-import { CROP_LABELS, UI_PREF_LIMITS, deviceClientKey, type DiagnosisRecentItem, type SensorFields } from "@agri/domain";
+import { CROP_LABELS, SENSOR_FIELD_LABELS, UI_PREF_LIMITS, activeWorkspaceIdOf, deviceClientKey, type DiagnosisRecentItem } from "@agri/domain";
+import { assetUrl } from "../lib/assets";
 import { Chart, Book, CameraIcon, X, Plus, PaneToggle, Search } from "./icons";
 import { KbCropSwitcher, KbEntityList, filterKbEntities } from "./KbCropSwitch";
 
@@ -26,15 +27,6 @@ const TAB_META: Record<TabId, { label: string; icon: React.ReactNode }> = {
 
 /** 右栏宽度：localStorage 记忆，夹在 260–640px（domain 的 ui-prefs 负责夹取）。 */
 const paneWidth = (): number => uiPrefs.get("paneWidth");
-
-const SENSOR_LABELS: Array<[keyof SensorFields, string]> = [
-  ["airTempC", "气温 ℃"],
-  ["airHumidityPct", "空气湿度 %"],
-  ["leafWetnessPct", "叶面湿度 %"],
-  ["lightUmol", "光照强度 μmol/m²·s"],
-  ["soilTempC", "土壤温度 ℃"],
-  ["soilHumidityPct", "土壤湿度 %"],
-];
 
 function sensorDecimals(): number {
   return uiPrefs.get("sensorPrecision");
@@ -182,8 +174,7 @@ function Dashboard(): React.ReactNode {
   const [footprints, setFootprints] = useState<DiagnosisRecentItem[]>([]);
   const lastLeaf = useRef<number | null>(null);
 
-  const activeSession = sessions.find((x) => x.id === activeSessionId);
-  const activeWsId = activeSession?.workspaceId ?? null;
+  const activeWsId = activeWorkspaceIdOf(sessions, activeSessionId);
   // 看板看哪块田：显式选择优先，默认跟随当前会话（票 43）；只列已配置传感器的工作区，默认区不在列表里
   const viewWsId = dashWorkspaceId ?? activeWsId;
   const viewWs = viewWsId ? workspaces.find((w) => w.id === viewWsId) : undefined;
@@ -291,7 +282,7 @@ function Dashboard(): React.ReactNode {
           </div>
         ) : f ? (
           <div className="sensor-grid" style={{ gridTemplateColumns: "repeat(3,1fr)", rowGap: 12 }}>
-            {SENSOR_LABELS.map(([k, label]) => (
+            {SENSOR_FIELD_LABELS.map(([k, label]) => (
               <div key={k} className="cell">
                 <b>{k === "lightUmol" ? (f[k] ?? 0).toFixed(0) : (f[k] ?? 0).toFixed(dec)}</b>
                 <small>{label}</small>
@@ -466,7 +457,7 @@ function CamPane(): React.ReactNode {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   // 摄像头属于会话所属工作区（票 43）；默认区没有设备
-  const activeWsId = sessions.find((x) => x.id === activeSessionId)?.workspaceId ?? null;
+  const activeWsId = activeWorkspaceIdOf(sessions, activeSessionId);
   const camKey = activeWsId ? deviceClientKey(activeWsId, "camera") : "";
 
   const refresh = async (): Promise<void> => {
@@ -510,7 +501,7 @@ function CamPane(): React.ReactNode {
       </div>
       <div className="camframe">
         {frame ? (
-          <img src={assetUrlOf(frame.assetId)} style={{ maxHeight: 240 }} alt="摄像头当前帧" />
+          <img src={assetUrl(frame.assetId)} style={{ maxHeight: 240 }} alt="摄像头当前帧" />
         ) : (
           <div style={{ height: 180, display: "grid", placeItems: "center", color: "var(--fg-3)", fontSize: 12, padding: 12, textAlign: "center" }}>
             {busy ? <span className="spin" /> : (err ?? "暂无帧")}
@@ -554,9 +545,5 @@ function CamPane(): React.ReactNode {
       )}
     </div>
   );
-}
-
-function assetUrlOf(assetId: string): string {
-  return `agri-asset://${assetId}/${assetId}`;
 }
 

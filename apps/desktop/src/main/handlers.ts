@@ -7,6 +7,7 @@ import { dialog } from "electron";
 import { createMcpClient } from "@agri/harness";
 import {
   parseR2mCommand,
+  patchSettings,
   resolveModelConfig,
   deviceName,
   type MarketEntry,
@@ -15,9 +16,9 @@ import {
   type R2mParams,
   type R2mResult,
   type SettingsDoc,
+  type SettingsPatch,
 } from "@agri/domain";
 import type { Db } from "./db.js";
-import { patchSettings } from "./settings.js";
 import * as assets from "./assets.js";
 import type { AppDirs } from "./paths.js";
 import { settingToMcpConfig, type McpHost } from "./mcp-host.js";
@@ -62,7 +63,7 @@ export function createHandlers(ctx: MainContext) {
       };
     });
 
-  const persistSettings = (patch: Record<string, unknown>): SettingsDoc => {
+  const persistSettings = (patch: SettingsPatch): SettingsDoc => {
     const next = patchSettings(ctx.getSettings(), patch);
     ctx.setSettings(next);
     ctx.saveSettings();
@@ -128,14 +129,15 @@ export function createHandlers(ctx: MainContext) {
       if (!ctx.agentHost.isReady()) throw new Error("诊断服务尚未就绪，请稍候");
       // 幂等确保 agent 内运行时存在；prompt 收到 agent 确认后才视为发送成功，失败可由 UI 恢复草稿
       await ctx.agentHost.openSession(p.sessionId);
+      const turnId = newSessionTurnId();
       await ctx.agentHost.prompt(p.sessionId, {
-        turnId: newSessionTurnId(),
+        turnId,
         text: p.text,
         assetIds: p.assetIds,
         assetMeta: assetMetaFor(p.assetIds),
       });
       ctx.sessionStore.autoTitle(p.sessionId, p.text);
-      return {};
+      return { turnId };
     },
     "session.abort": async (p) => {
       await ctx.agentHost.abort(p.sessionId);

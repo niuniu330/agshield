@@ -12,6 +12,7 @@ import {
   createProjection,
   cropProfileForPack,
   librariesForPack,
+  toolMinRunMs,
   type AgentBridge,
   type AssetReadResult,
   type ConversationRow,
@@ -49,9 +50,6 @@ interface Prompt {
 }
 
 const FLUSH_MS = 40;
-/** 诊断报告 / 防治建议「生成中」至少保持 2 秒（提前生成完就补等待；超过 2 秒按实际）。 */
-const MIN_REPORT_MS = 2000;
-const REPORT_TOOLS: Record<string, true> = { report_diagnosis: true, report_prevention: true };
 type ToolExecEnd = Extract<AgentEvent, { type: "tool_execution_end" }>;
 type PendingReport = { timer: ReturnType<typeof setTimeout>; ev: ToolExecEnd; at: number };
 
@@ -246,17 +244,19 @@ export class SessionRuntime {
   }
 
   private onLoopEvent(ev: AgentEvent, turnId: string, model: Model): void {
-    if (ev.type === "message_update" && ev.delta.kind === "toolCallStart" && REPORT_TOOLS[ev.delta.name]) {
+    // 「哪些工具要保最短展示时长」由工具呈现契约声明（minRunMs），session 不认工具名
+    if (ev.type === "message_update" && ev.delta.kind === "toolCallStart" && toolMinRunMs(ev.delta.name) > 0) {
       this.reportStartedAt.set(ev.delta.id, Date.now());
     }
-    if (ev.type === "tool_execution_end" && REPORT_TOOLS[ev.toolName]) {
+    const minRunMs = ev.type === "tool_execution_end" ? toolMinRunMs(ev.toolName) : 0;
+    if (ev.type === "tool_execution_end" && minRunMs > 0) {
       const startedAt = this.reportStartedAt.get(ev.toolCallId);
       this.reportStartedAt.delete(ev.toolCallId);
-      const elapsed = startedAt === undefined ? MIN_REPORT_MS : Date.now() - startedAt;
-      if (elapsed < MIN_REPORT_MS) {
-        // 先把「生成中」行发出去；完成态与卡片等够 2 秒后再发
+      const elapsed = startedAt === undefined ? minRunMs : Date.now() - startedAt;
+      if (elapsed < minRunMs) {
+        // 先把「生成中」行发出去；完成态与卡片等够最短展示时长后再发
         this.flushNow();
-        const hold = MIN_REPORT_MS - elapsed;
+        const hold = minRunMs - elapsed;
         let entry: PendingReport;
         const timer = setTimeout(() => {
           this.pendingReports = this.pendingReports.filter((p) => p !== entry);

@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { UI_PREF_LIMITS, type SessionSummary, type Workspace } from "@agri/domain";
 import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
+import { usePopover } from "../lib/popover";
 import { Leaf, NewChat, Plus, Book, Market, Search, Gear } from "./icons";
 
 function relTime(ts: number, absolute: boolean): string {
@@ -44,25 +45,38 @@ export function Sidebar(): React.ReactNode {
   const [filterOpen, setFilterOpen] = useState(false);
   const [folded, setFolded] = useState<Record<string, boolean>>({});
   const [menu, setMenu] = useState<CtxMenu | null>(null);
+  const menuPop = usePopover("sidebar:menu");
   const [renameDlg, setRenameDlg] = useState<{ id: string; value: string } | null>(null);
   const [sideWidth, setSideWidth] = useState(() => uiPrefs.get("sideWidth"));
   const filterRef = useRef<HTMLInputElement>(null);
 
+  // 菜单打开/关闭由 popover module 管（点外部 / Escape / 点别的菜单）；右键换目标时保持打开
+  const openMenu = (next: CtxMenu): void => {
+    setMenu(next);
+    menuPop.setOpen(true);
+  };
+  const closeMenu = (): void => {
+    setMenu(null);
+    menuPop.close();
+  };
+  const menuShown = menuPop.open;
   useEffect(() => {
-    if (!menu) return;
-    const close = (): void => setMenu(null);
-    window.addEventListener("click", close);
+    if (!menuPop.open) setMenu(null);
+  }, [menuPop.open]);
+  // 右键菜单额外约定：在空白处再右键或窗口尺寸变化时关闭（click/Escape 由 popover module 统一处理）
+  useEffect(() => {
+    if (!menuPop.open) return;
+    const close = (): void => closeMenu();
     window.addEventListener("contextmenu", close);
     window.addEventListener("resize", close);
     return () => {
-      window.removeEventListener("click", close);
       window.removeEventListener("contextmenu", close);
       window.removeEventListener("resize", close);
     };
-  }, [menu]);
+  }, [menuPop.open]);
 
   const exportSession = async (s: SessionSummary): Promise<void> => {
-    setMenu(null);
+    closeMenu();
     try {
       const r = await request("session.export", { id: s.id });
       if (!r.path) return;
@@ -73,7 +87,7 @@ export function Sidebar(): React.ReactNode {
   };
 
   const deleteWorkspaceFromMenu = async (w: Workspace): Promise<void> => {
-    setMenu(null);
+    closeMenu();
     try {
       const preview = await request("workspace.deletePreview", { id: w.id });
       if (
@@ -95,7 +109,7 @@ export function Sidebar(): React.ReactNode {
 
   // Electron 不实现 window.prompt（无弹窗、直接返回 null），重命名改用应用内对话框
   const renameFromMenu = (s: SessionSummary): void => {
-    setMenu(null);
+    closeMenu();
     setRenameDlg({ id: s.id, value: s.title });
   };
 
@@ -242,7 +256,7 @@ export function Sidebar(): React.ReactNode {
                     ? (e) => {
                         e.preventDefault();
                         e.stopPropagation();
-                        setMenu({ kind: "workspace", id: g.workspaceId as string, x: e.clientX, y: e.clientY });
+                        openMenu({ kind: "workspace", id: g.workspaceId as string, x: e.clientX, y: e.clientY });
                       }
                     : undefined
                 }
@@ -267,7 +281,7 @@ export function Sidebar(): React.ReactNode {
                       onContextMenu={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
-                        setMenu({ kind: "session", id, x: e.clientX, y: e.clientY });
+                        openMenu({ kind: "session", id, x: e.clientX, y: e.clientY });
                       }}
                     >
                       <span className="s-title">{s.title}</span>
@@ -291,14 +305,14 @@ export function Sidebar(): React.ReactNode {
           <span>设置</span>
         </button>
       </div>
-      {menu
+      {menuShown && menu
         ? (() => {
             const style = { left: Math.min(menu.x, window.innerWidth - 190), top: Math.min(menu.y, window.innerHeight - 150) };
             if (menu.kind === "workspace") {
               const w = workspaces.find((x) => x.id === menu.id);
               if (!w) return null;
               return (
-                <div className="ctxmenu" style={style} onClick={(e) => e.stopPropagation()}>
+                <div className="ctxmenu" style={style} data-popover-root onClick={(e) => e.stopPropagation()}>
                   <button onClick={() => void deleteWorkspaceFromMenu(w)} className="danger">
                     删除工作区…
                   </button>
@@ -308,10 +322,10 @@ export function Sidebar(): React.ReactNode {
             const s = sessions.find((x) => x.id === menu.id);
             if (!s) return null;
             return (
-              <div className="ctxmenu" style={style} onClick={(e) => e.stopPropagation()}>
+              <div className="ctxmenu" style={style} data-popover-root onClick={(e) => e.stopPropagation()}>
                 <button
                   onClick={() => {
-                    setMenu(null);
+                    closeMenu();
                     void openSession(s.id);
                   }}
                 >
@@ -323,7 +337,7 @@ export function Sidebar(): React.ReactNode {
                 <button
                   className="danger"
                   onClick={() => {
-                    setMenu(null);
+                    closeMenu();
                     void useStore
                       .getState()
                       .askConfirm(`删除会话「${s.title}」？该操作不可恢复。`, { okText: "删除" })
