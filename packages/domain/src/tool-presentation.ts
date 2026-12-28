@@ -94,6 +94,7 @@ export const TOOL_PRESENTATION: Record<string, ToolPresentation> = {
     label: "田间环境",
     verb: "读取田间环境",
     glyph: "gauge",
+    hiddenWhenDone: true,
     argDetail: () => "传感器",
     resultDetail: (row) => {
       const reading = sensorStructuredSchema.safeParse(row.structured);
@@ -104,6 +105,7 @@ export const TOOL_PRESENTATION: Record<string, ToolPresentation> = {
     label: "田间实况",
     verb: "查看田间实况",
     glyph: "eye",
+    hiddenWhenDone: true,
     argDetail: () => "摄像头",
     resultDetail: (row) => (cameraStructuredSchema.safeParse(row.structured).success ? "摄像头画面" : firstLine(row.output)),
   },

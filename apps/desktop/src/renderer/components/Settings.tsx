@@ -6,7 +6,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
 import { cropLabel, deviceClientKey, emptyMcpFormDraft, mcpFormToSetting, settingToMcpForm, type InstalledPack, type McpFormDraft, type McpServerSetting, type ModelEntry, type ProviderConfig, type Workspace, type MemoryItem } from "@agri/domain";
-import { Search, ModelLayers, CropPack, McpServer, Sliders, ThemeSun, Keyboard, MemoryCase, CameraIcon, Lock, Info, Plus, Star, Bolt, Edit, Trash, Leaf } from "./icons";
+import { Search, ModelLayers, CropPack, McpServer, Sliders, ThemeSun, Keyboard, MemoryCase, CameraIcon, Lock, Info, Plus, Star, Bolt, Edit, Trash } from "./icons";
 
 type PageId = "appearance" | "general" | "model" | "packs" | "memory" | "search" | "devices" | "device-mcp" | "privacy" | "shortcuts" | "about";
 
@@ -1445,9 +1445,7 @@ function AboutPage(): React.ReactNode {
     <div>
       <h1>关于</h1>
       <div className="about-hero">
-        <div className="brand-mark">
-          <Leaf size={20} strokeWidth={2} />
-        </div>
+        <img className="about-mark" src="./favicon.png" alt="" width={32} height={32} />
         <div>
           <b>Agshield</b>
           <span>版本 0.1.0</span>

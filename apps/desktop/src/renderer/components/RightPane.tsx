@@ -11,6 +11,13 @@ import { KbCropSwitcher, KbEntityList, filterKbEntities } from "./KbCropSwitch";
 
 type TabId = "dash" | "kb" | "cam";
 
+const NEW_TAB_ICON = (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M3 10h18" />
+  </svg>
+);
+
 const TAB_META: Record<TabId, { label: string; icon: React.ReactNode }> = {
   dash: { label: "数据看板", icon: <Chart size={17} /> },
   kb: { label: "知识库", icon: <Book size={17} /> },
@@ -68,17 +75,25 @@ export function RightPane(): React.ReactNode {
     const next = openTabs.filter((t) => t !== id);
     setOpenTabs(next);
     if (next.length === 0) {
-      setActive("new");
+      // 最后一个标签被关掉 → 收起右栏，不再凭空补一个新标签页
+      setActive("dash");
       togglePane();
     } else if (active === id) {
-      setActive(next[0] ?? "new");
+      setActive(next[next.length - 1] ?? "dash");
     }
   };
 
   const openFromNew = (id: string): void => {
     // 新标签页「打开」：当前 new 标签原地变成目标（不另开标签，票 22）
-    if (!openTabs.includes(id)) setOpenTabs([...openTabs, id]);
+    const next = openTabs.filter((t) => t !== "new");
+    if (!next.includes(id)) next.push(id);
+    setOpenTabs(next);
     setActive(id);
+  };
+
+  const addNewTab = (): void => {
+    if (!openTabs.includes("new")) setOpenTabs([...openTabs, "new"]);
+    setActive("new");
   };
 
   return (
@@ -88,40 +103,25 @@ export function RightPane(): React.ReactNode {
       {/* 右栏拥有自己的标题栏段（ZCode 分区语义）：tabs 归右栏，折叠按钮与窗控贴窗口右上角 */}
       <div className="pane-head">
         <div className="tabs">
-          {openTabs.map((t) => (
-            <button key={t} className={`tab ${active === t ? "active" : ""}`} onClick={() => setActive(t)}>
-              {TAB_META[t as TabId].icon}
-              <span>{TAB_META[t as TabId].label}</span>
-              <span
-                className="x"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  closeTab(t);
-                }}
-              >
-                <X size={11} />
-              </span>
-            </button>
-          ))}
-          {active === "new" && (
-            <button className="tab active">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                <rect x="3" y="4" width="18" height="16" rx="2" />
-                <path d="M3 10h18" />
-              </svg>
-              <span>新标签页</span>
-              <span
-                className="x"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setActive(openTabs[0] ?? "new");
-                }}
-              >
-                <X size={11} />
-              </span>
-            </button>
-          )}
-          <button className="tab-add" title="新标签页" onClick={() => setActive("new")}>
+          {openTabs.map((t) => {
+            const meta = t === "new" ? { label: "新标签页", icon: NEW_TAB_ICON } : TAB_META[t as TabId];
+            return (
+              <button key={t} className={`tab ${active === t ? "active" : ""}`} onClick={() => setActive(t)}>
+                {meta.icon}
+                <span>{meta.label}</span>
+                <span
+                  className="x"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    closeTab(t);
+                  }}
+                >
+                  <X size={11} />
+                </span>
+              </button>
+            );
+          })}
+          <button className="tab-add" title="新标签页" onClick={addNewTab}>
             <Plus size={16} strokeWidth={2} />
           </button>
         </div>
