@@ -3,6 +3,7 @@
  * 各页共用 Row / scard / sfield / sform 一套组件语言。
  */
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { usePopover } from "../lib/popover";
 import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
@@ -152,32 +153,50 @@ function ChevDown(): React.ReactNode {
 function Dropdown<T extends string>({ value, options, onChange, className }: { value: T; options: Array<{ value: T; label: string }>; onChange: (v: T) => void; className?: string }): React.ReactNode {
   const ddId = useId();
   const pop = usePopover(`settings:dd:${ddId}`);
+  const btnRef = useRef<HTMLButtonElement>(null);
   const cur = options.find((o) => o.value === value) ?? options[0];
+  // portal 到 body 并按触发按钮定位：卡片 overflow:hidden 不再裁剪菜单
+  const rect = pop.open ? btnRef.current?.getBoundingClientRect() : undefined;
+  // 界面字号缩放（html zoom）下 getBoundingClientRect 已是设备像素，直接用它即可
+  const below = rect ? rect.bottom + 4 + Math.min(options.length * 30 + 8, 260) <= window.innerHeight : true;
   return (
     <div className={`sdd ${pop.open ? "open" : ""}`} data-popover-root>
-      <button type="button" className={`sel ${className ?? ""}`} data-popover-trigger onClick={() => pop.toggle()}>
+      <button ref={btnRef} type="button" className={`sel ${className ?? ""}`} data-popover-trigger onClick={() => pop.toggle()}>
         <span className="v">{cur?.label ?? ""}</span>
         <span className="cv">
           <ChevDown />
         </span>
       </button>
-      {pop.open ? (
-        <div className="sdd-menu">
-          {options.map((o) => (
-            <button
-              key={o.value}
-              type="button"
-              className={`sdd-item ${o.value === value ? "on" : ""}`}
-              onClick={() => {
-                onChange(o.value);
-                pop.close();
+      {pop.open && rect
+        ? createPortal(
+            <div
+              className="sdd-menu"
+              style={{
+                position: "fixed",
+                left: Math.max(8, Math.min(rect.left, window.innerWidth - 168)),
+                top: below ? rect.bottom + 4 : undefined,
+                bottom: below ? undefined : window.innerHeight - rect.top + 4,
+                maxHeight: below ? Math.min(260, window.innerHeight - rect.bottom - 12) : Math.min(260, rect.top - 12),
+                minWidth: rect.width,
               }}
             >
-              {o.label}
-            </button>
-          ))}
-        </div>
-      ) : null}
+              {options.map((o) => (
+                <button
+                  key={o.value}
+                  type="button"
+                  className={`sdd-item ${o.value === value ? "on" : ""}`}
+                  onClick={() => {
+                    onChange(o.value);
+                    pop.close();
+                  }}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }
