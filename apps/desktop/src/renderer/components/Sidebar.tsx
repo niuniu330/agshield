@@ -1,6 +1,6 @@
 /** 左栏（原型 1:1）：品牌、导航、按田分组会话、新建工作区、底部账号。 */
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import type { SessionSummary, Workspace } from "@agri/domain";
+import { UI_PREF_LIMITS, type SessionSummary, type Workspace } from "@agri/domain";
 import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
 import { Leaf, NewChat, Plus, Book, Market, Search, Gear } from "./icons";
@@ -45,6 +45,7 @@ export function Sidebar(): React.ReactNode {
   const [folded, setFolded] = useState<Record<string, boolean>>({});
   const [menu, setMenu] = useState<CtxMenu | null>(null);
   const [renameDlg, setRenameDlg] = useState<{ id: string; value: string } | null>(null);
+  const [sideWidth, setSideWidth] = useState(() => uiPrefs.get("sideWidth"));
   const filterRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -145,16 +146,38 @@ export function Sidebar(): React.ReactNode {
 
   const match = (title: string): boolean => !filter.trim() || title.includes(filter.trim());
 
+  // 拖右缘调宽：夹紧 [240, min(480, 窗口宽-560)]
+  const startSideResize = (e: React.PointerEvent<HTMLDivElement>): void => {
+    e.preventDefault();
+    const startX = e.clientX;
+    const startW = sideWidth;
+    const limits = UI_PREF_LIMITS.sideWidth;
+    const maxW = Math.max(limits.min, Math.min(limits.max, window.innerWidth - 560));
+    let latest = startW;
+    const onMove = (ev: PointerEvent): void => {
+      latest = Math.min(maxW, Math.max(limits.min, startW + (ev.clientX - startX)));
+      setSideWidth(latest);
+    };
+    const onUp = (): void => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      document.body.style.cursor = "";
+      uiPrefs.set("sideWidth", Math.round(latest));
+    };
+    document.body.style.cursor = "col-resize";
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  };
+
   return (
-    <aside className="col-side">
+    <aside className="col-side" style={{ width: sideWidth }}>
+      {/* 右缘拖动条：调整左栏宽度 */}
+      <div className="side-resizer" title="拖动调整左栏宽度" onPointerDown={startSideResize} />
       <div className="brand">
         <div className="brand-mark">
-          <Leaf size={17} />
+          <Leaf size={15} />
         </div>
-        <div>
-          <div className="brand-name">Agshield</div>
-          <div className="brand-sub">作物病虫害智能诊断</div>
-        </div>
+        <span className="brand-name">Agshield</span>
       </div>
 
       <nav className="nav">

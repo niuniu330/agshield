@@ -110,10 +110,10 @@ function createWindow(dirs: AppDirs): BrowserWindow {
   // 应用图标：与左上角品牌叶子一致（assets/icon/icon-256.png）
   const iconFile = path.join(appAssetsDir(), "icon", "icon-256.png");
   win = new BrowserWindow({
-    width: 1440,
-    height: 900,
-    minWidth: 1080,
-    minHeight: 680,
+    width: 1160,
+    height: 800,
+    minWidth: 1024,
+    minHeight: 640,
     title: "Agshield",
     ...(existsSync(iconFile) ? { icon: nativeImage.createFromPath(iconFile) } : {}),
     backgroundColor: "#f5f5f6",

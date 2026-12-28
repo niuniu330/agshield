@@ -30,7 +30,9 @@ export function Flyouts(): React.ReactNode {
   const [ddProv, setDdProv] = useState(false);
   const [ddProvUp, setDdProvUp] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [nameErr, setNameErr] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const wsNameRef = useRef<HTMLInputElement>(null);
   // 浮层定位：贴着触发按钮（[data-flyout-trigger="session|workspace"]）的右侧，箭头对准按钮中心；视口边缘自动夹紧
   const [pos, setPos] = useState<{ left: number; top: number; ay: number } | null>(null);
 
@@ -99,7 +101,11 @@ export function Flyouts(): React.ReactNode {
   const thirdPack = selectedPack && !selectedPack.official;
 
   const createWorkspace = async (): Promise<void> => {
-    if (!wsName.trim() || !wsProv) return;
+    if (!wsName.trim() || !wsProv) {
+      setNameErr(true);
+      wsNameRef.current?.focus();
+      return;
+    }
     setCreating(true);
     try {
       await request("workspace.create", { name: wsName.trim(), province: wsProv, address: wsAddr.trim() || undefined });
@@ -243,7 +249,17 @@ export function Flyouts(): React.ReactNode {
           </div>
           <div className="f-b">
             <div className="f-lab">名称</div>
-            <input className="inp" value={wsName} onChange={(e) => setWsName(e.target.value)} placeholder="这块田的名字" />
+            <input
+              ref={wsNameRef}
+              className={`inp ${nameErr ? "inp-flash" : ""}`}
+              value={wsName}
+              onChange={(e) => {
+                setWsName(e.target.value);
+                setNameErr(false);
+              }}
+              onAnimationEnd={() => setNameErr(false)}
+              placeholder="这块田的名字"
+            />
             <div className="f-lab" style={{ marginTop: 8 }}>
               省份
             </div>
@@ -281,7 +297,7 @@ export function Flyouts(): React.ReactNode {
               地址
             </div>
             <input className="inp" value={wsAddr} onChange={(e) => setWsAddr(e.target.value)} placeholder="如：湖南省岳阳市华容县××镇" />
-            <button className="fly-bp" style={{ marginTop: 6 }} disabled={!wsName.trim() || !wsProv || creating} onClick={() => void createWorkspace()}>
+            <button className="fly-bp" style={{ marginTop: 6 }} disabled={creating} onClick={() => void createWorkspace()}>
               创建
             </button>
           </div>

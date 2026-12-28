@@ -1,7 +1,7 @@
 /**
  * 界面偏好（字号 / 显示开关 / 时间格式 / 启动页 / 默认包）：localStorage 持久化，不走后端。
  *
- * 唯一归属：读默认值、夹取范围（字号 12–18、面板宽 300–640、精度 0/1/2）、布尔 "on"/"off" 编码、
+ * 唯一归属：读默认值、夹取范围（字号 12–18、右栏宽 260–640、左栏宽 240–480、精度 0/1/2）、布尔 "on"/"off" 编码、
  * 旧版本裸 `localStorage.getItem("agri.ui.…")` 的键名与格式。调用方只面对有类型的 getter/setter。
  */
 import { z } from "zod";
@@ -19,6 +19,7 @@ export interface UiPreferences {
   sensorPrecision: 0 | 1 | 2;
   timeFormat: (typeof TIME_FORMAT)[number];
   paneWidth: number;
+  sideWidth: number;
 }
 
 const DEFAULTS: UiPreferences = {
@@ -28,7 +29,8 @@ const DEFAULTS: UiPreferences = {
   showReasoning: true,
   sensorPrecision: 1,
   timeFormat: "relative",
-  paneWidth: 348,
+  paneWidth: 300,
+  sideWidth: 274,
 };
 
 const STARTUP_SCHEMA = z.enum(STARTUP);
@@ -37,7 +39,8 @@ const SENSOR_PRECISION_SCHEMA = z.enum(SENSOR_PRECISION);
 
 export const UI_PREF_LIMITS = {
   uiSize: { min: 12, max: 18, fallback: 14 },
-  paneWidth: { min: 300, max: 640, fallback: 348 },
+  paneWidth: { min: 260, max: 640, fallback: 300 },
+  sideWidth: { min: 240, max: 480, fallback: 274 },
 } as const;
 
 function clamp(v: number, min: number, max: number, fallback: number): number {
@@ -53,6 +56,7 @@ const STORAGE_KEYS: Record<keyof UiPreferences, string> = {
   sensorPrecision: "agri.ui.sensorPrecision",
   timeFormat: "agri.ui.timeFormat",
   paneWidth: "agri.ui.paneWidth",
+  sideWidth: "agri.ui.sideWidth",
 };
 
 type StorageLike = Pick<Storage, "getItem" | "setItem">;
@@ -101,6 +105,10 @@ function readPref<K extends keyof UiPreferences>(storage: StorageLike, key: K): 
       const v = raw === null ? NaN : Number(raw);
       return clamp(v, UI_PREF_LIMITS.paneWidth.min, UI_PREF_LIMITS.paneWidth.max, DEFAULTS.paneWidth) as UiPreferences[K];
     }
+    case "sideWidth": {
+      const v = raw === null ? NaN : Number(raw);
+      return clamp(v, UI_PREF_LIMITS.sideWidth.min, UI_PREF_LIMITS.sideWidth.max, DEFAULTS.sideWidth) as UiPreferences[K];
+    }
     default:
       return DEFAULTS[key];
   }
@@ -114,6 +122,9 @@ function writePref<K extends keyof UiPreferences>(storage: StorageLike, key: K, 
       break;
     case "paneWidth":
       raw = String(clamp(Number(value), UI_PREF_LIMITS.paneWidth.min, UI_PREF_LIMITS.paneWidth.max, DEFAULTS.paneWidth));
+      break;
+    case "sideWidth":
+      raw = String(clamp(Number(value), UI_PREF_LIMITS.sideWidth.min, UI_PREF_LIMITS.sideWidth.max, DEFAULTS.sideWidth));
       break;
     case "showReasoning":
       raw = value ? "on" : "off";

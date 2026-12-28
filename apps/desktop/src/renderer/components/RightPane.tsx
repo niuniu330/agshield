@@ -5,7 +5,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
-import { CROP_LABELS, deviceClientKey, type DiagnosisRecentItem, type SensorFields } from "@agri/domain";
+import { CROP_LABELS, UI_PREF_LIMITS, deviceClientKey, type DiagnosisRecentItem, type SensorFields } from "@agri/domain";
 import { Chart, Book, CameraIcon, X, Plus, PaneToggle, Search } from "./icons";
 import { KbCropSwitcher, KbEntityList, filterKbEntities } from "./KbCropSwitch";
 
@@ -24,7 +24,7 @@ const TAB_META: Record<TabId, { label: string; icon: React.ReactNode }> = {
   cam: { label: "摄像头画面", icon: <CameraIcon size={17} /> },
 };
 
-/** 右栏宽度：localStorage 记忆，夹在 300–640px（domain 的 ui-prefs 负责夹取）。 */
+/** 右栏宽度：localStorage 记忆，夹在 260–640px（domain 的 ui-prefs 负责夹取）。 */
 const paneWidth = (): number => uiPrefs.get("paneWidth");
 
 const SENSOR_LABELS: Array<[keyof SensorFields, string]> = [
@@ -49,15 +49,17 @@ export function RightPane(): React.ReactNode {
   const setActive = useStore((s) => s.setPaneActive);
   const [width, setWidth] = useState(paneWidth);
 
-  // 拖左缘调宽：按容器左边界换算，夹紧 [300, min(640, 窗口宽-480)]
+  // 拖左缘调宽：按容器左边界换算，夹紧 [260, min(640, 窗口宽-左栏宽-360)]
   const startResize = (e: React.PointerEvent<HTMLDivElement>): void => {
     e.preventDefault();
     const startX = e.clientX;
     const startW = width;
-    const maxW = Math.max(300, Math.min(640, window.innerWidth - 480));
+    const limits = UI_PREF_LIMITS.paneWidth;
+    const sideW = uiPrefs.get("sideWidth");
+    const maxW = Math.max(limits.min, Math.min(limits.max, window.innerWidth - sideW - 360));
     let latest = startW;
     const onMove = (ev: PointerEvent): void => {
-      latest = Math.min(maxW, Math.max(300, startW + (startX - ev.clientX)));
+      latest = Math.min(maxW, Math.max(limits.min, startW + (startX - ev.clientX)));
       setWidth(latest);
     };
     const onUp = (): void => {

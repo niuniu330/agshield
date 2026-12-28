@@ -389,7 +389,6 @@ export function Chat(): React.ReactNode {
     <main className={draft ? "col-main at-draft" : "col-main"}>
       <header className="titlebar">
         <div className="tb-title">
-          <FileIcon size={17} />
           {session ? (
             <span
               style={{ cursor: "text" }}
@@ -409,9 +408,7 @@ export function Chat(): React.ReactNode {
             >
               {session.title}
             </span>
-          ) : (
-            <span style={{ color: "var(--fg-3)" }}>未选择会话</span>
-          )}
+          ) : null}
           {session ? (
             <>
               <span className="tb-chip">{activeWs ? `${activeWs.name} · ${activeWs.province}` : "默认区"}</span>

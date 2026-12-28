@@ -46,18 +46,20 @@ input,textarea{font-family:inherit}
 
 /* ---------- 窗口骨架 ---------- */
 .app{display:flex;height:100vh;background:var(--surface);position:relative}
-.col-side{width:325px;flex:none;background:var(--surface-2);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.col-side{width:274px;flex:none;background:var(--surface-2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:relative}
 .col-main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--surface)}
-.col-pane{width:348px;flex:none;background:var(--surface-2);border-left:1px solid var(--border);display:flex;flex-direction:column;position:relative}
+.col-pane{width:300px;flex:none;background:var(--surface-2);border-left:1px solid var(--border);display:flex;flex-direction:column;position:relative}
 /* 右栏左缘拖动条：可调宽 */
 .pane-resizer{position:absolute;left:-3px;top:0;bottom:0;width:6px;cursor:col-resize;z-index:20}
 .pane-resizer:hover,.pane-resizer:active{background:linear-gradient(to right,transparent 2px,var(--accent) 2px,var(--accent) 4px,transparent 4px)}
+/* 左栏右缘拖动条：可调宽 */
+.side-resizer{position:absolute;right:-3px;top:0;bottom:0;width:6px;cursor:col-resize;z-index:20}
+.side-resizer:hover,.side-resizer:active{background:linear-gradient(to right,transparent 2px,var(--accent) 2px,var(--accent) 4px,transparent 4px)}
 
 /* ---------- 左栏 ---------- */
-.brand{display:flex;align-items:center;gap:9px;padding:14px 14px 12px}
-.brand-mark{width:26px;height:26px;border-radius:7px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;flex:none}
-.brand-name{font-size:13.5px;font-weight:600;letter-spacing:.2px}
-.brand-sub{font-size:10.5px;color:var(--fg-3);line-height:1.2}
+.brand{display:flex;align-items:center;gap:11px;padding:14px 14px 12px}
+.brand-mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(150deg,#3da875,#257150);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 1px 2px rgba(21,66,49,.3)}
+.brand-name{font-family:Georgia,"Palatino Linotype","Times New Roman",serif;font-size:20px;font-weight:700;font-style:italic;letter-spacing:.1px;line-height:1}
 .nav{padding:0 8px 8px;display:flex;flex-direction:column;gap:1px}
 .nav-item{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:var(--radius);color:var(--fg);text-align:left;width:100%}
 .nav-item:hover{background:var(--surface-3)}
@@ -396,7 +398,7 @@ input,textarea{font-family:inherit}
 /* ---------- 设置（居中模态框） ---------- */
 .settings{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.32);display:none;align-items:center;justify-content:center;padding:32px}
 .settings.open{display:flex}
-.s-frame{width:min(1080px,100%);height:min(760px,100%);background:var(--surface);border:1px solid var(--border-strong);border-radius:14px;box-shadow:var(--shadow);display:flex;overflow:hidden}
+.s-frame{width:min(1050px,100%);height:min(730px,100%);background:var(--surface);border:1px solid var(--border-strong);border-radius:14px;box-shadow:var(--shadow);display:flex;overflow:hidden}
 .s-nav{width:230px;flex:none;background:var(--surface-2);border-right:1px solid var(--border);display:flex;flex-direction:column}
 .s-nav-top{padding:14px 12px 0;display:flex;flex-direction:column;gap:10px}
 .s-head{display:flex;align-items:center;padding:2px 2px 0 8px}
@@ -547,6 +549,8 @@ input,textarea{font-family:inherit}
 .inp{height:32px;border:1px solid var(--border);border-radius:var(--radius);padding:0 10px;font-size:12.5px;width:100%;background:var(--surface);color:var(--fg);outline:none;font-family:inherit}
 .inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .inp::placeholder{color:var(--fg-3)}
+@keyframes inp-flash{0%,55%{border-color:var(--danger);box-shadow:0 0 0 3px rgba(220,38,38,.18)}100%{border-color:var(--border);box-shadow:none}}
+.inp.inp-flash{animation:inp-flash .85s var(--ease-std)}
 .fly-hint{font-size:11px;color:var(--fg-3);line-height:1.5}
 .fly-hint a{color:var(--accent);text-decoration:none;cursor:pointer}
 .fly-hint b{color:var(--fg-2)}

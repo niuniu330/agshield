@@ -20,7 +20,8 @@ describe("createUiPrefs", () => {
     expect(prefs.get("showReasoning")).toBe(true);
     expect(prefs.get("sensorPrecision")).toBe(1);
     expect(prefs.get("timeFormat")).toBe("relative");
-    expect(prefs.get("paneWidth")).toBe(348);
+    expect(prefs.get("paneWidth")).toBe(300);
+    expect(prefs.get("sideWidth")).toBe(274);
   });
 
   it("旧 localStorage 键名/格式可读，坏值回落默认值", () => {
@@ -44,18 +45,20 @@ describe("createUiPrefs", () => {
     expect(prefs.get("paneWidth")).toBe(UI_PREF_LIMITS.paneWidth.min);
   });
 
-  it("set 写入编码并夹取范围（布尔 on/off、字号 12–18、面板宽 300–640）", () => {
+  it("set 写入编码并夹取范围（布尔 on/off、字号 12–18、右栏宽 260–640、左栏宽 240–480）", () => {
     const storage = memStorage();
     const prefs = createUiPrefs(storage);
     prefs.set("showReasoning", false);
     prefs.set("uiSize", 999);
     prefs.set("paneWidth", 1);
+    prefs.set("sideWidth", 9999);
     prefs.set("sensorPrecision", 0);
     prefs.set("timeFormat", "absolute");
     prefs.set("startup", "new");
     expect(storage.data.get("agri.ui.showReasoning")).toBe("off");
     expect(storage.data.get("agri.ui.uiSize")).toBe("18");
-    expect(storage.data.get("agri.ui.paneWidth")).toBe("300");
+    expect(storage.data.get("agri.ui.paneWidth")).toBe("260");
+    expect(storage.data.get("agri.ui.sideWidth")).toBe("480");
     expect(prefs.get("sensorPrecision")).toBe(0);
     expect(prefs.get("timeFormat")).toBe("absolute");
     expect(prefs.get("startup")).toBe("new");
