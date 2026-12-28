@@ -606,7 +606,6 @@ export function makeReportPreventionTool(official: boolean, cropLabel: string): 
         content: [{ type: "text", text: `防治建议：${card.plans.map((p) => p.name).join("、") || "（无方案）"}` }],
         details: card,
         structuredContent: card,
-        terminate: true,
       };
     },
   };
@@ -640,7 +639,6 @@ export function makeProposeMemoryTool(): AgentTool {
         content: [{ type: "text", text: "已向用户提交记忆保存请求，等待用户确认。" }],
         details: p,
         structuredContent: p,
-        terminate: true,
       };
     },
   };
