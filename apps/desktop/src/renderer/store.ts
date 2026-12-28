@@ -4,6 +4,7 @@
  */
 import { create } from "zustand";
 import { applyRowDeltas, createUiPrefs, deviceSaveParams, type DeviceConfigInput } from "@agri/domain";
+import { activeWorkspaceIdOf, applyRowDeltas, createUiPrefs, deviceSaveParams, type DeviceConfigInput } from "@agri/domain";
 import { request } from "./rpc";
 import type {
   AppInfo,
@@ -21,6 +22,7 @@ import type {
   M2rEventMessage,
   SessionSummary,
   SettingsDoc,
+  SettingsPatch,
   SensorLive,
   Workspace,
 } from "@agri/domain";
@@ -51,20 +53,23 @@ export interface QueuedMessage {
   assetIds: string[];
 }
 
+export interface SessionState {
+  rows: ConversationRow[];
+  status: "idle" | "streaming" | "error";
+  /** 最近一轮用量（composer 上下文圆环，票 05）。 */
+  usage?: { promptTokens: number; contextWindow: number };
+  queue: QueuedMessage[];
+}
+
 interface Store {
   booted: boolean;
   appInfo: AppInfo | null;
-  agentStatus: "starting" | "ready" | "restarting" | "failed";
-  agentMessage?: string;
   mcpStatus: Record<string, { status: string; message?: string }>;
   settings: SettingsDoc | null;
   sessions: SessionSummary[];
   activeSessionId: string | null;
-  rows: Record<string, ConversationRow[]>;
-  sessionStatus: Record<string, "idle" | "streaming" | "error">;
-  /** 最近一轮用量（composer 上下文圆环，票 05）。 */
-  lastUsage: Record<string, { promptTokens: number; contextWindow: number }>;
-  usageWarnings: Record<string, number>;
+  /** 按会话聚合的状态：一增一删都只清这一本字典。 */
+  bySession: Record<string, SessionState>;
   view: View;
   settingsOpen: boolean;
   settingsPage: string;
@@ -92,8 +97,6 @@ interface Store {
   paneCollapsed: boolean;
   /** composer 附件条（摄像头抓帧与右栏共用）。 */
   attachments: Attachment[];
-  /** 运行中排队的消息（按会话隔离；本轮结束后自动发送）。 */
-  queues: Record<string, QueuedMessage[]>;
   /** 记忆确认卡状态（`${sessionId}:${rowId}` → saved / dismissed；rowId 跨会话与重新生成后会复用，必须带会话前缀）。 */
   memCards: Record<string, "saved" | "dismissed">;
   /** 右栏打开的标签与当前标签（折叠右栏会卸载组件，状态放 store 以便恢复）。 */
@@ -109,7 +112,7 @@ interface Store {
   refreshSessions(): Promise<void>;
   openSession(id: string): Promise<void>;
   newSession(workspaceId: string | null, cropPackId: string): Promise<void>;
-  send(text: string, assetIds: string[]): Promise<void>;
+  send(text: string, assetIds: string[]): Promise<string | null>;
   abort(): Promise<void>;
   /** 删除该回合及之后的行并用原消息重新生成。 */
   regenerate(turnId: string): Promise<void>;
@@ -156,7 +159,7 @@ interface Store {
   saveMcpServer(server: McpServerSetting): Promise<void>;
   /** 删除第三方 MCP 服务器：写回 settings。 */
   deleteMcpServer(id: string): Promise<void>;
-  saveSettings(patch: Partial<SettingsDoc>): Promise<void>;
+  saveSettings(patch: SettingsPatch): Promise<void>;
   handleEvent(evt: M2rEventMessage): void;
   showToast(msg: string): void;
   /** 弹出应用内确认框，返回用户是否确认。 */
@@ -174,15 +177,11 @@ let openSessionSeq = 0;
 export const useStore = create<Store>((set, get) => ({
   booted: false,
   appInfo: null,
-  agentStatus: "starting",
   mcpStatus: {},
   settings: null,
   sessions: [],
   activeSessionId: null,
-  rows: {},
-  sessionStatus: {},
-  lastUsage: {},
-  usageWarnings: {},
+  bySession: {},
   view: "chat",
   settingsOpen: false,
   settingsPage: "model",
@@ -204,7 +203,6 @@ export const useStore = create<Store>((set, get) => ({
   // 右栏看板默认收起：点标题栏的「展开右栏」键才拉出（ZCode 侧栏同理）
   paneCollapsed: true,
   attachments: [],
-  queues: {},
   memCards: {},
   paneTabs: ["dash", "kb"],
   paneActive: "dash",
@@ -220,7 +218,7 @@ export const useStore = create<Store>((set, get) => ({
       request("pack.list"),
       request("market.list"),
     ]);
-    set({ booted: true, appInfo, settings, sessions, workspaces, packs, market, agentStatus: appInfo.agentStatus });
+    set({ booted: true, appInfo, settings, sessions, workspaces, packs, market });
     get().refreshKb(get().kbCrop).catch(() => undefined);
     get().refreshArchive().catch(() => undefined);
   },
@@ -232,14 +230,16 @@ export const useStore = create<Store>((set, get) => ({
     const seq = ++openSessionSeq;
     const res = await request("session.open", { id });
     set((s) => {
-      const lastUsage = { ...s.lastUsage };
-      if (res.lastUsage) lastUsage[id] = res.lastUsage;
-      else delete lastUsage[id];
+      const prev = s.bySession[id];
+      const next: SessionState = {
+        rows: res.rows,
+        status: res.status ?? prev?.status ?? "idle",
+        usage: res.lastUsage ?? undefined,
+        queue: prev?.queue ?? [],
+      };
       return {
         ...(seq === openSessionSeq ? { activeSessionId: id, view: "chat" as const } : {}),
-        rows: { ...s.rows, [id]: res.rows },
-        sessionStatus: { ...s.sessionStatus, [id]: res.status ?? s.sessionStatus[id] ?? "idle" },
-        lastUsage,
+        bySession: { ...s.bySession, [id]: next },
         ...(seq === openSessionSeq ? { sessionDevices: res.devices ?? { sensor: false, camera: false } } : {}),
       };
     });
@@ -252,10 +252,11 @@ export const useStore = create<Store>((set, get) => ({
   },
   async send(text: string, assetIds: string[]) {
     const sessionId = get().activeSessionId;
-    if (!sessionId) return;
-    await request("session.send", { sessionId, text, assetIds });
+    if (!sessionId) return null;
+    const res = await request("session.send", { sessionId, text, assetIds });
     // autoTitle 在 main 落库；刷新列表让侧栏立刻显示新标题与 updated_at 排序
     get().refreshSessions().catch(() => undefined);
+    return res.turnId;
   },
   async abort() {
     const sessionId = get().activeSessionId;
@@ -270,15 +271,23 @@ export const useStore = create<Store>((set, get) => ({
   },
   enqueue(sessionId, text, assetIds) {
     const item: QueuedMessage = { id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, text, assetIds };
-    set((s) => ({ queues: { ...s.queues, [sessionId]: [...(s.queues[sessionId] ?? []), item] } }));
+    set((s) => {
+      const cur = s.bySession[sessionId] ?? { rows: [], status: "idle" as const, queue: [] };
+      return { bySession: { ...s.bySession, [sessionId]: { ...cur, queue: [...cur.queue, item] } } };
+    });
   },
   removeQueued(sessionId, id) {
-    set((s) => ({ queues: { ...s.queues, [sessionId]: (s.queues[sessionId] ?? []).filter((q) => q.id !== id) } }));
+    set((s) => {
+      const cur = s.bySession[sessionId];
+      if (!cur) return {};
+      return { bySession: { ...s.bySession, [sessionId]: { ...cur, queue: cur.queue.filter((q) => q.id !== id) } } };
+    });
   },
   shiftQueued(sessionId) {
-    const first = get().queues[sessionId]?.[0] ?? null;
-    if (first) {
-      set((s) => ({ queues: { ...s.queues, [sessionId]: (s.queues[sessionId] ?? []).slice(1) } }));
+    const cur = get().bySession[sessionId];
+    const first = cur?.queue[0] ?? null;
+    if (first && cur) {
+      set((s) => ({ bySession: { ...s.bySession, [sessionId]: { ...cur, queue: cur.queue.slice(1) } } }));
     }
     return first;
   },
@@ -289,11 +298,9 @@ export const useStore = create<Store>((set, get) => ({
   async deleteSession(id: string) {
     await request("session.delete", { id });
     set((s) => {
-      const rows = { ...s.rows };
-      delete rows[id];
-      const queues = { ...s.queues };
-      delete queues[id];
-      return { rows, queues, activeSessionId: s.activeSessionId === id ? null : s.activeSessionId };
+      const bySession = { ...s.bySession };
+      delete bySession[id];
+      return { bySession, activeSessionId: s.activeSessionId === id ? null : s.activeSessionId };
     });
     get().refreshSessions().catch(() => undefined);
   },
@@ -301,24 +308,13 @@ export const useStore = create<Store>((set, get) => ({
     await request("workspace.delete", { id });
     set((s) => {
       const gone = new Set(s.sessions.filter((x) => x.workspaceId === id).map((x) => x.id));
-      const rows = { ...s.rows };
-      const queues = { ...s.queues };
-      const sessionStatus = { ...s.sessionStatus };
-      const lastUsage = { ...s.lastUsage };
-      for (const sid of gone) {
-        delete rows[sid];
-        delete queues[sid];
-        delete sessionStatus[sid];
-        delete lastUsage[sid];
-      }
+      const bySession = { ...s.bySession };
+      for (const sid of gone) delete bySession[sid];
       return {
         sessions: s.sessions.filter((x) => x.workspaceId !== id),
         workspaces: s.workspaces.filter((w) => w.id !== id),
         memories: s.memories.filter((m) => m.workspaceId !== id),
-        rows,
-        queues,
-        sessionStatus,
-        lastUsage,
+        bySession,
         activeSessionId: s.activeSessionId && gone.has(s.activeSessionId) ? null : s.activeSessionId,
         // 看板所选田块被删 → 回到跟随当前会话（票 43）
         dashWorkspaceId: s.dashWorkspaceId === id ? null : s.dashWorkspaceId,
@@ -429,7 +425,7 @@ export const useStore = create<Store>((set, get) => ({
   async refreshSensor(workspaceId) {
     // 目标工作区 = 显式传入 / 看板选择 / 当前会话所属工作区；默认区（null）没有设备，直接给空态不发请求
     const s = get();
-    const activeWs = s.sessions.find((x) => x.id === s.activeSessionId)?.workspaceId ?? null;
+    const activeWs = activeWorkspaceIdOf(s.sessions, s.activeSessionId);
     const target = workspaceId !== undefined ? workspaceId : s.dashWorkspaceId ?? activeWs;
     if (!target) {
       set({ sensorLive: { error: "当前会话在默认区，没有设备配置。请在工作区中配置传感器与摄像头。" } });
@@ -487,27 +483,31 @@ export const useStore = create<Store>((set, get) => ({
       case "rows": {
         const { sessionId, transport } = evt;
         set((s) => {
-          if (transport.mode === "snapshot") {
-            return { rows: { ...s.rows, [sessionId]: transport.rows } };
-          }
           return { rows: { ...s.rows, [sessionId]: applyRowDeltas(s.rows[sessionId] ?? [], transport.deltas) } };
+          const cur = s.bySession[sessionId] ?? { rows: [], status: "idle" as const, queue: [] };
+          const rows = transport.mode === "snapshot" ? transport.rows : applyRowDeltas(cur.rows, transport.deltas);
+          return { bySession: { ...s.bySession, [sessionId]: { ...cur, rows } } };
         });
         break;
       }
       case "session.status": {
-        set((s) => ({ sessionStatus: { ...s.sessionStatus, [evt.sessionId]: evt.status } }));
+        set((s) => {
+          const cur = s.bySession[evt.sessionId] ?? { rows: [], status: "idle" as const, queue: [] };
+          return { bySession: { ...s.bySession, [evt.sessionId]: { ...cur, status: evt.status } } };
+        });
         break;
       }
       case "usage": {
         const { sessionId, usage, contextWindow } = evt;
-        set((s) => ({ lastUsage: { ...s.lastUsage, [sessionId]: { promptTokens: usage.promptTokens, contextWindow } } }));
-        if (contextWindow > 0 && usage.promptTokens / contextWindow > 0.8) {
-          set((s) => ({ usageWarnings: { ...s.usageWarnings, [sessionId]: Date.now() } }));
-        }
-        break;
-      }
-      case "agent": {
-        set({ agentStatus: evt.status, agentMessage: evt.message });
+        set((s) => {
+          const cur = s.bySession[sessionId] ?? { rows: [], status: "idle" as const, queue: [] };
+          return {
+            bySession: {
+              ...s.bySession,
+              [sessionId]: { ...cur, usage: { promptTokens: usage.promptTokens, contextWindow } },
+            },
+          };
+        });
         break;
       }
       case "mcp": {
