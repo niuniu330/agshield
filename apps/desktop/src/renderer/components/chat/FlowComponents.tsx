@@ -51,6 +51,8 @@ const GLYPHS: Array<[ToolGlyph, IconCmp]> = [
   ["stop", StopGenerate],
   ["alert", Alert],
   ["search", Search],
+  ["diagnosis", DiagnosisCardIcon],
+  ["prevention", PreventionSpray],
 ];
 
 /** 阶段图标：所有字形叠放，按 data-g 切换（缩放旋转过渡，同原型 .gl）。 */
@@ -205,7 +207,7 @@ export function ToolLineView({ row }: { row: ToolCallRow }): React.ReactNode {
   const failed = row.status === "error";
   const interrupted = row.status === "interrupted";
   const presentation = toolPresentation(row.toolName);
-  const verb = presentation?.verb ?? row.label;
+  const verb = running ? (presentation?.verb ?? row.label) : (presentation?.doneVerb ?? presentation?.verb ?? row.label);
   const glyph: ToolGlyph = interrupted ? "stop" : failed ? "alert" : (presentation?.glyph ?? "search");
   const detail = presentation?.argDetail(row.args) ?? "";
 

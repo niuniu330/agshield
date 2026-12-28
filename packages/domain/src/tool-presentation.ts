@@ -4,9 +4,9 @@
  * 旧版已下线工具保留条目，仅用于渲染历史会话行。
  */
 import { z } from "zod";
-import { diagnosisCardSchema, sensorFieldsSchema, type ConversationRow } from "./rows.js";
+import { diagnosisCardSchema, preventionBlockSchema, sensorFieldsSchema, type ConversationRow } from "./rows.js";
 
-export type ToolGlyph = "eye" | "think" | "book" | "globe" | "gauge" | "doc" | "check" | "stop" | "alert" | "search";
+export type ToolGlyph = "eye" | "think" | "book" | "globe" | "gauge" | "doc" | "check" | "stop" | "alert" | "search" | "diagnosis" | "prevention";
 
 export type ToolCallRow = Extract<ConversationRow, { kind: "toolCall" }>;
 
@@ -17,6 +17,8 @@ export interface ToolPresentation {
   label: string;
   /** 进行时动词（UI 行首文案）。 */
   verb: string;
+  /** 完成后的行文案（缺省等同 verb；用于「正在生成中」这类仅运行期成立的措辞）。 */
+  doneVerb?: string;
   /** 行图标名（UI 映射到 Glyph）。 */
   glyph: ToolGlyph;
   /** 成功后是否由专用组件行承载结果（隐藏工具行；失败/中断仍显示）。 */
@@ -117,14 +119,25 @@ export const TOOL_PRESENTATION: Record<string, ToolPresentation> = {
     resultDetail: () => "已取用",
   },
   report_diagnosis: {
-    label: "生成诊断结论",
-    verb: "生成诊断结论",
-    glyph: "doc",
-    hiddenWhenDone: true,
-    argDetail: (args) => str(args, "entity") || "诊断结论",
+    label: "诊断报告",
+    verb: "诊断报告正在生成中",
+    doneVerb: "诊断报告",
+    glyph: "diagnosis",
+    argDetail: (args) => str(args, "entity") || "",
     resultDetail: (row) => {
       const card = diagnosisCardSchema.safeParse(row.structured);
       return card.success ? `${card.data.entity} · 置信度 ${card.data.confidence.toFixed(2)}` : firstLine(row.output);
+    },
+  },
+  report_prevention: {
+    label: "防治建议",
+    verb: "防治建议正在生成中",
+    doneVerb: "防治建议",
+    glyph: "prevention",
+    argDetail: (args) => `${Array.isArray(args["plans"]) ? args["plans"].length : 0} 条建议`,
+    resultDetail: (row) => {
+      const block = preventionBlockSchema.safeParse(row.structured);
+      return block.success ? `${block.data.plans.length} 条建议` : firstLine(row.output);
     },
   },
   propose_memory: {

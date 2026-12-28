@@ -32,6 +32,9 @@ describe("工具呈现契约", () => {
     const p = toolPresentation("report_diagnosis");
     expect(p?.resultDetail(row({ toolName: "report_diagnosis", structured: { entity: "稻飞虱", confidence: 0.912, crop: "水稻" } }))).toBe("稻飞虱 · 置信度 0.91");
     expect(p?.resultDetail(row({ toolName: "report_diagnosis", structured: { entity: "稻飞虱" }, output: "诊断结论：稻飞虱" }))).toBe("诊断结论：稻飞虱");
+    const prev = toolPresentation("report_prevention");
+    expect(prev?.hiddenWhenDone).toBeUndefined();
+    expect(prev?.resultDetail(row({ toolName: "report_prevention", structured: { plans: [{ name: "吡蚜酮" }] } }))).toBe("1 条建议");
   });
 
   it("历史旧工具仍可呈现；完成后是否隐藏工具行由契约声明", () => {
@@ -61,7 +64,29 @@ describe("工具呈现契约", () => {
       result: { content: [{ type: "text", text: "读数" }], details: {}, structuredContent: { fields: { airTempC: 1 } } },
       isError: false,
     });
-    expect(p.snapshot().map((r) => r.kind)).toEqual(["userInput", "toolCall", "toolCall"]);
+    p.onEvent({ type: "tool_execution_start", toolCallId: "c3", toolName: "report_prevention", args: {} });
+    p.onEvent({
+      type: "tool_execution_end",
+      toolCallId: "c3",
+      toolName: "report_prevention",
+      result: {
+        content: [{ type: "text", text: "防治建议" }],
+        details: {},
+        structuredContent: {
+          title: "防治建议",
+          redLineSummary: "已核对名录",
+          plans: [{ name: "吡蚜酮", timing: "分蘖期", citationIds: ["c1"], redLineChecked: true }],
+          citations: [{ id: "c1", library: "pack", ref: "官方知识库·水稻分区·稻飞虱", title: "方案" }],
+        },
+      },
+      isError: false,
+    });
+    expect(p.snapshot().map((r) => r.kind)).toEqual(["userInput", "toolCall", "toolCall", "toolCall", "preventionPlan"]);
+    const prev = p.snapshot().find((r) => r.kind === "preventionPlan");
+    if (prev && prev.kind === "preventionPlan") {
+      expect(prev.plans[0]?.name).toBe("吡蚜酮");
+      expect(prev.citations[0]?.id).toBe("c1");
+    }
   });
 
   it("结果卡与完成后隐藏由呈现契约声明（renderer 不按 toolName 分派）", () => {

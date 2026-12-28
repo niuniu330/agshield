@@ -3,7 +3,7 @@
  * UI 只装配行，不做语义推断；新增一种行 = 投影 + 渲染两端同时改。
  */
 import type { AgentEvent, AssistantMessage } from "@agri/harness";
-import { diagnosisCardSchema, type ConversationRow, type RowDelta } from "./rows.js";
+import { citationSchema, diagnosisCardSchema, preventionBlockSchema, type ConversationRow, type RowDelta } from "./rows.js";
 import { cameraStructuredSchema, sensorStructuredSchema, toolLabel } from "./tool-presentation.js";
 
 export interface AssetMeta {
@@ -38,6 +38,18 @@ interface AssistantRowRefs {
   reasoningRowId?: number;
 }
 
+/** 流式工具参数可能还没闭合：能解析成对象就采用，否则保留已解析的部分参数。 */
+function tryParseArgs(text: string): Record<string, unknown> | null {
+  const t = text.trim();
+  if (!t.startsWith("{")) return null;
+  try {
+    const v = JSON.parse(t) as unknown;
+    return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function createProjection(seed: ConversationRow[] = []): Projection {
   const rows: ConversationRow[] = [...seed];
   const byId = new Map<number, ConversationRow>();
@@ -51,6 +63,10 @@ export function createProjection(seed: ConversationRow[] = []): Projection {
   let assistantRefs: AssistantRowRefs = {};
   /** 并行工具批里按 toolCallId 关联 start/end（不能按 toolName 找最后一个 running）。 */
   const toolRowByCallId = new Map<string, number>();
+  /** 流式生成工具参数期间：toolCallId → 行 id（不等 tool_execution_start 才出现行）。 */
+  const streamingToolRow = new Map<string, number>();
+  /** 流式参数原文累积（argsPartial 可能是 JSON 片段，需拼接后再解析）。 */
+  const streamingArgsText = new Map<string, string>();
 
   const push = (row: ConversationRow): void => {
     rows.push(row);
@@ -134,6 +150,45 @@ export function createProjection(seed: ConversationRow[] = []): Projection {
             }
             return;
           }
+          if (delta.kind === "toolCallStart") {
+            const row: ConversationRow = {
+              kind: "toolCall",
+              rowId: allocId(),
+              turnId: currentTurnId,
+              createdAt: Date.now(),
+              toolName: delta.name,
+              label: toolLabel(delta.name),
+              args: {},
+              status: "running",
+            };
+            push(row);
+            streamingToolRow.set(delta.id, row.rowId);
+            streamingArgsText.set(delta.id, "");
+            return;
+          }
+          if (delta.kind === "toolCallDelta") {
+            const rowId = streamingToolRow.get(delta.id);
+            const row = rowId !== undefined ? byId.get(rowId) : undefined;
+            const text = (streamingArgsText.get(delta.id) ?? "") + delta.argsPartial;
+            streamingArgsText.set(delta.id, text);
+            if (row && row.kind === "toolCall") {
+              const parsed = tryParseArgs(text);
+              if (parsed) row.args = parsed;
+              upsert(row);
+            }
+            return;
+          }
+          if (delta.kind === "toolCallEnd") {
+            const rowId = streamingToolRow.get(delta.id);
+            const row = rowId !== undefined ? byId.get(rowId) : undefined;
+            const text = streamingArgsText.get(delta.id) ?? "";
+            if (row && row.kind === "toolCall") {
+              const parsed = tryParseArgs(text);
+              if (parsed) row.args = parsed;
+              upsert(row);
+            }
+            return;
+          }
           if (delta.kind === "text") {
             if (delta.text.length === 0) return;
             // 正文开始 ⇒ 思考段即时收口（不等 message_end：UI 折叠思考并开始流式正文）
@@ -204,6 +259,15 @@ export function createProjection(seed: ConversationRow[] = []): Projection {
           return;
         }
         case "tool_execution_start": {
+          const existingId = streamingToolRow.get(ev.toolCallId);
+          const existing = existingId !== undefined ? byId.get(existingId) : undefined;
+          if (existing && existing.kind === "toolCall") {
+            existing.args = (ev.args as Record<string, unknown>) ?? existing.args;
+            existing.status = "running";
+            upsert(existing);
+            toolRowByCallId.set(ev.toolCallId, existing.rowId);
+            return;
+          }
           const row: ConversationRow = {
             kind: "toolCall",
             rowId: allocId(),
@@ -272,6 +336,28 @@ export function createProjection(seed: ConversationRow[] = []): Projection {
               createdAt: Date.now(),
               card: card.data,
             });
+          }
+          const prevention = structured && typeof structured === "object" ? (structured as Record<string, unknown>) : null;
+          if (ev.toolName === "report_prevention" && prevention) {
+            const parsedPrevention = preventionBlockSchema.safeParse(prevention);
+            if (parsedPrevention.success) {
+              const citations = Array.isArray(prevention.citations)
+                ? prevention.citations.flatMap((c) => {
+                    const p = citationSchema.safeParse(c);
+                    return p.success ? [p.data] : [];
+                  })
+                : [];
+              push({
+                kind: "preventionPlan",
+                rowId: allocId(),
+                turnId: currentTurnId,
+                createdAt: Date.now(),
+                title: typeof prevention.title === "string" ? prevention.title : "防治建议",
+                plans: parsedPrevention.data.plans,
+                ...(parsedPrevention.data.redLineSummary ? { redLineSummary: parsedPrevention.data.redLineSummary } : {}),
+                citations,
+              });
+            }
           }
           return;
         }

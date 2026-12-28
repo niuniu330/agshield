@@ -719,7 +719,7 @@ input,textarea{font-family:inherit}
 /* ---------- 共用：阶段行 / 图标 / 计时 ---------- */
 .gl{position:relative;width:16px;height:16px;flex:none;color:var(--accent);display:inline-block}
 .gl .gi{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transform:scale(.6) rotate(-45deg);transition:opacity var(--d1) ease,transform var(--d2) var(--ease-std)}
-.gl[data-g="eye"] .g-eye,.gl[data-g="think"] .g-think,.gl[data-g="book"] .g-book,.gl[data-g="globe"] .g-globe,.gl[data-g="gauge"] .g-gauge,.gl[data-g="doc"] .g-doc,.gl[data-g="check"] .g-check,.gl[data-g="stop"] .g-stop,.gl[data-g="alert"] .g-alert,.gl[data-g="search"] .g-search{opacity:1;transform:none}
+.gl[data-g="eye"] .g-eye,.gl[data-g="think"] .g-think,.gl[data-g="book"] .g-book,.gl[data-g="globe"] .g-globe,.gl[data-g="gauge"] .g-gauge,.gl[data-g="doc"] .g-doc,.gl[data-g="check"] .g-check,.gl[data-g="stop"] .g-stop,.gl[data-g="alert"] .g-alert,.gl[data-g="search"] .g-search,.gl[data-g="diagnosis"] .g-diagnosis,.gl[data-g="prevention"] .g-prevention{opacity:1;transform:none}
 .gl[data-g="stop"]{color:var(--fg-3)}
 .gl[data-g="alert"]{color:var(--warn)}
 .time{margin-left:auto;flex:none;font-size:12px;color:var(--proc-2);font-variant-numeric:tabular-nums;min-width:46px;text-align:right}

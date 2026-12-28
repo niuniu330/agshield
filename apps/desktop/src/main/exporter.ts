@@ -47,6 +47,7 @@ export async function exportSession(ctx: MainContext, sessionId: string, title: 
           "",
           `- 作物：${c.crop}${c.site ? ` · ${c.site}` : ""}${c.severity ? ` · 严重程度：${c.severity}` : ""}`,
           c.evidence.length > 0 ? `- 依据：${c.evidence.join("；")}` : "",
+          // 旧版诊断卡内联防治块（历史会话）；新会话由独立的 preventionPlan 行导出
           c.prevention && c.prevention.plans.length > 0
             ? `## 防治决策${c.prevention.redLineSummary ? `（${c.prevention.redLineSummary}）` : ""}\n${c.prevention.plans.map((t) => `  - ${t.name}${t.dosage ? ` ${t.dosage}` : ""}${t.timing ? `（${t.timing}）` : ""}${t.phiDays ? ` · 安全间隔期 ${t.phiDays} 天` : ""}${t.redLineChecked ? " · 已核对禁限用名录" : ""}${t.citationIds.length > 0 ? ` [${t.citationIds.join(",")}]` : ""}`).join("\n")}`
             : "",

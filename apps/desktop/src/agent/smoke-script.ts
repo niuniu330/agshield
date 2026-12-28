@@ -25,12 +25,20 @@ export function smokeFauxScript(): FauxScriptStep[] {
           evidence: ["叶片发黄卷曲", "叶背褐色小点", "官方知识库特征吻合"],
           differentials: [{ name: "黑尾叶蝉", keyPoint: "叶蝉体色绿、跳跃性强、中上部取食；飞虱群集基部" }],
           citations: [{ id: "c1", library: "pack", ref: "官方知识库·水稻分区·稻飞虱", title: "全国农技中心·年度水稻病虫害防控技术方案" }],
-          prevention: {
-            redLineSummary: "已核对现行禁限用名录（公告第 1039 号）",
-            plans: [{ name: "吡蚜酮", timing: "分蘖期百丛虫量 1000 头以上达标防治", citationIds: ["c1"], redLineChecked: true, note: "安全间隔期以农药标签为准" }],
-          },
           caveats: ["剂量以农药标签与当地植保部门指导为准"],
           refused: false,
+        },
+      },
+    },
+    {
+      toolCall: {
+        id: "call_3",
+        name: "report_prevention",
+        arguments: {
+          title: "防治建议",
+          redLineSummary: "已核对现行禁限用名录（公告第 1039 号）",
+          citations: [{ id: "c1", library: "pack", ref: "官方知识库·水稻分区·稻飞虱", title: "全国农技中心·年度水稻病虫害防控技术方案" }],
+          plans: [{ name: "吡蚜酮", timing: "分蘖期百丛虫量 1000 头以上达标防治", citationIds: ["c1"], redLineChecked: true, note: "安全间隔期以农药标签为准" }],
         },
       },
     },

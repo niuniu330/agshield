@@ -320,21 +320,7 @@ export function TurnView({
               );
             }
             case "diagnosis":
-              return (
-                <React.Fragment key={row.rowId}>
-                  <DiagnosisCardView card={row.card} onCite={onCite} onCiteHide={onCiteHide} />
-                  {row.card.prevention && (row.card.prevention.plans.length > 0 || row.card.prevention.redLineSummary) ? (
-                    <PreventionPlanView
-                      title="防治建议"
-                      plans={row.card.prevention.plans}
-                      redLineSummary={row.card.prevention.redLineSummary}
-                      citations={row.card.citations}
-                      onCite={onCite}
-                      onCiteHide={onCiteHide}
-                    />
-                  ) : null}
-                </React.Fragment>
-              );
+              return <DiagnosisCardView key={row.rowId} card={row.card} onCite={onCite} onCiteHide={onCiteHide} />;
             case "sensorSnapshot":
               return <SensorSnapshotView key={row.rowId} row={row} />;
             case "imageEvidence": {
@@ -376,7 +362,7 @@ export function TurnView({
                   title={row.title}
                   plans={row.plans}
                   redLineSummary={row.redLineSummary}
-                  citations={citations}
+                  citations={row.citations.length > 0 ? row.citations : citations}
                   onCite={onCite}
                   onCiteHide={onCiteHide}
                 />

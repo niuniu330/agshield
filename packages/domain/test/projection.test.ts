@@ -116,6 +116,32 @@ describe("projection（ADR-0010）", () => {
     expect(second).toBeGreaterThan(first);
   });
 
+  it("流式生成工具参数时立即出现 running 行，tool_execution_start 复用同一行", () => {
+    const p = createProjection();
+    p.beginPrompt({ turnId: "t1", text: "稻飞虱怎么治", assetIds: [], assetMeta: [], at: now });
+    p.onEvent({ type: "message_update", message: { role: "assistant", content: [], timestamp: now } as never, delta: { kind: "toolCallStart", id: "c9", name: "report_prevention" } });
+    let rows = p.snapshot().filter((r) => r.kind === "toolCall");
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ toolName: "report_prevention", label: "防治建议", status: "running", args: {} });
+    p.onEvent({ type: "message_update", message: { role: "assistant", content: [], timestamp: now } as never, delta: { kind: "toolCallDelta", id: "c9", argsPartial: "{\"plans\":[{\"name\":\"吡蚜酮\"}]}" } });
+    rows = p.snapshot().filter((r) => r.kind === "toolCall");
+    expect(rows[0]).toMatchObject({ status: "running", args: { plans: [{ name: "吡蚜酮" }] } });
+    p.onEvent({ type: "message_update", message: { role: "assistant", content: [], timestamp: now } as never, delta: { kind: "toolCallEnd", id: "c9" } });
+    p.onEvent({ type: "tool_execution_start", toolCallId: "c9", toolName: "report_prevention", args: { plans: [{ name: "吡蚜酮" }] } });
+    rows = p.snapshot().filter((r) => r.kind === "toolCall");
+    expect(rows).toHaveLength(1);
+    p.onEvent({
+      type: "tool_execution_end",
+      toolCallId: "c9",
+      toolName: "report_prevention",
+      result: { content: [{ type: "text", text: "防治建议" }], details: {}, structuredContent: { title: "防治建议", redLineSummary: "已核对名录", plans: [{ name: "吡蚜酮", timing: "分蘖期", citationIds: ["c1"], redLineChecked: true }], citations: [{ id: "c1", library: "pack", ref: "官方知识库·水稻分区·稻飞虱", title: "方案" }] } },
+      isError: false,
+    });
+    const done = p.snapshot().find((r) => r.kind === "toolCall");
+    expect(done).toMatchObject({ status: "done" });
+    expect(p.snapshot().some((r) => r.kind === "preventionPlan")).toBe(true);
+  });
+
   it("并行同名工具调用按 toolCallId 匹配结果", () => {
     const p = createProjection();
     p.beginPrompt({ turnId: "t1", text: "x", assetIds: [], assetMeta: [], at: now });

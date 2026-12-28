@@ -220,6 +220,8 @@ export const conversationRowSchema = z.discriminatedUnion("kind", [
     title: z.string().default("防治建议"),
     plans: z.array(preventionPlanSchema).default([]),
     redLineSummary: z.string().optional(),
+    /** 本卡的出处（与 plans[].citationIds 对应）；旧版诊断卡内联防治块无此字段。 */
+    citations: z.array(citationSchema).default([]),
   }),
   z.object({
     ...rowBase,

@@ -7,6 +7,7 @@ import {
   makeGetCameraSnapshotTool,
   makeGetSensorDataTool,
   makeReportDiagnosisTool,
+  makeReportPreventionTool,
   type AgentBridge,
   type ToolDeps,
 } from "../src/tools.js";
@@ -217,13 +218,13 @@ describe("设备工具消费结构化结果", () => {
     expect(r.isError).toBe(true);
   });
 
-  it("report_diagnosis 暴露合法 JSON Schema，并兼容网关把嵌套参数序列化为字符串", async () => {
+  it("report_diagnosis 只产出诊断结论，不含 prevention，并兼容网关把嵌套参数序列化为字符串", async () => {
     const tool = makeReportDiagnosisTool();
     const params = tool.parameters as { type?: string; properties?: Record<string, { type?: string }>; required?: string[] };
     expect(params.type).toBe("object");
     expect(params.properties?.confidence?.type).toBe("number");
     expect(params.properties?.evidence?.type).toBe("array");
-    expect(params.properties?.prevention?.type).toBe("object");
+    expect(params.properties?.prevention).toBeUndefined();
     expect(params.required).toEqual(["entity", "crop", "confidence"]);
 
     const r = await tool.execute(
@@ -235,7 +236,6 @@ describe("设备工具消费结构化结果", () => {
         evidence: "[\"梭形病斑\"]",
         differentials: "[]",
         citations: "[]",
-        prevention: "{\"plans\":[{\"name\":\"三环唑\",\"citationIds\":[],\"redLineChecked\":true}]}",
         caveats: "[\"照片模糊\"]",
         refused: "false",
       },
@@ -245,16 +245,18 @@ describe("设备工具消费结构化结果", () => {
     expect(r.structuredContent).toMatchObject({ entity: "稻瘟病", confidence: 0.75, refused: false });
   });
 
-  it("report_diagnosis 校验 citationIds 必须指向 citations[].id，且带剂量方案必须有出处", async () => {
-    const tool = makeReportDiagnosisTool();
+  it("report_prevention 单独暴露 JSON Schema，校验 citationIds 必须指向 citations[].id 且带剂量必须有出处", async () => {
+    const tool = makeReportPreventionTool();
+    const params = tool.parameters as { type?: string; properties?: Record<string, { type?: string; default?: unknown }> };
+    expect(params.properties?.plans?.type).toBe("array");
+    expect(params.properties?.citations?.type).toBe("array");
+    expect((params.properties?.plans as { default?: unknown } | undefined)?.default).toEqual([]);
+
     const dangling = await tool.execute(
-      "c4",
+      "p1",
       {
-        entity: "稻瘟病",
-        crop: "水稻",
-        confidence: 0.8,
+        plans: [{ name: "三环唑", dosage: "每亩 20 克", citationIds: ["c4"], redLineChecked: true }],
         citations: [],
-        prevention: { plans: [{ name: "三环唑", dosage: "每亩 20 克", citationIds: ["c4", "c1"], redLineChecked: true }] },
       },
       undefined,
     );
@@ -263,12 +265,9 @@ describe("设备工具消费结构化结果", () => {
     expect(danglingText).toContain("citations 中不存在的 id");
 
     const noSource = await tool.execute(
-      "c4b",
+      "p2",
       {
-        entity: "稻瘟病",
-        crop: "水稻",
-        confidence: 0.8,
-        prevention: { plans: [{ name: "三环唑", dosage: "每亩 20 克", citationIds: [], redLineChecked: true }] },
+        plans: [{ name: "三环唑", dosage: "每亩 20 克", citationIds: [], redLineChecked: true }],
       },
       undefined,
     );
@@ -277,17 +276,16 @@ describe("设备工具消费结构化结果", () => {
     expect(noSourceText).toContain("带剂量的方案未标注出处");
 
     const ok = await tool.execute(
-      "c5",
+      "p3",
       {
-        entity: "稻瘟病",
-        crop: "水稻",
-        confidence: 0.8,
+        plans: [{ name: "三环唑", dosage: "每亩 20 克", citationIds: ["c1"], redLineChecked: true }],
         citations: [{ id: "c1", library: "pack", ref: "GB/T 8321.1 表1", title: "标准" }],
-        prevention: { plans: [{ name: "三环唑", dosage: "每亩 20 克", citationIds: ["c1"], redLineChecked: true }] },
+        redLineSummary: "已核对现行禁限用名录",
       },
       undefined,
     );
     expect(ok.isError).not.toBe(true);
+    expect(ok.structuredContent).toMatchObject({ plans: [{ name: "三环唑" }], redLineSummary: "已核对现行禁限用名录" });
   });
 
   it("默认区/关闭记忆时不暴露 propose_memory；有工作区时可提议记忆", () => {

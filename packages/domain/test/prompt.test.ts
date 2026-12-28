@@ -38,10 +38,11 @@ describe("系统提示词分段（票 07/41，2026-12-22 新框架）", () => {
     expect(prompt).toContain("2026年11月21日");
   });
 
-  it("诊断结论与防治决策分块（prevention 块）", () => {
+  it("诊断结论与防治决策分开为两个工具（report_diagnosis / report_prevention）", () => {
     const prompt = assembleSystemPrompt(baseInit());
-    expect(prompt).toContain("prevention");
-    expect(prompt).toContain("分块");
+    expect(prompt).toContain("report_diagnosis");
+    expect(prompt).toContain("report_prevention");
+    expect(prompt).toContain("互不强制成对");
   });
 
   it("工作区段带省份与田址；默认区声明无地域", () => {

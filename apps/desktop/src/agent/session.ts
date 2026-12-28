@@ -49,6 +49,11 @@ interface Prompt {
 }
 
 const FLUSH_MS = 40;
+/** 诊断报告 / 防治建议「生成中」至少保持 2 秒（提前生成完就补等待；超过 2 秒按实际）。 */
+const MIN_REPORT_MS = 2000;
+const REPORT_TOOLS: Record<string, true> = { report_diagnosis: true, report_prevention: true };
+type ToolExecEnd = Extract<AgentEvent, { type: "tool_execution_end" }>;
+type PendingReport = { timer: ReturnType<typeof setTimeout>; ev: ToolExecEnd; at: number };
 
 export class SessionRuntime {
   private messages: AgentMessage[] = [];
@@ -62,6 +67,10 @@ export class SessionRuntime {
   private runDone: Promise<void> | null = null;
   private steerQueue: string[] = [];
   private streamFn: StreamFn;
+  /** 报告类工具开始「生成中」的时间（toolCallId → 毫秒时间戳），用于保证最短展示 2 秒。 */
+  private reportStartedAt = new Map<string, number>();
+  /** 延迟落完成态的报告工具结果（close 时清掉，避免关闭后仍发事件）。 */
+  private pendingReports: PendingReport[] = [];
 
   constructor(
     public readonly init: SessionInit,
@@ -202,6 +211,13 @@ export class SessionRuntime {
       const run = await result;
       // 回合流追加：下一回合的 LLM 上下文包含本轮 prompt / 工具结果 / 回答
       this.messages.push(...run.newMessages);
+      // 若还有被最短展示时间扣住的报告完成态，先落完再置 idle（循环里只剩最后的工具/文本已到齐）
+      if (this.pendingReports.length > 0) {
+        const { promise, resolve } = Promise.withResolvers<void>();
+        setTimeout(resolve, Math.max(0, ...this.pendingReports.map((p) => p.at - Date.now())));
+        await promise;
+      }
+      this.flushNow();
       // 错误已在行里（assistantText error / interrupted）；状态回 idle
       this.events.sendStatus(this.init.sessionId, "idle");
     } catch (err) {
@@ -220,6 +236,8 @@ export class SessionRuntime {
     if (this.closed) return;
     this.closed = true;
     this.abortRun();
+    for (const p of this.pendingReports) clearTimeout(p.timer);
+    this.pendingReports = [];
     if (this.runDone) await this.runDone;
     if (this.flushTimer) {
       clearTimeout(this.flushTimer);
@@ -228,6 +246,28 @@ export class SessionRuntime {
   }
 
   private onLoopEvent(ev: AgentEvent, turnId: string, model: Model): void {
+    if (ev.type === "message_update" && ev.delta.kind === "toolCallStart" && REPORT_TOOLS[ev.delta.name]) {
+      this.reportStartedAt.set(ev.delta.id, Date.now());
+    }
+    if (ev.type === "tool_execution_end" && REPORT_TOOLS[ev.toolName]) {
+      const startedAt = this.reportStartedAt.get(ev.toolCallId);
+      this.reportStartedAt.delete(ev.toolCallId);
+      const elapsed = startedAt === undefined ? MIN_REPORT_MS : Date.now() - startedAt;
+      if (elapsed < MIN_REPORT_MS) {
+        // 先把「生成中」行发出去；完成态与卡片等够 2 秒后再发
+        this.flushNow();
+        const hold = MIN_REPORT_MS - elapsed;
+        let entry: PendingReport;
+        const timer = setTimeout(() => {
+          this.pendingReports = this.pendingReports.filter((p) => p !== entry);
+          this.projection.onEvent(entry.ev);
+          this.flushSoon();
+        }, hold);
+        entry = { timer, ev, at: Date.now() + hold };
+        this.pendingReports.push(entry);
+        return;
+      }
+    }
     this.projection.onEvent(ev);
     if (ev.type === "message_end" && ev.message.role === "assistant" && ev.message.usage) {
       this.events.sendUsage(this.init.sessionId, turnId, ev.message.usage, model.contextWindow);

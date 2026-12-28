@@ -232,8 +232,8 @@ describe("conversationRow（7 种行）", () => {
       expect(r.card.refused).toBe(false);
     }
   });
-  it("diagnosis 卡与防治决策分块（2026-12-22 新框架）", () => {
-    const r = conversationRowSchema.parse({
+  it("diagnosis 卡与 preventionPlan 行是两个独立结构（diagnosis 可兼容旧卡 prevention）", () => {
+    const legacy = conversationRowSchema.parse({
       ...base,
       kind: "diagnosis",
       card: {
@@ -246,10 +246,20 @@ describe("conversationRow（7 种行）", () => {
         },
       },
     });
-    if (r.kind === "diagnosis") {
-      expect(r.card.prevention?.plans[0]?.redLineChecked).toBe(true);
-      // 诊断结论与防治方案是两个独立结构（分块）
-      expect(r.card.prevention?.plans[0]?.name).toBe("吡蚜酮");
+    if (legacy.kind === "diagnosis") {
+      expect(legacy.card.prevention?.plans[0]?.redLineChecked).toBe(true);
+      expect(legacy.card.prevention?.plans[0]?.name).toBe("吡蚜酮");
+    }
+    const row = conversationRowSchema.parse({
+      ...base,
+      kind: "preventionPlan",
+      plans: [{ name: "吡蚜酮", timing: "分蘖期达标防治", citationIds: ["c1"], redLineChecked: true }],
+      redLineSummary: "已核对现行禁限用名录（公告第 1039 号）",
+      citations: [{ id: "c1", library: "pack", ref: "官方知识库·水稻分区·稻飞虱", title: "方案" }],
+    });
+    if (row.kind === "preventionPlan") {
+      expect(row.plans[0]?.name).toBe("吡蚜酮");
+      expect(row.citations[0]?.id).toBe("c1");
     }
   });
   it("未知 kind 拒绝（封闭增量集）", () => {

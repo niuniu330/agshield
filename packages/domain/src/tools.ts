@@ -1,13 +1,14 @@
 /**
  * 工具契约与注册表（票 09 / ADR-0003）。
  * 工具面 = 五个只读领域工具（archive_search / web_search / get_sensor_data / get_camera_snapshot / recall_memory）
- *        + 两个零副作用的结构化回报工具（report_diagnosis / propose_memory）+ MCP 动态工具。
+ *        + 三个零副作用的结构化回报工具（report_diagnosis / report_prevention / propose_memory）+ MCP 动态工具。
+ *        report_diagnosis 与 report_prevention 分开：模型按需先出诊断卡，条件齐全时可直接出防治卡，不要强迫成对调用。
  * 领域工具全部只读、副作用为零；写操作（记忆落库）由宿主 UI 在用户确认后完成（ADR-0021）。
  * 工具定义住 agent（票 03 §3），数据操作经桥方法（kb.search / memory.recall / mcp.call / asset.read）。
  */
 import type { AgentTool, McpContentPart } from "@agri/harness";
 import { z } from "zod";
-import { diagnosisCardSchema, sensorFieldsSchema, type DiagnosisCard, type SensorFields } from "./rows.js";
+import { citationSchema, diagnosisCardSchema, preventionBlockSchema, sensorFieldsSchema, type DiagnosisCard, type SensorFields } from "./rows.js";
 import {
   KB_CROPS,
   KB_QUERY_LAYERS,
@@ -67,9 +68,22 @@ export interface ToolDeps {
   cropLabel: string;
 }
 
+// report_diagnosis 只产出诊断结论；防治建议是独立的 report_prevention 工具（模型按需单独调用）。
+const diagnosisPayloadSchema = diagnosisCardSchema.omit({ prevention: true });
 /** report_diagnosis 的入参 JSON Schema（Zod v4 生成；模型据此按类型产出参数；属性说明来自 rows.ts 的注释，解析不到时由下面兜底）。 */
-const diagnosisParameters: Record<string, unknown> = { ...z.toJSONSchema(diagnosisCardSchema, { io: "input" }) };
+const diagnosisParameters: Record<string, unknown> = { ...z.toJSONSchema(diagnosisPayloadSchema, { io: "input" }) };
 delete diagnosisParameters["$schema"];
+/** report_prevention 的入参 JSON Schema（plans + redLineSummary + citations + title）。 */
+const preventionParameters: Record<string, unknown> = {
+  ...z.toJSONSchema(
+    preventionBlockSchema.extend({
+      title: z.string().default("防治建议"),
+      citations: z.array(citationSchema).default([]),
+    }),
+    { io: "input" },
+  ),
+};
+delete preventionParameters["$schema"];
 
 /** 工具描述里只保留「这个工具干什么 + 校验会拒绝什么」，字段语义放 schema 的属性说明与工具云输出里（2026-12-27）。 */
 const DIAGNOSIS_FIELD_DOCS: Record<string, string> = {
@@ -82,7 +96,6 @@ const DIAGNOSIS_FIELD_DOCS: Record<string, string> = {
   evidence: "诊断依据清单",
   differentials: "鉴别要点（2–3 个候选各自的区分点）",
   citations: "出处条目 {id, library, ref, title}",
-  prevention: "防治决策块（无合法依据时缺省）",
   caveats: "不确定性说明 / 拒答说明（拿不准、覆盖面外、数据缺口）",
   refused: "是否为拒答卡（超范围/无法判断）；拒答时不编剂量、不转人工、不外部转介",
   escalate: "无法给出带出处剂量时的分级处置：零星观察记录 / 局部请当地植保站确认或送检 / 大面积上报县级植保机构，按严重度取一档",
@@ -114,22 +127,31 @@ function annotateSchema(node: unknown, docs: Record<string, string>, path = ""):
   }
 }
 
-/** 出处相关的硬约束与 library/ref 写法（随 report_diagnosis 的入参交给模型；不再在系统提示词里重复一整段）。 */
-function citationRuleText(official: boolean, cropLabel: string): string {
+/** 出处写法与硬约束（report_diagnosis / report_prevention 共用；不再在系统提示词里重复一整段）。 */
+function citationRuleText(official: boolean, cropLabel: string, forPrevention = false): string {
+  const tail = forPrevention
+    ? "硬约束：先写 citations 再写 plans；每条 plan 的 citationIds 都必须是 citations 中已存在的 id（不能悬空）；带 dosage 的方案必须有至少一个 citationIds；校验不通过会被拒绝并回错误，需修正后重报。"
+    : "硬约束：每条 plan 的 citationIds 都必须是本卡 citations 中已存在的 id（不能悬空）；带 dosage 的方案必须有至少一个 citationIds（没有出处的药剂建议不得给剂量）；校验不通过会被拒绝并回错误，需修正后重报。";
   return official
-    ? `出处在 citations 数组：每条 {id, library, ref, title}；library 取 shared（官方·共享分区）/ pack（官方·作物分区：${cropLabel}最小诊断框架）/ user-archive（本地知识库）/ web（联网）/ memory（记忆）。ref 定位：官方数据写「GB/T 8321.x 表/行」或「农业农村部公告第xxxx号」；实体卡写「官方知识库·${cropLabel}分区·实体名」；网页写完整 URL；记忆写记忆 id。硬约束：先写 citations 再写 prevention；每条 plan 的 citationIds 都必须是 citations 中已存在的 id（不能悬空）；带 dosage 的方案必须有至少一个 citationIds（没有出处的药剂建议不得给剂量）；校验不通过会被拒绝并回错误，需修正后重报。`
-    : `出处在 citations 数组：每条 {id, library, ref, title}；本会话使用第三方技能包，library 只能取 user-archive（本地知识库）/ web / memory，没有官方 shared/pack 出处；ref 写本地文件出处、完整 URL 或记忆 id。硬约束：先写 citations 再写 prevention；每条 plan 的 citationIds 都必须是 citations 中已存在的 id（不能悬空）；带 dosage 的方案必须有至少一个 citationIds；校验不通过会被拒绝并回错误，需修正后重报。`;
+    ? `出处在 citations 数组：每条 {id, library, ref, title}；library 取 shared（官方·共享分区）/ pack（官方·作物分区：${cropLabel}最小诊断框架）/ user-archive（本地知识库）/ web（联网）/ memory（记忆）。ref 定位：官方数据写「GB/T 8321.x 表/行」或「农业农村部公告第xxxx号」；实体卡写「官方知识库·${cropLabel}分区·实体名」；网页写完整 URL；记忆写记忆 id。${tail}`
+    : `出处在 citations 数组：每条 {id, library, ref, title}；本会话使用第三方技能包，library 只能取 user-archive（本地知识库）/ web / memory，没有官方 shared/pack 出处；ref 写本地文件出处、完整 URL 或记忆 id。${tail}`;
 }
 annotateSchema(diagnosisParameters, {
   ...DIAGNOSIS_FIELD_DOCS,
-  "prevention.plans": "防治方案（药剂或农艺措施）；无合法依据时 prevention 缺省并在 caveats 说明",
-  "prevention.plans.items.dosage": "具体用量（带 dosage 的方案必须有 citationIds；没有出处的药剂建议不得给剂量）",
-  "prevention.plans.items.timing": "施药时机（用生育期语言表达，如「破口前 3–5 天」，不用日历日期）",
-  "prevention.plans.items.phiDays": "安全间隔期（天）；官方数据含该字段时给出，无依据不写",
-  "prevention.plans.items.citationIds": "指向本卡 citations[].id；不能悬空",
-  "prevention.plans.items.redLineChecked": "红线核对：本条用药是否已核对现行禁限用名录（模型按提示词自查，无独立校验工具）",
-  "prevention.plans.items.note": "红线核对说明 / 缺失依据说明",
-  "prevention.redLineSummary": "红线核对整体结论（如「已核对现行禁限用名录（公告第 1039 号）」）",
+  "citations.items.library": "出处来源：shared（官方共享：红线+权威源目录）/ pack（官方作物分区）/ user-archive（本地资料）/ web / memory",
+  "citations.items.ref": "定位：官方数据写「GB/T 8321.x 表/行」或「农业农村部公告第xxxx号」；实体卡写「官方知识库·<作物>分区·实体名」；网页写完整 URL；记忆写记忆 id",
+});
+annotateSchema(preventionParameters, {
+  title: "防治卡标题（默认「防治建议」）",
+  plans: "防治方案（药剂或农艺措施）；无合法依据时不要调用本工具",
+  "plans.items.name": "药剂通用名或农艺措施名",
+  "plans.items.dosage": "具体用量（带 dosage 的方案必须有 citationIds；没有出处的药剂建议不得给剂量）",
+  "plans.items.timing": "施药时机（用生育期语言表达，如「破口前 3–5 天」，不用日历日期）",
+  "plans.items.phiDays": "安全间隔期（天）；官方数据含该字段时给出，无依据不写",
+  "plans.items.citationIds": "指向 citations[].id；不能悬空；带 dosage 的方案至少一个",
+  "plans.items.redLineChecked": "红线核对：本条用药是否已核对现行禁限用名录（模型按提示词自查，无独立校验工具）",
+  "plans.items.note": "红线核对说明 / 缺失依据说明",
+  redLineSummary: "红线核对整体结论（如「已核对现行禁限用名录（公告第 1039 号）」）",
   "citations.items.library": "出处来源：shared（官方共享：红线+权威源目录）/ pack（官方作物分区）/ user-archive（本地资料）/ web / memory",
   "citations.items.ref": "定位：官方数据写「GB/T 8321.x 表/行」或「农业农村部公告第xxxx号」；实体卡写「官方知识库·<作物>分区·实体名」；网页写完整 URL；记忆写记忆 id",
 });
@@ -149,7 +171,7 @@ function normalizeDiagnosisParams(input: unknown): unknown {
     }
   };
   const out: Record<string, unknown> = { ...src };
-  for (const key of ["evidence", "differentials", "citations", "prevention", "caveats"]) {
+  for (const key of ["evidence", "differentials", "citations", "caveats"]) {
     out[key] = parseJsonString(out[key]);
   }
   if (typeof out.confidence === "string") {
@@ -160,27 +182,41 @@ function normalizeDiagnosisParams(input: unknown): unknown {
     if (out.refused === "true") out.refused = true;
     else if (out.refused === "false") out.refused = false;
   }
-  const prevention = recordOf(out.prevention);
-  if (prevention && Array.isArray(prevention.plans)) {
-    out.prevention = {
-      ...prevention,
-      plans: prevention.plans.map((plan) => {
-        const p = recordOf(plan);
-        if (!p) return plan;
-        let citationIds: unknown = p.citationIds;
-        if (typeof citationIds === "string") {
-          const t = citationIds.trim();
-          if (t.startsWith("[")) {
-            try {
-              citationIds = JSON.parse(t) as unknown;
-            } catch {
-              /* 保留原值，由 zod 校验报错 */
-            }
+  return out;
+}
+
+/** 兼容网关把 plans 序列化为字符串、citationIds 序列化为字符串的情况。 */
+function normalizePreventionParams(input: unknown): unknown {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return input;
+  const out: Record<string, unknown> = { ...(input as Record<string, unknown>) };
+  for (const key of ["plans", "citations"]) {
+    const v = out[key];
+    if (typeof v !== "string") continue;
+    const t = v.trim();
+    if (!t.startsWith("{") && !t.startsWith("[")) continue;
+    try {
+      out[key] = JSON.parse(t) as unknown;
+    } catch {
+      /* 保留原值，由 zod 校验报错 */
+    }
+  }
+  if (Array.isArray(out.plans)) {
+    out.plans = out.plans.map((plan) => {
+      const p = recordOf(plan);
+      if (!p) return plan;
+      let citationIds: unknown = p.citationIds;
+      if (typeof citationIds === "string") {
+        const t = citationIds.trim();
+        if (t.startsWith("[")) {
+          try {
+            citationIds = JSON.parse(t) as unknown;
+          } catch {
+            /* 保留原值，由 zod 校验报错 */
           }
         }
-        return { ...p, citationIds };
-      }),
-    };
+      }
+      return { ...p, citationIds };
+    });
   }
   return out;
 }
@@ -484,14 +520,14 @@ export function makeReportDiagnosisTool(official: boolean, cropLabel: string): A
     label: "生成诊断结论",
     kind: "report",
     description: [
-      "给出结构化诊断结论卡（一次诊断的收束动作）：诊断结论与防治决策分块，字段含义见参数 schema。",
+      "给出结构化诊断结论卡（只含诊断结论，不含防治方案）；防治建议是独立的 report_prevention 工具，只有用户需要防治决策且依据齐备时才调用。",
       citationRuleText(official, cropLabel),
       "超出官方资料范围/无法判断的用药问题必须 refused=true，并在 caveats 说明缺少什么依据（不转人工、不外部转介）。",
     ].join(""),
     parameters: diagnosisParameters,
     outputSchema: { type: "object" },
     execute: async (_id, params) => {
-      const parsed = diagnosisCardSchema.safeParse(normalizeDiagnosisParams(params));
+      const parsed = diagnosisPayloadSchema.safeParse(normalizeDiagnosisParams(params));
       if (!parsed.success) {
         return {
           content: [{ type: "text", text: `诊断卡字段不合法：${parsed.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}` }],
@@ -500,19 +536,56 @@ export function makeReportDiagnosisTool(official: boolean, cropLabel: string): A
         };
       }
       const card = parsed.data as DiagnosisCard;
-      // 出处一致性校验：prevention.plans[].citationIds 必须都指向本卡 citations[].id；
-      // 带剂量的药剂建议必须有出处（README/系统提示词的「每条建议强制标注出处」落地）。
+      const cite = card.citations.map((c) => `「${c.title}」(${c.ref})`).join("；");
+      return {
+        content: [{ type: "text", text: `诊断结论：${card.entity}（置信 ${card.confidence}）${cite ? `，出处：${cite}` : ""}` }],
+        details: card,
+        structuredContent: card,
+      };
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 6b. report_prevention —— 结构化防治建议卡（与诊断卡分开；模型按需单独调用）
+// ---------------------------------------------------------------------------
+
+const preventionPayloadSchema = preventionBlockSchema.extend({
+  title: z.string().default("防治建议"),
+  citations: z.array(citationSchema).default([]),
+});
+export type PreventionCard = z.infer<typeof preventionPayloadSchema>;
+
+export function makeReportPreventionTool(official: boolean, cropLabel: string): AgentTool {
+  return {
+    name: "report_prevention",
+    label: "生成防治建议",
+    kind: "report",
+    description: [
+      "给出结构化防治建议卡（药剂/农艺措施、红线核对结论与出处）；与 report_diagnosis 分开，只在用户需要防治方案且依据齐备时调用。",
+      "条件已齐全时（用户已明确描述病情或前面已出过诊断卡，能直接判断）也可以不重复出诊断卡、直接调用本工具。",
+      "用户只问是什么病时不要调用本工具；无合法依据时不要调用，改在文本说明缺口。",
+      citationRuleText(official, cropLabel, true),
+    ].join(""),
+    parameters: preventionParameters,
+    outputSchema: { type: "object" },
+    execute: async (_id, params) => {
+      const parsed = preventionPayloadSchema.safeParse(normalizePreventionParams(params));
+      if (!parsed.success) {
+        return {
+          content: [{ type: "text", text: `防治卡字段不合法：${parsed.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}` }],
+          details: {},
+          isError: true,
+        };
+      }
+      const card = parsed.data;
       const citationIds = new Set(card.citations.map((c) => c.id));
       const dangling: string[] = [];
       const dosageWithoutSource: string[] = [];
-      if (card.prevention) {
-        for (const plan of card.prevention.plans) {
-          if (plan.dosage && plan.citationIds.length === 0 && !card.refused) {
-            dosageWithoutSource.push(plan.name);
-          }
-          for (const id of plan.citationIds) {
-            if (!citationIds.has(id)) dangling.push(`${plan.name} → ${id}`);
-          }
+      for (const plan of card.plans) {
+        if (plan.dosage && plan.citationIds.length === 0) dosageWithoutSource.push(plan.name);
+        for (const id of plan.citationIds) {
+          if (!citationIds.has(id)) dangling.push(`${plan.name} → ${id}`);
         }
       }
       if (dangling.length > 0 || dosageWithoutSource.length > 0) {
@@ -524,14 +597,13 @@ export function makeReportDiagnosisTool(official: boolean, cropLabel: string): A
           reasons.push(`带剂量的方案未标注出处：${dosageWithoutSource.join("、")}（请为每条带剂量的方案补 citationIds 指向 citations[].id，没有出处的药剂建议不得给具体剂量）`);
         }
         return {
-          content: [{ type: "text", text: `诊断卡出处校验未通过：${reasons.join("；")}` }],
+          content: [{ type: "text", text: `防治卡出处校验未通过：${reasons.join("；")}` }],
           details: { dangling, dosageWithoutSource },
           isError: true,
         };
       }
-      const cite = card.citations.map((c) => `「${c.title}」(${c.ref})`).join("；");
       return {
-        content: [{ type: "text", text: `诊断结论：${card.entity}（置信 ${card.confidence}）${cite ? `，出处：${cite}` : ""}` }],
+        content: [{ type: "text", text: `防治建议：${card.plans.map((p) => p.name).join("、") || "（无方案）"}` }],
         details: card,
         structuredContent: card,
         terminate: true,
@@ -609,6 +681,7 @@ export function buildToolset(deps: ToolDeps): AgentTool[] {
   const recall = makeRecallMemoryTool(deps);
   if (recall) tools.push(recall);
   tools.push(makeReportDiagnosisTool(deps.official, deps.cropLabel));
+  tools.push(makeReportPreventionTool(deps.official, deps.cropLabel));
   // 默认区没有工作区（记忆按工作区隔离，ADR-0020/0021）：不暴露 propose_memory，避免产生无法落库的死路卡片。
   if (deps.memoryWritable) tools.push(makeProposeMemoryTool());
   for (const decl of deps.mcpTools) {
