@@ -30,7 +30,15 @@ import type {
 export const uiPrefs = createUiPrefs();
 
 export type View = "chat" | "market" | "kb";
-export type Flyout = "session" | "workspace" | null;
+export type Flyout = "workspace" | null;
+
+/** 新建会话草稿默认选中的作物包：偏好设置里的默认包，否则官方/首个可用包。 */
+function preferredPackId(packs: InstalledPack[]): string {
+  const preferred = uiPrefs.get("defaultPack");
+  const found = preferred ? packs.find((p) => p.id === preferred) : undefined;
+  const fallback = packs.find((p) => p.official) ?? packs[0];
+  return found?.id ?? fallback?.id ?? "";
+}
 
 /** 官方知识库某作物的实体清单（按需加载；null 表示尚未加载）。 */
 export interface KbCropData {
@@ -67,6 +75,9 @@ interface Store {
   settings: SettingsDoc | null;
   sessions: SessionSummary[];
   activeSessionId: string | null;
+  /** 新建会话草稿页选择的工作区（null = 默认区）与作物技能包；发送时才真正建会话。 */
+  draftWorkspaceId: string | null;
+  draftPackId: string;
   /** 按会话聚合的状态：一增一删都只清这一本字典。 */
   bySession: Record<string, SessionState>;
   view: View;
@@ -110,7 +121,10 @@ interface Store {
   boot(): Promise<void>;
   refreshSessions(): Promise<void>;
   openSession(id: string): Promise<void>;
-  newSession(workspaceId: string | null, cropPackId: string): Promise<void>;
+  /** 进入新建会话草稿页（不建会话；发送时按草稿选择建会话）。 */
+  startNewSession(): void;
+  setDraftWorkspace(id: string | null): void;
+  setDraftPack(id: string): void;
   send(text: string, assetIds: string[]): Promise<string | null>;
   abort(): Promise<void>;
   /** 删除该回合及之后的行并用原消息重新生成。 */
@@ -180,6 +194,8 @@ export const useStore = create<Store>((set, get) => ({
   settings: null,
   sessions: [],
   activeSessionId: null,
+  draftWorkspaceId: null,
+  draftPackId: "",
   bySession: {},
   view: "chat",
   settingsOpen: false,
@@ -217,7 +233,7 @@ export const useStore = create<Store>((set, get) => ({
       request("pack.list"),
       request("market.list"),
     ]);
-    set({ booted: true, appInfo, settings, sessions, workspaces, packs, market });
+    set({ booted: true, appInfo, settings, sessions, workspaces, packs, market, draftPackId: preferredPackId(packs) });
     get().refreshKb(get().kbCrop).catch(() => undefined);
     get().refreshArchive().catch(() => undefined);
   },
@@ -253,18 +269,57 @@ export const useStore = create<Store>((set, get) => ({
     });
     get().refreshSessions().catch(() => undefined);
   },
-  async newSession(workspaceId: string | null, cropPackId: string) {
-    const created = await request("session.create", { workspaceId, cropPackId });
-    await get().openSession(created.id);
-    set({ flyout: null });
+  startNewSession() {
+    set((s) => ({
+      view: "chat",
+      flyout: null,
+      activeSessionId: null,
+      sessionDevices: { sensor: false, camera: false },
+      draftWorkspaceId: null,
+      draftPackId: preferredPackId(s.packs) || s.draftPackId,
+    }));
+  },
+  setDraftWorkspace(id) {
+    set({ draftWorkspaceId: id });
+  },
+  setDraftPack(id) {
+    set({ draftPackId: id });
   },
   async send(text: string, assetIds: string[]) {
-    const sessionId = get().activeSessionId;
-    if (!sessionId) return null;
-    const res = await request("session.send", { sessionId, text, assetIds });
-    // autoTitle 在 main 落库；刷新列表让侧栏立刻显示新标题与 updated_at 排序
-    get().refreshSessions().catch(() => undefined);
-    return res.turnId;
+    let sessionId = get().activeSessionId;
+    let createdId: string | null = null;
+    if (!sessionId) {
+      // 草稿页首次发送：按所选作物包与工作区建会话（行号从 1 开始，发送后草稿态自然结束）
+      const s = get();
+      const packId = s.draftPackId || preferredPackId(s.packs);
+      if (!packId) throw new Error("请先安装作物技能包");
+      const created = await request("session.create", { workspaceId: s.draftWorkspaceId, cropPackId: packId });
+      await s.openSession(created.id);
+      sessionId = created.id;
+      createdId = created.id;
+    }
+    try {
+      const res = await request("session.send", { sessionId, text, assetIds });
+      // autoTitle 在 main 落库；刷新列表让侧栏立刻显示新标题与 updated_at 排序
+      get().refreshSessions().catch(() => undefined);
+      return res.turnId;
+    } catch (err) {
+      if (createdId) {
+        // 发送失败：回滚刚建的会话，留在草稿页保留所选作物包与工作区
+        await request("session.delete", { id: createdId }).catch(() => undefined);
+        set((st) => {
+          const bySession = { ...st.bySession };
+          delete bySession[createdId as string];
+          return {
+            activeSessionId: null,
+            bySession,
+            sessions: st.sessions.filter((x) => x.id !== createdId),
+          };
+        });
+        get().refreshSessions().catch(() => undefined);
+      }
+      throw err;
+    }
   },
   async abort() {
     const sessionId = get().activeSessionId;
@@ -335,6 +390,7 @@ export const useStore = create<Store>((set, get) => ({
         activeSessionId: s.activeSessionId && gone.has(s.activeSessionId) ? null : s.activeSessionId,
         // 看板所选田块被删 → 回到跟随当前会话（票 43）
         dashWorkspaceId: s.dashWorkspaceId === id ? null : s.dashWorkspaceId,
+        draftWorkspaceId: s.draftWorkspaceId === id ? null : s.draftWorkspaceId,
       };
     });
     await Promise.all([get().refreshWorkspaces(), get().refreshSessions(), get().refreshMemories(), get().refreshDeviceWorkspaces()]).catch(() => undefined);
@@ -385,7 +441,8 @@ export const useStore = create<Store>((set, get) => ({
     set({ memories: await request("memory.list", { workspaceId: null }) });
   },
   async refreshPacks() {
-    set({ packs: await request("pack.list") });
+    const packs = await request("pack.list");
+    set((s) => ({ packs, draftPackId: packs.some((p) => p.id === s.draftPackId) ? s.draftPackId : preferredPackId(packs) }));
   },
   async refreshArchive() {
     set({ archive: await request("archive.status") });

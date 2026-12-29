@@ -1,29 +1,21 @@
 /**
- * 新建会话 / 新建工作区浮层（票 33/39：浮层 + 下拉，不做弹窗）。
- * 箭头对准触发点（新建对话按钮 / 新建工作区虚框）。
+ * 新建工作区浮层（票 39：浮层 + 下拉，不做弹窗）。
+ * 箭头对准触发点（新建工作区虚框）；新建会话不再走浮层，直接进入中栏草稿页。
  */
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useStore, uiPrefs } from "../store";
+import { useStore } from "../store";
 import { request } from "../rpc";
 import { PROVINCES } from "@agri/domain";
 import { usePopover } from "../lib/popover";
-import { X, Plus, ChevD } from "./icons";
+import { X, ChevD } from "./icons";
 
 export function Flyouts(): React.ReactNode {
   const flyout = useStore((s) => s.flyout);
   const setFlyout = useStore((s) => s.setFlyout);
-  const workspaces = useStore((s) => s.workspaces);
-  const packs = useStore((s) => s.packs);
   const refreshWorkspaces = useStore((s) => s.refreshWorkspaces);
-  const newSession = useStore((s) => s.newSession);
+  const setDraftWorkspace = useStore((s) => s.setDraftWorkspace);
   const showToast = useStore((s) => s.showToast);
-  const openSettings = useStore((s) => s.openSettings);
 
-  // 新建会话
-  const [selWs, setSelWs] = useState<string>("__default__");
-  const [selPack, setSelPack] = useState<string>("");
-  const ddWs = usePopover("flyout:ws");
-  const ddPack = usePopover("flyout:pack");
   // 新建工作区
   const [wsName, setWsName] = useState("");
   const [wsProv, setWsProv] = useState("湖南省");
@@ -34,20 +26,12 @@ export function Flyouts(): React.ReactNode {
   const [nameErr, setNameErr] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const wsNameRef = useRef<HTMLInputElement>(null);
-  // 浮层定位：贴着触发按钮（[data-flyout-trigger="session|workspace"]）的右侧，箭头对准按钮中心；视口边缘自动夹紧
+  // 浮层定位：贴着触发按钮（[data-flyout-trigger="workspace"]）的右侧，箭头对准按钮中心；视口边缘自动夹紧
   const [pos, setPos] = useState<{ left: number; top: number; ay: number } | null>(null);
 
   useEffect(() => {
-    // 打开时重置选择：包默认内置水稻
-    if (flyout) {
-      const builtin = packs.find((p) => p.official) ?? packs[0];
-      const preferred = packs.find((p) => p.id === uiPrefs.get("defaultPack"));
-      setSelPack(preferred?.id ?? builtin?.id ?? "");
-      ddWs.close();
-      ddPack.close();
-      ddProv.close();
-    }
-  }, [flyout, packs]);
+    if (flyout) ddProv.close();
+  }, [flyout]);
 
   useEffect(() => {
     // 点击外部：关浮层；点在触发按钮上：交给按钮自身的开关逻辑；点浮层内空白：收起展开中的下拉
@@ -58,11 +42,7 @@ export function Flyouts(): React.ReactNode {
         setFlyout(null);
         return;
       }
-      if (!el.closest(".dd")) {
-        ddWs.close();
-        ddPack.close();
-        ddProv.close();
-      }
+      if (!el.closest(".dd")) ddProv.close();
     };
     document.addEventListener("click", onDoc);
     return () => document.removeEventListener("click", onDoc);
@@ -97,10 +77,6 @@ export function Flyouts(): React.ReactNode {
     ? ({ left: pos.left, top: pos.top, ["--ay" as string]: `${pos.ay}px` } as React.CSSProperties)
     : undefined;
 
-  const selectedWs = selWs === "__default__" ? null : workspaces.find((w) => w.id === selWs) ?? null;
-  const selectedPack = packs.find((p) => p.id === selPack) ?? null;
-  const thirdPack = selectedPack && !selectedPack.official;
-
   const createWorkspace = async (): Promise<void> => {
     if (!wsName.trim() || !wsProv) {
       setNameErr(true);
@@ -109,11 +85,13 @@ export function Flyouts(): React.ReactNode {
     }
     setCreating(true);
     try {
-      await request("workspace.create", { name: wsName.trim(), province: wsProv, address: wsAddr.trim() || undefined });
+      const created = await request("workspace.create", { name: wsName.trim(), province: wsProv, address: wsAddr.trim() || undefined });
       await refreshWorkspaces();
+      // 草稿页新建的工作区直接选中，方便马上开始会话
+      if (useStore.getState().activeSessionId === null) setDraftWorkspace(created.id);
       setWsName("");
       setWsAddr("");
-      setFlyout("session");
+      setFlyout(null);
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err));
     } finally {
@@ -123,117 +101,6 @@ export function Flyouts(): React.ReactNode {
 
   return (
     <div ref={rootRef}>
-      {flyout === "session" && (
-        <div className="flyout open" style={flyoutStyle}>
-          <div className="f-h">
-            <h4>新建会话</h4>
-            <button className="x" onClick={() => setFlyout(null)}>
-              <X size={14} />
-            </button>
-          </div>
-          <div className="f-b">
-            <div className="f-lab">工作区</div>
-            <div className={`dd ${ddWs.open ? "open" : ""}`} data-popover-root>
-              <button
-                className="selrow"
-                data-popover-trigger
-                onClick={() => ddWs.toggle()}
-              >
-                <span className="v">
-                  {selectedWs ? `${selectedWs.name}` : "默认区"}
-                  {selectedWs ? <small>{selectedWs.province}</small> : null}
-                </span>
-                <span className="cv">
-                  <ChevD size={14} />
-                </span>
-              </button>
-              <div className="poplist">
-                <button
-                  className={`pop-it ${selWs === "__default__" ? "on" : ""}`}
-                  onClick={() => {
-                    setSelWs("__default__");
-                    ddWs.close();
-                  }}
-                >
-                  <span className="nm">默认区</span>
-                </button>
-                {workspaces.map((w) => (
-                  <button
-                    key={w.id}
-                    className={`pop-it ${selWs === w.id ? "on" : ""}`}
-                    onClick={() => {
-                      setSelWs(w.id);
-                      ddWs.close();
-                    }}
-                  >
-                    <span className="nm">{w.name}</span>
-                  <small>{w.province}</small>
-                </button>
-              ))}
-              </div>
-            </div>
-            <div className="f-lab" style={{ marginTop: 6 }}>
-              作物技能包
-            </div>
-            <div className={`dd ${ddPack.open ? "open" : ""}`} data-popover-root>
-              <button
-                className="selrow"
-                data-popover-trigger
-                onClick={() => ddPack.toggle()}
-              >
-                <span className="v">
-                  {selectedPack ? `${selectedPack.name} v${selectedPack.version}` : "选择技能包"}
-                  <small>{selectedPack?.official ? (selectedPack.builtin ? "内置" : "官方") : "第三方"}</small>
-                </span>
-                <span className="cv">
-                  <ChevD size={14} />
-                </span>
-              </button>
-              <div className="poplist">
-                {packs.map((p) => (
-                  <button
-                    key={p.id}
-                    className={`pop-it ${selPack === p.id ? "on" : ""}`}
-                    onClick={() => {
-                      setSelPack(p.id);
-                      ddPack.close();
-                    }}
-                  >
-                    <span className="nm">
-                      {p.name} v{p.version}
-                    </span>
-                    <small>{p.official ? (p.builtin ? "内置" : "官方") : "第三方"}</small>
-                  </button>
-                ))}
-                <div className="pop-div" />
-                <button
-                  className="pop-it add"
-                  onClick={() => {
-                    setFlyout(null);
-                    openSettings("packs");
-                  }}
-                >
-                  <Plus size={14} strokeWidth={2} />
-                  <span className="nm">去设置安装更多…</span>
-                </button>
-              </div>
-            </div>
-            {thirdPack && <div className="warnbox">第三方包检索不到官方知识库</div>}
-
-            <button
-              className="fly-bp"
-              style={{ marginTop: 6 }}
-              disabled={!selectedPack}
-              onClick={() => {
-                void newSession(selectedWs ? selectedWs.id : null, selectedPack?.id ?? "");
-              }}
-            >
-              开始会话
-            </button>
-          </div>
-        </div>
-      )}
-
       {flyout === "workspace" && (
         <div className="flyout open" style={flyoutStyle}>
           <div className="f-h">

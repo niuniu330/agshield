@@ -35,6 +35,7 @@ export function Sidebar(): React.ReactNode {
   const setView = useStore((s) => s.setView);
   const view = useStore((s) => s.view);
   const setFlyout = useStore((s) => s.setFlyout);
+  const startNewSession = useStore((s) => s.startNewSession);
   const openSettings = useStore((s) => s.openSettings);
   const deleteSession = useStore((s) => s.deleteSession);
   const deleteWorkspace = useStore((s) => s.deleteWorkspace);
@@ -197,13 +198,8 @@ export function Sidebar(): React.ReactNode {
       <nav className="nav">
         <button
           className="nav-item primary"
-          data-flyout-trigger="session"
           title="新建对话"
-          onClick={(e) => {
-            e.stopPropagation();
-            // 始终打开（浮层已开时再点不关闭；关闭用浮层右上角 × 或点空白处）
-            setFlyout("session");
-          }}
+          onClick={() => startNewSession()}
         >
           <NewChat size={17} />
           新建对话<span className="kbd">Ctrl+N</span>

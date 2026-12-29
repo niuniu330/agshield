@@ -249,9 +249,10 @@ input,textarea{font-family:inherit}
 .attchip .x:hover{background:var(--border);color:var(--fg)}
 .rel{position:relative}
 .plus{position:relative}
-.plusmenu{position:absolute;bottom:calc(100% + 8px);left:0;z-index:40;width:184px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow);padding:4px;display:none}
+.plusmenu{position:absolute;bottom:calc(100% + 8px);left:0;z-index:40;width:max-content;min-width:100%;max-width:220px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:var(--shadow);padding:4px;display:none}
+.pack-pick .plusmenu{top:calc(100% + 6px);bottom:auto;width:max-content;min-width:100%;max-width:220px}
 .plus.open .plusmenu{display:block}
-.plusmenu button{display:flex;align-items:center;gap:8px;width:100%;padding:7px 9px;border-radius:6px;font-size:12.5px;text-align:left}
+.plusmenu button{display:flex;align-items:center;gap:6px;width:100%;padding:5px 8px;border-radius:6px;font-size:12.5px;text-align:left}
 .plusmenu button:hover{background:var(--surface-3)}
 .plusmenu button svg,.plusmenu button .ic{color:var(--fg-2);flex:none}
 .plusmenu button .ic{color:var(--fg)}
@@ -537,7 +538,7 @@ input,textarea{font-family:inherit}
 .dd.open .cv{transform:rotate(180deg)}
 .poplist{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:70;border:1px solid var(--border-strong);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow);max-height:208px;overflow-y:auto;padding:4px;display:none}
 .dd.open .poplist{display:block}
-.pop-it{display:flex;align-items:baseline;gap:7px;width:100%;padding:6px 9px;border-radius:6px;font-size:12.5px;text-align:left}
+.pop-it{display:flex;align-items:baseline;gap:7px;width:100%;padding:5px 8px;border-radius:6px;font-size:12.5px;text-align:left}
 .pop-it:hover{background:var(--surface-3)}
 .pop-it .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pop-it small{font-size:10.5px;color:var(--fg-3);flex:none}
@@ -631,6 +632,16 @@ input,textarea{font-family:inherit}
 .hero-field{position:absolute;left:-56px;right:-56px;bottom:6px;height:clamp(236px,40vh,330px);z-index:0;pointer-events:none;background:url("./assets/fields.webp") right bottom / auto 100% no-repeat;-webkit-mask-image:linear-gradient(to right,transparent 2%,black 42%,black 88%,transparent),linear-gradient(to top,transparent 0%,black 18%,black 100%);mask-image:linear-gradient(to right,transparent 2%,black 42%,black 88%,transparent),linear-gradient(to top,transparent 0%,black 18%,black 100%);-webkit-mask-composite:source-in;mask-composite:intersect}
 [data-theme="dark"] .hero-field{opacity:.85;filter:invert(1) hue-rotate(180deg) brightness(.98) saturate(1.05);mix-blend-mode:screen}
 .composer-wrap.hero .composer{position:relative;z-index:1;background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.hero-options{position:relative;z-index:1;max-width:720px;margin:0 auto 10px;display:flex;align-items:center}
+.hero-options.open{z-index:3}
+.ws-pick{position:relative}
+.hero-pick{display:inline-flex;align-items:center;gap:6px;height:32px;min-width:104px;padding:0 8px;border:none;border-radius:8px;background:none;font-size:12.5px;color:var(--fg);cursor:pointer}
+.hero-pick:hover,.dd.open .hero-pick{background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.hero-pick>svg{color:var(--fg-2);flex:none}
+.hero-pick small{color:var(--fg-3);font-size:10.5px}
+.hero-pick .cv{display:flex;margin-left:auto;color:var(--fg-3);transition:transform .16s}
+.dd.open .hero-pick .cv{transform:rotate(180deg)}
+.ws-pick .poplist{left:0;right:auto;top:calc(100% + 4px);bottom:auto;min-width:100%;width:100%}
 .hero-chips{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
 .hero-chip{display:flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:7px 16px;font-size:12.5px;color:var(--fg-2);cursor:pointer}
 .hero-chip:hover{border-color:var(--border-strong);color:var(--fg)}

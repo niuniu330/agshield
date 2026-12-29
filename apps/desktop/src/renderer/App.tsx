@@ -36,7 +36,7 @@ export default function App(): React.ReactNode {
       const st = useStore.getState();
       const startup = uiPrefs.get("startup");
       if (startup === "new") {
-        st.setFlyout("session");
+        st.startNewSession();
       } else if (startup === "last") {
         const last = [...st.sessions].sort((a, b) => b.updatedAt - a.updatedAt)[0];
         if (last) await st.openSession(last.id);
@@ -72,8 +72,7 @@ export default function App(): React.ReactNode {
       const s = useStore.getState();
       if ((e.ctrlKey || e.metaKey) && key === "n") {
         e.preventDefault();
-        s.setView("chat");
-        s.setFlyout("session");
+        s.startNewSession();
       } else if ((e.ctrlKey || e.metaKey) && key === ",") {
         e.preventDefault();
         s.openSettings("appearance");

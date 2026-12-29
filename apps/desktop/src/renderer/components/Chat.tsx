@@ -5,12 +5,12 @@
  * - 吸底跟随 + 「有新内容」跳转按钮；引用出处浮层；图片大图浮层
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, MapPin } from "lucide-react";
 import { useStore, type Attachment, type QueuedMessage } from "../store";
 import { request } from "../rpc";
 import { assetUrl, fileToBase64, resolvePickedImages } from "../lib/assets";
 import { activeWorkspaceIdOf, resolveModelConfig, type Citation, type ConversationRow, type ProviderConfig } from "@agri/domain";
-import { ChevR, FileIcon, Sun, PaneOpen, ImageIcon, SensorIcon, CameraIcon, Plus, X, Back, Check, Leaf, Send, StopGenerate } from "./icons";
+import { ChevD, ChevR, CropIcon, FileIcon, Sun, PaneOpen, ImageIcon, SensorIcon, CameraIcon, Plus, X, Back, Check, Leaf, Send, StopGenerate } from "./icons";
 import { Lightbox } from "./chat/FlowComponents";
 import { groupTurns, TurnView, type FlySource } from "./chat/TurnView";
 import { usePopover } from "../lib/popover";
@@ -46,8 +46,11 @@ export function Chat(): React.ReactNode {
   const paneCollapsed = useStore((s) => s.paneCollapsed);
   const togglePane = useStore((s) => s.togglePane);
   const openSettings = useStore((s) => s.openSettings);
-  const setFlyout = useStore((s) => s.setFlyout);
   const attachments = useStore((s) => s.attachments);
+  const draftWorkspaceId = useStore((s) => s.draftWorkspaceId);
+  const draftPackId = useStore((s) => s.draftPackId);
+  const setDraftWorkspace = useStore((s) => s.setDraftWorkspace);
+  const setDraftPack = useStore((s) => s.setDraftPack);
   const addAttachment = useStore((s) => s.addAttachment);
   const sessionDevices = useStore((s) => s.sessionDevices);
   const removeAttachment = useStore((s) => s.removeAttachment);
@@ -60,6 +63,8 @@ export function Chat(): React.ReactNode {
   const plusPop = usePopover("chat:plus");
   const ctxPop = usePopover("chat:ctx");
   const modelPop = usePopover("chat:model");
+  const packPop = usePopover("chat:pack");
+  const wsPop = usePopover("chat:ws");
   const [modelPopProvider, setModelPopProvider] = useState(0);
   const [modelSub, setModelSub] = useState(false);
   const [jumpVisible, setJumpVisible] = useState(false);
@@ -84,6 +89,8 @@ export function Chat(): React.ReactNode {
 
   const activePack = useMemo(() => packs.find((p) => p.id === session?.cropPackId), [packs, session]);
   const activeWs = useMemo(() => workspaces.find((w) => w.id === session?.workspaceId), [workspaces, session]);
+  const draftPack = useMemo(() => packs.find((p) => p.id === draftPackId), [packs, draftPackId]);
+  const draftWs = useMemo(() => workspaces.find((w) => w.id === draftWorkspaceId), [workspaces, draftWorkspaceId]);
   const turns = useMemo(() => groupTurns(rows), [rows]);
   const lastTurnId = turns[turns.length - 1]?.id;
 
@@ -201,17 +208,13 @@ export function Chat(): React.ReactNode {
 
   /** 发送/排队统一入口：override 传值时来自快捷回答/继续对话/队列（不飞入、不清输入框）。 */
   const submit = async (overrideText?: string, overrideAssetIds?: string[]): Promise<void> => {
-    if (!activeId) {
-      setFlyout("session");
-      return;
-    }
     const fromComposer = overrideText === undefined;
     const rawText = overrideText !== undefined ? overrideText : text;
     const msgText = rawText.trim();
     const assetIds = overrideAssetIds ?? attachments.map((a) => a.assetId);
     if (!msgText && assetIds.length === 0) return;
 
-    if (streaming || awaitingStream) {
+    if (activeId && (streaming || awaitingStream)) {
       enqueue(activeId, msgText, assetIds);
       if (fromComposer) {
         setText("");
@@ -462,6 +465,52 @@ export function Chat(): React.ReactNode {
 
       <div className={`composer-wrap${draft ? " hero" : ""}`}>
         {draft && <div className="hero-field" aria-hidden="true" />}
+        {!activeId && (
+          <div className={`hero-options${wsPop.open ? " open" : ""}`}>
+            <div className={`dd ws-pick ${wsPop.open ? "open" : ""}`} data-popover-root>
+              <button
+                className="hero-pick"
+                type="button"
+                data-popover-trigger
+                title="选择工作区"
+                onClick={() => wsPop.toggle()}
+              >
+                <MapPin size={15} />
+                <span>{draftWs ? draftWs.name : "默认区"}</span>
+                {draftWs ? <small>{draftWs.province}</small> : null}
+                <span className="cv">
+                  <ChevD size={12} />
+                </span>
+              </button>
+              <div className="poplist">
+                <button
+                  type="button"
+                  className={`pop-it ${draftWorkspaceId === null ? "on" : ""}`}
+                  onClick={() => {
+                    setDraftWorkspace(null);
+                    wsPop.close();
+                  }}
+                >
+                  <span className="nm">默认区</span>
+                </button>
+                {workspaces.map((w) => (
+                  <button
+                    key={w.id}
+                    type="button"
+                    className={`pop-it ${draftWorkspaceId === w.id ? "on" : ""}`}
+                    onClick={() => {
+                      setDraftWorkspace(w.id);
+                      wsPop.close();
+                    }}
+                  >
+                    <span className="nm">{w.name}</span>
+                    <small>{w.province}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
         <div className="composer">
           <div ref={attRef} className={`att ${attachments.length > 0 ? "has" : ""}`}>
             {attachments.map((a) =>
@@ -557,10 +606,54 @@ export function Chat(): React.ReactNode {
             </div>
           ) : null}
           <div className="composer-bar">
-            <button className="chip ghost locked" title="作物包在「新建会话」时选定，一个会话一个作物（票 33）；中途不切换。要换作物请新建会话。">
-              <span className="dot" />
-              {activePack?.name ?? "作物诊断"}
-            </button>
+            {!activeId ? (
+              <div className={`plus pack-pick ${packPop.open ? "open" : ""}`} data-popover-root>
+                <button
+                  className="chip ghost"
+                  type="button"
+                  title="选择作物技能包"
+                  data-popover-trigger
+                  onClick={() => packPop.toggle()}
+                >
+                  <span className="dot" />
+                  {draftPack?.name ?? "作物诊断"}
+                  <ChevD size={11} />
+                </button>
+                <div className="plusmenu">
+                  {packs.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        setDraftPack(p.id);
+                        packPop.close();
+                      }}
+                    >
+                      <CropIcon crop={p.crop} size={17} />
+                      <span style={{ flex: 1 }}>{p.name}</span>
+                      {p.id === draftPackId ? <Check size={13} /> : null}
+                    </button>
+                  ))}
+                  {packs.length === 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        packPop.close();
+                        openSettings("packs");
+                      }}
+                    >
+                      <Plus size={15} strokeWidth={2} />
+                      去设置安装作物技能包
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            ) : (
+              <span className="chip ghost locked" title="作物技能包已随会话确定，不能中途切换">
+                <span className="dot" />
+                {activePack?.name ?? "作物诊断"}
+              </span>
+            )}
             <div className={`plus ${plusPop.open ? "open" : ""}`} data-popover-root>
               <button
                 className="chip ghost"
