@@ -219,8 +219,8 @@ export const useStore = create<Store>((set, get) => ({
   paneCollapsed: true,
   attachments: [],
   memCards: {},
-  paneTabs: ["dash", "kb"],
-  paneActive: "dash",
+  paneTabs: ["new"],
+  paneActive: "new",
   sessionSearchNonce: 0,
   confirmReq: null,
 
@@ -408,7 +408,12 @@ export const useStore = create<Store>((set, get) => ({
     set({ settingsOpen: false });
   },
   togglePane() {
-    set((s) => ({ paneCollapsed: !s.paneCollapsed }));
+    set((s) => {
+      if (!s.paneCollapsed) return { paneCollapsed: true };
+      // 展开右栏：标签被删光时自动补一个新标签页
+      if (s.paneTabs.length === 0) return { paneCollapsed: false, paneTabs: ["new"], paneActive: "new" };
+      return { paneCollapsed: false };
+    });
   },
   setFlyout(f) {
     set({ flyout: f });

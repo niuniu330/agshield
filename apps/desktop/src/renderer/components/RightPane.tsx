@@ -100,7 +100,14 @@ export function RightPane(): React.ReactNode {
           {openTabs.map((t) => {
             const meta = t === "new" ? { label: "新标签页", icon: NEW_TAB_ICON } : TAB_META[t as TabId];
             return (
-              <button key={t} className={`tab ${active === t ? "active" : ""}`} onClick={() => setActive(t)}>
+              <button
+                key={t}
+                title={meta.label}
+                aria-label={meta.label}
+                aria-pressed={active === t}
+                className={`tab ${active === t ? "active" : ""}`}
+                onClick={() => setActive(t)}
+              >
                 {meta.icon}
                 <span>{meta.label}</span>
                 <span

@@ -48,7 +48,7 @@ input,textarea{font-family:inherit}
 .app{display:flex;height:100vh;background:var(--surface);position:relative}
 .col-side{width:274px;flex:none;background:var(--surface-2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:relative}
 .col-main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--surface)}
-.col-pane{width:300px;flex:none;background:var(--surface-2);border-left:1px solid var(--border);display:flex;flex-direction:column;position:relative}
+.col-pane{width:300px;flex:none;background:var(--surface-2);border-left:1px solid var(--border);display:flex;flex-direction:column;position:relative;container-type:inline-size}
 /* 右栏左缘拖动条：可调宽 */
 .pane-resizer{position:absolute;left:-3px;top:0;bottom:0;width:6px;cursor:col-resize;z-index:20}
 .pane-resizer:hover,.pane-resizer:active{background:linear-gradient(to right,transparent 2px,var(--accent) 2px,var(--accent) 4px,transparent 4px)}
@@ -359,6 +359,16 @@ input,textarea{font-family:inherit}
 .tab .x:hover{background:var(--border);color:var(--fg)}
 .tab-add{width:26px;height:34px;border-radius:6px;display:grid;place-items:center;color:var(--fg-2);flex:none;padding-bottom:1px}
 .tab-add:hover{background:var(--surface-3);color:var(--fg)}
+@container (max-width:510px){
+  .pane-head{height:78px;flex-direction:column-reverse}
+  .pane-tb-right{justify-content:flex-end;height:40px}
+  .tabs{flex:none;align-items:center;padding:0 6px}
+  .tab{min-width:0;flex:1;padding:0 3px;gap:4px;justify-content:center}
+  .tab:not(.active){flex:0 0 36px}
+  .tab:not(.active) span:not(.ic){display:none}
+  .tab.active .x{flex:none}
+  .pane-body{padding:12px}
+}
 .pane-body{flex:1;min-height:0;padding:14px}
 
 .pane-h{display:flex;align-items:center;gap:8px;margin:16px 0 9px;font-size:12px;color:var(--fg-2)}
