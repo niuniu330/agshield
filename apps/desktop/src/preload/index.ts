@@ -1,13 +1,17 @@
 /**
- * preload 暴露面（票 02 Q6）：只有四件；渲染层永远拿不到文件系统路径。
+ * preload 暴露面（票 02 Q6）：提供受限的桌面能力。
  * CJS 单文件 .cjs（沙箱 preload 不支持 ESM import）。
  *
  * 端口转移走 `window.postMessage(..., [port])` —— MessagePort 不能经 contextBridge 传递（zcode preload 实测注释）。
  */
-import { contextBridge, ipcRenderer } from "electron";
+import { contextBridge, ipcRenderer, webFrame } from "electron";
 import type { PickedImageResult } from "@agri/domain";
 
 contextBridge.exposeInMainWorld("agri", {
+  // 原生页面缩放同步更新视口、固定定位弹层和指针坐标。
+  setUiSize: (size: number): void => {
+    if (Number.isFinite(size)) webFrame.setZoomFactor(Math.min(18, Math.max(12, size)) / 14);
+  },
   /**
    * dialog.showOpenDialog → 存资产；返回逐文件结果（无路径、无字节）：
    * - ok：已按文件头识别 MIME 并入资产库；
@@ -20,7 +24,7 @@ contextBridge.exposeInMainWorld("agri", {
    * 握手方向：渲染层就绪后**主动请求** —— did-finish-load 就转移会在 React 挂载前发出而丢失（实测踩坑）。
    */
   onServicePort: (): void => {
-    ipcRenderer.on("service-port", (event) => {
+    ipcRenderer.once("service-port", (event) => {
       const [port] = event.ports;
       if (port) window.postMessage("agri-service-port", "*", [port]);
     });

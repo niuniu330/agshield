@@ -55,6 +55,23 @@ const row = (rowId: number, kind: "userInput" | "assistantText", text: string): 
     : { kind, rowId, turnId: "t1", createdAt: rowId, text, status: "streaming" };
 
 describe("SessionStore（会话生命周期）", () => {
+  it("正文搜索按会话定位最近命中，忽略坏行和思考，按字面处理通配符", () => {
+    resetDb();
+    const { id } = create(null);
+    store.persistRows(id, [
+      { op: "appended", row: row(1, "userInput", "发现卷叶") },
+      { op: "appended", row: { ...row(2, "assistantText", "卷叶占比 5%"), turnId: "t2" } },
+      { op: "appended", row: { kind: "reasoning", rowId: 3, turnId: "t3", text: "内部分析", status: "done", createdAt: 1 } },
+    ]);
+    db.raw.prepare("INSERT INTO session_row (session_id,row_id,turn_id,kind,payload,created_at) VALUES (?,4,'t4','userInput','{',1)").run(id);
+    expect(store.search("卷叶")).toEqual([{ sessionId: id, turnId: "t2", snippet: "卷叶占比 5%" }]);
+    expect(store.search("%")).toEqual(store.search("卷叶"));
+    expect(store.search("内部分析")).toEqual([]);
+    store.truncateFromTurn(id, "t2");
+    expect(store.search("%")).toEqual([]);
+    expect(store.search("卷叶")[0]?.turnId).toBe("t1");
+  });
+
   it("create / list / meta / 存储事实（工作区、技能包、记忆摘要）", () => {
     resetDb();
     addWorkspace("w1", "东田");
@@ -145,13 +162,19 @@ describe("SessionStore（会话生命周期）", () => {
       { op: "appended", row: t(4, "t3") },
     ]);
     store.persistUsage(id, "t1", { promptTokens: 10, completionTokens: 5 });
-    store.persistUsage(id, "t2", { promptTokens: 20, completionTokens: 5 });
+    store.persistUsage(id, "t2", { promptTokens: 20, completionTokens: 5, modelId: "other", contextWindow: 32768 });
+    expect(store.lastUsage(id)).toEqual({ promptTokens: 20, contextWindow: 32768 });
+    expect(db.raw.prepare("SELECT model FROM model_usage WHERE session_id = ? AND turn_id = 't2'").get(id)).toMatchObject({ model: "other" });
     store.persistUsage(id, "t3", { promptTokens: 30, completionTokens: 5 });
+    store.memoryCardSet(id, 1, "saved");
+    store.memoryCardSet(id, 3, "dismissed");
+    store.memoryCardSet(id, 4, "saved");
     store.setStatus(id, "streaming");
     expect(store.getStatus(id)).toBe("streaming");
 
     store.truncateFromTurn(id, "t2");
     expect(store.rows(id).map((r) => r.rowId)).toEqual([1, 2]);
+    expect(store.memoryCards(id)).toEqual({ "1": "saved" });
     const usages = db.raw.prepare("SELECT turn_id FROM model_usage WHERE session_id = ? ORDER BY turn_id").all(id) as Array<{ turn_id: string }>;
     expect(usages.map((u) => u.turn_id)).toEqual(["t1"]);
   });
@@ -185,9 +208,13 @@ describe("SessionStore（会话生命周期）", () => {
       card: { entity: "稻瘟病", entityType: "disease", crop: "水稻", confidence: 0.9, evidence: [], differentials: [], citations: [], caveats: [], refused: false },
     };
     store.persistRows(id, [{ op: "appended", row: diagnosis }]);
+    expect(store.search("稻瘟病")[0]).toMatchObject({ turnId: "t1", snippet: "稻瘟病" });
+    expect(store.recentDiagnoses(12, null)).toEqual([]);
+    expect(store.recentDiagnoses(12, "w1")).toEqual(store.recentDiagnoses());
     expect(store.recentDiagnoses()).toEqual([
       {
         sessionId: id,
+        turnId: "t1",
         sessionTitle: "稻瘟病会话",
         workspaceId: "w1",
         workspaceName: "东田",

@@ -11,18 +11,14 @@
  * 抽不到阈值的作物/病虫害 → gaps 记录，不编造。
  */
 import { existsSync } from "node:fs";
-import path from "node:path";
-import { cacheFile, DEFAULT_CACHE_DIR, htmlToLines, locateQuote, normalizeDate, parseArgs, readText, writeJson } from "./lib/util.mjs";
+import { cacheFile, DEFAULT_CACHE_DIR, htmlToLines, parseArgs, readText, writeJson } from "./lib/util.mjs";
 
 /** 从 HTML 文本化（若已存在 txt 优先，txt 为前序解码结果）。 */
 function loadLines(cacheDir, htmlFile, txtFile) {
   const t = cacheFile(cacheDir, txtFile);
   const h = cacheFile(cacheDir, htmlFile);
-  if (existsSync(t)) return { text: readText(t), lines: readText(t).split(/\r?\n/) };
-  if (existsSync(h)) {
-    const text = htmlToLines(readText(h)).join("\n");
-    return { text, lines: text.split(/\n/) };
-  }
+  if (existsSync(t)) return readText(t).split(/\r?\n/);
+  if (existsSync(h)) return htmlToLines(readText(h));
   return null;
 }
 
@@ -45,7 +41,6 @@ const CROP_ENTITY_HINTS = {
     "锈病": "wheat-stripe-rust",
     "白粉病": "wheat-powdery-mildew",
     "茎基腐病": "wheat-crown-rot",
-    "纹枯病": "sheath-blight",
     "蚜虫": "wheat-aphid",
     "麦蜘蛛": "wheat-spider-mite",
     "小麦吸浆虫": "wheat-blossom-midge",
@@ -101,7 +96,7 @@ function detectNumber(text) {
   const near = /(?:达到?|为|达\s*|虫量|病叶率|病株率|卵块数|螨量|密度|株率|丛率)\s*[：:]?\s*(\d+(?:\.\d+)?)/.exec(body);
   const s = near ?? /(\d+(?:\.\d+)?)/.exec(body);
   if (s) {
-    const v = near ? s[1] : s[1];
+    const v = s[1];
     return { raw: v, value: Number(v) };
   }
   return null;
@@ -114,12 +109,11 @@ export function extractThresholds(docs) {
   const errors = [];
 
   for (const doc of docs) {
-    const { crop, sourceId, sourceTitle, publisher, url, publishedAt, lines, text } = doc;
+    const { crop, sourceId, sourceTitle, publishedAt, lines } = doc;
     if (!lines) {
       gaps.push({ crop, sourceId, code: "threshold-doc-missing", message: `缺少缓存：${sourceId}` });
       continue;
     }
-    const fullText = lines.join("\n");
     // 拼接可能跨行的句子：把行合并为段落，保持原文片段
     const joined = lines.join(" ").replace(/\s+/g, " ");
     // 识别「防治指标」「达到」所在句（按 。； 切）。分项标题（如「（1）二化螟。」）与后续正文句合并，
@@ -257,10 +251,7 @@ const DOCS = [
 if (process.argv[1] && /extract-thresholds\.mjs$/i.test(process.argv[1])) {
   const args = parseArgs(process.argv.slice(2));
   const cacheDir = args["cache-dir"] ?? DEFAULT_CACHE_DIR;
-  const docs = DOCS.map((d) => {
-    const loaded = loadLines(cacheDir, d.htmlFile, d.txtFile);
-    return { ...d, lines: loaded?.lines ?? null, text: loaded?.text ?? null };
-  });
+  const docs = DOCS.map((d) => ({ ...d, lines: loadLines(cacheDir, d.htmlFile, d.txtFile) }));
   const { entries, gaps, errors } = extractThresholds(docs);
   const out = args.out && args.out !== true ? args.out : cacheFile(cacheDir, "parsed/thresholds.json");
   writeJson(out, {

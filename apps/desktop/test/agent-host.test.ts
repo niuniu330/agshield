@@ -52,7 +52,7 @@ describe.skipIf(!existsSync(agentEntry))("AgentHost ↔ agent 子进程命令回
 
   it("session.open 立即回执且幂等；prompt 立即回执不卡 15s；后台行持久化落库；closeSession 干净回收", async () => {
     process.env.AGRI_FAUX_STREAM = "1";
-    const events: Array<Record<string, unknown>> = [];
+    const events: import("@agri/domain").M2rEventMessage[] = [];
     host = new AgentHost(
       agentEntry,
       store,
@@ -61,7 +61,7 @@ describe.skipIf(!existsSync(agentEntry))("AgentHost ↔ agent 子进程命令回
       {} as never,
       () => settings,
       {
-        sendToRenderer: (e) => events.push(e as unknown as Record<string, unknown>),
+        sendToRenderer: (e) => events.push(e),
         onAgentStatus: () => undefined,
       },
     );
@@ -74,11 +74,14 @@ describe.skipIf(!existsSync(agentEntry))("AgentHost ↔ agent 子进程命令回
 
     const packId = "builtin-rice";
     const { id } = store.create({ workspaceId: null, cropPackId: packId, modelSnapshot: null });
+    expect(await host.viewSession(id)).toEqual([]);
+    expect(events).toHaveLength(0);
 
     // openSession 必须在毫秒级拿到 agent 的 res，而不是等 15s 超时
     const t0 = Date.now();
-    await host.openSession(id);
+    await Promise.all([host.openSession(id), host.openSession(id)]);
     expect(Date.now() - t0).toBeLessThan(4000);
+    expect(events).toHaveLength(0);
 
     // 再次 openSession 幂等（即使后续在跑也不重开）
     await host.openSession(id);
@@ -98,9 +101,26 @@ describe.skipIf(!existsSync(agentEntry))("AgentHost ↔ agent 子进程命令回
     const persisted = store.rows(id);
     expect(persisted.some((r) => r.kind === "userInput" && r.turnId === "t_live")).toBe(true);
     expect(persisted.some((r) => r.kind === "diagnosis")).toBe(true);
+    expect(persisted.filter((r) => r.kind === "preventionPlan")).toHaveLength(1);
+    expect(persisted.findIndex((r) => r.kind === "diagnosis")).toBeLessThan(persisted.findIndex((r) => r.kind === "preventionPlan"));
+    expect(persisted.at(-1)?.kind).toBe("assistantText");
+    for (const event of events) {
+      if (event.type !== "rows" || event.transport.mode !== "deltas") continue;
+      const ids = event.transport.deltas.map((delta) => delta.row.rowId);
+      expect(new Set(ids).size).toBe(ids.length);
+    }
     expect(store.getStatus(id)).toBe("idle");
     expect(events.some((e) => e.type === "session.status" && e.status === "streaming")).toBe(true);
 
+    // 构造不合法的资源元信息让 agent 拒绝新 prompt。旧历史不能在重开时提前丢失。
+    const retry = { turnId: "t_retry", text: "重新诊断", assetIds: [], assetMeta: [] };
+    await expect(host.prompt(id, { ...retry, assetMeta: [{}] }, "t_live")).rejects.toThrow();
+    expect(store.rows(id)).toEqual(persisted);
+    await host.prompt(id, retry, "t_live");
+    const replacement = store.rows(id);
+    expect(replacement[0]).toMatchObject({ kind: "userInput", turnId: "t_retry" });
+    expect(replacement[0]!.rowId).toBeGreaterThan(persisted.at(-1)!.rowId);
+    expect(replacement.every((row) => row.turnId === "t_retry")).toBe(true);
     await host.closeSession(id);
   }, 30_000);
 });

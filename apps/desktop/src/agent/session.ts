@@ -24,12 +24,13 @@ import {
   type Projection,
   type RowDelta,
   type SessionInit,
+  type SettingsDoc,
 } from "@agri/domain";
 
 export interface SessionEvents {
   sendRows(sessionId: string, deltas: RowDelta[]): void;
   sendStatus(sessionId: string, status: "idle" | "streaming" | "error", errorMessage?: string): void;
-  sendUsage(sessionId: string, turnId: string, usage: { promptTokens: number; completionTokens: number }, contextWindow: number): void;
+  sendUsage(sessionId: string, turnId: string, usage: { promptTokens: number; completionTokens: number }, contextWindow: number, modelId: string): void;
 }
 
 export type KbSearchBridgeParams = KbSearchParams & { sessionId: string };
@@ -44,20 +45,20 @@ export interface Bridge {
 
 interface Prompt {
   turnId: string;
+  model?: SessionInit["model"];
+  webSearch?: SettingsDoc["webSearch"];
   text: string;
   assetIds: string[];
   assetMeta: Array<Record<string, unknown>>;
 }
 
 const FLUSH_MS = 40;
-type ToolExecEnd = Extract<AgentEvent, { type: "tool_execution_end" }>;
-type PendingReport = { timer: ReturnType<typeof setTimeout>; ev: ToolExecEnd; at: number };
 
 export class SessionRuntime {
   private messages: AgentMessage[] = [];
   private projection: Projection;
-  /** 历史行重建消息只做一次（open 时）；后续回合把 run.newMessages 追加进 messages。 */
-  private messagesReady: Promise<void>;
+  /** 回看历史只需投影。用户首次继续时才读取原图并重建模型上下文。 */
+  private pendingHistory: ConversationRow[] | null;
   private abort: AbortController | null = null;
   private flushTimer: ReturnType<typeof setTimeout> | null = null;
   private running = false;
@@ -65,10 +66,12 @@ export class SessionRuntime {
   private runDone: Promise<void> | null = null;
   private steerQueue: string[] = [];
   private streamFn: StreamFn;
-  /** 报告类工具开始「生成中」的时间（toolCallId → 毫秒时间戳），用于保证最短展示 2 秒。 */
+  /** 报告类工具开始「生成中」的时间（toolCallId → 毫秒时间戳），用于保证最短展示 minRunMs。 */
   private reportStartedAt = new Map<string, number>();
-  /** 延迟落完成态的报告工具结果（close 时清掉，避免关闭后仍发事件）。 */
-  private pendingReports: PendingReport[] = [];
+  /** 最短展示时长未到前暂缓应用的事件：保持「生成中」停留，同时不改变卡片与后续文本的先后顺序。 */
+  private heldEvents: Array<{ ev: AgentEvent; turnId: string; model: Model }> = [];
+  private holdTimer: ReturnType<typeof setTimeout> | null = null;
+  private holdWaiters: Array<() => void> = [];
 
   constructor(
     public readonly init: SessionInit,
@@ -79,19 +82,22 @@ export class SessionRuntime {
     this.streamFn = opts.streamFn ?? createOpenAiCompletionsStreamFn();
     const history = init.history;
     // 投影以持久化历史行 seed：rowId 从历史最大行续接（ADR-0022 单调、永不复用）
-    this.projection = createProjection(history);
-    // 历史行重建消息（投影不再重放历史 —— 行本身就是存下来的投影结果）
-    this.messagesReady = this.rebuildMessages(history);
+    this.projection = createProjection(history, init.nextRowId);
+    this.pendingHistory = history.length ? history : null;
   }
 
-  private async rebuildMessages(history: ConversationRow[]): Promise<void> {
-    this.messages = await rowsToMessages(history, async (assetId) => {
+  private async rebuildMessages(signal: AbortSignal): Promise<void> {
+    if (!this.pendingHistory) return;
+    const messages = await rowsToMessages(this.pendingHistory, async (assetId) => {
+      signal.throwIfAborted();
       return await this.bridge.assetRead(this.init.sessionId, assetId).catch(() => null);
     });
+    signal.throwIfAborted();
+    this.messages = messages;
+    this.pendingHistory = null;
   }
 
-  private model(): Model {
-    const m = this.init.model;
+  private model(m = this.init.model): Model {
     return {
       id: m.model,
       api: "openai-completions",
@@ -103,7 +109,7 @@ export class SessionRuntime {
     };
   }
 
-  private toolset(): import("@agri/harness").AgentTool[] {
+  private toolset(webSearch?: SettingsDoc["webSearch"]): import("@agri/harness").AgentTool[] {
     const sessionId = this.init.sessionId;
     const bridge: AgentBridge = {
       kbSearch: (p) => this.bridge.kbSearch({ ...p, sessionId }),
@@ -114,7 +120,7 @@ export class SessionRuntime {
     const deps = {
       bridge,
       libraries: librariesForPack(this.init.cropPack),
-      webSearch: {
+      webSearch: webSearch ?? {
         enabled: this.init.settings.webSearchEnabled,
         mode: "default" as const,
       },
@@ -142,8 +148,9 @@ export class SessionRuntime {
     this.closed = false;
     const { promise: done, resolve: markDone } = Promise.withResolvers<void>();
     this.runDone = done;
+    const controller = new AbortController();
+    this.abort = controller;
     try {
-      await this.messagesReady;
       this.events.sendStatus(this.init.sessionId, "streaming");
 
       // 投影边界：userInput + imageAsset 行
@@ -162,21 +169,22 @@ export class SessionRuntime {
         assetMeta: assetMetaList,
         at: Date.now(),
       });
-      this.flushSoon();
+      this.flushNow();
+      if (this.pendingHistory) await this.rebuildMessages(controller.signal);
 
       // 组用户消息：文本 + 图（经桥取 1568px 版本）
       const content: Array<{ type: "text"; text: string } | { type: "image"; data: string; mimeType: string }> = [];
       const text = p.text;
       content.push({ type: "text", text: text || "（请看图）" });
       for (const assetId of p.assetIds) {
+        controller.signal.throwIfAborted();
         const img = await this.bridge.assetRead(this.init.sessionId, assetId).catch(() => null);
         if (img && "data" in img) content.push({ type: "image", data: img.data, mimeType: img.mimeType });
         else content.push({ type: "text", text: `（用户上传的图像附件无法读取，未随消息发送：${img && "error" in img ? img.error : "资产不存在或已损坏"}）` });
       }
 
-      const model = this.model();
-      const controller = new AbortController();
-      this.abort = controller;
+      const model = this.model(p.model);
+      controller.signal.throwIfAborted();
       const steerFactory = () => {
         const queued = [...this.steerQueue];
         this.steerQueue = [];
@@ -193,7 +201,7 @@ export class SessionRuntime {
         {
           systemPrompt: assembleSystemPrompt(this.init),
           messages: trimmed.messages,
-          tools: this.toolset(),
+          tools: this.toolset(p.webSearch),
         },
         {
           model,
@@ -209,17 +217,25 @@ export class SessionRuntime {
       const run = await result;
       // 回合流追加：下一回合的 LLM 上下文包含本轮 prompt / 工具结果 / 回答
       this.messages.push(...run.newMessages);
-      // 若还有被最短展示时间扣住的报告完成态，先落完再置 idle（循环里只剩最后的工具/文本已到齐）
-      if (this.pendingReports.length > 0) {
-        const { promise, resolve } = Promise.withResolvers<void>();
-        setTimeout(resolve, Math.max(0, ...this.pendingReports.map((p) => p.at - Date.now())));
-        await promise;
-      }
+      // 用户取消时不等待最短展示时间；否则报告工具若还在等待中，先落完卡片再置 idle
+      if (controller.signal.aborted) this.releaseHeld();
+      await this.waitForHeld();
       this.flushNow();
       // 错误已在行里（assistantText error / interrupted）；状态回 idle
       this.events.sendStatus(this.init.sessionId, "idle");
     } catch (err) {
-      this.events.sendStatus(this.init.sessionId, "error", err instanceof Error ? err.message : String(err));
+      // 异常/取消时先按原顺序落掉已到达的事件（不丢已完成工具结果），再补状态行
+      this.releaseHeld();
+      // 图像读取和上下文重建也可能被取消。补齐状态行，并在下次发送时按投影恢复上下文。
+      const aborted = controller.signal.aborted;
+      const errorMessage = aborted ? undefined : err instanceof Error ? err.message : String(err);
+      this.projection.onEvent({
+        type: "message_end",
+        message: { role: "assistant", content: [], timestamp: Date.now(), stopReason: aborted ? "aborted" : "error", errorMessage },
+      });
+      this.pendingHistory = this.projection.snapshot();
+      this.flushNow();
+      this.events.sendStatus(this.init.sessionId, aborted ? "idle" : "error", errorMessage);
     } finally {
       this.running = false;
       this.abort = null;
@@ -234,8 +250,8 @@ export class SessionRuntime {
     if (this.closed) return;
     this.closed = true;
     this.abortRun();
-    for (const p of this.pendingReports) clearTimeout(p.timer);
-    this.pendingReports = [];
+    // 关闭时不再等待最短展示时长，已到达的事件按原顺序立即落完
+    this.releaseHeld();
     if (this.runDone) await this.runDone;
     if (this.flushTimer) {
       clearTimeout(this.flushTimer);
@@ -244,35 +260,90 @@ export class SessionRuntime {
   }
 
   private onLoopEvent(ev: AgentEvent, turnId: string, model: Model): void {
-    // 「哪些工具要保最短展示时长」由工具呈现契约声明（minRunMs），session 不认工具名
+    // 暂缓队列里的事件保持到达顺序，等前一个报告的最短展示时间到齐再一起落
+    if (this.heldEvents.length > 0 || this.holdTimer !== null) {
+      this.heldEvents.push({ ev, turnId, model });
+      return;
+    }
+    if (ev.type === "tool_execution_end") {
+      const minRunMs = toolMinRunMs(ev.toolName);
+      if (minRunMs > 0) {
+        const startedAt = this.reportStartedAt.get(ev.toolCallId);
+        this.reportStartedAt.delete(ev.toolCallId);
+        const elapsed = startedAt === undefined ? minRunMs : Date.now() - startedAt;
+        if (elapsed < minRunMs) {
+          // 先把「生成中」行发出去；完成态与后续事件等够最短时长后按原顺序落卡
+          this.flushNow();
+          this.heldEvents.push({ ev, turnId, model });
+          this.holdTimer = setTimeout(() => this.drainHeld(), minRunMs - elapsed);
+          return;
+        }
+      }
+    }
+    this.applyEvent(ev, turnId, model);
+  }
+
+  private applyEvent(ev: AgentEvent, turnId: string, model: Model): void {
+    // 「生成中」从运行态行真正可见时开始计时（被暂缓的 toolCallStart 落盘时才开始算）
     if (ev.type === "message_update" && ev.delta.kind === "toolCallStart" && toolMinRunMs(ev.delta.name) > 0) {
       this.reportStartedAt.set(ev.delta.id, Date.now());
     }
-    const minRunMs = ev.type === "tool_execution_end" ? toolMinRunMs(ev.toolName) : 0;
-    if (ev.type === "tool_execution_end" && minRunMs > 0) {
-      const startedAt = this.reportStartedAt.get(ev.toolCallId);
-      this.reportStartedAt.delete(ev.toolCallId);
-      const elapsed = startedAt === undefined ? minRunMs : Date.now() - startedAt;
-      if (elapsed < minRunMs) {
-        // 先把「生成中」行发出去；完成态与卡片等够最短展示时长后再发
-        this.flushNow();
-        const hold = minRunMs - elapsed;
-        let entry: PendingReport;
-        const timer = setTimeout(() => {
-          this.pendingReports = this.pendingReports.filter((p) => p !== entry);
-          this.projection.onEvent(entry.ev);
-          this.flushSoon();
-        }, hold);
-        entry = { timer, ev, at: Date.now() + hold };
-        this.pendingReports.push(entry);
-        return;
-      }
-    }
     this.projection.onEvent(ev);
     if (ev.type === "message_end" && ev.message.role === "assistant" && ev.message.usage) {
-      this.events.sendUsage(this.init.sessionId, turnId, ev.message.usage, model.contextWindow);
+      this.events.sendUsage(this.init.sessionId, turnId, ev.message.usage, model.contextWindow, model.id);
     }
     this.flushSoon();
+  }
+
+  /** 最短展示时间到：按原顺序应用暂缓事件；若队首是另一个未到时的报告完成态则继续等。 */
+  private drainHeld(): void {
+    this.holdTimer = null;
+    while (this.heldEvents.length > 0) {
+      const next = this.heldEvents[0]!;
+      if (next.ev.type === "tool_execution_end") {
+        const minRunMs = toolMinRunMs(next.ev.toolName);
+        if (minRunMs > 0) {
+          const startedAt = this.reportStartedAt.get(next.ev.toolCallId);
+          const elapsed = startedAt === undefined ? minRunMs : Date.now() - startedAt;
+          if (elapsed < minRunMs) {
+            this.flushNow();
+            this.holdTimer = setTimeout(() => this.drainHeld(), minRunMs - elapsed);
+            return;
+          }
+          this.reportStartedAt.delete(next.ev.toolCallId);
+        }
+      }
+      this.heldEvents.shift();
+      this.applyEvent(next.ev, next.turnId, next.model);
+    }
+    this.resolveHoldWaiters();
+  }
+
+  /** 立即按原顺序应用所有暂缓事件（关闭/异常时用，不等最短展示时间）。 */
+  private releaseHeld(): void {
+    if (this.holdTimer !== null) {
+      clearTimeout(this.holdTimer);
+      this.holdTimer = null;
+    }
+    while (this.heldEvents.length > 0) {
+      const next = this.heldEvents.shift()!;
+      if (next.ev.type === "tool_execution_end") this.reportStartedAt.delete(next.ev.toolCallId);
+      this.applyEvent(next.ev, next.turnId, next.model);
+    }
+    this.resolveHoldWaiters();
+  }
+
+  private waitForHeld(): Promise<void> {
+    if (this.heldEvents.length === 0 && this.holdTimer === null) return Promise.resolve();
+    const { promise, resolve } = Promise.withResolvers<void>();
+    this.holdWaiters.push(resolve);
+    return promise;
+  }
+
+  private resolveHoldWaiters(): void {
+    const waiters = this.holdWaiters;
+    this.holdWaiters = [];
+    for (const resolve of waiters) resolve();
   }
 
   steer(text: string): void {

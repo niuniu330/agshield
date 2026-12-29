@@ -10,16 +10,11 @@
  *  - labels：标签上的使用范围表 + 安全间隔期 / 每季最多次数原文（从「注意事项」抽句，quote 必带）
  * 登记标签 ≠ 标准剂量：这里只产出 registrations 记录；l3-doses 只引 GB/T 8321 或 DB32/T 4715-2024 附录B。
  */
-import { readHtmlText, textLinesFromHtml } from "./lib/html.mjs";
+import { textLinesFromHtml } from "./lib/html.mjs";
 import { locateQuote, normalizeDate } from "./lib/util.mjs";
-
-function cellText(html) {
-  return readHtmlText(html).replace(/\s+/g, " ").trim();
-}
 
 /** 解析登记证详情页（viewpd.do）。 */
 export function parseRegistrationDetail(html) {
-  const text = readHtmlText(html);
   const lines = textLinesFromHtml(html);
   const pickAfter = (label) => {
     for (let i = 0; i < lines.length; i++) {
@@ -192,7 +187,7 @@ export function parseLabelPage(html, opts = {}) {
 }
 
 /** 构建符合 kb schema 的 registration 记录（一条作物×用途一行）。 */
-export function toRegistrationEntries(detail, label, { clue = "rice", sourceId = "ICAMA-registration", evidenceFile = "", registry = {} } = {}) {
+export function toRegistrationEntries(detail, label, { clue = "rice", sourceId = "ICAMA-registration", evidenceFile = "" } = {}) {
   const out = [];
   const regNo = detail?.registrationNo ?? label?.registrationNo;
   const approvalDate = label?.approvalDate ?? detail?.firstApprovedDate;

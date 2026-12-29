@@ -28,7 +28,7 @@ mkdirSync(cacheDir, { recursive: true });
 async function fetchText(url, init) {
   const res = await fetch(url, {
     ...init,
-    headers: { "user-agent": UA, referer: `${BASE}/queryselect.do`, ...(init?.headers ?? {}) },
+    headers: { "user-agent": UA, referer: `${BASE}/queryselect.do`, ...init?.headers },
     signal: AbortSignal.timeout(30_000),
   });
   const text = await res.text();

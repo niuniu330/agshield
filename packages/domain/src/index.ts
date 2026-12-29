@@ -2,6 +2,7 @@
  * @agri/domain —— 跨进程契约层：协议 / 会话行 / 工具契约 / 提示词装配 / 行投影（票 13）。
  */
 export * from "./rows.js";
+export * from "./answer.js";
 export * from "./protocol.js";
 export * from "./config-shapes.js";
 export * from "./ui-prefs.js";

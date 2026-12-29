@@ -6,6 +6,7 @@ import { app, BrowserWindow, ipcMain, nativeImage, protocol, dialog, shell, Mess
 import path from "node:path";
 import { existsSync, readFileSync, statSync, createReadStream, appendFileSync } from "node:fs";
 import { Readable } from "node:stream";
+import { readFile, stat } from "node:fs/promises";
 import {
   KB_CROPS,
   envelopeSchema,
@@ -78,11 +79,13 @@ async function serveAsset(req: Request): Promise<Response> {
   const dirs = (globalThis as { __agriDirs?: AppDirs }).__agriDirs;
   const db = (globalThis as { __agriDb?: Db }).__agriDb;
   if (!dirs || !db) return new Response("not ready", { status: 503 });
-  const file = path.join(shardDir(dirs.assets, sha), sha);
+  const thumbnail = path.join(dirs.thumbs, `${sha}.jpg`);
+  const preview = url.searchParams.has("thumb") && existsSync(thumbnail);
+  const file = preview ? thumbnail : path.join(shardDir(dirs.assets, sha), sha);
   if (!existsSync(file)) return new Response("not found", { status: 404 });
   const stat = statSync(file);
   const row = db.raw.prepare("SELECT mime FROM asset WHERE id = ?").get(sha) as { mime: string } | undefined;
-  const mime = row?.mime ?? "application/octet-stream";
+  const mime = preview ? "image/jpeg" : row?.mime ?? "application/octet-stream";
   const range = req.headers.get("range");
   if (range) {
     const m = /bytes=(\d*)-(\d*)/.exec(range);
@@ -317,7 +320,8 @@ app.whenReady().then(async () => {
       const name = path.basename(file);
       let bytes: Buffer;
       try {
-        bytes = readFileSync(file);
+        if ((await stat(file)).size > 20 * 1024 * 1024) throw new Error("图片超过 20MB");
+        bytes = await readFile(file);
       } catch (err) {
         out.push({ status: "error", name, error: `读取文件失败：${err instanceof Error ? err.message : String(err)}` });
         continue;
@@ -328,8 +332,8 @@ app.whenReady().then(async () => {
         out.push({ status: "error", name, error: "不是可识别的图像文件（支持 PNG / JPEG / WebP / BMP）" });
         continue;
       }
-      if (assets.isNativeDecodable(bytes)) {
-        const stored = assets.storeAsset(bytes, mime, "upload");
+      const stored = assets.storeUpload(bytes, mime);
+      if (stored) {
         out.push({
           status: "ok",
           assetId: stored.id,
@@ -343,12 +347,14 @@ app.whenReady().then(async () => {
         out.push({ status: "transcode", name, mimeType: mime, dataBase64: bytes.toString("base64") });
       }
     }
+    if (res.filePaths.length > 4) out.push({ status: "error", name: "其余照片", error: "每次最多选择 4 张" });
     return out;
   });
   ipcMain.on("request-service-port", () => {
     mainLog("renderer 请求服务端口，开始转移 MessagePort");
     if (!win) return;
     const { port1, port2 } = new MessageChannelMain();
+    rendererPort?.close();
     rendererPort = port1;
     port1.on("message", (e: Electron.MessageEvent) => void handlePortMessage(e.data, port1));
     port1.start();
@@ -369,7 +375,10 @@ app.whenReady().then(async () => {
   ipcMain.on("win-control", (_e, cmd: string) => {
     if (!win) return;
     if (cmd === "minimize") win.minimize();
-    else if (cmd === "maximize") (win.isMaximized() ? win.unmaximize() : win.maximize());
+    else if (cmd === "maximize") {
+      if (win.isMaximized()) win.unmaximize();
+      else win.maximize();
+    }
     else if (cmd === "close") win.close();
   });
 

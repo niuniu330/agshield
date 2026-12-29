@@ -13,7 +13,6 @@
 import { decodeEntities, locateQuote, parseArgs, readText, writeJson } from "./lib/util.mjs";
 import { cacheFile, DEFAULT_CACHE_DIR } from "./lib/util.mjs";
 import { existsSync } from "node:fs";
-import path from "node:path";
 
 /** 从 JSON 取正文纯文本（保留句读，压掉多余空白）。 */
 export function newsJsonToText(jsonText) {
@@ -52,7 +51,7 @@ const TARGET_BY_CROP = {
 };
 
 /** 按实体类型给抗性记录选择相近的 entityId（小麦蚜虫/麦田杂草等按药剂类别映射）。 */
-function entityIdFor(crop, target, pesticide) {
+function entityIdFor(crop, target) {
   if (crop === "wheat") {
     if (target.name === "小麦蚜虫") return "wheat-aphid";
     if (target.name === "麦田杂草") return "wheat-aphid"; // 实体集无「麦田杂草」卡：暂挂 wheat-aphid 仅作解析中间记录，见 gaps
@@ -178,7 +177,7 @@ export function parseResistanceReport(jsonText, { crop, sourceId, monitorYear = 
       const quote = resSentence ?? adviceSentence ?? null;
       entries.push({
         crop,
-        entityId: entityIdFor(crop, target, pesticide),
+        entityId: entityIdFor(crop, target),
         targetName: secTitle,
         pesticide,
         region,

@@ -68,7 +68,12 @@ export function createHandlers(ctx: MainContext) {
     const prev = ctx.getSettings();
     const next = patchSettings(prev, patch);
     ctx.setSettings(next);
-    ctx.saveSettings();
+    try {
+      ctx.saveSettings();
+    } catch (error) {
+      ctx.setSettings(prev);
+      throw error;
+    }
     // 记忆开关是全局的且工具/注入清单在会话打开时装配：切换后重开空闲会话立即生效（流式中的等本轮结束）
     if (next.memoryEnabled !== prev.memoryEnabled) void ctx.agentHost.refreshOpenSessions().catch(() => undefined);
     return next;
@@ -91,8 +96,8 @@ export function createHandlers(ctx: MainContext) {
       if (bytes.length === 0) throw new Error("转码结果为空");
       const mime = assets.sniffImageMime(bytes);
       if (mime === "application/octet-stream") throw new Error("转码结果不是可识别的图像");
-      if (!assets.isNativeDecodable(bytes)) throw new Error(`当前环境无法解码 ${mime} 图像，请转为 PNG/JPEG 后重试`);
-      const stored = assets.storeAsset(bytes, mime, "upload");
+      const stored = assets.storeUpload(bytes, mime);
+      if (!stored) throw new Error(`当前环境无法解码 ${mime} 图像，请转为 PNG/JPEG 后重试`);
       return {
         assetId: stored.id,
         mimeType: stored.mimeType,
@@ -105,15 +110,20 @@ export function createHandlers(ctx: MainContext) {
     // ------------------------------------------------------------------
     // 会话
     // ------------------------------------------------------------------
-    "session.create": (p) => ctx.sessionStore.create({ ...p, modelSnapshot: resolveModelConfig(ctx.getSettings()) ?? null }),
+    "session.create": (p) => {
+      const model = resolveModelConfig(ctx.getSettings());
+      const modelSnapshot = model ? { model: model.model, contextWindow: model.contextWindow } : null;
+      return ctx.sessionStore.create({ ...p, modelSnapshot });
+    },
     "session.list": () => ctx.sessionStore.list(),
+    "session.search": (p) => ctx.sessionStore.search(p.query),
     "session.open": async (p) => {
-      await ctx.agentHost.openSession(p.id);
+      const rows = await ctx.agentHost.viewSession(p.id);
       const usage = ctx.sessionStore.lastUsage(p.id);
       const fallbackWindow = resolveModelConfig(ctx.getSettings())?.contextWindow ?? 131072;
       return {
         meta: ctx.sessionStore.meta(p.id),
-        rows: ctx.sessionStore.rows(p.id),
+        rows,
         status: ctx.sessionStore.getStatus(p.id),
         lastUsage: usage ? { promptTokens: usage.promptTokens, contextWindow: usage.contextWindow ?? fallbackWindow } : null,
         devices: ctx.mcp.workspaceDevices(ctx.sessionStore.workspaceIdOf(p.id)),
@@ -131,9 +141,6 @@ export function createHandlers(ctx: MainContext) {
       return {};
     },
     "session.send": async (p) => {
-      if (!ctx.agentHost.isReady()) throw new Error("诊断服务尚未就绪，请稍候");
-      // 幂等确保 agent 内运行时存在；prompt 收到 agent 确认后才视为发送成功，失败可由 UI 恢复草稿
-      await ctx.agentHost.openSession(p.sessionId);
       const turnId = newSessionTurnId();
       await ctx.agentHost.prompt(p.sessionId, {
         turnId,
@@ -141,7 +148,7 @@ export function createHandlers(ctx: MainContext) {
         assetIds: p.assetIds,
         assetMeta: assetMetaFor(p.assetIds),
       });
-      ctx.sessionStore.autoTitle(p.sessionId, p.text);
+      ctx.sessionStore.autoTitle(p.sessionId, p.text.trim() || (p.assetIds.length ? "照片诊断" : ""));
       return { turnId };
     },
     "session.abort": async (p) => {
@@ -155,16 +162,12 @@ export function createHandlers(ctx: MainContext) {
       }
       const target = ctx.sessionStore.rows(p.sessionId).find((r) => r.turnId === p.turnId && r.kind === "userInput");
       if (!target || target.kind !== "userInput") throw new Error("找不到可重新生成的用户消息");
-      // 关掉旧运行时 → 截断该回合及之后的行 → 重开（从截断后的历史重建上下文并推送快照）→ 用原消息重新提问
-      await ctx.agentHost.closeSession(p.sessionId);
-      ctx.sessionStore.truncateFromTurn(p.sessionId, p.turnId);
-      await ctx.agentHost.openSession(p.sessionId);
       await ctx.agentHost.prompt(p.sessionId, {
         turnId: newSessionTurnId(),
         text: target.text,
         assetIds: target.assetIds,
         assetMeta: assetMetaFor(target.assetIds),
-      });
+      }, p.turnId);
       return {};
     },
     "session.export": async (p) => {
@@ -379,7 +382,7 @@ export function createHandlers(ctx: MainContext) {
     // ------------------------------------------------------------------
     // 诊断足迹（右栏数据看板，票 29：诊断数据版本语境可见）
     // ------------------------------------------------------------------
-    "diagnosis.recent": () => ctx.sessionStore.recentDiagnoses(12),
+    "diagnosis.recent": (p) => ctx.sessionStore.recentDiagnoses(12, p.workspaceId),
 
     // ------------------------------------------------------------------
     // 第三方 MCP 服务器（票 06/24）

@@ -111,6 +111,9 @@ export const sessionSummarySchema = z.object({
 });
 export type SessionSummary = z.infer<typeof sessionSummarySchema>;
 
+const sessionMatchSchema = z.object({ sessionId: z.string(), turnId: z.string(), snippet: z.string() });
+export type SessionMatch = z.infer<typeof sessionMatchSchema>;
+
 /** 当前会话所属工作区 id（默认区为 null）；renderer 各处不再各自 sessions.find。 */
 export function activeWorkspaceIdOf(sessions: ReadonlyArray<Pick<SessionSummary, "id" | "workspaceId">>, activeSessionId: string | null): string | null {
   if (!activeSessionId) return null;
@@ -439,6 +442,8 @@ export const sessionInitSchema = z.object({
     })
     .prefault({ today: "" }),
   history: z.array(conversationRowSchema).default([]),
+  /** 重新生成时从原会话的最大行号续接，不复用已撤回的行号。 */
+  nextRowId: z.number().int().positive().optional(),
 });
 export type SessionInit = z.infer<typeof sessionInitSchema>;
 export type HistoryRow = ConversationRow;
@@ -451,6 +456,7 @@ export const r2mCommands = {
   "app.info": z.object({}).strict(),
   "session.create": z.object({ workspaceId: z.string().nullable(), cropPackId: z.string() }).strict(),
   "session.list": z.object({}).strict(),
+  "session.search": z.object({ query: z.string().trim().min(1).max(80) }).strict(),
   "session.open": z.object({ id: z.string() }).strict(),
   "session.delete": z.object({ id: z.string() }).strict(),
   "session.rename": z.object({ id: z.string(), title: z.string().min(1).max(80) }).strict(),
@@ -507,7 +513,7 @@ export const r2mCommands = {
   /** 共享分区（红线名录）数据版本语境；附带当前作物分区，省略 crop 默认 rice。 */
   "kb.meta": z.object({ crop: kbCropSchema.optional() }).strict(),
   /** 右栏诊断足迹：最近 diagnosis 行（含会话/工作区归属）。 */
-  "diagnosis.recent": z.object({}).strict(),
+  "diagnosis.recent": z.object({ workspaceId: z.string().nullable().optional() }).strict(),
   /** 第三方 MCP 服务器管理（票 06/24）。 */
   "mcp.save": z.object({ server: mcpServerSettingSchema }).strict(),
   "mcp.delete": z.object({ id: z.string() }).strict(),
@@ -576,6 +582,9 @@ export const m2aCommands = {
   prompt: z.object({
     sessionId: z.string(),
     turnId: z.string(),
+    // 已打开的会话也按发送时的设置执行。可选字段兼容原有调用与离线冒烟。
+    model: modelConfigSchema.optional(),
+    webSearch: settingsSchema.shape.webSearch.optional(),
     text: z.string().default(""),
     assetIds: z.array(z.string()).default([]),
     assetMeta: z.array(z.object({ assetId: z.string(), mimeType: z.string(), width: z.number().optional(), height: z.number().optional(), sizeBytes: z.number().optional(), source: z.enum(["upload", "camera"]) })).default([]),
@@ -597,6 +606,7 @@ export const a2mEvents = {
   usage: z.object({
     sessionId: z.string(),
     turnId: z.string(),
+    modelId: z.string().optional(),
     usage: z.object({ promptTokens: z.number(), completionTokens: z.number() }),
     contextWindow: z.number(),
   }),
@@ -766,6 +776,7 @@ export type ArchiveScanResult = z.infer<typeof archiveScanResultSchema>;
 /** 诊断足迹条目（右栏数据看板，票 29 一并显示数据版本语境）。 */
 export const diagnosisRecentItemSchema = z.object({
   sessionId: z.string(),
+  turnId: z.string().optional(),
   sessionTitle: z.string(),
   workspaceId: z.string().nullable(),
   workspaceName: z.string().nullable(),
@@ -782,6 +793,7 @@ export const r2mResults = {
   "app.info": appInfoSchema,
   "session.create": sessionSummarySchema,
   "session.list": z.array(sessionSummarySchema),
+  "session.search": z.array(sessionMatchSchema),
   "session.open": z.object({
     meta: sessionSummarySchema,
     rows: z.array(conversationRowSchema),
@@ -796,7 +808,7 @@ export const r2mResults = {
   "session.send": z.object({ turnId: z.string() }),
   "session.abort": z.object({}),
   "session.regenerate": z.object({}),
-  "session.export": z.object({ path: z.string(), images: z.number() }),
+  "session.export": z.object({ path: z.string(), images: z.number(), missing: z.number().optional() }),
   "workspace.list": z.array(workspaceSchema),
   "workspace.create": workspaceSchema,
   "workspace.deletePreview": z.object({ sessions: z.number(), memories: z.number() }),

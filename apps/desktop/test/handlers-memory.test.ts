@@ -71,7 +71,7 @@ const handlers = createHandlers({
   db,
   sessionStore: store,
   agentHost: {
-    openSession: async () => undefined,
+    viewSession: async (id: string) => store.rows(id),
     closeSession: async () => undefined,
     refreshOpenSessions: async () => {
       refreshCalls += 1;

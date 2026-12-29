@@ -50,10 +50,10 @@ function tryParseArgs(text: string): Record<string, unknown> | null {
   }
 }
 
-export function createProjection(seed: ConversationRow[] = []): Projection {
+export function createProjection(seed: ConversationRow[] = [], firstRowId = 1): Projection {
   const rows: ConversationRow[] = [...seed];
   const byId = new Map<number, ConversationRow>();
-  let nextRowId = 1;
+  let nextRowId = firstRowId;
   for (const row of rows) {
     byId.set(row.rowId, row);
     if (row.rowId >= nextRowId) nextRowId = row.rowId + 1;

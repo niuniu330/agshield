@@ -82,6 +82,9 @@ describe("工具呈现契约", () => {
       isError: false,
     });
     expect(p.snapshot().map((r) => r.kind)).toEqual(["userInput", "toolCall", "toolCall", "toolCall", "preventionPlan"]);
+    const calls = p.snapshot().filter((r) => r.kind === "toolCall");
+    expect(isToolHiddenWhenDone(calls[0]!, p.snapshot())).toBe(false);
+    expect(isToolHiddenWhenDone(calls[2]!, p.snapshot())).toBe(true);
     const prev = p.snapshot().find((r) => r.kind === "preventionPlan");
     if (prev && prev.kind === "preventionPlan") {
       expect(prev.plans[0]?.name).toBe("吡蚜酮");

@@ -9,7 +9,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createInterface } from "node:readline";
 import { appendFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { envelopeSchema } from "@agri/domain";
+import { envelopeSchema, resolveModelConfig } from "@agri/domain";
 import { a2mEvents, PROTOCOL_VERSION, type M2rEventMessage, type SessionInit, type SettingsDoc } from "@agri/domain";
 import type { McpHost } from "./mcp-host.js";
 import type { OfficialKb } from "./kb/official.js";
@@ -31,7 +31,6 @@ const BACKOFF_MS = [1000, 2000, 4000, 8000, 16000, 30000];
 
 export class AgentHost {
   private child: ChildProcessWithoutNullStreams | null = null;
-  private pendingBridges = new Map<number, (v: unknown) => void>();
   private pendingCmds = new Map<
     number,
     { resolve: (v: unknown) => void; reject: (e: Error) => void; timer: ReturnType<typeof setTimeout> }
@@ -42,9 +41,11 @@ export class AgentHost {
   private stopped = false;
   private failTimes: number[] = [];
   private openSessions = new Set<string>();
+  private opening = new Map<string, Promise<void>>();
+  private submitting = new Set<string>();
+  private replacements = new Map<string, { previous: string; next: string }>();
   /** 设置变更时正在流式生成、需在本轮结束后重开的会话。 */
   private pendingReopen = new Set<string>();
-  private nextReqId = 100000; // 桥请求 id 空间与命令 id 分开
   private bridge: BridgeRouter;
 
   constructor(
@@ -84,7 +85,9 @@ export class AgentHost {
     this.child = child;
 
     const rl = createInterface({ input: child.stdout });
-    rl.on("line", (line) => this.handleLine(line));
+    rl.on("line", (line) => {
+      if (this.child === child) this.handleLine(line);
+    });
     // EPIPE 防崩：agent 退出后残留写入会异步发 error（与 harness/mcp.ts 同一坑）
     child.stdin.on("error", () => {
       /* 退出竞态：exit 处理器已负责收尾 */
@@ -100,9 +103,6 @@ export class AgentHost {
       const unexpected = !this.stopped;
       this.child = null;
       this.ready = false;
-      // 在飞桥请求随连接一起丢：不与新进程重放（票 03 §7）
-      for (const [, resolve] of this.pendingBridges) resolve({ __bridgeLost: true });
-      this.pendingBridges.clear();
       for (const [, w] of this.pendingCmds) {
         clearTimeout(w.timer);
         w.reject(new Error("agent 进程退出"));
@@ -111,6 +111,16 @@ export class AgentHost {
       if (!unexpected) return;
       this.failTimes.push(Date.now());
       this.failTimes = this.failTimes.filter((t) => Date.now() - t < 5 * 60_000);
+      for (const sessionId of this.openSessions) {
+        this.bridge.forgetSession(sessionId);
+        if (this.store.getStatus(sessionId) !== "streaming") continue;
+        this.markInterrupted(sessionId);
+        this.store.setStatus(sessionId, "error");
+        this.callbacks.sendToRenderer({ type: "session.status", sessionId, status: "error", errorMessage: "诊断服务退出，本轮已中断" });
+      }
+      this.openSessions.clear();
+      this.pendingReopen.clear();
+      this.replacements.clear();
       if (this.failTimes.length >= 5) {
         this.stopped = true;
         this.callbacks.onAgentStatus("failed", "诊断服务无法启动：5 分钟内 5 次崩溃。请查看日志或重试。");
@@ -118,12 +128,6 @@ export class AgentHost {
       }
       const delay = BACKOFF_MS[Math.min(this.failTimes.length - 1, BACKOFF_MS.length - 1)] ?? 30000;
       this.callbacks.onAgentStatus("restarting", `agent 进程退出（code=${code}），${delay / 1000}s 后重启`);
-      // 中断当前所有打开会话的进行中轮
-      for (const sessionId of this.openSessions) {
-        this.markInterrupted(sessionId);
-        this.store.setStatus(sessionId, "error");
-        this.callbacks.sendToRenderer({ type: "session.status", sessionId, status: "error", errorMessage: "agent 进程崩溃，本轮已中断" });
-      }
       setTimeout(() => {
         if (!this.stopped) this.spawnChild();
       }, delay);
@@ -168,8 +172,10 @@ export class AgentHost {
       return;
     }
     if (e.t === "req") {
-      // agent → main 的桥请求：路由策略收在桥接 router module，这里只做传输与响应信封
+      // 子进程重启后桥请求编号从头分配，旧进程的设备读数等结果不能回给新进程。
+      const caller = this.child;
       void this.bridge.route(e.cmd, e.params).then((res) => {
+        if (this.child !== caller) return;
         if (res.ok) this.respond(e.id, { ok: true, result: res.result });
         else this.respond(e.id, { ok: false, error: res.error });
       });
@@ -194,10 +200,6 @@ export class AgentHost {
         settings: {},
         mcpTools: this.mcp.toolDeclarations(),
       });
-      // 重启后重推打开的会话
-      for (const sessionId of this.openSessions) {
-        void this.reopenSession(sessionId);
-      }
       return;
     }
     if (kind === "rows") {
@@ -205,11 +207,16 @@ export class AgentHost {
       if (!parsed.success) return;
       const { sessionId, transport } = parsed.data;
       if (transport.mode === "deltas") {
+        const replacing = this.replacements.get(sessionId);
+        if (replacing && transport.deltas.some(({ row }) => row.kind === "userInput" && row.turnId === replacing.next)) {
+          this.store.persistRows(sessionId, transport.deltas, replacing.previous);
+          this.replacements.delete(sessionId);
+          this.callbacks.sendToRenderer({ type: "rows", sessionId, transport: { mode: "snapshot", rows: this.store.rows(sessionId) } });
+          return;
+        }
         this.store.persistRows(sessionId, transport.deltas);
-        this.callbacks.sendToRenderer({ type: "rows", sessionId, transport });
-      } else {
-        this.callbacks.sendToRenderer({ type: "rows", sessionId, transport });
       }
+      this.callbacks.sendToRenderer({ type: "rows", sessionId, transport });
       return;
     }
     if (kind === "session.status") {
@@ -225,7 +232,8 @@ export class AgentHost {
     if (kind === "usage") {
       const parsed = a2mEvents.usage.safeParse(evt);
       if (!parsed.success) return;
-      this.store.persistUsage(parsed.data.sessionId, parsed.data.turnId, parsed.data.usage);
+      const { sessionId, turnId, usage, modelId, contextWindow } = parsed.data;
+      this.store.persistUsage(sessionId, turnId, { ...usage, modelId, contextWindow });
       this.callbacks.sendToRenderer({ type: "usage", ...parsed.data });
       return;
     }
@@ -277,26 +285,44 @@ export class AgentHost {
   // 会话命令
   // ---------------------------------------------------------------------------
 
-  async openSession(sessionId: string): Promise<void> {
-    // 幂等：已在 agent 中打开的会话只是切换视图，绝不重开运行时、不归一化中断在飞轮次
-    if (this.openSessions.has(sessionId)) return;
-    this.openSessions.add(sessionId);
-    // 首次打开：先归一化进程重启/崩溃遗留的中断行，再重建 init 与运行时
-    this.markInterrupted(sessionId);
+  /** 只回看历史时读取本地记录和设备状态，不为每个浏览过的会话分配 agent 运行时。 */
+  async viewSession(sessionId: string) {
+    if (!this.openSessions.has(sessionId)) await this.ensureDevices(sessionId);
+    const rows = this.store.rows(sessionId);
+    if (this.openSessions.has(sessionId)) return rows;
+    // 兼容旧版关闭时已回到 idle，但有工具或文本行没有收到结束事件的会话。
     if (this.store.getStatus(sessionId) === "streaming") this.store.setStatus(sessionId, "idle");
-    let init: SessionInit;
+    const unfinished = rows.some((row) =>
+      (row.kind === "toolCall" && row.status === "running") ||
+      ((row.kind === "reasoning" || row.kind === "assistantText") && row.status === "streaming"),
+    );
+    return unfinished ? this.store.markInterrupted(sessionId) : rows;
+  }
+
+  async openSession(sessionId: string): Promise<void> {
+    const pending = this.opening.get(sessionId);
+    if (pending) return pending;
+    if (this.openSessions.has(sessionId)) return;
+    const task = this.initializeSession(sessionId);
+    this.opening.set(sessionId, task);
     try {
-      init = await this.buildInit(sessionId);
-    } catch (err) {
-      this.openSessions.delete(sessionId);
-      this.bridge.forgetSession(sessionId);
-      throw err;
+      await task;
+    } finally {
+      this.opening.delete(sessionId);
     }
+  }
+
+  private async initializeSession(sessionId: string): Promise<void> {
+    if (this.store.getStatus(sessionId) === "streaming") {
+      this.markInterrupted(sessionId);
+      this.store.setStatus(sessionId, "idle");
+    }
+    const init = await this.buildInit(sessionId);
     this.bridge.rememberSessionPack(sessionId, init.cropPack);
     try {
       await this.send("session.open", { init }, { ack: true });
+      this.openSessions.add(sessionId);
     } catch (err) {
-      this.openSessions.delete(sessionId);
       this.bridge.forgetSession(sessionId);
       throw err;
     }
@@ -319,7 +345,7 @@ export class AgentHost {
     // 先取快照：重开会话会从 openSessions 删除再加入，直接迭代 Set 可能重复访问
     for (const sid of Array.from(ids)) {
       if (!this.openSessions.has(sid)) continue;
-      if (this.store.getStatus(sid) === "streaming") {
+      if (this.store.getStatus(sid) === "streaming" || this.submitting.has(sid)) {
         this.pendingReopen.add(sid);
         continue;
       }
@@ -329,28 +355,20 @@ export class AgentHost {
     }
   }
 
-  /** 构建 session.open 载荷：先按会话所属工作区解析设备（票 43：配了才连接、连接成功才注册工具），再取 init。 */
-  private async buildInit(sessionId: string): Promise<SessionInit> {
+  private async ensureDevices(sessionId: string): Promise<void> {
     const workspaceId = this.store.workspaceIdOf(sessionId);
     // 最多等 3 秒：虚拟设备秒连；真设备慢/坏时按未就绪处理（不注册工具），不阻塞打开会话
     if (workspaceId) await this.mcp.ensureWorkspaceDevices(workspaceId, { waitMs: 3000 }).catch(() => undefined);
+  }
+
+  private async buildInit(sessionId: string): Promise<SessionInit> {
+    await this.ensureDevices(sessionId);
     return buildSessionInit({ store: this.store, mcp: this.mcp, getSettings: this.getSettings, now: this.now }, sessionId);
   }
 
-  private async reopenSession(sessionId: string): Promise<void> {
-    let init: SessionInit;
-    try {
-      init = await this.buildInit(sessionId);
-    } catch {
-      this.openSessions.delete(sessionId);
-      this.bridge.forgetSession(sessionId);
-      return;
-    }
-    this.bridge.rememberSessionPack(sessionId, init.cropPack);
-    await this.send("session.open", { init });
-  }
-
   async closeSession(sessionId: string): Promise<void> {
+    const opening = this.opening.get(sessionId);
+    if (opening) await opening.catch(() => undefined);
     this.openSessions.delete(sessionId);
     this.pendingReopen.delete(sessionId);
     this.bridge.forgetSession(sessionId);
@@ -358,8 +376,42 @@ export class AgentHost {
     await this.send("session.close", { sessionId }, { ack: true });
   }
 
-  async prompt(sessionId: string, params: { turnId: string; text: string; assetIds: string[]; assetMeta: Array<Record<string, unknown>> }): Promise<void> {
-    await this.send("prompt", { sessionId, ...params }, { ack: true });
+  async prompt(
+    sessionId: string,
+    params: { turnId: string; text: string; assetIds: string[]; assetMeta: Array<Record<string, unknown>> },
+    replaceFromTurn?: string,
+  ): Promise<void> {
+    if (!this.ready) throw new Error("诊断服务尚未就绪，请稍候");
+    if (this.submitting.has(sessionId)) throw new Error("消息正在发送");
+    this.submitting.add(sessionId);
+    try {
+      if (!replaceFromTurn) await this.openSession(sessionId);
+      if (this.store.getStatus(sessionId) === "streaming") throw new Error("当前会话正在生成，请先停止或等待完成");
+      const settings = this.getSettings();
+      const model = resolveModelConfig(settings) ?? undefined;
+      if (!model?.baseUrl.trim() && process.env.AGRI_FAUX_STREAM !== "1") throw new Error("请先配置诊断模型");
+      if (replaceFromTurn) {
+        // 先在内存中构造截至目标回合之前的上下文。收到新问题行后再原子替换旧历史。
+        const init = await this.buildInit(sessionId);
+        const start = init.history.findIndex((row) => row.turnId === replaceFromTurn);
+        if (start < 0) throw new Error("找不到可重新生成的回合");
+        init.nextRowId = (init.history.at(-1)?.rowId ?? 0) + 1;
+        init.history = init.history.slice(0, start);
+        this.replacements.set(sessionId, { previous: replaceFromTurn, next: params.turnId });
+        this.bridge.rememberSessionPack(sessionId, init.cropPack);
+        await this.send("session.open", { init }, { ack: true });
+        this.openSessions.add(sessionId);
+      }
+      await this.send("prompt", { sessionId, ...params, model, webSearch: settings.webSearch }, { ack: true });
+    } catch (error) {
+      if (this.replacements.delete(sessionId)) await this.closeSession(sessionId).catch(() => undefined);
+      throw error;
+    } finally {
+      this.submitting.delete(sessionId);
+      if (this.pendingReopen.has(sessionId) && this.store.getStatus(sessionId) !== "streaming") {
+        void this.refreshSessions([sessionId]);
+      }
+    }
   }
 
   async steer(sessionId: string, text: string): Promise<void> {

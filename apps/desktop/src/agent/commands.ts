@@ -3,7 +3,7 @@
  * 约定：executeAgentCommand 返回即代表命令已被接受；抛出则代表拒绝。
  * 调用方（index.ts）必须为每个 req 发送恰好一个 res（成功或失败），禁止提前 return 吞掉回执。
  */
-import { m2aCommands, type AssetReadResult, type KbSearchResult, type McpCallResult, type MemoryRecallResult, type SessionInit } from "@agri/domain";
+import { m2aCommands, type AssetReadResult, type KbSearchResult, type McpCallResult, type MemoryRecallResult, type RowDelta, type SessionInit } from "@agri/domain";
 import { createFauxStreamFn } from "@agri/harness";
 import { SessionRuntime, type Bridge } from "./session.js";
 import { smokeFauxScript } from "./smoke-script.js";
@@ -16,6 +16,18 @@ export interface AgentCommandDeps {
 }
 
 const paramsSchemas = m2aCommands;
+
+/** 投影保留每个事件，仅在跨进程传输前合并一帧内的同一行，保持追加顺序。 */
+function batchRows(deltas: RowDelta[]): RowDelta[] {
+  if (deltas.length < 2) return deltas;
+  const batch = new Map<number, RowDelta>();
+  for (const delta of deltas) {
+    const id = delta.row.rowId;
+    const first = batch.get(id);
+    batch.set(id, first ? { op: first.op, row: delta.row } : delta);
+  }
+  return Array.from(batch.values());
+}
 
 export function createAgentCommandHandler(deps: AgentCommandDeps): {
   execute(cmd: string, params: unknown): Promise<unknown>;
@@ -71,11 +83,11 @@ export function createAgentCommandHandler(deps: AgentCommandDeps): {
       init,
       lazyBridge,
       {
-        sendRows: (sessionId, deltas) => deps.sendEvent({ type: "rows", sessionId, transport: { mode: "deltas", deltas } }),
+        sendRows: (sessionId, deltas) => deps.sendEvent({ type: "rows", sessionId, transport: { mode: "deltas", deltas: batchRows(deltas) } }),
         sendStatus: (sessionId, status, errorMessage) =>
           deps.sendEvent({ type: "session.status", sessionId, status, errorMessage }),
-        sendUsage: (sessionId, turnId, usage, contextWindow) =>
-          deps.sendEvent({ type: "usage", sessionId, turnId, usage, contextWindow }),
+        sendUsage: (sessionId, turnId, usage, contextWindow, modelId) =>
+          deps.sendEvent({ type: "usage", sessionId, turnId, usage, contextWindow, modelId }),
       },
       { streamFn },
     );
@@ -113,6 +125,8 @@ export function createAgentCommandHandler(deps: AgentCommandDeps): {
         void session
           .prompt({
             turnId: p.turnId,
+            model: p.model,
+            webSearch: p.webSearch,
             text: p.text,
             assetIds: p.assetIds,
             assetMeta: p.assetMeta as Array<Record<string, unknown>>,

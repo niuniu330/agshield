@@ -18,7 +18,7 @@
  */
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { cacheFile, DEFAULT_CACHE_DIR, normalizeWidth, parseArgs, readText, writeJson } from "./lib/util.mjs";
+import { cacheFile, DEFAULT_CACHE_DIR, parseArgs, readText, writeJson } from "./lib/util.mjs";
 import { groupLines, parseBboxPages } from "./parse-gb2763.mjs";
 
 const DRAFT_VERSION = "GB/T 8321 谷物（征求意见稿，2025）";

@@ -42,5 +42,7 @@ export function smokeFauxScript(): FauxScriptStep[] {
         },
       },
     },
+    // 结构化报告允许继续对话，用文本收尾，避免假 provider 重复最后一次工具调用。
+    { text: "请对照田间实际情况核实诊断依据。" },
   ];
 }

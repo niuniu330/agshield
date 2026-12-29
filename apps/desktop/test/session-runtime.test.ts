@@ -1,5 +1,5 @@
 /** 会话运行时（agent 子进程）：回合流、rowId 续接与消息上下文（ADR-0010/0022）。 */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createFauxStreamFn, type AgentMessage, type StreamFn } from "@agri/harness";
 import { sessionInitSchema, type ConversationRow, type KbSearchResult, type RowDelta, type SessionInit } from "@agri/domain";
 import { SessionRuntime, type Bridge, type KbSearchBridgeParams, type SessionEvents } from "../src/agent/session.js";
@@ -217,6 +217,28 @@ describe("SessionRuntime（多作物 bridge 与 prompt）", () => {
 });
 
 describe("SessionRuntime（回合流）", () => {
+  it("回看不读取原图，继续时读取一次并使用本轮选定的模型", async () => {
+    const init = baseInit([{ kind: "userInput", rowId: 1, turnId: "old", createdAt: 1, text: "照片", assetIds: ["photo"] }]);
+    const reads: string[] = [];
+    const models: string[] = [];
+    const { streamFn } = recordingStream();
+    const runtime = new SessionRuntime(init, {
+      ...bridge,
+      async assetRead(_session, asset) { reads.push(asset); return null; },
+    }, collectEvents().events, {
+      streamFn: (model, context, options) => {
+        models.push(model.id);
+        return streamFn(model, context, options);
+      },
+    });
+    expect(reads).toEqual([]);
+    for (const model of ["first", "second"]) {
+      await runtime.prompt({ turnId: model, text: "继续", assetIds: [], assetMeta: [], model: { ...init.model, model } });
+    }
+    expect(reads).toEqual(["photo"]);
+    expect(models).toEqual(["first", "second"]);
+  });
+
   it("续接历史 rowId，第二回合不覆盖第一回合的行", async () => {
     const history: ConversationRow[] = [
       { kind: "userInput", rowId: 5, turnId: "t0", createdAt: 1, text: "旧问题", assetIds: [] },
@@ -321,6 +343,33 @@ describe("SessionRuntime（回合流）", () => {
 
     expect(rows.filter((d) => d.op === "appended").map((d) => d.row.rowId)).toEqual([5, 6]);
     expect(JSON.stringify(seen[0])).toContain("上次回答");
+  });
+
+  it("报告工具「生成中」至少停留 2 秒，卡片与后续文本保持到达顺序", async () => {
+    vi.useFakeTimers();
+    try {
+      const streamFn = createFauxStreamFn([
+        { toolCall: { id: "r1", name: "report_diagnosis", arguments: { entity: "稻瘟病", crop: "水稻", confidence: 0.8 } } },
+        { text: "结论如上" },
+      ]);
+      const { events, rows, statuses } = collectEvents();
+      const runtime = new SessionRuntime(baseInit(), bridge, events, { streamFn });
+      const run = runtime.prompt({ turnId: "t1", text: "叶上有斑", assetIds: [], assetMeta: [] });
+      await vi.advanceTimersByTimeAsync(1000);
+      // 1 秒时：运行中行已发出，但诊断卡还没落，状态仍是 streaming
+      expect(rows.some((d) => d.row.kind === "toolCall" && d.row.toolName === "report_diagnosis" && d.row.status === "running")).toBe(true);
+      expect(rows.some((d) => d.row.kind === "diagnosis")).toBe(false);
+      expect(statuses.map((s) => s.status)).toEqual(["streaming"]);
+      await vi.advanceTimersByTimeAsync(1000);
+      await run;
+      const cardIdx = rows.findIndex((d) => d.row.kind === "diagnosis");
+      const tailIdx = rows.findIndex((d) => d.row.kind === "assistantText" && d.row.status === "done");
+      expect(cardIdx).toBeGreaterThanOrEqual(0);
+      expect(tailIdx).toBeGreaterThan(cardIdx);
+      expect(statuses.map((s) => s.status)).toEqual(["streaming", "idle"]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("运行中重复 prompt 拒绝且不产生新行；close 中止在飞轮次且收尾增量已落盘", async () => {

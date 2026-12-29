@@ -99,14 +99,17 @@ export async function searchWeb(
   signal?: AbortSignal,
 ): Promise<WebSearchOutcome> {
   const engines: Array<() => Promise<WebSearchHit[]>> = [];
-  if (p.mode === "custom" && p.customSearxngUrl) {
-    engines.push(() => searxngSearch(p.customSearxngUrl ?? DEFAULT_SEARXNG_BASE, p.query, p.limit, signal));
+  if (p.mode === "custom") {
+    const baseUrl = p.customSearxngUrl?.trim();
+    if (!baseUrl) return { results: [], failures: ["请在设置中填写自建 SearXNG 地址"] };
+    engines.push(() => searxngSearch(baseUrl, p.query, p.limit, signal));
   } else {
     engines.push(() => searxngSearch(DEFAULT_SEARXNG_BASE, p.query, p.limit, signal));
+    engines.push(() => exaMcpSearch(p.query, p.limit, signal));
   }
-  engines.push(() => exaMcpSearch(p.query, p.limit, signal));
   const failures: string[] = [];
   for (const engine of engines) {
+    signal?.throwIfAborted();
     try {
       const results = (await engine()).filter((r) => isPublicHttpUrl(r.url));
       if (results.length === 0) {

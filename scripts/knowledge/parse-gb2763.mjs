@@ -146,7 +146,7 @@ function parseLimitValue(tokens) {
 }
 
 /** 解析单页：返回 {foodEntries, valueEntries}。 */
-function collectPageEntries(lines, headerIdx) {
+function collectPageEntries(lines) {
   const foodEntries = [];
   const valueEntries = [];
   for (const line of lines) {
@@ -243,7 +243,7 @@ export function parseGb2763(html) {
     const tableNo = table?.no ?? null;
 
     // 3) 行条目
-    const { foodEntries, valueEntries } = collectPageEntries(lines, headerIdx);
+    const { foodEntries, valueEntries } = collectPageEntries(lines);
 
     // 4) 配对：先具体食品行，再类别行（类别行可继承、允许无数值）
     const usedValues = new Set();

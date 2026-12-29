@@ -2,84 +2,82 @@
  * 会话导出（票 08 §6：Markdown + 图片文件夹；不做 PDF）。
  */
 import { dialog } from "electron";
-import { writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { ConversationRow } from "@agri/domain";
+import { formatAnswerRow, type Citation, type ConversationRow } from "@agri/domain";
 import * as assets from "./assets.js";
 import type { MainContext } from "./handlers.js";
 
-export async function exportSession(ctx: MainContext, sessionId: string, title: string, rows: ConversationRow[]): Promise<{ path: string; images: number }> {
+export async function exportSession(ctx: MainContext, _sessionId: string, title: string, rows: ConversationRow[]): Promise<{ path: string; images: number; missing: number }> {
   const res = await dialog.showSaveDialog({
     title: "导出会话",
     defaultPath: path.join(ctx.dirs.exports, `${title.replace(/[\\/:*?"<>|]/g, "_") || "会话"}-${new Date().toISOString().slice(0, 10)}.md`),
     filters: [{ name: "Markdown", extensions: ["md"] }],
   });
-  if (res.canceled || !res.filePath) return { path: "", images: 0 };
+  if (res.canceled || !res.filePath) return { path: "", images: 0, missing: 0 };
   const target = res.filePath;
   const imagesDir = `${target.replace(/\.md$/, "")}-images`;
-  let imageCount = 0;
+  const images = new Map<string, string>();
+  const missing = new Set<string>();
+  const imageLink = async (assetId: string, label: string): Promise<string> => {
+    const previous = images.get(assetId);
+    if (previous) return `![${label}](${previous})`;
+    const bytes = await assets.readOriginal(assetId);
+    if (!bytes) {
+      missing.add(assetId);
+      return "> " + label + "原件缺失，未导出";
+    }
+    if (images.size === 0) await mkdir(imagesDir, { recursive: true });
+    const filename = `img-${assetId.slice(0, 16)}.${imageExtOf(bytes)}`;
+    await writeFile(path.join(imagesDir, filename), bytes);
+    const link = `./${encodeURIComponent(path.basename(imagesDir))}/${filename}`;
+    images.set(assetId, link);
+    return `![${label}](${link})`;
+  };
 
   const lines: string[] = [`# ${title}`, "", `> 导出自「Agshield」· ${new Date().toLocaleString("zh-CN")}`, ""];
+  const citations = new Map<string, Citation[]>();
+  const referenced = new Set<string>();
+  for (const row of rows) {
+    if (row.kind === "imageEvidence") referenced.add(row.turnId + ":" + row.assetId);
+    if (row.kind === "userInput") {
+      for (const id of row.assetIds) referenced.add(row.turnId + ":" + id);
+    }
+    if (row.kind !== "diagnosis") continue;
+    const refs = citations.get(row.turnId) ?? [];
+    refs.push(...row.card.citations);
+    citations.set(row.turnId, refs);
+  }
   for (const row of rows) {
     switch (row.kind) {
       case "userInput":
         lines.push(`**用户**：${row.text}`, "");
         for (const assetId of row.assetIds) {
-          const p = saveImage(imagesDir, assetId, imageCount + 1);
-          if (p) {
-            imageCount += 1;
-            lines.push(`![图像 ${imageCount}](./${path.basename(imagesDir)}/${path.basename(p)})`, "");
-          }
+          lines.push(await imageLink(assetId, "照片"), "");
         }
         break;
       case "assistantText":
-        lines.push(row.text, "");
+      case "diagnosis":
+      case "preventionPlan":
+      case "askUser":
+      case "degrade":
+      case "notice":
+      case "sources":
+        lines.push(formatAnswerRow(row, citations.get(row.turnId)), "");
         break;
       case "toolCall":
         if (row.status !== "interrupted") {
           lines.push(`<details><summary>🔧 ${row.label}（${row.status === "error" ? "出错" : "完成"}${row.durationMs ? ` · ${row.durationMs}ms` : ""}）</summary>`, "", "```", row.output ?? "", "```", "</details>", "");
         }
         break;
-      case "diagnosis": {
-        const c = row.card;
-        lines.push(
-          `## 诊断结论：${c.entity}（置信 ${c.confidence}）`,
-          "",
-          `- 作物：${c.crop}${c.site ? ` · ${c.site}` : ""}${c.severity ? ` · 严重程度：${c.severity}` : ""}`,
-          c.evidence.length > 0 ? `- 依据：${c.evidence.join("；")}` : "",
-          // 旧版诊断卡内联防治块（历史会话）；新会话由独立的 preventionPlan 行导出
-          c.prevention && c.prevention.plans.length > 0
-            ? `## 防治决策${c.prevention.redLineSummary ? `（${c.prevention.redLineSummary}）` : ""}\n${c.prevention.plans.map((t) => `  - ${t.name}${t.dosage ? ` ${t.dosage}` : ""}${t.timing ? `（${t.timing}）` : ""}${t.phiDays ? ` · 安全间隔期 ${t.phiDays} 天` : ""}${t.redLineChecked ? " · 已核对禁限用名录" : ""}${t.citationIds.length > 0 ? ` [${t.citationIds.join(",")}]` : ""}`).join("\n")}`
-            : "",
-          c.citations.length > 0 ? `- 出处：${c.citations.map((x) => `${x.title}（${x.ref}）`).join("；")}` : "",
-          c.caveats.length > 0 ? `- 说明：${c.caveats.join("；")}` : "",
-          c.refused ? "- ⚠️ 拒答卡（超出官方资料范围）" : "",
-          "",
-        );
-        break;
-      }
       case "sensorSnapshot":
         lines.push(
           `**传感器快照**（${new Date(row.capturedAt).toLocaleString("zh-CN")}）：气温 ${row.fields.airTempC}℃ · 湿度 ${row.fields.airHumidityPct}% · 叶面湿度 ${row.fields.leafWetnessPct}% · 光照 ${row.fields.lightUmol} μmol · 土温 ${row.fields.soilTempC}℃ · 土湿 ${row.fields.soilHumidityPct}%`,
           "",
         );
         break;
-      case "preventionPlan":
-        lines.push(
-          `## ${row.title}${row.redLineSummary ? `（${row.redLineSummary}）` : ""}`,
-          ...row.plans.map((t) => {
-            const parts = [t.timing ? `（${t.timing}）` : "", t.dosage ? ` ${t.dosage}` : "", t.phiDays ? ` · 安全间隔期 ${t.phiDays} 天` : "", t.redLineChecked ? " · 已核对禁限用名录" : "", t.citationIds.length > 0 ? ` [${t.citationIds.join(",")}]` : "", t.note ? ` · ${t.note}` : ""].filter(Boolean);
-            return `  - ${t.name}${parts.join("")}`;
-          }),
-          "",
-        );
-        break;
       case "imageEvidence": {
-        const p = saveImage(imagesDir, row.assetId, imageCount + 1);
-        if (p) {
-          imageCount += 1;
-          lines.push(`![图像证据 ${imageCount}](./${path.basename(imagesDir)}/${path.basename(p)})`, "");
-        }
+        lines.push(await imageLink(row.assetId, "图像证据"), "");
         lines.push(
           `**图像证据**：${row.title}${row.description ? ` —— ${row.description}` : ""}`,
           ...row.notes.map((n) => `- ${n}`),
@@ -88,32 +86,19 @@ export async function exportSession(ctx: MainContext, sessionId: string, title: 
         );
         break;
       }
-      case "askUser":
-        lines.push(`**追问**：${row.question}`, ...row.options.map((o) => `- ${o.label}`), "");
-        break;
-      case "degrade":
-        lines.push(
-          `## ${row.title}`,
-          ...row.candidates.map((c) => `- **${c.name}**${c.fits ? ` · 符合：${c.fits}` : ""}${c.need ? ` · 待确认：${c.need}` : ""}`),
-          row.lacks ? `- 还缺什么依据：${row.lacks}` : "",
-          "",
-        );
-        break;
-      case "notice":
-        lines.push(`> ${row.tone === "warn" ? "⚠️ " : ""}${row.text}`, "");
-        break;
-      case "sources":
-        lines.push("**来源**", ...row.items.map((it, i) => `- [${it.id ?? i + 1}] ${it.title}${it.ref ? ` — ${it.ref}` : ""}`), "");
-        break;
       case "imageAsset":
+        if (row.source === "camera" && !referenced.has(row.turnId + ":" + row.assetId)) {
+          lines.push(await imageLink(row.assetId, "摄像头当前帧"), "");
+        }
+        break;
       case "reasoning":
       default:
         break;
     }
   }
-  mkdirSync(path.dirname(target), { recursive: true });
-  writeFileSync(target, lines.filter((l) => l !== "").join("\n") + "\n", "utf8");
-  return { path: target, images: imageCount };
+  await mkdir(path.dirname(target), { recursive: true });
+  await writeFile(target, lines.join("\n").trimEnd() + "\n", "utf8");
+  return { path: target, images: images.size, missing: missing.size };
 }
 
 /** 图片扩展名按文件头真实格式决定：旧资产可能存在 MIME 误标（WebP 被记为 jpeg）。 */
@@ -125,17 +110,4 @@ function imageExtOf(bytes: Buffer): string {
   if (mime === "image/bmp") return "bmp";
   if (mime === "image/gif") return "gif";
   return "bin";
-}
-
-function saveImage(imagesDir: string, assetId: string, index: number): string | null {
-  try {
-    if (!existsSync(imagesDir)) mkdirSync(imagesDir, { recursive: true });
-    const bytes = assets.readAssetBytes(assetId);
-    if (!bytes) return null;
-    const target = path.join(imagesDir, `img-${index}.${imageExtOf(bytes)}`);
-    writeFileSync(target, bytes);
-    return target;
-  } catch {
-    return null;
-  }
 }

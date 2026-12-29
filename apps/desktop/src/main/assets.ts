@@ -3,6 +3,7 @@
  * 图像处理用 Electron nativeImage（零原生依赖）：320px 缩略图 + LLM 前 1568px 重编码（EXIF/GPS 随重编码剥离，票 02 fog 定案）。
  */
 import { nativeImage } from "electron";
+import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { writeFileSync, readFileSync, existsSync, mkdirSync, statSync, readdirSync } from "node:fs";
 import path from "node:path";
@@ -44,21 +45,6 @@ function thumbPathFor(id: string): string {
 
 function sha256(bytes: Buffer): string {
   return createHash("sha256").update(bytes).digest("hex");
-}
-
-function dims(bytes: Buffer, mime: string): { width?: number; height?: number } {
-  if (!mime.startsWith("image/")) return {};
-  try {
-    const img = nativeImage.createFromBuffer(bytes);
-    if (img.isEmpty()) {
-      const px = sniffDimensions(bytes);
-      return px ?? {};
-    }
-    const size = img.getSize();
-    return { width: size.width, height: size.height };
-  } catch {
-    return sniffDimensions(bytes) ?? {};
-  }
 }
 
 /**
@@ -113,16 +99,22 @@ function sniffDimensions(bytes: Buffer): { width: number; height: number } | nul
   return null;
 }
 
-/** nativeImage 能否解码该图片（PNG/JPEG/GIF 可行；WebP/BMP 在 Electron 44 里返回空图）。 */
-export function isNativeDecodable(bytes: Buffer): boolean {
+function decodeImage(bytes: Buffer): Electron.NativeImage | undefined {
   try {
-    return !nativeImage.createFromBuffer(bytes).isEmpty();
+    const image = nativeImage.createFromBuffer(bytes);
+    return image.isEmpty() ? undefined : image;
   } catch {
-    return false;
+    return undefined;
   }
 }
 
-export function storeAsset(bytes: Buffer, mimeType: string, purpose: string, sessionId?: string): StoredAsset {
+/** 上传校验、尺寸读取与缩略图共用一次解码。WebP/BMP 失败时由 Chromium 转码。 */
+export function storeUpload(bytes: Buffer, mimeType: string): StoredAsset | null {
+  const image = decodeImage(bytes);
+  return image ? storeAsset(bytes, mimeType, "upload", undefined, image) : null;
+}
+
+export function storeAsset(bytes: Buffer, mimeType: string, purpose: string, sessionId?: string, decoded?: Electron.NativeImage): StoredAsset {
   // 以文件头为准：调用方按扩展名猜的 MIME 不可信
   const sniffed = sniffImageMime(bytes);
   if (sniffed !== "application/octet-stream") mimeType = sniffed;
@@ -133,21 +125,19 @@ export function storeAsset(bytes: Buffer, mimeType: string, purpose: string, ses
     mkdirSync(path.dirname(p), { recursive: true });
     writeFileSync(p, bytes);
   }
-  const { width, height } = dims(bytes, mimeType);
+  const image = decoded ?? (mimeType.startsWith("image/") ? decodeImage(bytes) : undefined);
+  const { width, height } = image?.getSize() ?? sniffDimensions(bytes) ?? {};
   let thumb: string | null = null;
-  if (mimeType.startsWith("image/") && width !== undefined && height !== undefined) {
+  if (image && width && height && Math.max(width, height) > 320) {
+    const target = thumbPathFor(id);
     try {
-      const img = nativeImage.createFromBuffer(bytes);
-      if (!img.isEmpty()) {
-        const scale = 320 / Math.max(width, height);
-        if (scale < 1) {
-          const resized = width >= height ? img.resize({ width: 320 }) : img.resize({ height: 320 });
-          thumb = thumbPathFor(id);
-          writeFileSync(thumb, resized.toJPEG(70));
-        }
+      if (!existsSync(target)) {
+        const resized = width >= height ? image.resize({ width: 320 }) : image.resize({ height: 320 });
+        writeFileSync(target, resized.toJPEG(70));
       }
+      thumb = target;
     } catch {
-      thumb = null;
+      // 预览失败时协议层回退原件。
     }
   }
   db.raw
@@ -251,12 +241,10 @@ export function gcAssets(): number {
   return removed;
 }
 
-/** 导出用的原件拷贝。 */
-export function copyAssetTo(id: string, targetPath: string): boolean {
-  const bytes = readAssetBytes(id);
-  if (!bytes) return false;
-  writeFileSync(targetPath, bytes);
-  return true;
+/** 导出时逐张异步读取原件，避免大批图片阻塞窗口。 */
+export async function readOriginal(id: string): Promise<Buffer | null> {
+  if (!/^[0-9a-f]{64}$/.test(id)) return null;
+  return readFile(assetPath(id)).catch(() => null);
 }
 
 export function dirSize(p: string): number {

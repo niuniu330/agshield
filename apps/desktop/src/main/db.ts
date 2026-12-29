@@ -157,6 +157,12 @@ CREATE TABLE IF NOT EXISTS memory_card (
 );
 `,
   },
+  {
+    // 同一会话可以中途切换模型，按调用记录对应的窗口大小。
+    version: 6,
+    checksum: sha256("model-usage-context-window-v6"),
+    sql: "ALTER TABLE model_usage ADD COLUMN context_window INTEGER",
+  },
 ];
 
 function sha256(s: string): string {
@@ -182,6 +188,10 @@ export function openDb(dirs: AppDirs): Db {
     if (m.version === 2) {
       const cols = (db.prepare("PRAGMA table_info(asset)").all() as Array<{ name: string }>).map((c) => c.name);
       if (cols.includes("detector_payload")) db.exec("ALTER TABLE asset DROP COLUMN detector_payload;");
+    } else if (m.version === 6) {
+      const cols = db.prepare("PRAGMA table_info(model_usage)").all();
+      if (cols.length && !cols.some((c) => c.name === "context_window")) db.exec(m.sql);
+      if (cols.length) db.exec("CREATE INDEX IF NOT EXISTS idx_model_usage_session ON model_usage(session_id, id)");
     } else {
       db.exec(m.sql);
     }

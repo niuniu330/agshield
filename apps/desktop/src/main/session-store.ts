@@ -10,6 +10,7 @@ import {
   type DiagnosisRecentItem,
   type MemoryItem,
   type RowDelta,
+  type SessionMatch,
   type SessionSummary,
   type Workspace,
 } from "@agri/domain";
@@ -30,6 +31,7 @@ export interface SessionStoreDeps {
 
 export interface SessionStore {
   list(): SessionSummary[];
+  search(query: string): SessionMatch[];
   /** 创建会话；modelSnapshot 由调用方按当时设置给出（存储不读设置）。 */
   create(p: { workspaceId: string | null; cropPackId: string; modelSnapshot: unknown }): SessionSummary;
   meta(id: string): SessionSummary;
@@ -41,7 +43,7 @@ export interface SessionStore {
   workspaceGet(id: string): { id: string; name: string; province: string; address?: string } | null;
   /** 注入集事实：工作区 × 作物的记忆摘要（ADR-0021）；排除当前会话自己保存的记忆（本会话不回灌）。 */
   memoryBriefs(workspaceId: string, crop: string, excludeSessionId?: string): Array<{ id: string; title: string; brief: string; createdAt: number }>;
-  /** 最近一次用量与创建时快照的上下文窗口（无快照时 contextWindow 为 null，由调用方兜底）。 */
+  /** 最近一次用量和实际上下文窗口，旧数据回退到创建时的快照。 */
   lastUsage(sessionId: string): { promptTokens: number; contextWindow: number | null } | null;
   /** 工作区（ADR-0020：不可变，只有创建与删除）。 */
   workspaceList(): Workspace[];
@@ -66,16 +68,16 @@ export interface SessionStore {
   deleteWorkspace(workspaceId: string): void;
   /** 会话所属工作区（默认区为 null；设备 MCP 按它解析，票 43）。 */
   workspaceIdOf(sessionId: string): string | null;
-  persistRows(sessionId: string, deltas: RowDelta[]): void;
+  persistRows(sessionId: string, deltas: RowDelta[], replaceFromTurn?: string): void;
   /** 删除指定回合及之后的所有行（重新生成用；按 row_id 顺序截断，后续回合一并丢弃）。 */
   truncateFromTurn(sessionId: string, turnId: string): void;
-  persistUsage(sessionId: string, turnId: string, usage: { promptTokens: number; completionTokens: number }): void;
+  persistUsage(sessionId: string, turnId: string, usage: { promptTokens: number; completionTokens: number; modelId?: string; contextWindow?: number }): void;
   setStatus(sessionId: string, status: "idle" | "streaming" | "error"): void;
   getStatus(sessionId: string): "idle" | "streaming" | "error";
   sessionContext(sessionId: string): SessionContext | undefined;
   markInterrupted(sessionId: string): ConversationRow[];
   recallMemory(sessionId: string, memoryId: string): { title: string; brief: string; body: unknown; createdAt: number } | null;
-  recentDiagnoses(limit?: number): DiagnosisRecentItem[];
+  recentDiagnoses(limit?: number, workspaceId?: string | null): DiagnosisRecentItem[];
 }
 
 type SessionRow = {
@@ -184,6 +186,20 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
       updatedAt: r.updated_at,
     });
 
+  // 调用方负责事务。重生成时，撤回旧回合与写入新问题必须一同提交。
+  const truncate = (sessionId: string, turnId: string): void => {
+    const first = db.raw.prepare("SELECT MIN(row_id) AS id FROM session_row WHERE session_id = ? AND turn_id = ?")
+      .get(sessionId, turnId) as { id: number | null };
+    if (first.id == null) return;
+    db.raw.prepare(
+      "DELETE FROM model_usage WHERE session_id = ? AND turn_id IN (SELECT turn_id FROM session_row WHERE session_id = ? AND row_id >= ?)",
+    ).run(sessionId, sessionId, first.id);
+    db.raw.prepare("DELETE FROM memory_card WHERE session_id = ? AND row_id >= ?").run(sessionId, first.id);
+    db.raw.prepare("DELETE FROM asset_ref WHERE session_id = ? AND row_id >= ?").run(sessionId, first.id);
+    db.raw.prepare("DELETE FROM session_row WHERE session_id = ? AND row_id >= ?").run(sessionId, first.id);
+    db.raw.prepare("UPDATE session SET updated_at = ? WHERE id = ?").run(Date.now(), sessionId);
+  };
+
   const deleteSessionData = (id: string): void => {
     db.raw.prepare("DELETE FROM session_row WHERE session_id = ?").run(id);
     db.raw.prepare("DELETE FROM asset_ref WHERE session_id = ?").run(id);
@@ -202,6 +218,27 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
         )
         .all() as SessionRow[];
       return result.map(toSummary);
+    },
+
+    search(query) {
+      // 只返回每个会话最近的可见命中。不把整段会话、思考过程或工具参数传给侧栏。
+      const term = query.trim();
+      if (!term) return [];
+      return db.raw.prepare(
+        `WITH visible AS (
+           SELECT session_id, turn_id, row_id,
+             CASE WHEN json_valid(payload) THEN json_extract(payload,
+               CASE kind WHEN 'diagnosis' THEN '$.card.entity' ELSE '$.text' END) END AS body
+           FROM session_row WHERE kind IN ('userInput', 'assistantText', 'diagnosis')
+         ), matches AS (
+           SELECT session_id, turn_id, body, instr(lower(body), lower(?)) AS pos,
+             row_number() OVER (PARTITION BY session_id ORDER BY row_id DESC) AS rank
+           FROM visible WHERE instr(lower(body), lower(?)) > 0
+         )
+         SELECT session_id AS sessionId, turn_id AS turnId,
+           CASE WHEN pos > 9 THEN '…' ELSE '' END || substr(body, max(pos - 8, 1), 96) AS snippet
+         FROM matches WHERE rank = 1`,
+      ).all(term, term) as SessionMatch[];
     },
 
     create(p) {
@@ -263,10 +300,11 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
     },
 
     lastUsage(sessionId) {
-      const lastU = db.raw.prepare("SELECT prompt_tokens FROM model_usage WHERE session_id = ? ORDER BY id DESC LIMIT 1").get(sessionId) as
-        | { prompt_tokens: number }
+      const lastU = db.raw.prepare("SELECT prompt_tokens, context_window FROM model_usage WHERE session_id = ? ORDER BY id DESC LIMIT 1").get(sessionId) as
+        | { prompt_tokens: number; context_window: number | null }
         | undefined;
       if (!lastU) return null;
+      if (lastU.context_window) return { promptTokens: lastU.prompt_tokens, contextWindow: lastU.context_window };
       const snap = db.raw.prepare("SELECT model_snapshot FROM session WHERE id = ?").get(sessionId) as
         | { model_snapshot: string | null }
         | undefined;
@@ -444,38 +482,29 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
       });
     },
 
-    persistRows(sessionId, deltas) {
+    persistRows(sessionId, deltas, replaceFromTurn) {
       if (deltas.length === 0) return;
       const upsert = db.raw.prepare(
         "INSERT INTO session_row (session_id, row_id, turn_id, kind, payload, created_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(session_id, row_id) DO UPDATE SET payload=excluded.payload",
       );
-      for (const d of deltas) {
-        upsert.run(sessionId, d.row.rowId, d.row.turnId, d.row.kind, JSON.stringify(d.row), d.row.createdAt);
-      }
-      db.raw.prepare("UPDATE session SET updated_at = ? WHERE id = ?").run(Date.now(), sessionId);
-    },
-
-    truncateFromTurn(sessionId, turnId) {
       inTx(db, () => {
-        const first = db.raw.prepare("SELECT MIN(row_id) AS id FROM session_row WHERE session_id = ? AND turn_id = ?").get(sessionId, turnId) as
-          | { id: number | null }
-          | undefined;
-        if (first?.id == null) return;
-        const turns = db.raw.prepare("SELECT DISTINCT turn_id FROM session_row WHERE session_id = ? AND row_id >= ?").all(sessionId, first.id) as Array<{
-          turn_id: string;
-        }>;
-        db.raw.prepare("DELETE FROM session_row WHERE session_id = ? AND row_id >= ?").run(sessionId, first.id);
-        const delUsage = db.raw.prepare("DELETE FROM model_usage WHERE session_id = ? AND turn_id = ?");
-        for (const t of turns) delUsage.run(sessionId, t.turn_id);
+        if (replaceFromTurn) truncate(sessionId, replaceFromTurn);
+        for (const { row } of deltas) {
+          upsert.run(sessionId, row.rowId, row.turnId, row.kind, JSON.stringify(row), row.createdAt);
+        }
         db.raw.prepare("UPDATE session SET updated_at = ? WHERE id = ?").run(Date.now(), sessionId);
       });
     },
 
+    truncateFromTurn(sessionId, turnId) {
+      inTx(db, () => truncate(sessionId, turnId));
+    },
+
     persistUsage(sessionId, turnId, usage) {
-      const model = sessionContext(sessionId)?.model ?? "?";
+      const model = usage.modelId || sessionContext(sessionId)?.model || "?";
       db.raw
-        .prepare("INSERT INTO model_usage (session_id, turn_id, model, prompt_tokens, completion_tokens, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-        .run(sessionId, turnId, model, usage.promptTokens, usage.completionTokens, Date.now());
+        .prepare("INSERT INTO model_usage (session_id, turn_id, model, prompt_tokens, completion_tokens, context_window, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+        .run(sessionId, turnId, model, usage.promptTokens, usage.completionTokens, usage.contextWindow ?? null, Date.now());
     },
 
     setStatus(sessionId, status) {
@@ -533,16 +562,17 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
       }
     },
 
-    recentDiagnoses(limit = 12) {
+    recentDiagnoses(limit = 12, workspaceId) {
       const capped = Math.min(Math.max(limit, 1), 24);
       const result = db.raw
         .prepare(
-          `SELECT r.session_id, s.title AS session_title, s.workspace_id, w.name AS workspace_name, r.payload, r.created_at
+          `SELECT r.session_id, r.turn_id, s.title AS session_title, s.workspace_id, w.name AS workspace_name, r.payload, r.created_at
            FROM session_row r JOIN session s ON s.id = r.session_id LEFT JOIN workspace w ON w.id = s.workspace_id
-           WHERE r.kind = 'diagnosis' ORDER BY r.created_at DESC LIMIT ?`,
+           WHERE r.kind = 'diagnosis' AND (? OR s.workspace_id IS ?) ORDER BY r.created_at DESC LIMIT ?`,
         )
-        .all(capped) as Array<{
+        .all(Number(workspaceId === undefined), workspaceId ?? null, capped) as Array<{
         session_id: string;
+        turn_id: string;
         session_title: string;
         workspace_id: string | null;
         workspace_name: string | null;
@@ -557,6 +587,7 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
           if (!card?.entity) continue;
           out.push({
             sessionId: r.session_id,
+            turnId: r.turn_id,
             sessionTitle: r.session_title,
             workspaceId: r.workspace_id,
             workspaceName: r.workspace_name,

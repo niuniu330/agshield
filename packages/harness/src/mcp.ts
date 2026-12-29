@@ -119,7 +119,7 @@ export function createMcpClient(
 
   async function startStdio(): Promise<void> {
     if (config.transport !== "stdio") throw new Error("not stdio config");
-    const expandedEnv: Record<string, string> = { ...(process.env as Record<string, string>), ...(config.env ?? {}) };
+    const expandedEnv: Record<string, string> = { ...(process.env as Record<string, string>), ...config.env };
     // env 值支持 ${ENV} 展开
     for (const [k, v] of Object.entries(expandedEnv)) {
       expandedEnv[k] = v.replace(/\$\{([A-Z0-9_]+)\}/gi, (_, name: string) => process.env[name] ?? "");
@@ -200,7 +200,7 @@ export function createMcpClient(
     const headers: Record<string, string> = {
       "content-type": "application/json",
       accept: "application/json, text/event-stream",
-      ...(config.headers ?? {}),
+      ...config.headers,
     };
     if (opts.auth) {
       const token = await opts.auth.token();

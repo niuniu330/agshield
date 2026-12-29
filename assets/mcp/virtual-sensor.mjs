@@ -32,15 +32,12 @@ const tools = [
   },
 ];
 
-let sessionId = null;
-
 function send(obj) {
   process.stdout.write(JSON.stringify(obj) + "\n");
 }
 
 function handle(req) {
   if (req.method === "initialize") {
-    sessionId = `virtual-sensor-${Date.now()}`;
     send({
       jsonrpc: "2.0",
       id: req.id,

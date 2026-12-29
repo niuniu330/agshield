@@ -1,5 +1,6 @@
 /** 设备工具消费结构化结果（C4）：不解析 asset:<id> 字符串约定，不重复 JSON.parse。 */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { searchWeb } from "../src/web-search.js";
 import type { KbSearchParams, KbSearchResult } from "../src/protocol.js";
 import {
   buildToolset,
@@ -35,6 +36,22 @@ function deps(overrides: Partial<AgentBridge> = {}, extra: Partial<ToolDeps> = {
 }
 
 const fields = { airTempC: 26.8, airHumidityPct: 72.5, leafWetnessPct: 18.3, lightUmol: 842, soilTempC: 24.1, soilHumidityPct: 58 };
+
+it("自建搜索失败或配置缺失时，查询词只发往指定服务", async () => {
+  const fetch = vi.fn().mockRejectedValue(new Error("离线"));
+  vi.stubGlobal("fetch", fetch);
+  try {
+    const options = { query: "叶片", limit: 3, mode: "custom" as const };
+    await searchWeb(options);
+    expect(fetch).not.toHaveBeenCalled();
+    const outcome = await searchWeb({ ...options, customSearxngUrl: "https://example.test" });
+    expect(outcome.failures).toEqual(["离线"]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch.mock.calls[0]?.[0]).toMatch(/^https:\/\/example\.test\/search/);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
 
 describe("archive_search 多作物检索契约", () => {
   it("crop / layer / 结构化键全链路透传到 bridge，结果保留 ref/versionDate/crop/layer", async () => {

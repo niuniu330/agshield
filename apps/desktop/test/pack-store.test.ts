@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { packInfoSchema, type InstalledPack } from "@agri/domain";
 import { resolveDirs, type AppDirs } from "../src/main/paths.js";
-import { createPackStore, toPackInfo, type PackStore, type RuntimePack } from "../src/main/packs.js";
+import { createPackStore, toPackInfo, type RuntimePack } from "../src/main/packs.js";
 
 const tmp = mkdtempSync(path.join(tmpdir(), "agri-pack-store-test-"));
 afterAll(() => {

@@ -2,7 +2,7 @@
  * 设置持久化（ADR-0004：凭据明文存本地配置，不做加密——无中间人，加密不改变威胁模型）。
  * 含旧版单供应商 model 结构 → 供应商列表的迁移（票 07 UI 定稿）。
  */
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, renameSync, rmSync } from "node:fs";
 import { settingsSchema, type SettingsDoc } from "@agri/domain";
 
 export const DEFAULT_SETTINGS: SettingsDoc = settingsSchema.parse({});
@@ -55,5 +55,12 @@ export function loadSettings(file: string): SettingsDoc {
 }
 
 export function saveSettings(file: string, doc: SettingsDoc): void {
-  writeFileSync(file, JSON.stringify(doc, null, 2), "utf8");
+  const temporary = file + ".tmp";
+  try {
+    writeFileSync(temporary, JSON.stringify(doc, null, 2), { encoding: "utf8", flush: true });
+    renameSync(temporary, file);
+  } catch (error) {
+    rmSync(temporary, { force: true });
+    throw error;
+  }
 }

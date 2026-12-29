@@ -156,7 +156,13 @@ export class McpHost {
     // 打开会话不能被慢/坏设备的握手长时间阻塞：等一小会儿，超时按"未连接成功"处理（不注册工具）
     const waitMs = opts.waitMs ?? 0;
     if (waitMs > 0) {
-      await Promise.race([all, new Promise<void>((resolve) => setTimeout(resolve, waitMs))]);
+      const { promise, resolve } = Promise.withResolvers<void>();
+      const timer = setTimeout(resolve, waitMs);
+      try {
+        await Promise.race([all, promise]);
+      } finally {
+        clearTimeout(timer);
+      }
     } else {
       await all;
     }
