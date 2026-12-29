@@ -461,11 +461,7 @@ export function Chat(): React.ReactNode {
       )}
 
       <div className={`composer-wrap${draft ? " hero" : ""}`}>
-        {draft && (
-          <div className="hero-mark" aria-hidden="true">
-            <Leaf size={320} strokeWidth={0.7} />
-          </div>
-        )}
+        {draft && <div className="hero-field" aria-hidden="true" />}
         <div className="composer">
           <div ref={attRef} className={`att ${attachments.length > 0 ? "has" : ""}`}>
             {attachments.map((a) =>
