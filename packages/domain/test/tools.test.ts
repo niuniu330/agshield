@@ -297,6 +297,17 @@ describe("设备工具消费结构化结果", () => {
     expect(namesWith).toContain("recall_memory");
   });
 
+  it("propose_memory 校验结构化正文：拒绝空标题与非对象/字段类型错误", async () => {
+    const tool = buildToolset(deps({}, { memoryWritable: true })).find((t) => t.name === "propose_memory")!;
+    const badBody = await tool.execute("c1", { title: "病例", brief: "b", body: { entity: 123 } }, undefined);
+    expect(badBody.isError).toBe(true);
+    const badTitle = await tool.execute("c2", { title: "  ", brief: "b", body: {} }, undefined);
+    expect(badTitle.isError).toBe(true);
+    const ok = await tool.execute("c3", { title: " 病例 ", brief: " 简述 ", body: { entity: "稻瘟病", confidence: 0.8 } }, undefined);
+    expect(ok.isError).not.toBe(true);
+    expect(ok.structuredContent).toMatchObject({ title: "病例", brief: "简述", body: { entity: "稻瘟病" } });
+  });
+
   it("出处规则搬到 report_diagnosis 工具（2026-12-27 精简）：官方包列出 shared/pack 写法，第三方包只列本地/联网/记忆，字段说明在 schema", () => {
     const official = buildToolset(deps()).find((t) => t.name === "report_diagnosis")!;
     expect(official.description).toContain("官方·作物分区：水稻最小诊断框架");

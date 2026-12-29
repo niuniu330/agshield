@@ -91,7 +91,7 @@ const handlers = createHandlers({
 
 describe("workspace.delete（连带删除 + 关闭失败不阻塞）", () => {
   it("预览计数与实际删除范围一致（含以工作区会话为来源的残留记忆），并连带删除会话/行/记忆", async () => {
-    db.raw.exec("DELETE FROM session_row; DELETE FROM asset_ref; DELETE FROM model_usage; DELETE FROM memory; DELETE FROM session; DELETE FROM workspace;");
+    db.raw.exec("DELETE FROM memory_card; DELETE FROM session_row; DELETE FROM asset_ref; DELETE FROM model_usage; DELETE FROM memory; DELETE FROM session; DELETE FROM workspace;");
     const addWs = (id: string, name: string) =>
       db.raw.prepare("INSERT INTO workspace (id, name, province, address, created_at) VALUES (?, ?, ?, ?, ?)").run(id, name, "湖南省", null, 1);
     addWs("w1", "东田");

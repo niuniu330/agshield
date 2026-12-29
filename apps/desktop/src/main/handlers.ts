@@ -65,9 +65,12 @@ export function createHandlers(ctx: MainContext) {
     });
 
   const persistSettings = (patch: SettingsPatch): SettingsDoc => {
-    const next = patchSettings(ctx.getSettings(), patch);
+    const prev = ctx.getSettings();
+    const next = patchSettings(prev, patch);
     ctx.setSettings(next);
     ctx.saveSettings();
+    // 记忆开关是全局的且工具/注入清单在会话打开时装配：切换后重开空闲会话立即生效（流式中的等本轮结束）
+    if (next.memoryEnabled !== prev.memoryEnabled) void ctx.agentHost.refreshOpenSessions().catch(() => undefined);
     return next;
   };
 
@@ -114,6 +117,7 @@ export function createHandlers(ctx: MainContext) {
         status: ctx.sessionStore.getStatus(p.id),
         lastUsage: usage ? { promptTokens: usage.promptTokens, contextWindow: usage.contextWindow ?? fallbackWindow } : null,
         devices: ctx.mcp.workspaceDevices(ctx.sessionStore.workspaceIdOf(p.id)),
+        memoryCards: ctx.sessionStore.memoryCards(p.id),
       };
     },
     "session.delete": async (p) => {
@@ -195,12 +199,17 @@ export function createHandlers(ctx: MainContext) {
     // ------------------------------------------------------------------
     "memory.list": (p) => ctx.sessionStore.memoryList(p.workspaceId),
     "memory.create": (p) => ctx.sessionStore.memoryCreate(p),
+    "memory.update": (p) => ctx.sessionStore.memoryUpdate(p),
     "memory.delete": (p) => {
       ctx.sessionStore.memoryDelete(p.id);
       return {};
     },
-    "memory.setEnabled": (p) => {
-      persistSettings({ memoryEnabled: p.enabled });
+    "memory.clearWorkspace": (p) => {
+      ctx.sessionStore.memoryClearWorkspace(p.workspaceId);
+      return {};
+    },
+    "memory.dismiss": (p) => {
+      ctx.sessionStore.memoryCardSet(p.sessionId, p.rowId, "dismissed");
       return {};
     },
 

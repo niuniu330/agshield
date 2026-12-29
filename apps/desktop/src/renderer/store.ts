@@ -236,9 +236,18 @@ export const useStore = create<Store>((set, get) => ({
         usage: res.lastUsage ?? undefined,
         queue: prev?.queue ?? [],
       };
+      // 确认卡状态以主进程持久化记录为准（重启后恢复「已记住/不用」）
+      const memCards = { ...s.memCards };
+      for (const key of Object.keys(memCards)) {
+        if (key.startsWith(`${id}:`)) delete memCards[key];
+      }
+      for (const [rowId, state] of Object.entries(res.memoryCards ?? {})) {
+        memCards[`${id}:${rowId}`] = state;
+      }
       return {
         ...(seq === openSessionSeq ? { activeSessionId: id, view: "chat" as const } : {}),
         bySession: { ...s.bySession, [id]: next },
+        memCards,
         ...(seq === openSessionSeq ? { sessionDevices: res.devices ?? { sensor: false, camera: false } } : {}),
       };
     });
@@ -299,7 +308,11 @@ export const useStore = create<Store>((set, get) => ({
     set((s) => {
       const bySession = { ...s.bySession };
       delete bySession[id];
-      return { bySession, activeSessionId: s.activeSessionId === id ? null : s.activeSessionId };
+      const memCards = { ...s.memCards };
+      for (const key of Object.keys(memCards)) {
+        if (key.startsWith(`${id}:`)) delete memCards[key];
+      }
+      return { bySession, memCards, activeSessionId: s.activeSessionId === id ? null : s.activeSessionId };
     });
     get().refreshSessions().catch(() => undefined);
   },
@@ -309,11 +322,16 @@ export const useStore = create<Store>((set, get) => ({
       const gone = new Set(s.sessions.filter((x) => x.workspaceId === id).map((x) => x.id));
       const bySession = { ...s.bySession };
       for (const sid of gone) delete bySession[sid];
+      const memCards = { ...s.memCards };
+      for (const key of Object.keys(memCards)) {
+        if (gone.has(key.split(":")[0] ?? "")) delete memCards[key];
+      }
       return {
         sessions: s.sessions.filter((x) => x.workspaceId !== id),
         workspaces: s.workspaces.filter((w) => w.id !== id),
         memories: s.memories.filter((m) => m.workspaceId !== id),
         bySession,
+        memCards,
         activeSessionId: s.activeSessionId && gone.has(s.activeSessionId) ? null : s.activeSessionId,
         // 看板所选田块被删 → 回到跟随当前会话（票 43）
         dashWorkspaceId: s.dashWorkspaceId === id ? null : s.dashWorkspaceId,

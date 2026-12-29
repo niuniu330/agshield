@@ -42,7 +42,7 @@ const store = createSessionStore({
 const create = (workspaceId: string | null) => store.create({ workspaceId, cropPackId: "builtin-rice", modelSnapshot: { model: "m1" } });
 
 function resetDb(): void {
-  db.raw.exec("DELETE FROM session_row; DELETE FROM asset_ref; DELETE FROM model_usage; DELETE FROM memory; DELETE FROM session; DELETE FROM workspace;");
+  db.raw.exec("DELETE FROM memory_card; DELETE FROM session_row; DELETE FROM asset_ref; DELETE FROM model_usage; DELETE FROM memory; DELETE FROM session; DELETE FROM workspace;");
 }
 
 function addWorkspace(id: string, name: string): void {
@@ -200,7 +200,7 @@ describe("SessionStore（会话生命周期）", () => {
     ]);
   });
 
-  it("delete 与 deleteWorkspace 连带删除行、资产引用、用量、记忆与工作区", () => {
+  it("delete 与 deleteWorkspace 连带删除行、资产引用、用量；记忆随工作区删除", () => {
     resetDb();
     addWorkspace("w1", "东田");
     const a = create("w1").id;
@@ -214,10 +214,65 @@ describe("SessionStore（会话生命周期）", () => {
     store.delete(a);
     expect(store.rows(a)).toEqual([]);
     expect(store.meta(b).id).toBe(b);
+    // 删单个会话不删用户已保存的记忆（只随工作区删除）
+    expect(db.raw.prepare("SELECT COUNT(*) AS c FROM memory WHERE id = 'm1'").get()).toEqual({ c: 1 });
 
     store.deleteWorkspace("w1");
     expect(store.workspaceSessionIds("w1")).toEqual([]);
     expect(db.raw.prepare("SELECT COUNT(*) AS c FROM memory").get()).toEqual({ c: 0 });
     expect(db.raw.prepare("SELECT COUNT(*) AS c FROM workspace").get()).toEqual({ c: 0 });
+  });
+
+  it("memoryBriefs 排除本会话保存的记忆（本会话不回灌），其他会话可见", () => {
+    resetDb();
+    addWorkspace("w1", "东田");
+    const a = create("w1").id;
+    const b = create("w1").id;
+    const ins = db.raw.prepare("INSERT INTO memory (id, workspace_id, crop, created_at, title, brief, body, source_session_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+    ins.run("m_a", "w1", "水稻", 1, "来自 A", "b", "{}", a);
+    ins.run("m_old", "w1", "水稻", 2, "旧会话", "b", "{}", null);
+
+    expect(store.memoryBriefs("w1", "水稻", a).map((m) => m.id)).toEqual(["m_old"]);
+    expect(store.memoryBriefs("w1", "水稻", b).map((m) => m.id)).toEqual(["m_old", "m_a"]);
+  });
+
+  it("memoryUpdate 就地更新保留 id/创建时间/归属；memoryClearWorkspace 只清目标工作区", () => {
+    resetDb();
+    addWorkspace("w1", "东田");
+    addWorkspace("w2", "西田");
+    const sid = create("w1").id;
+    const m1 = store.memoryCreate({ workspaceId: "w1", crop: "水稻", title: "旧标题", brief: "旧简述", body: { entity: "稻瘟病" }, sourceSessionId: sid });
+    const m2 = store.memoryCreate({ workspaceId: "w2", crop: "水稻", title: "西田记忆", brief: "b", body: {} });
+    db.raw.prepare("UPDATE memory SET created_at = 123 WHERE id = ?").run(m1.id);
+
+    const updated = store.memoryUpdate({ id: m1.id, title: "新标题", brief: "新简述", body: { entity: "稻飞虱" } });
+    expect(updated).toMatchObject({
+      id: m1.id,
+      workspaceId: "w1",
+      crop: "水稻",
+      title: "新标题",
+      brief: "新简述",
+      body: { entity: "稻飞虱" },
+      sourceSessionId: sid,
+      createdAt: 123,
+    });
+    expect(() => store.memoryUpdate({ id: "missing", title: "x", brief: "b", body: {} })).toThrow("记忆不存在");
+
+    store.memoryClearWorkspace("w1");
+    expect(store.memoryList("w1")).toEqual([]);
+    expect(store.memoryList("w2").map((m) => m.id)).toEqual([m2.id]);
+  });
+
+  it("确认卡状态持久化：create 带 rowId 记 saved、dismiss 记 dismissed、删会话只清卡片状态不删记忆", () => {
+    resetDb();
+    addWorkspace("w1", "东田");
+    const sid = create("w1").id;
+    const m = store.memoryCreate({ workspaceId: "w1", crop: "水稻", title: "病例", brief: "b", body: { entity: "稻瘟病" }, sourceSessionId: sid, rowId: 5 });
+    store.memoryCardSet(sid, 6, "dismissed");
+    expect(store.memoryCards(sid)).toEqual({ "5": "saved", "6": "dismissed" });
+
+    store.delete(sid);
+    expect(store.memoryCards(sid)).toEqual({});
+    expect(store.memoryList("w1").map((x) => x.id)).toEqual([m.id]);
   });
 });

@@ -142,6 +142,21 @@ DROP TABLE IF EXISTS user_doc;
 DELETE FROM kv WHERE key IN ('kb_official_seed_version', 'archive_last_scan', 'archive_index_version');
 `,
   },
+  {
+    // v5：记忆确认卡状态持久化（ADR-0021 修订：重启后已处理卡片不重复落库、不复活）。
+    version: 5,
+    checksum: sha256("memory-card-state-v5"),
+    sql: `
+CREATE TABLE IF NOT EXISTS memory_card (
+  session_id TEXT NOT NULL,
+  row_id INTEGER NOT NULL,
+  state TEXT NOT NULL,
+  memory_id TEXT,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (session_id, row_id)
+);
+`,
+  },
 ];
 
 function sha256(s: string): string {

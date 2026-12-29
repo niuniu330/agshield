@@ -32,6 +32,7 @@ import type {
   Citation,
   ConversationRow,
   DiagnosisCard,
+  MemoryBody,
   PreventionPlan,
   ToolCallRow,
   ToolGlyph,
@@ -734,11 +735,21 @@ export function MemoryCardView({ row }: { row: ConversationRow & { kind: "toolCa
         crop: pack ? cropLabel(pack.crop) : "",
         title: p.title,
         brief: p.brief,
-        body: p.body,
+        body: p.body as MemoryBody,
         sourceSessionId: session?.id,
+        rowId: row.rowId,
       });
       setMemCard(cardKey, "saved");
       showToast(ws ? `记忆已存入「${ws.name}」` : "记忆已保存");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const dismiss = async (): Promise<void> => {
+    try {
+      if (activeId) await request("memory.dismiss", { sessionId: activeId, rowId: row.rowId });
+      setMemCard(cardKey, "dismissed");
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err));
     }
@@ -761,7 +772,7 @@ export function MemoryCardView({ row }: { row: ConversationRow & { kind: "toolCa
           <button className="btx" type="button" onClick={() => void save()}>
             记住
           </button>
-          <button className="bgh" type="button" onClick={() => setMemCard(cardKey, "dismissed")}>
+          <button className="bgh" type="button" onClick={() => void dismiss()}>
             不用
           </button>
         </div>

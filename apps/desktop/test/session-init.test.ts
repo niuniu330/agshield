@@ -62,17 +62,17 @@ const baseSettings = settingsSchema.parse({
 });
 
 function resetDb(): void {
-  db.raw.exec("DELETE FROM session_row; DELETE FROM asset_ref; DELETE FROM model_usage; DELETE FROM memory; DELETE FROM session; DELETE FROM workspace;");
+  db.raw.exec("DELETE FROM memory_card; DELETE FROM session_row; DELETE FROM asset_ref; DELETE FROM model_usage; DELETE FROM memory; DELETE FROM session; DELETE FROM workspace;");
 }
 
 function addWorkspace(id: string, name: string): void {
   db.raw.prepare("INSERT INTO workspace (id, name, province, address, created_at) VALUES (?, ?, ?, ?, ?)").run(id, name, "湖南省", null, 1);
 }
 
-function addMemory(id: string, workspaceId: string, crop: string, createdAt: number): void {
+function addMemory(id: string, workspaceId: string, crop: string, createdAt: number, sourceSessionId: string | null = null): void {
   db.raw
     .prepare("INSERT INTO memory (id, workspace_id, crop, created_at, title, brief, body, source_session_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-    .run(id, workspaceId, crop, createdAt, `记忆 ${id}`, "简述", "{}", null);
+    .run(id, workspaceId, crop, createdAt, `记忆 ${id}`, "简述", "{}", sourceSessionId);
 }
 
 function deps(overrides: Partial<SessionInitDeps> = {}): SessionInitDeps {
@@ -96,6 +96,7 @@ describe("buildSessionInit（会话装配）", () => {
     const { id } = store.create({ workspaceId: "w1", cropPackId: "builtin-rice", modelSnapshot: null });
     addMemory("m1", "w1", "水稻", 10);
     addMemory("m2", "w1", "油菜", 11);
+    addMemory("m3", "w1", "水稻", 12, id);
 
     const init = buildSessionInit(deps(), id);
     expect(init.workspace).toMatchObject({ id: "w1", name: "东田" });
@@ -103,9 +104,13 @@ describe("buildSessionInit（会话装配）", () => {
     expect(init.model.model).toBe("m1");
     expect(init.mcpTools).toHaveLength(1);
     expect(init.devices).toEqual({ sensor: true, camera: false });
+    // 本会话保存的记忆不回灌本会话（m3 的 source_session_id = 当前会话）
     expect(init.memories.map((m) => m.id)).toEqual(["m1"]);
     expect(init.settings.today).toBe("2026年12月27日星期日");
     expect(init.history).toEqual([]);
+    // 同田同作物的其他会话仍能注入 m3
+    const other = store.create({ workspaceId: "w1", cropPackId: "builtin-rice", modelSnapshot: null });
+    expect(buildSessionInit(deps(), other.id).memories.map((m) => m.id)).toEqual(["m3", "m1"]);
 
     // 默认区（无工作区）没有设备：模型看不到设备工具（票 43）
     const def = store.create({ workspaceId: null, cropPackId: "builtin-rice", modelSnapshot: null });

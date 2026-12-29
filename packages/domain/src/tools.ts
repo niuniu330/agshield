@@ -13,11 +13,13 @@ import {
   KB_CROPS,
   KB_QUERY_LAYERS,
   kbSearchParamsSchema,
+  memoryBodySchema,
   type AssetReadResult,
   type DeviceAvailability,
   type KbSearchParams,
   type KbSearchResult,
 } from "./protocol.js";
+import { localDate } from "./date.js";
 import { searchWeb } from "./web-search.js";
 
 export type Library = "shared" | "pack" | "user-archive";
@@ -504,7 +506,7 @@ export function makeRecallMemoryTool(deps: ToolDeps): AgentTool | null {
       if (!m) {
         return { content: [{ type: "text", text: `记忆 ${p.memoryId} 不存在（可能已被用户删除）。` }], details: {}, isError: true };
       }
-      const text = `【记忆】${m.title}（保存于 ${new Date(m.createdAt).toISOString().slice(0, 10)}）\n简述：${m.brief}\n正文：${JSON.stringify(m.body)}`;
+      const text = `【记忆】${m.title}（保存于 ${localDate(m.createdAt)}）\n简述：${m.brief}\n正文：${JSON.stringify(m.body)}`;
       return { content: [{ type: "text", text }], details: m, structuredContent: m };
     },
   };
@@ -634,11 +636,25 @@ export function makeProposeMemoryTool(): AgentTool {
     },
     outputSchema: { type: "object" },
     execute: async (_id, params) => {
-      const p = params as { title: string; brief: string; body: unknown };
+      const p = params as { title?: unknown; brief?: unknown; body?: unknown };
+      const title = typeof p.title === "string" ? p.title.trim() : "";
+      const brief = typeof p.brief === "string" ? p.brief.trim() : "";
+      if (!title) {
+        return { content: [{ type: "text", text: "记忆标题不能为空。" }], details: {}, isError: true };
+      }
+      const body = memoryBodySchema.safeParse(p.body);
+      if (!body.success) {
+        return {
+          content: [{ type: "text", text: `记忆正文不是结构化病例：${body.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}` }],
+          details: {},
+          isError: true,
+        };
+      }
+      const proposal = { title, brief, body: body.data };
       return {
         content: [{ type: "text", text: "已向用户提交记忆保存请求，等待用户确认。" }],
-        details: p,
-        structuredContent: p,
+        details: proposal,
+        structuredContent: proposal,
       };
     },
   };

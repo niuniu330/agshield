@@ -39,8 +39,8 @@ export interface SessionStore {
   sessionRecord(id: string): { workspaceId: string | null; cropPack: RuntimePack | null } | null;
   /** 工作区行（不存在返回 null）。 */
   workspaceGet(id: string): { id: string; name: string; province: string; address?: string } | null;
-  /** 注入集事实：工作区 × 作物的记忆摘要（ADR-0021）。 */
-  memoryBriefs(workspaceId: string, crop: string): Array<{ id: string; title: string; brief: string; createdAt: number }>;
+  /** 注入集事实：工作区 × 作物的记忆摘要（ADR-0021）；排除当前会话自己保存的记忆（本会话不回灌）。 */
+  memoryBriefs(workspaceId: string, crop: string, excludeSessionId?: string): Array<{ id: string; title: string; brief: string; createdAt: number }>;
   /** 最近一次用量与创建时快照的上下文窗口（无快照时 contextWindow 为 null，由调用方兜底）。 */
   lastUsage(sessionId: string): { promptTokens: number; contextWindow: number | null } | null;
   /** 工作区（ADR-0020：不可变，只有创建与删除）。 */
@@ -50,8 +50,15 @@ export interface SessionStore {
   workspaceExists(id: string): boolean;
   /** 长期记忆（ADR-0021：宿主介导写入；默认区不保存）。 */
   memoryList(workspaceId: string | null): MemoryItem[];
-  memoryCreate(p: { workspaceId: string | null; crop: string; title: string; brief: string; body: unknown; sourceSessionId?: string }): MemoryItem;
+  memoryCreate(p: { workspaceId: string | null; crop: string; title: string; brief: string; body: unknown; sourceSessionId?: string; rowId?: number }): MemoryItem;
+  /** 就地更新标题/简述/正文，保留 id、创建时间、归属与来源（ADR-0021：可删可编辑）。 */
+  memoryUpdate(p: { id: string; title: string; brief: string; body: unknown }): MemoryItem;
   memoryDelete(id: string): void;
+  /** 清空某工作区的全部记忆（ADR-0021 记忆管理页）。 */
+  memoryClearWorkspace(workspaceId: string): void;
+  /** 持久化确认卡状态（rowId 为会话行号；memory.create 带 rowId 时自动记 saved）。 */
+  memoryCardSet(sessionId: string, rowId: number, state: "saved" | "dismissed", memoryId?: string): void;
+  memoryCards(sessionId: string): Record<string, "saved" | "dismissed">;
   rename(id: string, title: string): void;
   autoTitle(id: string, text: string): void;
   delete(id: string): void;
@@ -181,7 +188,8 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
     db.raw.prepare("DELETE FROM session_row WHERE session_id = ?").run(id);
     db.raw.prepare("DELETE FROM asset_ref WHERE session_id = ?").run(id);
     db.raw.prepare("DELETE FROM model_usage WHERE session_id = ?").run(id);
-    db.raw.prepare("DELETE FROM memory WHERE source_session_id = ?").run(id);
+    db.raw.prepare("DELETE FROM memory_card WHERE session_id = ?").run(id);
+    // 记忆是用户显式保存的数据：删单个会话不删记忆（只随工作区删除，ADR-0020/0021）
     db.raw.prepare("DELETE FROM session WHERE id = ?").run(id);
   };
 
@@ -236,10 +244,16 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
       return w ? { id: w.id, name: w.name, province: w.province, address: w.address ?? undefined } : null;
     },
 
-    memoryBriefs(workspaceId, crop) {
-      const rows = db.raw
-        .prepare("SELECT id, title, brief, created_at FROM memory WHERE workspace_id = ? AND crop = ? ORDER BY created_at DESC")
-        .all(workspaceId, crop) as Array<{ id: string; title: string; brief: string; created_at: number }>;
+    memoryBriefs(workspaceId, crop, excludeSessionId) {
+      const rows = excludeSessionId
+        ? (db.raw
+            .prepare(
+              "SELECT id, title, brief, created_at FROM memory WHERE workspace_id = ? AND crop = ? AND (source_session_id IS NULL OR source_session_id != ?) ORDER BY created_at DESC",
+            )
+            .all(workspaceId, crop, excludeSessionId) as Array<{ id: string; title: string; brief: string; created_at: number }>)
+        : (db.raw
+            .prepare("SELECT id, title, brief, created_at FROM memory WHERE workspace_id = ? AND crop = ? ORDER BY created_at DESC")
+            .all(workspaceId, crop) as Array<{ id: string; title: string; brief: string; created_at: number }>);
       return rows.map((m) => ({ id: m.id, title: m.title, brief: m.brief, createdAt: m.created_at }));
     },
 
@@ -328,16 +342,68 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
 
     memoryCreate(p) {
       if (!p.workspaceId) throw new Error("默认区不保存长期记忆（记忆按工作区隔离）");
+      // 同一张确认卡只落库一次（双击/重试幂等）：已 saved 则返回原记忆
+      if (p.sourceSessionId && p.rowId != null) {
+        const card = db.raw
+          .prepare("SELECT memory_id FROM memory_card WHERE session_id = ? AND row_id = ? AND state = 'saved'")
+          .get(p.sourceSessionId, p.rowId) as { memory_id: string | null } | undefined;
+        if (card?.memory_id) {
+          const existing = db.raw.prepare("SELECT * FROM memory WHERE id = ?").get(card.memory_id) as MemoryRow | undefined;
+          if (existing) return toMemoryItem(existing);
+        }
+      }
       const id = newId("m");
-      db.raw
-        .prepare("INSERT INTO memory (id, workspace_id, crop, created_at, title, brief, body, source_session_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-        .run(id, p.workspaceId, p.crop, Date.now(), p.title, p.brief, JSON.stringify(p.body ?? {}), p.sourceSessionId ?? null);
+      const now = Date.now();
+      inTx(db, () => {
+        db.raw
+          .prepare("INSERT INTO memory (id, workspace_id, crop, created_at, title, brief, body, source_session_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+          .run(id, p.workspaceId, p.crop, now, p.title, p.brief, JSON.stringify(p.body ?? {}), p.sourceSessionId ?? null);
+        if (p.sourceSessionId && p.rowId != null) {
+          db.raw
+            .prepare(
+              "INSERT INTO memory_card (session_id, row_id, state, memory_id, created_at) VALUES (?, ?, 'saved', ?, ?) ON CONFLICT(session_id, row_id) DO UPDATE SET state = 'saved', memory_id = excluded.memory_id",
+            )
+            .run(p.sourceSessionId, p.rowId, id, now);
+        }
+      });
       const row = db.raw.prepare("SELECT * FROM memory WHERE id = ?").get(id) as MemoryRow;
+      return toMemoryItem(row);
+    },
+
+    memoryUpdate(p) {
+      const existing = db.raw.prepare("SELECT id FROM memory WHERE id = ?").get(p.id);
+      if (!existing) throw new Error("记忆不存在或已删除");
+      db.raw.prepare("UPDATE memory SET title = ?, brief = ?, body = ? WHERE id = ?").run(p.title, p.brief, JSON.stringify(p.body ?? {}), p.id);
+      const row = db.raw.prepare("SELECT * FROM memory WHERE id = ?").get(p.id) as MemoryRow;
       return toMemoryItem(row);
     },
 
     memoryDelete(id) {
       db.raw.prepare("DELETE FROM memory WHERE id = ?").run(id);
+    },
+
+    memoryClearWorkspace(workspaceId) {
+      db.raw.prepare("DELETE FROM memory WHERE workspace_id = ?").run(workspaceId);
+    },
+
+    memoryCardSet(sessionId, rowId, state, memoryId) {
+      db.raw
+        .prepare(
+          "INSERT INTO memory_card (session_id, row_id, state, memory_id, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(session_id, row_id) DO UPDATE SET state = excluded.state, memory_id = COALESCE(excluded.memory_id, memory_card.memory_id)",
+        )
+        .run(sessionId, rowId, state, memoryId ?? null, Date.now());
+    },
+
+    memoryCards(sessionId) {
+      const rows = db.raw.prepare("SELECT row_id, state FROM memory_card WHERE session_id = ?").all(sessionId) as Array<{
+        row_id: number;
+        state: string;
+      }>;
+      const out: Record<string, "saved" | "dismissed"> = {};
+      for (const r of rows) {
+        if (r.state === "saved" || r.state === "dismissed") out[String(r.row_id)] = r.state;
+      }
+      return out;
     },
 
     rename(id, title) {

@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { usePopover } from "../lib/popover";
 import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
-import { cropLabel, deviceClientKey, emptyMcpFormDraft, mcpFormToSetting, settingToMcpForm, type InstalledPack, type McpFormDraft, type McpServerSetting, type ModelEntry, type ProviderConfig, type Workspace, type MemoryItem } from "@agri/domain";
+import { cropLabel, deviceClientKey, emptyMcpFormDraft, mcpFormToSetting, settingToMcpForm, type InstalledPack, type McpFormDraft, type McpServerSetting, type ModelEntry, type ProviderConfig, type Workspace, type MemoryItem, type MemoryBody } from "@agri/domain";
 import { Search, ModelLayers, CropPack, McpServer, Sliders, ThemeSun, Keyboard, MemoryCase, CameraIcon, Lock, Info, Plus, Star, Bolt, Edit, Trash } from "./icons";
 
 type PageId = "appearance" | "general" | "model" | "packs" | "memory" | "search" | "devices" | "device-mcp" | "privacy" | "shortcuts" | "about";
@@ -794,7 +794,8 @@ function MemoryPage(): React.ReactNode {
   const settings = useStore((s) => s.settings);
   const saveSettings = useStore((s) => s.saveSettings);
   const [editing, setEditing] = useState<MemoryItem | null>(null);
-  const [draft, setDraft] = useState({ title: "", brief: "" });
+  const [draft, setDraft] = useState({ title: "", brief: "", body: "{}" });
+  const showToast = useStore((s) => s.showToast);
 
   useEffect(() => {
     void refresh();
@@ -802,18 +803,29 @@ function MemoryPage(): React.ReactNode {
 
   const saveEdit = async (): Promise<void> => {
     if (!editing) return;
-    const body = (editing.body as Record<string, unknown>) ?? {};
-    await request("memory.delete", { id: editing.id }).catch(() => undefined);
-    await request("memory.create", {
-      workspaceId: editing.workspaceId,
-      crop: editing.crop,
-      title: draft.title,
-      brief: draft.brief,
-      body,
-      sourceSessionId: editing.sourceSessionId,
-    });
-    setEditing(null);
-    await refresh();
+    if (!draft.title.trim()) {
+      showToast("记忆标题不能为空");
+      return;
+    }
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(draft.body || "{}");
+    } catch {
+      showToast("正文不是合法 JSON");
+      return;
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      showToast("正文必须是 JSON 对象");
+      return;
+    }
+    try {
+      // 就地更新：保留 id、创建时间与来源（ADR-0021：可删可编辑）
+      await request("memory.update", { id: editing.id, title: draft.title.trim(), brief: draft.brief, body: parsed as MemoryBody });
+      setEditing(null);
+      await refresh();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : String(err));
+    }
   };
 
   const wsOf = (id: string | null): Workspace | undefined => (id ? workspaces.find((w) => w.id === id) : undefined);
@@ -842,6 +854,20 @@ function MemoryPage(): React.ReactNode {
               <div className="memgroup-h">
                 <b>{ws ? ws.name : "默认区"}</b>
                 <small>{ws ? `${ws.province} · ${items.length} 条` : "不存记忆"}</small>
+                {ws && items.length > 0 ? (
+                  <button
+                    className="bs"
+                    type="button"
+                    onClick={async () => {
+                      if (!(await useStore.getState().askConfirm(`清空「${ws.name}」的全部 ${items.length} 条记忆？`, { okText: "清空" }))) return;
+                      await request("memory.clearWorkspace", { workspaceId: ws.id });
+                      if (editing?.workspaceId === ws.id) setEditing(null);
+                      await refresh();
+                    }}
+                  >
+                    清空
+                  </button>
+                ) : null}
               </div>
               {items.length === 0 && key !== "__default__" ? <div className="mem-off">暂无记忆</div> : null}
               {items.map((m) =>
@@ -850,6 +876,13 @@ function MemoryPage(): React.ReactNode {
                     <div className="mn">
                       <input className="inp" value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
                       <textarea className="inp" style={{ height: 60, marginTop: 6, paddingTop: 6 }} value={draft.brief} onChange={(e) => setDraft({ ...draft, brief: e.target.value })} />
+                      <textarea
+                        className="inp"
+                        title="结构化病例正文（JSON）"
+                        style={{ height: 140, marginTop: 6, paddingTop: 6, fontFamily: "monospace", fontSize: 11 }}
+                        value={draft.body}
+                        onChange={(e) => setDraft({ ...draft, body: e.target.value })}
+                      />
                     </div>
                     <div className="sctl">
                       <button className="bs" onClick={() => setEditing(null)}>
@@ -874,7 +907,7 @@ function MemoryPage(): React.ReactNode {
                         className="bs"
                         onClick={() => {
                           setEditing(m);
-                          setDraft({ title: m.title, brief: m.brief });
+                          setDraft({ title: m.title, brief: m.brief, body: JSON.stringify(m.body ?? {}, null, 2) });
                         }}
                       >
                         编辑

@@ -79,6 +79,13 @@ export const PROVINCES = [
   "香港特别行政区", "澳门特别行政区", "台湾省",
 ] as const;
 
+/** 记忆正文：结构化病例（复用诊断卡字段；允许额外键，但已知字段必须合法）。 */
+export const memoryBodySchema = diagnosisCardSchema.partial().catchall(z.unknown());
+export type MemoryBody = z.infer<typeof memoryBodySchema>;
+
+export const memoryCardStateSchema = z.enum(["saved", "dismissed"]);
+export type MemoryCardState = z.infer<typeof memoryCardStateSchema>;
+
 export const memoryItemSchema = z.object({
   id: z.string(),
   workspaceId: z.string().nullable(),
@@ -87,7 +94,7 @@ export const memoryItemSchema = z.object({
   title: z.string(),
   brief: z.string(),
   /** 结构化病例（复用 diagnosis 卡字段，ADR-0021）。 */
-  body: diagnosisCardSchema.partial().catchall(z.unknown()),
+  body: memoryBodySchema,
   sourceSessionId: z.string().optional(),
 });
 export type MemoryItem = z.infer<typeof memoryItemSchema>;
@@ -457,9 +464,20 @@ export const r2mCommands = {
   "workspace.deletePreview": z.object({ id: z.string() }).strict(),
   "workspace.delete": z.object({ id: z.string() }).strict(),
   "memory.list": z.object({ workspaceId: z.string().nullable() }).strict(),
-  "memory.create": z.object({ workspaceId: z.string().nullable(), crop: z.string(), title: z.string(), brief: z.string(), body: z.unknown(), sourceSessionId: z.string().optional() }).strict(),
+  "memory.create": z.object({
+    workspaceId: z.string().nullable(),
+    crop: z.string(),
+    title: z.string().min(1),
+    brief: z.string(),
+    body: memoryBodySchema,
+    sourceSessionId: z.string().optional(),
+    /** 来自会话内确认卡时传 rowId，落库同时持久化卡片为「已记住」。 */
+    rowId: z.number().int().optional(),
+  }).strict(),
+  "memory.update": z.object({ id: z.string(), title: z.string().min(1), brief: z.string(), body: memoryBodySchema }).strict(),
   "memory.delete": z.object({ id: z.string() }).strict(),
-  "memory.setEnabled": z.object({ enabled: z.boolean() }).strict(),
+  "memory.clearWorkspace": z.object({ workspaceId: z.string() }).strict(),
+  "memory.dismiss": z.object({ sessionId: z.string(), rowId: z.number().int() }).strict(),
   "settings.get": z.object({}).strict(),
   "settings.set": z.object({ patch: settingsPatchSchema }).strict(),
   "model.test": z.object({ baseUrl: z.string().url(), apiKey: z.string(), model: z.string() }).strict(),
@@ -770,6 +788,8 @@ export const r2mResults = {
     status: z.enum(["idle", "streaming", "error"]).optional(),
     lastUsage: z.object({ promptTokens: z.number(), contextWindow: z.number() }).nullable().optional(),
     devices: deviceAvailabilitySchema.optional(),
+    /** 该会话已处理的记忆确认卡状态（rowId → saved/dismissed），重启后恢复。 */
+    memoryCards: z.record(z.string(), memoryCardStateSchema).optional(),
   }),
   "session.delete": z.object({}),
   "session.rename": z.object({}),
@@ -783,8 +803,10 @@ export const r2mResults = {
   "workspace.delete": z.object({}),
   "memory.list": z.array(memoryItemSchema),
   "memory.create": memoryItemSchema,
+  "memory.update": memoryItemSchema,
   "memory.delete": z.object({}),
-  "memory.setEnabled": z.object({}),
+  "memory.clearWorkspace": z.object({}),
+  "memory.dismiss": z.object({}),
   "settings.get": settingsSchema,
   "settings.set": settingsSchema,
   "model.test": z.object({ ok: z.boolean(), latencyMs: z.number(), message: z.string() }),

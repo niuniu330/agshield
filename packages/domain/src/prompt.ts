@@ -7,6 +7,7 @@
 import type { KbCrop, PackInfo, SessionInit, SettingsDoc } from "./protocol.js";
 import type { Library } from "./tools.js";
 import { CROP_LABELS, cropFromName, resolvePackCrop } from "./crop.js";
+import { localDate } from "./date.js";
 
 export interface CropProfile {
   code: KbCrop | null;
@@ -108,7 +109,7 @@ export function assembleSystemPrompt(init: SessionInit): string {
   if (init.memories.length > 0) {
     const lines: string[] = ["【长期记忆】"];
     for (const m of init.memories) {
-      lines.push(`- ${m.id}｜${m.title}（${new Date(m.createdAt).toISOString().slice(0, 10)}）${m.brief}`);
+      lines.push(`- ${m.id}｜${m.title}（${localDate(m.createdAt)}） ${m.brief}`);
     }
     parts.push(lines.join("\n"));
   }

@@ -42,6 +42,8 @@ export class AgentHost {
   private stopped = false;
   private failTimes: number[] = [];
   private openSessions = new Set<string>();
+  /** 设置变更时正在流式生成、需在本轮结束后重开的会话。 */
+  private pendingReopen = new Set<string>();
   private nextReqId = 100000; // 桥请求 id 空间与命令 id 分开
   private bridge: BridgeRouter;
 
@@ -215,6 +217,9 @@ export class AgentHost {
       if (!parsed.success) return;
       this.store.setStatus(parsed.data.sessionId, parsed.data.status);
       this.callbacks.sendToRenderer({ type: "session.status", ...parsed.data });
+      if (parsed.data.status !== "streaming" && this.pendingReopen.delete(parsed.data.sessionId)) {
+        void this.refreshSessions([parsed.data.sessionId]);
+      }
       return;
     }
     if (kind === "usage") {
@@ -299,12 +304,26 @@ export class AgentHost {
 
   /**
    * 工作区设备配置变更后，重开该工作区已打开且空闲的会话（票 43：工具在会话启动时注册，设备变了要重新装配；
-   * 正在生成的会话跳过，等它自然重开）。
+   * 正在生成的会话等本轮结束后自动重开）。
    */
   async refreshWorkspaceSessions(workspaceId: string): Promise<void> {
-    for (const sid of this.store.workspaceSessionIds(workspaceId)) {
+    await this.refreshSessions(this.store.workspaceSessionIds(workspaceId));
+  }
+
+  /** 全局设置（如记忆开关）变更后，重开所有已打开且空闲的会话；正在生成的会话等本轮结束后自动重开。 */
+  async refreshOpenSessions(): Promise<void> {
+    await this.refreshSessions(this.openSessions);
+  }
+
+  private async refreshSessions(ids: Iterable<string>): Promise<void> {
+    // 先取快照：重开会话会从 openSessions 删除再加入，直接迭代 Set 可能重复访问
+    for (const sid of Array.from(ids)) {
       if (!this.openSessions.has(sid)) continue;
-      if (this.store.getStatus(sid) === "streaming") continue;
+      if (this.store.getStatus(sid) === "streaming") {
+        this.pendingReopen.add(sid);
+        continue;
+      }
+      this.pendingReopen.delete(sid);
       await this.closeSession(sid).catch(() => undefined);
       await this.openSession(sid).catch(() => undefined);
     }
@@ -333,6 +352,7 @@ export class AgentHost {
 
   async closeSession(sessionId: string): Promise<void> {
     this.openSessions.delete(sessionId);
+    this.pendingReopen.delete(sessionId);
     this.bridge.forgetSession(sessionId);
     if (!this.child) return;
     await this.send("session.close", { sessionId }, { ack: true });
