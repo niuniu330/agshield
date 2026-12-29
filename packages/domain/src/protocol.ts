@@ -378,8 +378,30 @@ export const archiveStatusSchema = z.object({
   docs: z.number().int().default(0),
   chunks: z.number().int().default(0),
   invalidCount: z.number().int().default(0),
+  /** 超长被截断的文档数（部分索引仍可检索）。 */
+  truncatedCount: z.number().int().default(0),
   lastScanAt: z.number().optional(),
-  invalidDocs: z.array(z.object({ docId: z.string(), path: z.string(), reason: z.string() })).default([]),
+  docsList: z
+    .array(
+      z.object({
+        docId: z.string(),
+        path: z.string(),
+        title: z.string(),
+        chunks: z.number().int(),
+        status: z.enum(["ok", "truncated"]),
+      }),
+    )
+    .default([]),
+  invalidDocs: z
+    .array(
+      z.object({
+        docId: z.string(),
+        path: z.string(),
+        reason: z.string(),
+        status: z.enum(["missing", "failed"]).optional(),
+      }),
+    )
+    .default([]),
 });
 export type ArchiveStatus = z.infer<typeof archiveStatusSchema>;
 
@@ -452,6 +474,7 @@ export const r2mCommands = {
   "archive.scanDir": z.object({}).strict(),
   "archive.rescan": z.object({}).strict(),
   "archive.removeDoc": z.object({ docId: z.string() }).strict(),
+  "archive.addFiles": z.object({}).strict(),
   "device.sensorLive": z.object({ workspaceId: z.string().nullable() }).strict(),
   "device.cameraFrame": z.object({ workspaceId: z.string().nullable() }).strict(),
   /** 看板选择器可选的工作区：已配置传感器的工作区（默认区不在列表里，票 43）。 */
@@ -775,6 +798,7 @@ export const r2mResults = {
   "archive.scanDir": archiveScanResultSchema,
   "archive.rescan": archiveScanResultSchema,
   "archive.removeDoc": archiveStatusSchema,
+  "archive.addFiles": archiveScanResultSchema,
   "device.sensorLive": sensorLiveResultSchema,
   "device.cameraFrame": cameraFrameResultSchema,
   "device.workspaces": z.array(z.string()),

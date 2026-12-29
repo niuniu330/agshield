@@ -17,7 +17,7 @@ import {
   type MarketEntry,
 } from "@agri/domain";
 import { resolveDirs, shardDir, type AppDirs } from "./paths.js";
-import { openDb, type Db } from "./db.js";
+import { getKv, openDb, openOfficialDb, openUserArchiveDb, type Db } from "./db.js";
 import { loadSettings, saveSettings } from "./settings.js";
 import * as assets from "./assets.js";
 import { McpHost } from "./mcp-host.js";
@@ -29,6 +29,7 @@ import { createSessionStore } from "./session-store.js";
 import { createHandlers, type MainContext } from "./handlers.js";
 
 let win: BrowserWindow | null = null;
+let extraKbDbs: Db[] = [];
 
 // 未捕获异常兜底：写日志而不是弹崩溃对话框（票 03 fog「崩溃排查」）
 process.on("uncaughtException", (err) => {
@@ -237,14 +238,22 @@ app.whenReady().then(async () => {
   // main 独占的四件（票 03 §2）：agri.db、MCP 连接、YOLO worker、资产文件
   const db = openDb(dirs);
   (globalThis as { __agriDb?: Db }).__agriDb = db;
+  // 票 44：本地知识库与官方知识库替身各自独立数据库文件（物理分开）
+  const officialDb = openOfficialDb(dirs);
+  const archiveDb = openUserArchiveDb(dirs);
+  extraKbDbs = [officialDb, archiveDb];
   assets.initAssets(dirs, db);
 
   const settingsHolder: { current: SettingsDoc } = { current: loadSettings(dirs.settings) };
   const persistSettings = () => saveSettings(dirs.settings, settingsHolder.current);
 
   const knowledgeDir = path.join(appAssetsDir(), "knowledge");
-  const officialKb = initOfficialKb(knowledgeDir, db);
-  const userArchive = new UserArchive(db, settingsHolder.current.archiveDir);
+  const officialKb = initOfficialKb(knowledgeDir, officialDb);
+  const userArchive = new UserArchive(archiveDb, settingsHolder.current.archiveDir, appAssetsDir());
+  // 票 44：旧主库本地索引不迁移；新库为空且保留了 archiveDir 时后台重扫一次
+  if (settingsHolder.current.archiveDir && !getKv(archiveDb, "archive_last_scan")) {
+    void userArchive.scanDir().catch((err) => mainLog(`archive rescan failed: ${err instanceof Error ? err.message : String(err)}`));
+  }
   const packs: PackStore = createPackStore(dirs, KB_CROPS.map((crop) => path.join(appAssetsDir(), "packs", crop)));
   const marketEntries: MarketEntry[] = (() => {
     try {
@@ -381,6 +390,7 @@ app.on("before-quit", (e) => {
   try {
     const db = (globalThis as { __agriDb?: Db }).__agriDb;
     db?.close();
+    for (const extra of extraKbDbs) extra.close();
   } catch {
     /* 忽略 */
   }

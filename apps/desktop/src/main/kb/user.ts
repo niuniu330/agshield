@@ -1,36 +1,79 @@
 /**
- * 本地知识库（＝用户资料库，ADR-0013）：目录扫描 + 手动单文件；
- * 原地索引不复制；Word 与文本层 PDF（扫描件明确拒收，不做 OCR）；
- * FTS5 trigram；失效引用显式露出 + 重扫描自愈。
- * .docx / PDF 解析为纯 Node 最小实现（零依赖）；失败给明确报错。
+ * 本地知识库（＝用户资料库，ADR-0013 修订 / 票 44）：
+ * 目录扫描 + 手动单文件；原地索引不复制；独立数据库 user-archive.db；
+ * 中文 .docx / 中文文本层 PDF（pdfjs-dist + cmaps）/ .txt（UTF-8/GB18030）/ .md；
+ * 扫描件明确拒收（不做 OCR）；.doc 明确不收并提示；FTS5 trigram + 查询侧规则加固。
  */
-import { inflateRawSync, inflateSync } from "node:zlib";
-import { readFileSync, existsSync, statSync, readdirSync } from "node:fs";
+import { inflateRawSync } from "node:zlib";
+import { readFileSync, existsSync, statSync, readdirSync, type Stats } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
+import { getDocument, type PDFDocumentProxy } from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { Db } from "./types.js";
-import { newId } from "../db.js";
-import { ftsMatchExpr, likeTerms, splitQueryTerms } from "./fts.js";
+import { getKv, newId, setKv } from "../db.js";
+import { chunkDocument, MAX_CHUNKS } from "./user-chunk.js";
+import {
+  buildConcepts,
+  ftsAndExpr,
+  ftsOrExpr,
+  likePattern,
+  loadSynonymMap,
+  makeSnippet,
+  type QueryConcept,
+  type SynonymMap,
+} from "./user-query.js";
 
 export interface ExtractResult {
   title: string;
   text: string;
 }
 
-export interface UserDocStatus {
-  id: string;
-  path: string;
-  title: string;
-  size: number;
-  chunks: number;
-  status: "ok" | "missing" | "failed";
-  reason?: string;
+const SUPPORTED = new Set([".docx", ".pdf", ".txt", ".md"]);
+/** 解析/切块参数版本；变化时 scanDir 强制全量重索引。 */
+export const USER_ARCHIVE_INDEX_VERSION = 2;
+
+const require = createRequire(import.meta.url);
+
+// ---------------------------------------------------------------------------
+// .docx 解析：ZIP 中央目录 + document.xml；保留标题层级、表格行、换行、字符实体
+// ---------------------------------------------------------------------------
+
+function decodeXmlEntities(s: string): string {
+  return s
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, h: string) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d: string) => String.fromCodePoint(Number(d)))
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
 }
 
-const SUPPORTED = new Set([".docx", ".pdf", ".txt", ".md"]);
+function paragraphText(pXml: string): string {
+  let out = "";
+  const re = /<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:tab\s*\/>|<w:br\s*\/>|<w:cr\s*\/>/g;
+  for (const m of pXml.matchAll(re)) {
+    if (m[1] !== undefined) out += decodeXmlEntities(m[1]);
+    else if (m[0].startsWith("<w:tab")) out += "\t";
+    else out += "\n";
+  }
+  return out.trim();
+}
 
-// ---------------------------------------------------------------------------
-// .docx 最小解析：ZIP 中央目录 + inflate document.xml + 取 w:t 文本
-// ---------------------------------------------------------------------------
+function headingLevel(pXml: string): number {
+  const style = /<w:pStyle\s+w:val="([^"]+)"/.exec(pXml)?.[1] ?? "";
+  // Word 内置标题样式：Heading1 / 标题 1 / 中文版内置样式 id 为 "1".."6"
+  const hm = /^heading\s*(\d)$/i.exec(style) ?? /^标题\s*(\d)$/.exec(style) ?? /^([1-6])$/.exec(style);
+  if (hm) return Math.min(6, Math.max(1, Number(hm[1])));
+  if (/^title$/i.test(style)) return 1;
+  const outline = /<w:outlineLvl\s+w:val="(\d+)"/.exec(pXml)?.[1];
+  // outlineLvl 0..5 = 标题 1..6；9（正文级别）等不是标题
+  if (outline !== undefined) {
+    const level = Number(outline);
+    if (level >= 0 && level <= 5) return level + 1;
+  }
+  return 0;
+}
 
 function extractDocx(bytes: Buffer): ExtractResult {
   // 找 EOCD
@@ -65,141 +108,245 @@ function extractDocx(bytes: Buffer): ExtractResult {
   if (!doc) throw new Error(".docx 缺少 word/document.xml");
   const raw = bytes.subarray(doc.dataOffset, doc.dataOffset + doc.compressed);
   const xml = doc.method === 8 ? inflateRawSync(raw).toString("utf8") : raw.toString("utf8");
-  // 取 w:t 段落文本；w:p 为段落分隔
-  const paragraphs = xml.split(/<w:p[ >]/);
   const lines: string[] = [];
-  for (const p of paragraphs) {
-    const texts = [...p.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map((m) => decodeXmlEntities(m[1] ?? ""));
-    const line = texts.join("").trim();
-    if (line) lines.push(line);
+  // 表格优先（单元格内段落不再单独输出）；段落自闭合跳过
+  const tokenRe = /<w:tbl(?:\s[^>]*)?>[\s\S]*?<\/w:tbl>|<w:p(?:\s[^>]*)?\/>|<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g;
+  for (const m of xml.matchAll(tokenRe)) {
+    const tok = m[0];
+    if (tok.startsWith("<w:tbl")) {
+      const rows = tok.split(/<w:tr(?:\s[^>]*)?>/).slice(1);
+      for (const row of rows) {
+        const cells = row
+          .split(/<w:tc(?:\s[^>]*)?>/)
+          .slice(1)
+          .map((tc) => {
+            const ps = [...tc.matchAll(/<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g)]
+              .map((x) => paragraphText(x[0]).replace(/\s*\n\s*/g, " "))
+              .filter(Boolean);
+            return ps.join(" ");
+          });
+        const line = cells.join(" | ").trim();
+        if (line.replace(/\|/g, "").trim().length > 0) lines.push(line);
+      }
+      continue;
+    }
+    if (tok.endsWith("/>")) continue;
+    const text = paragraphText(tok).replace(/\s*\n\s*/g, " ").trim();
+    if (!text) continue;
+    const level = headingLevel(tok);
+    // 误用大纲级别的长段落不当标题（避免章节前缀过长）
+    lines.push(level > 0 && text.length <= 24 ? `${"#".repeat(level)} ${text}` : text);
   }
   if (lines.length === 0) throw new Error("未解析到文本内容");
   return { title: "", text: lines.join("\n") };
 }
 
-function decodeXmlEntities(s: string): string {
-  return s
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&amp;/g, "&");
+// ---------------------------------------------------------------------------
+// PDF 解析：pdfjs-dist + cmaps/standard_fonts（支持中文 ToUnicode / Identity-H / UniGB-UCS2）
+// ---------------------------------------------------------------------------
+
+async function extractPdf(bytes: Buffer): Promise<ExtractResult> {
+  const pkgDir = path.dirname(require.resolve("pdfjs-dist/package.json"));
+  const loadingTask = getDocument({
+    data: new Uint8Array(bytes),
+    cMapUrl: `${path.join(pkgDir, "cmaps")}/`,
+    cMapPacked: true,
+    standardFontDataUrl: `${path.join(pkgDir, "standard_fonts")}/`,
+    wasmUrl: `${path.join(pkgDir, "wasm")}/`,
+    useSystemFonts: false,
+    disableFontFace: true,
+    verbosity: 0,
+  });
+  let doc: PDFDocumentProxy;
+  try {
+    doc = await loadingTask.promise;
+  } catch (err) {
+    const name = (err as { name?: string } | null)?.name ?? "";
+    if (name === "PasswordException") throw new Error("该 PDF 已加密，无法读取文字层。");
+    if (name === "InvalidPDFException") throw new Error("不是有效的 PDF 或文件已损坏。");
+    throw new Error(`PDF 解析失败：${err instanceof Error ? err.message : String(err)}`);
+  }
+  try {
+    const pages: string[] = [];
+    let totalChars = 0;
+    const pageCount = Math.min(doc.numPages ?? 0, 3000);
+    for (let n = 1; n <= pageCount; n++) {
+      const page = await doc.getPage(n);
+      const content = await page.getTextContent();
+      let pageText = "";
+      for (const item of content.items) {
+        if (!("str" in item)) continue;
+        pageText += item.str;
+        if ("hasEOL" in item && item.hasEOL) pageText += "\n";
+      }
+      pageText = pageText.replace(/[ \t]+\n/g, "\n").trim();
+      totalChars += pageText.replace(/\s+/g, "").length;
+      pages.push(pageText);
+    }
+    if (totalChars < 20) {
+      throw new Error("该 PDF 没有可提取的文字层（可能是扫描件）。扫描件不受支持，也不做 OCR。");
+    }
+    const raw = pages.join("\f");
+    let bad = 0;
+    for (const ch of raw) {
+      const code = ch.codePointAt(0) ?? 0;
+      if (code === 0xfffd || code <= 0x08 || (code >= 0x0e && code <= 0x1f) || (code >= 0xe000 && code <= 0xf8ff)) bad += 1;
+    }
+    const nonSpace = raw.replace(/\s+/g, "").length;
+    if (nonSpace > 0 && bad / nonSpace > 0.1) {
+      throw new Error("该 PDF 的文字层无法可靠提取（字体编码异常），已拒收（不做 OCR）。");
+    }
+    const text = raw.replace(/\n{3,}/g, "\n\n").replace(/\f{2,}/g, "\f");
+    return { title: "", text };
+  } finally {
+    try {
+      await loadingTask.destroy();
+    } catch {
+      /* 忽略 */
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------
-// PDF 文本层最小解析：FlateDecode 流 + Tj/TJ 操作符（CID 字体复杂编码如实拒收）
+// TXT / MD：UTF-8 优先，乱码时回退 GB18030；处理 UTF-16 BOM
 // ---------------------------------------------------------------------------
 
-function extractPdf(bytes: Buffer): ExtractResult {
-  // 流对象定位：stream ... endstream
-  const pieces: string[] = [];
-  const latin = Buffer.from(bytes);
-  let idx = 0;
-  let found = 0;
-  while (true) {
-    const streamStart = latin.indexOf("stream", idx);
-    if (streamStart < 0) break;
-    let dataStart = streamStart + 6;
-    if (latin[dataStart] === 0x0d) dataStart += 1;
-    if (latin[dataStart] === 0x0a) dataStart += 1;
-    const streamEnd = latin.indexOf("endstream", dataStart);
-    if (streamEnd < 0) break;
-    idx = streamEnd + 9;
-    // 向前找流头是否 Flate
-    const headStart = Math.max(0, streamStart - 400);
-    const head = latin.subarray(headStart, streamStart).toString("latin1");
-    if (!/\/Filter\s*\/FlateDecode/.test(head)) continue;
-    let raw: Buffer;
+function readTextFile(file: string): string {
+  const buf = readFileSync(file);
+  if (buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe) return new TextDecoder("utf-16le").decode(buf.subarray(2));
+  if (buf.length >= 2 && buf[0] === 0xfe && buf[1] === 0xff) return new TextDecoder("utf-16be").decode(buf.subarray(2));
+  const utf8 = new TextDecoder("utf-8", { fatal: false }).decode(buf);
+  const bad = (utf8.match(/\uFFFD/g) ?? []).length;
+  if (bad > 0 && bad / Math.max(1, utf8.length) > 0.002) {
     try {
-      raw = inflateSync(latin.subarray(dataStart, streamEnd));
+      return new TextDecoder("gb18030", { fatal: true }).decode(buf);
     } catch {
-      try {
-        raw = inflateRawSync(latin.subarray(dataStart, streamEnd));
-      } catch {
-        continue;
-      }
-    }
-    const content = raw.toString("latin1");
-    if (!/(Tj|TJ)/.test(content)) continue;
-    found += 1;
-    // 取括号字符串（简单 WinAnsi）；十六进制串跳过（CID 编码另行拒收）
-    for (const m of content.matchAll(/\((?:\\.|[^\\()])*\)/g)) {
-      const s = (m[0] ?? "")
-        .slice(1, -1)
-        .replace(/\\([nrtbf()\\])/g, (_, c: string) => ({ n: "\n", r: "\n", t: " ", b: "", f: "", "(": "(", ")": ")", "\\": "\\" })[c] ?? c);
-      if (s.trim().length > 0) pieces.push(s);
-    }
-    // 检查是否 CID（Identity-H）为主 —— 无法可靠解码时如实拒收
-    if (/Identity-H|GB-EUC|UniGB-UCS2/.test(content) || /Identity-H|UniGB/.test(head)) {
-      pieces.length = 0;
-      found = 0;
-      throw new Error("该 PDF 使用了 CID/中文字体编码，v1 无法可靠提取文字层（不做 OCR）。请用支持复制文本的 PDF 或转存后重试。");
+      /* 保留 utf8 */
     }
   }
-  if (found === 0 || pieces.length === 0) {
-    throw new Error("该 PDF 没有可提取的文字层（可能是扫描件）。扫描件不受支持，也不做 OCR。");
+  return utf8;
+}
+
+async function extractAny(file: string): Promise<ExtractResult> {
+  const ext = path.extname(file).toLowerCase();
+  const base = path.basename(file);
+  if (ext === ".txt" || ext === ".md") {
+    const text = readTextFile(file).replace(/^\uFEFF/, "");
+    return { title: base.replace(/\.(txt|md)$/i, ""), text };
   }
-  const text = pieces.join("\n").replace(/\n{3,}/g, "\n\n");
-  return { title: "", text };
+  const bytes = readFileSync(file);
+  const r = ext === ".docx" ? extractDocx(bytes) : await extractPdf(bytes);
+  if (!r.title) r.title = base.replace(/\.(docx|pdf)$/i, "");
+  return r;
 }
 
 // ---------------------------------------------------------------------------
 // 索引与扫描
 // ---------------------------------------------------------------------------
 
-function extractAny(file: string): ExtractResult {
-  const ext = path.extname(file).toLowerCase();
-  const base = path.basename(file);
-  if (ext === ".txt" || ext === ".md") {
-    const text = readFileSync(file, "utf8");
-    return { title: base.replace(/\.(txt|md)$/i, ""), text };
-  }
-  const bytes = readFileSync(file);
-  const r = ext === ".docx" ? extractDocx(bytes) : extractPdf(bytes);
-  if (!r.title) r.title = base.replace(/\.(docx|pdf)$/i, "");
-  return r;
+interface SearchRow {
+  id: string;
+  doc_id: string;
+  title: string;
+  text: string;
+  ref: string;
+  path: string;
 }
 
-function chunkText(text: string, size = 600, overlap = 60): string[] {
-  const chunks: string[] = [];
-  let i = 0;
-  while (i < text.length) {
-    chunks.push(text.slice(i, i + size));
-    i += size - overlap;
-    if (chunks.length > 400) break; // 单文档上限，防失控
+interface DocListRow {
+  id: string;
+  path: string;
+  title: string;
+  chunk_count: number;
+  status: string;
+}
+
+interface InvalidDocRow {
+  id: string;
+  path: string;
+  reason: string | null;
+  status: string;
+}
+
+export interface UserArchiveStatus {
+  dir?: string;
+  docs: number;
+  chunks: number;
+  invalidCount: number;
+  truncatedCount: number;
+  lastScanAt?: number;
+  docsList: Array<{ docId: string; path: string; title: string; chunks: number; status: "ok" | "truncated" }>;
+  invalidDocs: Array<{ docId: string; path: string; reason: string; status?: "missing" | "failed" }>;
+}
+
+function defaultAssetsDir(): string | undefined {
+  const env = process.env.AGRI_ASSETS_DIR;
+  if (env) return env;
+  for (const rel of ["../../../../../assets", "../../../../assets"]) {
+    const p = path.resolve(import.meta.dirname, rel);
+    if (existsSync(p)) return p;
   }
-  return chunks.filter((c) => c.trim().length > 0);
+  return undefined;
 }
 
 export class UserArchive {
+  private synonyms: SynonymMap | null = null;
+  private readonly assetsDir: string | undefined;
+
   constructor(
     private db: Db,
     private dir: string | undefined,
-  ) {}
+    assetsDir?: string,
+  ) {
+    this.assetsDir = assetsDir ?? defaultAssetsDir();
+  }
 
   setDir(dir: string | undefined): void {
     this.dir = dir;
   }
 
-  status(): { dir?: string; docs: number; chunks: number; invalidCount: number; lastScanAt?: number; invalidDocs: Array<{ docId: string; path: string; reason: string }> } {
-    const docs = this.db.raw.prepare("SELECT COUNT(*) AS c FROM user_doc WHERE status='ok'").get() as { c: number };
-    const chunks = this.db.raw.prepare("SELECT COALESCE(SUM(chunk_count),0) AS c FROM user_doc WHERE status='ok'").get() as { c: number };
+  private synonymMap(): SynonymMap {
+    if (!this.synonyms) this.synonyms = loadSynonymMap(this.assetsDir);
+    return this.synonyms;
+  }
+
+  status(): UserArchiveStatus {
+    const ok = this.db.raw
+      .prepare("SELECT COUNT(*) AS c, COALESCE(SUM(chunk_count),0) AS chunks FROM user_doc WHERE status IN ('ok','truncated')")
+      .get() as { c: number; chunks: number };
+    const truncated = this.db.raw.prepare("SELECT COUNT(*) AS c FROM user_doc WHERE status='truncated'").get() as { c: number };
+    const docsList = this.db.raw
+      .prepare("SELECT id, path, title, chunk_count, status FROM user_doc WHERE status IN ('ok','truncated') ORDER BY indexed_at DESC, path")
+      .all() as unknown as DocListRow[];
     const invalid = this.db.raw
-      .prepare("SELECT id, path, reason FROM user_doc WHERE status != 'ok'")
-      .all() as Array<{ id: string; path: string; reason: string | null }>;
-    const last = this.db.raw.prepare("SELECT value FROM kv WHERE key='archive_last_scan'").get() as { value: string } | undefined;
+      .prepare("SELECT id, path, reason, status FROM user_doc WHERE status IN ('missing','failed') ORDER BY path")
+      .all() as unknown as InvalidDocRow[];
+    const last = getKv(this.db, "archive_last_scan");
     return {
       dir: this.dir,
-      docs: docs.c,
-      chunks: chunks.c,
+      docs: ok.c,
+      chunks: ok.chunks,
       invalidCount: invalid.length,
-      invalidDocs: invalid.map((r) => ({ docId: r.id, path: r.path, reason: r.reason ?? "失效" })),
-      lastScanAt: last?.value ? Number(last.value) : undefined,
+      truncatedCount: truncated.c,
+      invalidDocs: invalid.map((r) => ({
+        docId: r.id,
+        path: r.path,
+        reason: r.reason ?? "失效",
+        status: r.status === "missing" ? "missing" : "failed",
+      })),
+      docsList: docsList.map((r) => ({
+        docId: r.id,
+        path: r.path,
+        title: r.title,
+        chunks: r.chunk_count,
+        status: r.status === "truncated" ? "truncated" : "ok",
+      })),
+      lastScanAt: last ? Number(last) : undefined,
     };
   }
 
   /** 扫描目录并增量索引（原地、不复制）。 */
-  scanDir(dir?: string): { added: number; failed: number; skipped: number; messages: string[] } {
+  async scanDir(dir?: string): Promise<{ added: number; failed: number; skipped: number; messages: string[] }> {
     if (dir) this.dir = dir;
     const messages: string[] = [];
     let added = 0;
@@ -208,27 +355,42 @@ export class UserArchive {
     if (!this.dir || !existsSync(this.dir)) {
       return { added: 0, failed: 0, skipped: 0, messages: ["未设置资料目录或目录不存在"] };
     }
-    const files = this.walk(this.dir);
+    const force = getKv(this.db, "archive_index_version") !== String(USER_ARCHIVE_INDEX_VERSION);
+    const files: string[] = [];
+    const legacyDoc: string[] = [];
+    this.walk(this.dir, files, legacyDoc, 0);
     for (const file of files) {
       const st = statSync(file);
-      const existing = this.db.raw.prepare("SELECT id, size, mtime, status FROM user_doc WHERE path = ?").get(file) as
-        | { id: string; size: number; mtime: number; status: string }
-        | undefined;
-      if (existing && existing.status === "ok" && existing.size === st.size && existing.mtime === st.mtimeMs) {
+      const existing = this.db.raw
+        .prepare("SELECT id, size, mtime, status, index_version FROM user_doc WHERE path = ?")
+        .get(file) as { id: string; size: number; mtime: number; status: string; index_version: number } | undefined;
+      const reusable =
+        existing &&
+        (existing.status === "ok" || existing.status === "truncated") &&
+        existing.size === st.size &&
+        existing.mtime === st.mtimeMs &&
+        existing.index_version === USER_ARCHIVE_INDEX_VERSION;
+      if (!force && reusable) {
         skipped += 1;
         continue;
       }
       try {
-        this.indexFile(file, st, existing?.id);
+        await this.indexFile(file, st, existing?.id);
         added += 1;
       } catch (err) {
         failed += 1;
-        messages.push(`${path.basename(file)}：${err instanceof Error ? err.message : String(err)}`);
-        this.markFailed(file, st, err instanceof Error ? err.message : String(err), existing?.id);
+        const msg = err instanceof Error ? err.message : String(err);
+        messages.push(`${path.basename(file)}：${msg}`);
+        this.markFailed(file, st, msg, existing?.id);
       }
     }
-    // 失效引用：库里 ok 但文件没了
-    const all = this.db.raw.prepare("SELECT id, path FROM user_doc WHERE status='ok'").all() as Array<{ id: string; path: string }>;
+    if (legacyDoc.length > 0) {
+      messages.push(`旧版 Word 文件（.doc）不支持，请另存为 .docx：${legacyDoc.map((p) => path.basename(p)).join("、")}`);
+    }
+    // 失效引用：库里 ok/truncated 但文件没了
+    const all = this.db.raw
+      .prepare("SELECT id, path FROM user_doc WHERE status IN ('ok','truncated')")
+      .all() as unknown as Array<{ id: string; path: string }>;
     let invalid = 0;
     for (const doc of all) {
       if (!existsSync(doc.path)) {
@@ -237,25 +399,30 @@ export class UserArchive {
         invalid += 1;
       }
     }
-    this.db.raw.prepare("INSERT INTO kv (key, value) VALUES ('archive_last_scan', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(String(Date.now()));
+    setKv(this.db, "archive_last_scan", String(Date.now()));
+    setKv(this.db, "archive_index_version", String(USER_ARCHIVE_INDEX_VERSION));
     if (invalid > 0) messages.push(`${invalid} 个文档失效（文件被移动/删除），已显式标记`);
     return { added, failed, skipped, messages };
   }
 
   /** 手动单文件（原地索引）。 */
-  addFile(file: string): { ok: boolean; message: string } {
+  async addFile(file: string): Promise<{ ok: boolean; message: string }> {
     const ext = path.extname(file).toLowerCase();
+    if (ext === ".doc") {
+      return { ok: false, message: "旧版 Word 格式（.doc）不支持，请另存为 .docx" };
+    }
     if (!SUPPORTED.has(ext)) {
-      return { ok: false, message: `不支持的格式 ${ext}（支持 Word/带文字层 PDF/TXT/MD；扫描件拒收，不做 OCR）` };
+      return { ok: false, message: `不支持的格式 ${ext}（支持 .docx / 带文字层的中文 PDF / .txt / .md；扫描件拒收，不做 OCR）` };
     }
     const st = statSync(file);
     const existing = this.db.raw.prepare("SELECT id FROM user_doc WHERE path = ?").get(file) as { id: string } | undefined;
     try {
-      this.indexFile(file, st, existing?.id);
+      await this.indexFile(file, st, existing?.id);
       return { ok: true, message: "已索引" };
     } catch (err) {
-      this.markFailed(file, st, err instanceof Error ? err.message : String(err), existing?.id);
-      return { ok: false, message: err instanceof Error ? err.message : String(err) };
+      const msg = err instanceof Error ? err.message : String(err);
+      this.markFailed(file, st, msg, existing?.id);
+      return { ok: false, message: msg };
     }
   }
 
@@ -272,79 +439,162 @@ export class UserArchive {
     const id = existingId ?? newId("udoc");
     this.db.raw
       .prepare(
-        "INSERT INTO user_doc (id, path, title, size, mtime, chunk_count, status, reason, indexed_at) VALUES (?, ?, ?, ?, ?, 0, 'failed', ?, ?) ON CONFLICT(path) DO UPDATE SET status='failed', reason=excluded.reason, mtime=excluded.mtime",
+        `INSERT INTO user_doc (id, path, title, size, mtime, chunk_count, status, reason, indexed_at, index_version)
+         VALUES (?, ?, ?, ?, ?, 0, 'failed', ?, ?, ?)
+         ON CONFLICT(path) DO UPDATE SET status='failed', reason=excluded.reason, mtime=excluded.mtime, index_version=excluded.index_version`,
       )
-      .run(id, file, path.basename(file), st.size, st.mtimeMs, reason, Date.now());
+      .run(id, file, path.basename(file), st.size, st.mtimeMs, reason, Date.now(), USER_ARCHIVE_INDEX_VERSION);
     if (existingId) this.removeChunks(existingId);
   }
 
-  private indexFile(file: string, st: { size: number; mtimeMs: number }, existingId?: string): void {
-    const r = extractAny(file);
-    const chunks = chunkText(r.text);
+  private async indexFile(file: string, st: { size: number; mtimeMs: number }, existingId?: string): Promise<void> {
+    const r = await extractAny(file);
+    const { chunks, truncated } = chunkDocument(r.title, path.basename(file), r.text);
     if (chunks.length === 0) throw new Error("未提取到文本内容");
     const id = existingId ?? newId("udoc");
     this.removeChunks(id);
-    const insert = this.db.raw.prepare(
-      "INSERT INTO kb_user_fts (id, doc_id, title, text, ref, path) VALUES (?, ?, ?, ?, ?, ?)",
-    );
+    const insert = this.db.raw.prepare("INSERT INTO kb_user_fts (id, doc_id, title, text, ref, path) VALUES (?, ?, ?, ?, ?, ?)");
     chunks.forEach((c, i) => {
-      insert.run(`${id}:${i}`, id, r.title, c, `${path.basename(file)} · 片段 ${i + 1}`, file);
+      insert.run(`${id}:${i}`, id, c.title, c.text, c.ref, file);
     });
+    const status = truncated ? "truncated" : "ok";
+    const reason = truncated ? `文档过长，仅索引前 ${MAX_CHUNKS} 个片段` : null;
     this.db.raw
       .prepare(
-        "INSERT INTO user_doc (id, path, title, size, mtime, chunk_count, status, indexed_at) VALUES (?, ?, ?, ?, ?, ?, 'ok', ?) ON CONFLICT(path) DO UPDATE SET size=excluded.size, mtime=excluded.mtime, chunk_count=excluded.chunk_count, status='ok', reason=NULL, indexed_at=excluded.indexed_at",
+        `INSERT INTO user_doc (id, path, title, size, mtime, chunk_count, status, reason, indexed_at, index_version)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(path) DO UPDATE SET title=excluded.title, size=excluded.size, mtime=excluded.mtime,
+           chunk_count=excluded.chunk_count, status=excluded.status, reason=excluded.reason,
+           indexed_at=excluded.indexed_at, index_version=excluded.index_version`,
       )
-      .run(id, file, r.title, st.size, st.mtimeMs, chunks.length, Date.now());
+      .run(id, file, r.title, st.size, st.mtimeMs, chunks.length, status, reason, Date.now(), USER_ARCHIVE_INDEX_VERSION);
   }
 
-  private walk(dir: string, depth = 0): string[] {
-    if (depth > 4) return [];
-    const out: string[] = [];
+  private walk(dir: string, out: string[], legacyDoc: string[], depth: number): void {
+    if (depth > 4) return;
     let entries: string[] = [];
     try {
       entries = readdirSync(dir);
     } catch {
-      return out;
+      return;
     }
     for (const name of entries) {
       if (name.startsWith(".") || name.startsWith("$")) continue;
       const p = path.join(dir, name);
-      let st;
+      let st: Stats;
       try {
         st = statSync(p);
       } catch {
         continue;
       }
-      if (st.isDirectory()) out.push(...this.walk(p, depth + 1));
-      else if (SUPPORTED.has(path.extname(name).toLowerCase())) out.push(p);
-    }
-    return out;
-  }
-
-  /** 检索（archive_search 的 user-archive 面）。 */
-  search(query: string, limit = 5): Array<{ id: string; title: string; snippet: string; ref: string; path: string }> {
-    const terms = splitQueryTerms(query);
-    if (terms.length === 0) return [];
-    type Row = { id: string; doc_id: string; title: string; text: string; ref: string; path: string; score?: number };
-    let rows: Row[] = [];
-    const q = ftsMatchExpr(terms);
-    if (q) {
-      rows = this.db.raw
-        .prepare(
-          `SELECT id, doc_id, title, text, ref, path, bm25(kb_user_fts) AS score FROM kb_user_fts
-           WHERE kb_user_fts MATCH ? ORDER BY score LIMIT ?`,
-        )
-        .all(q, limit) as Row[];
-    }
-    if (rows.length === 0) {
-      for (const term of likeTerms(terms)) {
-        const like = `%${term}%`;
-        rows = this.db.raw
-          .prepare("SELECT id, doc_id, title, text, ref, path FROM kb_user_fts WHERE title LIKE ? OR text LIKE ? LIMIT ?")
-          .all(like, like, limit) as Row[];
-        if (rows.length > 0) break;
+      if (st.isDirectory()) {
+        this.walk(p, out, legacyDoc, depth + 1);
+      } else {
+        const ext = path.extname(name).toLowerCase();
+        if (ext === ".doc") legacyDoc.push(p);
+        else if (SUPPORTED.has(ext)) out.push(p);
       }
     }
-    return rows.map((r) => ({ id: r.doc_id, title: r.title, snippet: r.text.slice(0, 700), ref: r.ref, path: r.path }));
+  }
+
+  private missingNotice(): string | null {
+    const row = this.db.raw
+      .prepare("SELECT COUNT(*) AS c FROM user_doc WHERE status IN ('missing','failed','truncated')")
+      .get() as { c: number };
+    if (row.c === 0) return null;
+    return `[本地知识库状态] 另有 ${row.c} 份失效/失败/截断文档未完整参与检索（可重新扫描或移除条目）。`;
+  }
+
+  private ftsQuery(expr: string, limit: number): SearchRow[] {
+    return this.db.raw
+      .prepare(
+        `SELECT id, doc_id, title, text, ref, path, bm25(kb_user_fts, 0, 0, 5.0, 1.0, 0, 0) AS score
+         FROM kb_user_fts WHERE kb_user_fts MATCH ? ORDER BY score LIMIT ?`,
+      )
+      .all(expr, limit) as unknown as SearchRow[];
+  }
+
+  private likeQuery(concepts: QueryConcept[], limit: number): SearchRow[] {
+    const seen = new Map<string, { row: SearchRow; groups: Set<number> }>();
+    concepts.forEach((c, gi) => {
+      for (const term of c.words) {
+        const pat = likePattern(term);
+        const rows = this.db.raw
+          .prepare(
+            `SELECT id, doc_id, title, text, ref, path FROM kb_user_fts
+             WHERE title LIKE ? ESCAPE '\\' OR text LIKE ? ESCAPE '\\' LIMIT ?`,
+          )
+          .all(pat, pat, limit) as unknown as SearchRow[];
+        for (const r of rows) {
+          const cur = seen.get(r.id);
+          if (cur) cur.groups.add(gi);
+          else seen.set(r.id, { row: r, groups: new Set([gi]) });
+        }
+      }
+    });
+    return [...seen.values()].sort((a, b) => b.groups.size - a.groups.size).map((x) => x.row);
+  }
+
+  /** 检索（archive_search 的 user-archive 面）：停用词/同义词/滑窗/AND→OR/LIKE 转义合并；失效状态显式露出。 */
+  search(query: string, limit = 5): Array<{ id: string; title: string; snippet: string; ref: string; path: string }> {
+    const trimmed = query.trim();
+    if (!trimmed) return [];
+    const concepts = buildConcepts(trimmed, this.synonymMap());
+    if (concepts.length === 0) return [];
+    const fetchLimit = Math.max(limit * 3, 12);
+    const collected = new Map<string, SearchRow>();
+    const addRows = (rows: SearchRow[]): void => {
+      for (const r of rows) if (!collected.has(r.id)) collected.set(r.id, r);
+    };
+    const andExpr = ftsAndExpr(concepts);
+    const orExpr = ftsOrExpr(concepts);
+    if (andExpr) {
+      addRows(this.ftsQuery(andExpr, fetchLimit));
+      if (collected.size < limit && orExpr && orExpr !== andExpr) addRows(this.ftsQuery(orExpr, fetchLimit));
+    } else if (orExpr) {
+      addRows(this.ftsQuery(orExpr, fetchLimit));
+    }
+    if (collected.size < limit) {
+      // 短词（1–2 字）或无长词命中：LIKE 逐词查（转义 %/_），按命中概念组数合并
+      const targets = collected.size === 0 ? concepts : concepts.filter((c) => c.ftsWords.length === 0);
+      if (targets.length > 0) addRows(this.likeQuery(targets, fetchLimit));
+    }
+    // 同文档多片段折叠：每文档最多 2 条
+    const perDoc = new Map<string, number>();
+    const folded: SearchRow[] = [];
+    for (const r of collected.values()) {
+      const n = perDoc.get(r.doc_id) ?? 0;
+      if (n >= 2) continue;
+      perDoc.set(r.doc_id, n + 1);
+      folded.push(r);
+      if (folded.length >= limit) break;
+    }
+    const allTerms = concepts.flatMap((c) => c.words);
+    let results = folded.map((r) => ({
+      id: r.doc_id,
+      title: r.title,
+      snippet: makeSnippet(r.text, allTerms),
+      ref: r.ref,
+      path: r.path,
+    }));
+    const notice = this.missingNotice();
+    if (notice) {
+      const lastIdx = results.length - 1;
+      const last = results[lastIdx];
+      if (last) {
+        results[lastIdx] = { ...last, snippet: `${last.snippet}\n\n${notice}` };
+      } else {
+        results = [
+          {
+            id: "archive-status",
+            title: "本地知识库状态提示（无命中）",
+            snippet: notice,
+            ref: "本地知识库状态",
+            path: "",
+          },
+        ];
+      }
+    }
+    return results;
   }
 }

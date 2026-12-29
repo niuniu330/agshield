@@ -12,14 +12,14 @@ vi.mock("electron", () => ({
   nativeImage: { createFromBuffer: () => ({ isEmpty: () => true }) },
 }));
 
-import { openDb, type Db } from "../src/main/db.js";
+import { openOfficialDb, type Db } from "../src/main/db.js";
 import { resolveDirs } from "../src/main/paths.js";
 import { initOfficialKb } from "../src/main/kb/official.js";
 import { createHandlers, type MainContext } from "../src/main/handlers.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const tmp = mkdtempSync(path.join(tmpdir(), "agri-handlers-kb-test-"));
-const db: Db = openDb(resolveDirs(tmp, path.join(root, "assets")));
+const db: Db = openOfficialDb(resolveDirs(tmp, path.join(root, "assets")));
 const officialKb = initOfficialKb(path.join(root, "assets/knowledge"), db);
 
 afterAll(() => {

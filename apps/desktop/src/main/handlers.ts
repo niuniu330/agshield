@@ -4,6 +4,7 @@
  * 唯一 SQL 归属在 SessionStore（工作区 / 记忆 / 会话）；这里只做命令路由与跨模块编排。
  */
 import { dialog } from "electron";
+import path from "node:path";
 import { createMcpClient } from "@agri/harness";
 import {
   parseR2mCommand,
@@ -254,9 +255,29 @@ export function createHandlers(ctx: MainContext) {
       if (!dir) return { added: 0, failed: 0, skipped: 0, messages: ["已取消"] };
       ctx.userArchive.setDir(dir);
       persistSettings({ archiveDir: dir });
-      return ctx.userArchive.scanDir();
+      return await ctx.userArchive.scanDir();
     },
-    "archive.rescan": () => ctx.userArchive.scanDir(),
+    "archive.rescan": async () => await ctx.userArchive.scanDir(),
+    "archive.addFiles": async () => {
+      const res = await dialog.showOpenDialog({
+        title: "选择要索引的资料文件",
+        properties: ["openFile", "multiSelections"],
+        filters: [{ name: "资料文档", extensions: ["docx", "pdf", "txt", "md"] }],
+      });
+      if (res.canceled || res.filePaths.length === 0) return { added: 0, failed: 0, skipped: 0, messages: ["已取消"] };
+      let added = 0;
+      let failed = 0;
+      const messages: string[] = [];
+      for (const file of res.filePaths) {
+        const r = await ctx.userArchive.addFile(file);
+        if (r.ok) added += 1;
+        else {
+          failed += 1;
+          messages.push(`${path.basename(file)}：${r.message}`);
+        }
+      }
+      return { added, failed, skipped: 0, messages };
+    },
     "archive.removeDoc": (p) => {
       ctx.userArchive.removeDoc(p.docId);
       return ctx.userArchive.status();

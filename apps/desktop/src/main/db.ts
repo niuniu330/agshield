@@ -23,15 +23,6 @@ CREATE VIRTUAL TABLE IF NOT EXISTS kb_official_fts USING fts5(
 );
 `;
 
-const KB_OFFICIAL_FTS_REQUIRED_COLUMNS = [
-  "crop",
-  "layer",
-  "entity_id",
-  "active_ingredient",
-  "registration_number",
-  "food_category",
-] as const;
-
 const SCHEMA_V1 = `
 CREATE TABLE IF NOT EXISTS workspace (
   id TEXT PRIMARY KEY,
@@ -96,6 +87,11 @@ CREATE TABLE IF NOT EXISTS memory (
   body TEXT NOT NULL,
   source_session_id TEXT
 );
+CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT);
+`;
+
+/** 本地知识库独立库（user-archive.db，票 44）。 */
+const USER_ARCHIVE_SCHEMA = `
 CREATE TABLE IF NOT EXISTS user_doc (
   id TEXT PRIMARY KEY,
   path TEXT NOT NULL UNIQUE,
@@ -105,10 +101,10 @@ CREATE TABLE IF NOT EXISTS user_doc (
   chunk_count INTEGER NOT NULL,
   status TEXT NOT NULL DEFAULT 'ok',
   reason TEXT,
-  indexed_at INTEGER NOT NULL
+  indexed_at INTEGER NOT NULL,
+  index_version INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT);
-${KB_OFFICIAL_FTS_SQL}
 CREATE VIRTUAL TABLE IF NOT EXISTS kb_user_fts USING fts5(
   id UNINDEXED, doc_id UNINDEXED, title, text, ref UNINDEXED, path UNINDEXED,
   tokenize='trigram'
@@ -129,31 +125,24 @@ const MIGRATIONS: Array<{ version: number; checksum: string; sql: string }> = [
     sql: "",
   },
   {
-    // v3：官方知识库 FTS 增加 crop/layer/结构化列（多作物）。仅重建 kb_official_fts 派生缓存，
-    // 不触碰 workspace/session/user_doc/memory 等用户表；数据由 initOfficialKb 按 seedVersion 重建。
+    // v3：官方知识库 FTS 增加 crop/layer/结构化列（多作物）。历史迁移（已并入独立 official-kb.db）。
     version: 3,
     checksum: sha256("kb-official-fts-multicrop-v3"),
     sql: "",
   },
+  {
+    // v4（票 44）：知识库物理拆分——主库只留应用数据，本地库与官方库替身各自独立文件。
+    // 旧主库里的三张表丢弃（本地库由 archiveDir 重新扫描；官方替身按 seedVersion 重建）。
+    version: 4,
+    checksum: sha256("split-kb-databases-v4"),
+    sql: `
+DROP TABLE IF EXISTS kb_official_fts;
+DROP TABLE IF EXISTS kb_user_fts;
+DROP TABLE IF EXISTS user_doc;
+DELETE FROM kv WHERE key IN ('kb_official_seed_version', 'archive_last_scan', 'archive_index_version');
+`,
+  },
 ];
-
-/** 旧库（v1/v2）的 kb_official_fts 缺结构化列时安全重建；已是新结构则不动。 */
-function migrateKbOfficialFts(db: DatabaseSync): void {
-  const cols = (db.prepare("PRAGMA table_info(kb_official_fts)").all() as Array<{ name: string }>).map((c) => c.name);
-  const upToDate = KB_OFFICIAL_FTS_REQUIRED_COLUMNS.every((name) => cols.includes(name));
-  if (upToDate) return;
-  // 派生缓存重建：先删后建；kv 里的 seedVersion 一并清掉，保证 initOfficialKb 必然重灌（用户表不动）。
-  db.exec("BEGIN");
-  try {
-    db.exec("DROP TABLE IF EXISTS kb_official_fts;");
-    db.exec(KB_OFFICIAL_FTS_SQL);
-    db.exec("DELETE FROM kv WHERE key = 'kb_official_seed_version';");
-    db.exec("COMMIT");
-  } catch (err) {
-    db.exec("ROLLBACK");
-    throw err;
-  }
-}
 
 function sha256(s: string): string {
   return createHash("sha256").update(s).digest("hex");
@@ -178,16 +167,37 @@ export function openDb(dirs: AppDirs): Db {
     if (m.version === 2) {
       const cols = (db.prepare("PRAGMA table_info(asset)").all() as Array<{ name: string }>).map((c) => c.name);
       if (cols.includes("detector_payload")) db.exec("ALTER TABLE asset DROP COLUMN detector_payload;");
-    } else if (m.version === 3) {
-      // 幂等：即使 v3 记录已写入（例如中断后重跑），结构不完整时仍重建。
-      migrateKbOfficialFts(db);
     } else {
       db.exec(m.sql);
     }
     db.prepare("INSERT INTO schema_migration (version, checksum, applied_at) VALUES (?, ?, ?)").run(m.version, m.checksum, Date.now());
   }
-  // 防御：schema_migration 已标 v3 但 kb_official_fts 仍是旧结构（半迁移库）时补齐。
-  migrateKbOfficialFts(db);
+  return {
+    raw: db,
+    close() {
+      db.close();
+    },
+  };
+}
+
+/** 官方知识库 v1 本地替身独立库（official-kb.db，票 44）：派生缓存，可整文件删除重建。 */
+export function openOfficialDb(dirs: AppDirs): Db {
+  const db = new DatabaseSync(dirs.officialKbDb);
+  db.exec("PRAGMA journal_mode = WAL;");
+  db.exec(`CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT);${KB_OFFICIAL_FTS_SQL}`);
+  return {
+    raw: db,
+    close() {
+      db.close();
+    },
+  };
+}
+
+/** 本地知识库（用户资料库）独立库（user-archive.db，票 44）。 */
+export function openUserArchiveDb(dirs: AppDirs): Db {
+  const db = new DatabaseSync(dirs.userArchiveDb);
+  db.exec("PRAGMA journal_mode = WAL;");
+  db.exec(USER_ARCHIVE_SCHEMA);
   return {
     raw: db,
     close() {

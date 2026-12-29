@@ -5,13 +5,13 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { initOfficialKb } from "../src/main/kb/official.js";
-import { openDb, type Db } from "../src/main/db.js";
+import { openOfficialDb, type Db } from "../src/main/db.js";
 import { resolveDirs } from "../src/main/paths.js";
 import { validateKnowledgeDir } from "../src/main/kb/schema.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const tmp = mkdtempSync(path.join(tmpdir(), "agri-acceptance-"));
-const db: Db = openDb(resolveDirs(tmp, path.join(root, "assets")));
+const db: Db = openOfficialDb(resolveDirs(tmp, path.join(root, "assets")));
 const kb = initOfficialKb(path.join(root, "assets/knowledge"), db);
 
 afterAll(() => db.close());

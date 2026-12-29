@@ -241,7 +241,7 @@ export function makeArchiveSearchTool(deps: ToolDeps): AgentTool {
           ? `"shared"（官方·共享分区：禁限用名录、药名归一化、机理分组等国标判据）`
           : l === "pack"
             ? `"pack"（官方·作物分区：病虫害实体卡、L0–L4 诊断与防治要点）`
-            : `"user-archive"（本地知识库：用户自存资料全文）`,
+            : `"user-archive"（本地知识库：用户自存的 .docx/.pdf/.txt/.md 资料全文，支持中文 PDF/Word）`,
       ).join("；")}。可附加 crop/layer 与结构化键（entityId/activeIngredient/registrationNumber/foodCategory）精确检索；query 与结构化键至少给一个。官方 pack 查询由当前会话作物包限定，不能跨作物；shared/user-archive 不需要 crop。注意：共享分区只能通过 library:"shared" 指定，layer 不包含 "shared"（layer 只取 entities/L0/L1/L2/L3/L4，用于进一步缩小库内范围）。检索结果带出处（ref/title），引用时必须标注出处。注意区分 L3 各表性质：l3-doses=标准剂量，l3-registrations=登记标签剂量（带证号/PHI），l3-recommendations=年度方案推荐通用名（不含剂量，不能直接当用量），l3-mrl=残留限量（严禁当作用药剂量）；返回中的「红线判定（L1）」卡优先级高于一切推荐（PROHIBITED 即禁用），「数据缺口：l3-doses」表示库内无剂量底本。`,
     parameters: {
       type: "object",

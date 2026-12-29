@@ -13,6 +13,10 @@ export interface AppDirs {
   logs: string;
   exports: string;
   db: string;
+  /** 本地知识库（用户资料库）独立数据库（ADR-0013 修订，票 44）。 */
+  userArchiveDb: string;
+  /** 官方知识库 v1 本地替身独立数据库（ADR-0006 修订，票 44）。 */
+  officialKbDb: string;
   settings: string;
   frame: string;
   appAssets: string;
@@ -36,6 +40,8 @@ export function resolveDirs(userDataDir: string, appAssetsDir: string): AppDirs 
     logs,
     exports: exportsDir,
     db: path.join(root, "agri.db"),
+    userArchiveDb: path.join(root, "user-archive.db"),
+    officialKbDb: path.join(root, "official-kb.db"),
     settings: path.join(root, "settings.json"),
     frame: path.join(root, "camera-frame.png"),
     appAssets: appAssetsDir,

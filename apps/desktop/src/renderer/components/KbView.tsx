@@ -33,7 +33,7 @@ export function KbView(): React.ReactNode {
 
   if (view !== "kb") return null;
 
-  const scan = async (cmd: "archive.scanDir" | "archive.rescan"): Promise<void> => {
+  const scan = async (cmd: "archive.scanDir" | "archive.rescan" | "archive.addFiles"): Promise<void> => {
     setScanning(true);
     try {
       const r = await request(cmd);
@@ -131,7 +131,7 @@ export function KbView(): React.ReactNode {
 
         <h2 style={{ marginTop: 18 }}>本地资料目录</h2>
         <p className="mv-desc" style={{ margin: "0 0 10px" }}>
-          支持 Word 与带文字层的 PDF / TXT / MD；扫描件（无文字层）将被拒收并说明原因。
+          支持中文 .docx、带文字层的中文 PDF、.txt、.md；旧版 .doc 不支持（请另存为 .docx）；扫描件（无文字层）将被拒收并说明原因。
         </p>
         <div className="scard">
           <div className="srow">
@@ -148,6 +148,9 @@ export function KbView(): React.ReactNode {
               <button className="bs" disabled={scanning || !archive?.dir} onClick={() => void scan("archive.rescan")}>
                 重新扫描
               </button>
+              <button className="bs" disabled={scanning} onClick={() => void scan("archive.addFiles")}>
+                添加文件…
+              </button>
             </div>
           </div>
           <div className="srow">
@@ -155,14 +158,35 @@ export function KbView(): React.ReactNode {
               <b>已索引文档</b>
               <span>
                 {archive?.docs ?? 0} 个文档 · {archive?.chunks ?? 0} 个片段
+                {archive && archive.truncatedCount > 0 ? ` · ${archive.truncatedCount} 个超长截断` : ""}
                 {archive?.lastScanAt ? ` · 上次扫描 ${new Date(archive.lastScanAt).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}` : ""}
               </span>
             </div>
           </div>
+          {archive && archive.docsList.length > 0
+            ? archive.docsList.map((d) => (
+                <div className="srow" key={d.docId}>
+                  <div className="slab">
+                    <b style={{ fontSize: 12.5 }}>{d.title}</b>
+                    <span className="mono" style={{ fontSize: 11, overflowWrap: "anywhere" }}>
+                      {d.path}
+                    </span>
+                    <span>
+                      {d.chunks} 个片段{d.status === "truncated" ? " · 超长已截断（仅索引前 2000 个片段）" : ""}
+                    </span>
+                  </div>
+                  <div className="sctl">
+                    <button className="bs" onClick={() => void removeInvalid(d.docId)}>
+                      移除
+                    </button>
+                  </div>
+                </div>
+              ))
+            : null}
           <div className="srow">
             <div className="slab">
-              <b>失效引用</b>
-              <span>文件被移动或删除后需重新扫描</span>
+              <b>失效/失败引用</b>
+              <span>文件被移动或删除、解析失败（扫描件/损坏/编码异常）；可重新扫描或移除条目</span>
             </div>
             <div className="sctl">
               <span className={`badge ${archive && archive.invalidCount > 0 ? "warn" : "mute"}`}>{archive?.invalidCount ?? 0} 项失效</span>

@@ -1,6 +1,7 @@
 /** kb 官方库替身 + 用户资料库的 FTS5 层测试（node:sqlite 在系统 Node 24 可用）。 */
 import { describe, expect, it, afterAll } from "vitest";
 import { mkdtempSync } from "node:fs";
+import { crc32 } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,21 +10,24 @@ import { kbSearchParamsSchema } from "@agri/domain";
 import { initOfficialKb, type OfficialKb } from "../src/main/kb/official.js";
 import { UserArchive } from "../src/main/kb/user.js";
 import { executeKbSearch } from "../src/main/bridge-router.js";
-import { openDb, type Db } from "../src/main/db.js";
+import { openOfficialDb, openUserArchiveDb, type Db } from "../src/main/db.js";
 import { resolveDirs } from "../src/main/paths.js";
 
 const tmp = mkdtempSync(join(tmpdir(), "agri-kb-test-"));
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const dirs = resolveDirs(tmp, join(root, "assets"));
-const db: Db = openDb(dirs);
+const db: Db = openOfficialDb(dirs);
+const archiveDb: Db = openUserArchiveDb(dirs);
 
 // 测试只读官方库，不需要每个用例重载（initOfficialKb 加载三作物全部文件需数秒，会撞 10s 钩子超时）。
-db.raw.exec("DELETE FROM kb_official_fts; DELETE FROM kb_user_fts; DELETE FROM user_doc; DELETE FROM kv;");
+db.raw.exec("DELETE FROM kb_official_fts; DELETE FROM kv;");
+archiveDb.raw.exec("DELETE FROM kb_user_fts; DELETE FROM user_doc; DELETE FROM kv;");
 const kb: OfficialKb = initOfficialKb(join(root, "assets/knowledge"), db);
-const archive: UserArchive = new UserArchive(db, undefined);
+const archive: UserArchive = new UserArchive(archiveDb, undefined, join(root, "assets"));
 
 afterAll(() => {
   db.close();
+  archiveDb.close();
 });
 
 describe("官方知识库替身（ADR-0006/0009：接口即缝）", () => {
@@ -178,7 +182,7 @@ describe("用户资料库（ADR-0013）", () => {
     const dir = join(tmp, "docs");
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, "稻瘟病笔记.md"), "# 稻瘟病\n破口前 3-5 天预防穗颈瘟，可选三环唑。本地试验记录：2025 年穗瘟偏重。");
-    const r = archive.scanDir(dir);
+    const r = await archive.scanDir(dir);
     expect(r.added).toBe(1);
     const hits = archive.search("穗颈瘟", 3);
     expect(hits.length).toBe(1);
@@ -191,9 +195,9 @@ describe("用户资料库（ADR-0013）", () => {
     mkdirSync(dir, { recursive: true });
     const f = join(dir, "x.md");
     writeFileSync(f, "纹枯病防治指标：病丛率 20%。");
-    archive.scanDir(dir);
+    await archive.scanDir(dir);
     rmSync(f);
-    const r = archive.scanDir(dir);
+    const r = await archive.scanDir(dir);
     expect(r.messages.some((m) => m.includes("失效"))).toBe(true);
     expect(archive.status().invalidCount).toBe(1);
   });
@@ -204,8 +208,206 @@ describe("用户资料库（ADR-0013）", () => {
     mkdirSync(dir, { recursive: true });
     // 构造一个无文字层的假 PDF（%PDF 头 + 任意流）
     writeFileSync(join(dir, "scan.pdf"), Buffer.from("%PDF-1.4\n1 0 obj\nendobj\ntrailer\n%%EOF"));
-    const r = archive.scanDir(dir);
+    const r = await archive.scanDir(dir);
     expect(r.failed).toBe(1);
     expect(r.messages.some((m) => m.includes("文字层") || m.includes("PDF"))).toBe(true);
+  });
+});
+
+describe("本地知识库加固（票 44）", () => {
+  it("口语查询：停用词剥离 + 滑窗命中（稻飞虱用什么药）", async () => {
+    const { mkdirSync, writeFileSync } = await import("node:fs");
+    const dir = join(tmp, "docs4");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "防治笔记.md"), "# 稻飞虱防治\n稻飞虱用什么药？可选用三氟苯嘧啶，注意轮换用药。");
+    await archive.scanDir(dir);
+    const hits = archive.search("稻飞虱用什么药", 5);
+    expect(hits.length).toBeGreaterThan(0);
+    expect(hits[0]?.snippet).toContain("稻飞虱");
+  });
+
+  it("同义词扩展：土话“旋虫”命中“二化螟”", async () => {
+    const { mkdirSync, writeFileSync } = await import("node:fs");
+    const dir = join(tmp, "docs5");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "螟虫.md"), "二化螟在分蘖期造成枯鞘，卵孵化高峰后施药。");
+    await archive.scanDir(dir);
+    const hits = archive.search("旋虫", 5);
+    expect(hits.length).toBeGreaterThan(0);
+    expect(hits.some((h) => h.snippet.includes("二化螟"))).toBe(true);
+  });
+
+  it("2 字词走 LIKE 回退（稻瘟）", async () => {
+    const { mkdirSync, writeFileSync } = await import("node:fs");
+    const dir = join(tmp, "docs6");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "稻瘟.md"), "稻瘟病穗颈瘟在破口前预防。");
+    await archive.scanDir(dir);
+    const hits = archive.search("稻瘟", 5);
+    expect(hits.length).toBeGreaterThan(0);
+  });
+
+  it(".doc 明确不收并提示另存为 .docx", async () => {
+    const { mkdirSync, writeFileSync } = await import("node:fs");
+    const dir = join(tmp, "docs7");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "旧资料.doc"), "legacy");
+    const r = await archive.scanDir(dir);
+    expect(r.messages.some((m) => m.includes(".doc") && m.includes("另存为 .docx"))).toBe(true);
+  });
+
+  it("失效/失败对 agent 可见（检索结果附状态提示）", async () => {
+    const { mkdirSync, writeFileSync } = await import("node:fs");
+    const dir = join(tmp, "docs8");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "可用.md"), "纹枯病防治指标：病丛率 20%。");
+    writeFileSync(join(dir, "坏.pdf"), Buffer.from("%PDF-1.4\n1 0 obj\nendobj\ntrailer\n%%EOF"));
+    await archive.scanDir(dir);
+    const hits = archive.search("纹枯病", 5);
+    expect(hits.length).toBeGreaterThan(0);
+    expect(hits.some((h) => h.snippet.includes("[本地知识库状态]"))).toBe(true);
+    const miss = archive.search("不存在的词条", 5);
+    expect(miss.length).toBe(1);
+    expect(miss[0]?.title).toContain("状态提示");
+  });
+});
+
+/** 最小 stored ZIP 构造器（仅测试用，生成合法 .docx）。 */
+function buildStoredZip(entries: Record<string, string>): Buffer {
+  const parts: Buffer[] = [];
+  const central: Buffer[] = [];
+  let offset = 0;
+  for (const [nameStr, content] of Object.entries(entries)) {
+    const name = Buffer.from(nameStr, "utf8");
+    const data = Buffer.from(content, "utf8");
+    const crc = crc32(data) >>> 0;
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt16LE(0x0800, 6);
+    local.writeUInt16LE(0, 8);
+    local.writeUInt32LE(crc, 14);
+    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(data.length, 22);
+    local.writeUInt16LE(name.length, 26);
+    const localTotal = Buffer.concat([local, name, data]);
+    const cd = Buffer.alloc(46);
+    cd.writeUInt32LE(0x02014b50, 0);
+    cd.writeUInt16LE(20, 4);
+    cd.writeUInt16LE(20, 6);
+    cd.writeUInt16LE(0x0800, 8);
+    cd.writeUInt16LE(0, 10);
+    cd.writeUInt32LE(crc, 16);
+    cd.writeUInt32LE(data.length, 20);
+    cd.writeUInt32LE(data.length, 24);
+    cd.writeUInt16LE(name.length, 28);
+    cd.writeUInt32LE(offset, 42);
+    central.push(Buffer.concat([cd, name]));
+    parts.push(localTotal);
+    offset += localTotal.length;
+  }
+  const cdBuf = Buffer.concat(central);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(central.length, 8);
+  eocd.writeUInt16LE(central.length, 10);
+  eocd.writeUInt32LE(cdBuf.length, 12);
+  eocd.writeUInt32LE(offset, 16);
+  return Buffer.concat([...parts, cdBuf, eocd]);
+}
+
+/** 最小中文 Identity-H + ToUnicode PDF 构造器（仅测试用）。 */
+function buildCjkPdf(): Buffer {
+  const chars: Array<[string, string]> = [
+    ["0001", "7A3B"],
+    ["0002", "761F"],
+    ["0003", "75C5"],
+    ["0004", "9632"],
+    ["0005", "6CBB"],
+    ["0006", "7A57"],
+    ["0007", "9888"],
+    ["0008", "7834"],
+    ["0009", "53E3"],
+    ["000A", "524D"],
+    ["000B", "9884"],
+    ["000C", "4E09"],
+    ["000D", "73AF"],
+    ["000E", "5511"],
+  ];
+  const content = `BT /F1 12 Tf 100 700 Td <${chars.map((c) => c[0]).join("").repeat(2)}> Tj ET`;
+  const cmap = `/CIDInit /ProcSet findresource begin
+12 dict begin
+begincmap
+/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def
+/CMapName /Adobe-Identity-UCS def
+/CMapType 2 def
+1 begincodespacerange
+<0000> <FFFF>
+endcodespacerange
+${chars.length} beginbfchar
+${chars.map((c) => `<${c[0]}> <${c[1]}>`).join("\n")}
+endbfchar
+endcmap
+CMapName currentdict /CMap defineresource pop
+end
+end`;
+  const bodies = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Font /Subtype /Type0 /BaseFont /SimSun /Encoding /Identity-H /DescendantFonts [6 0 R] /ToUnicode 7 0 R >>",
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+    "<< /Type /Font /Subtype /CIDFontType2 /BaseFont /SimSun /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /DW 1000 >>",
+    `<< /Length ${cmap.length} >>\nstream\n${cmap}\nendstream`,
+  ];
+  let out = "%PDF-1.4\n";
+  const offsets = [0];
+  bodies.forEach((b, i) => {
+    offsets.push(out.length);
+    out += `${i + 1} 0 obj\n${b}\nendobj\n`;
+  });
+  const xref = out.length;
+  out += `xref\n0 ${bodies.length + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i <= bodies.length; i++) out += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+  out += `trailer\n<< /Size ${bodies.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(out, "latin1");
+}
+
+describe("本地知识库中文 PDF 解析（票 44）", () => {
+  it("Identity-H + ToUnicode 中文 PDF 正常入库并可检索（不拒收）", async () => {
+    const { mkdirSync, writeFileSync } = await import("node:fs");
+    const dir = join(tmp, "docs10");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "水稻病虫.pdf"), buildCjkPdf());
+    const r = await archive.scanDir(dir);
+    expect(r.added).toBe(1);
+    const st = archive.status();
+    expect(st.docsList.some((d) => d.path.endsWith("水稻病虫.pdf"))).toBe(true);
+    const hits = archive.search("穗颈瘟", 5);
+    expect(hits.some((h) => h.ref.includes("水稻病虫.pdf"))).toBe(true);
+    expect(hits.some((h) => h.ref.includes("第 1 页"))).toBe(true);
+  });
+});
+
+describe("本地知识库 docx 结构解析（票 44）", () => {
+  it("中文 .docx 保留标题层级与表格行，片段带章节前缀", async () => {
+    const { mkdirSync, writeFileSync } = await import("node:fs");
+    const dir = join(tmp, "docs9");
+    mkdirSync(dir, { recursive: true });
+    const xml = `<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>
+<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>稻瘟病防治</w:t></w:r></w:p>
+<w:p><w:r><w:t>穗颈瘟在破口前预防。</w:t></w:r></w:p>
+<w:tbl><w:tr><w:tc><w:p><w:r><w:t>药剂</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>用量</w:t></w:r></w:p></w:tc></w:tr>
+<w:tr><w:tc><w:p><w:r><w:t>三环唑</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>20%</w:t></w:r></w:p></w:tc></w:tr></w:tbl>
+</w:body></w:document>`;
+    const f = join(dir, "水稻病害.docx");
+    writeFileSync(f, buildStoredZip({ "word/document.xml": xml }));
+    const r = await archive.scanDir(dir);
+    expect(r.added).toBe(1);
+    const hits = archive.search("三环唑", 5);
+    expect(hits.length).toBeGreaterThan(0);
+    expect(hits.some((h) => h.ref.includes("水稻病害.docx") && h.snippet.includes("三环唑 | 20%"))).toBe(true);
+    const h2 = archive.search("穗颈瘟", 5);
+    expect(h2.some((h) => h.ref.includes("稻瘟病防治"))).toBe(true);
   });
 });

@@ -19,7 +19,7 @@ export default defineConfig([
     format: ["esm"],
     platform: "node",
     // native 模块与 workspace 包不打包，运行时解析
-    external: ["electron", "@agri/domain", "@agri/harness", "zod"],
+    external: ["electron", "@agri/domain", "@agri/harness", "zod", "pdfjs-dist"],
     clean: true,
     shims: { "process.require": true },
   },

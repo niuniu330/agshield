@@ -21,7 +21,7 @@ import {
   type Crop,
 } from "../src/main/kb/schema.js";
 import { initOfficialKb, type OfficialKb } from "../src/main/kb/official.js";
-import { openDb, type Db } from "../src/main/db.js";
+import { openDb, openOfficialDb, openUserArchiveDb, type Db } from "../src/main/db.js";
 import { resolveDirs } from "../src/main/paths.js";
 
 type Json = Record<string, unknown>;
@@ -512,7 +512,7 @@ const tmp = mkdtempSync(join(tmpdir(), "agri-official-loader-"));
 const knowledgeDir = join(tmp, "knowledge");
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const dirs = resolveDirs(join(tmp, "userdata"), join(root, "assets"));
-const db: Db = openDb(dirs);
+const db: Db = openOfficialDb(dirs);
 let kb: OfficialKb;
 
 beforeAll(() => {
@@ -661,8 +661,8 @@ describe("官方知识库加载器：真实仓库分区（legacy 已删除，严
   });
 });
 
-describe("官方知识库数据库迁移：kb_official_fts 增列不动用户表", () => {
-  it("旧库（无结构化列）打开后补齐列，用户表数据保留", () => {
+describe("知识库物理拆分迁移（票 44）：旧主库三表移除、用户表保留，独立库可重建", () => {
+  it("旧 agri.db 打开后丢弃 kb_official_fts/kb_user_fts/user_doc；独立 official/user-archive 库各自建表", () => {
     const legacyRoot = mkdtempSync(join(tmpdir(), "agri-kb-legacy-db-"));
     try {
       const legacyDirs = resolveDirs(legacyRoot, join(root, "assets"));
@@ -671,31 +671,48 @@ describe("官方知识库数据库迁移：kb_official_fts 增列不动用户表
         CREATE TABLE schema_migration (version INTEGER PRIMARY KEY, checksum TEXT NOT NULL, applied_at INTEGER NOT NULL);
         CREATE TABLE workspace (id TEXT PRIMARY KEY, name TEXT NOT NULL, province TEXT NOT NULL, address TEXT, created_at INTEGER NOT NULL);
         CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT);
+        CREATE TABLE user_doc (id TEXT PRIMARY KEY, path TEXT NOT NULL UNIQUE, title TEXT NOT NULL, size INTEGER NOT NULL, mtime INTEGER NOT NULL, chunk_count INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'ok', reason TEXT, indexed_at INTEGER NOT NULL);
         CREATE VIRTUAL TABLE kb_official_fts USING fts5(
           id UNINDEXED, title, text, ref UNINDEXED, library UNINDEXED, partition UNINDEXED, version_date UNINDEXED, entity UNINDEXED,
           tokenize='trigram'
         );
+        CREATE VIRTUAL TABLE kb_user_fts USING fts5(id UNINDEXED, doc_id UNINDEXED, title, text, ref UNINDEXED, path UNINDEXED, tokenize='trigram');
       `);
       raw.prepare("INSERT INTO schema_migration (version, checksum, applied_at) VALUES (1, 'x', 0)").run();
       raw.prepare("INSERT INTO schema_migration (version, checksum, applied_at) VALUES (2, 'y', 0)").run();
       raw.prepare("INSERT INTO workspace (id, name, province, created_at) VALUES ('w1', '测试田块', '江苏省', 0)").run();
       raw.prepare("INSERT INTO kv (key, value) VALUES ('kb_official_seed_version', 'legacy:oldhash')").run();
+      raw.prepare("INSERT INTO kv (key, value) VALUES ('archive_last_scan', '123')").run();
       raw.prepare("INSERT INTO kb_official_fts (id, title, text) VALUES ('old:1', '旧行', '旧内容')").run();
+      raw.prepare("INSERT INTO user_doc (id, path, title, size, mtime, chunk_count, status, indexed_at) VALUES ('u1', 'C:/x.md', 'x', 1, 1, 1, 'ok', 0)").run();
       raw.close();
 
       const migrated = openDb(legacyDirs);
-      const cols = (migrated.raw.prepare("PRAGMA table_info(kb_official_fts)").all() as Array<{ name: string }>).map((c) => c.name);
-      expect(cols).toContain("crop");
-      expect(cols).toContain("layer");
-      expect(cols).toContain("entity_id");
-      expect(cols).toContain("active_ingredient");
-      expect(cols).toContain("registration_number");
-      expect(cols).toContain("food_category");
+      const legacyTables = migrated.raw
+        .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('kb_official_fts','kb_user_fts','user_doc')")
+        .all() as Array<{ name: string }>;
+      expect(legacyTables).toHaveLength(0);
       const workspaces = migrated.raw.prepare("SELECT COUNT(*) AS n FROM workspace").get() as { n: number };
       expect(workspaces.n).toBe(1);
-      const staleRows = migrated.raw.prepare("SELECT COUNT(*) AS n FROM kb_official_fts").get() as { n: number };
-      expect(staleRows.n).toBe(0);
+      const legacyKv = migrated.raw
+        .prepare("SELECT key FROM kv WHERE key IN ('kb_official_seed_version','archive_last_scan','archive_index_version')")
+        .all() as Array<{ key: string }>;
+      expect(legacyKv).toHaveLength(0);
       migrated.close();
+
+      const official = openOfficialDb(legacyDirs);
+      const officialCols = (official.raw.prepare("PRAGMA table_info(kb_official_fts)").all() as Array<{ name: string }>).map((c) => c.name);
+      for (const col of ["crop", "layer", "entity_id", "active_ingredient", "registration_number", "food_category"]) {
+        expect(officialCols).toContain(col);
+      }
+      expect((official.raw.prepare("SELECT COUNT(*) AS n FROM kb_official_fts").get() as { n: number }).n).toBe(0);
+      official.close();
+
+      const archive = openUserArchiveDb(legacyDirs);
+      const docCols = (archive.raw.prepare("PRAGMA table_info(user_doc)").all() as Array<{ name: string }>).map((c) => c.name);
+      expect(docCols).toContain("index_version");
+      expect(archive.raw.prepare("SELECT COUNT(*) AS n FROM kb_user_fts").get()).toEqual({ n: 0 });
+      archive.close();
     } finally {
       rmSync(legacyRoot, { recursive: true, force: true });
     }
