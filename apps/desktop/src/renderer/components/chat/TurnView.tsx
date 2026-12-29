@@ -147,7 +147,7 @@ function UserMessageView({
             }
           }}
         >
-          <img src={assetUrl(id)} alt={captionOf(id)} draggable={false} />
+          <img loading="lazy" decoding="async" src={assetUrl(id, true)} alt={captionOf(id)} draggable={false} />
         </div>
       ))}
       {row.text ? (

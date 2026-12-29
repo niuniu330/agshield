@@ -23,8 +23,6 @@ export interface ToolPresentation {
   glyph: ToolGlyph;
   /** 成功后是否由专用组件行承载结果（隐藏工具行；失败/中断仍显示）。 */
   hiddenWhenDone?: boolean;
-  /** 只在同回合已有相应报告卡片时隐藏摘要，旧记录缺卡时仍能查看原工具输出。 */
-  hideWithRow?: "diagnosis" | "preventionPlan";
   /** 运行态行最短展示时长（毫秒；缺省不压节奏）。报告类工具用它保证「生成中」至少 2 秒。 */
   minRunMs?: number;
   /** 完成后由哪个专用结果卡承载（renderer 只消费此声明，不按 toolName 分派）。 */
@@ -134,7 +132,6 @@ export const TOOL_PRESENTATION: Record<string, ToolPresentation> = {
     verb: "诊断报告正在生成中",
     doneVerb: "诊断报告",
     glyph: "diagnosis",
-    hideWithRow: "diagnosis",
     minRunMs: 2000,
     argDetail: (args) => str(args, "entity") || "",
     resultDetail: (row) => {
@@ -147,7 +144,6 @@ export const TOOL_PRESENTATION: Record<string, ToolPresentation> = {
     verb: "防治建议正在生成中",
     doneVerb: "防治建议",
     glyph: "prevention",
-    hideWithRow: "preventionPlan",
     minRunMs: 2000,
     argDetail: (args) => `${Array.isArray(args["plans"]) ? args["plans"].length : 0} 条建议`,
     resultDetail: (row) => {
@@ -228,12 +224,10 @@ export function toolResultCard(row: ToolCallRow): ToolResultCard | null {
   return TOOL_PRESENTATION[row.toolName]?.resultCard ?? null;
 }
 
-/** 报告成功显示为卡片后省去重复摘要，旧记录缺卡时保留原工具输出。 */
-export function isToolHiddenWhenDone(row: ToolCallRow, turnRows: ConversationRow[] = []): boolean {
+/** 完成后是否隐藏工具行（由呈现契约的 hiddenWhenDone 声明）。 */
+export function isToolHiddenWhenDone(row: ToolCallRow): boolean {
   if (row.status !== "done") return false;
-  const presentation = TOOL_PRESENTATION[row.toolName];
-  const kind = presentation?.hideWithRow;
-  return presentation?.hiddenWhenDone === true || (kind !== undefined && turnRows.some((r) => r.kind === kind && r.turnId === row.turnId));
+  return TOOL_PRESENTATION[row.toolName]?.hiddenWhenDone === true;
 }
 
 /** 工具运行态最短展示时长（毫秒）；未声明返回 0。 */

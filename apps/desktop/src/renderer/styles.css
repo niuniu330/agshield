@@ -809,7 +809,14 @@ input,textarea{font-family:inherit}
 .snap .sc small{font-size:11px;color:var(--proc-2);white-space:nowrap}
 
 /* 诊断结论卡 */
-.dx{padding:14px 16px 12px;border-radius:14px;border:1px solid var(--border);background:var(--surface)}
+.dx{padding:16px 18px;border-radius:14px;border:1px solid var(--border);background:linear-gradient(var(--accent-soft),var(--surface) 94px)}
+.dx.low{background:linear-gradient(var(--warn-soft),var(--surface) 94px)}
+.dx>.ov,.plan>.ov{color:var(--accent);font-weight:600;font-size:13px}
+.dx.low>.ov{color:var(--warn)}
+.dx .dxh{margin-top:8px}
+.dx dd{line-height:1.7}
+.dx dt,.dx dd{font-size:13px}
+.plan .pi>div{min-width:0}
 .dx .dxh{display:flex;align-items:baseline;gap:10px}
 .dx .dxh h4{font-size:19px;font-weight:600;letter-spacing:-.2px;line-height:1.3}
 .dx .conf{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--proc);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -835,6 +842,8 @@ input,textarea{font-family:inherit}
 .cit{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 4px;margin:0 2px 0 4px;border-radius:5px;background:var(--surface-3);color:var(--accent);font-size:10.5px;font-weight:600;line-height:1;vertical-align:2px;cursor:default;transition:background var(--d1)}
 .cit:hover,.cit.hl{background:var(--accent-soft)}
 .cpop{position:fixed;width:252px;padding:10px 12px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);box-shadow:var(--shadow);z-index:45;text-align:left;font-weight:400;animation:ck-in var(--d1) var(--ease-out) both}
+.cpop{transform:translateY(calc(-100% - 7px));pointer-events:none;max-height:min(142px,45vh);overflow:hidden}
+.cpop.below{transform:translateY(7px)}
 .cpop b{display:block;font-size:12.5px;color:var(--fg);margin-bottom:3px}
 .cpop span{display:block;font-size:11.5px;color:var(--proc);line-height:1.5}
 .cpop i{display:block;font-style:normal;font-size:11px;color:var(--proc-2);margin-top:5px}
@@ -888,6 +897,7 @@ input,textarea{font-family:inherit}
 .note.warn svg,.note.warn .ic{color:var(--warn)}
 
 /* 回合尾：操作条（悬停出现，完成即静默） */
+.turn:last-child .acts{opacity:1}
 .acts{display:flex;align-items:center;gap:2px;margin-top:8px;min-height:28px;opacity:0;transition:opacity var(--d2)}
 .turn:hover .acts,.acts:focus-within{opacity:1}
 .abtn{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--fg-2);transition:background var(--d1),color var(--d1),transform var(--d1) var(--ease-out)}
@@ -944,6 +954,10 @@ input,textarea{font-family:inherit}
 .send.stop{background:var(--surface-3);color:var(--fg)}
 .send.stop .ic-up{opacity:0;transform:rotate(90deg) scale(.5)}
 .send.stop .ic-stop{opacity:1;transform:none}
+
+.dx,.plan,.srcs,.cpop,.ubub{overflow-wrap:anywhere}
+.dx .dxh{flex-wrap:wrap}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* 减少动态效果：内容直接到位，循环指示器静止 */
 @media (prefers-reduced-motion:reduce){

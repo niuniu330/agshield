@@ -43,6 +43,8 @@ describe("工具呈现契约", () => {
     expect(TOOL_PRESENTATION.get_sensor_data?.hiddenWhenDone).toBe(true);
     expect(TOOL_PRESENTATION.get_camera_snapshot?.hiddenWhenDone).toBe(true);
     expect(TOOL_PRESENTATION.propose_memory?.hiddenWhenDone).toBeUndefined();
+    expect(TOOL_PRESENTATION.report_diagnosis?.hiddenWhenDone).toBeUndefined();
+    expect(TOOL_PRESENTATION.report_prevention?.hiddenWhenDone).toBeUndefined();
   });
 
   it("projection 只把通过 schema 的结构化结果落成专用行", () => {
@@ -83,8 +85,9 @@ describe("工具呈现契约", () => {
     });
     expect(p.snapshot().map((r) => r.kind)).toEqual(["userInput", "toolCall", "toolCall", "toolCall", "preventionPlan"]);
     const calls = p.snapshot().filter((r) => r.kind === "toolCall");
-    expect(isToolHiddenWhenDone(calls[0]!, p.snapshot())).toBe(false);
-    expect(isToolHiddenWhenDone(calls[2]!, p.snapshot())).toBe(true);
+    expect(isToolHiddenWhenDone(calls[0]!)).toBe(false);
+    // 报告工具完成后保留「诊断报告 / 防治建议」行，不被卡片行替代
+    expect(isToolHiddenWhenDone(calls[2]!)).toBe(false);
     const prev = p.snapshot().find((r) => r.kind === "preventionPlan");
     if (prev && prev.kind === "preventionPlan") {
       expect(prev.plans[0]?.name).toBe("吡蚜酮");

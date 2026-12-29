@@ -317,7 +317,7 @@ export function ImageEvidenceView({
             }}
           >
             <div className="pic-in">
-              <img src={assetUrl(assetId)} alt={title || "图像证据"} draggable={false} />
+              <img src={assetUrl(assetId, !big)} alt={title || "图像证据"} draggable={false} />
               {list.length > 0 ? (
                 <svg className="ovl" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                   {list.map((b, i) => (
@@ -441,6 +441,7 @@ export function DiagnosisCardView({
   const version =
     card.dataVersion ?? (kbMeta ? `官方知识库 · 禁限用名录 ${kbMeta.banlistEffectiveFrom} 生效` : undefined);
   return (
+    <>
     <div className={`blk dx ${low ? "low" : ""}`}>
       <div className="ov">
         <DiagnosisCardIcon size={15} />
@@ -448,14 +449,14 @@ export function DiagnosisCardView({
         {card.refused ? (
           <span className="right">
             <Alert size={15} />
-            拒答卡
+            依据不足
           </span>
         ) : null}
       </div>
       <div className="dxh">
         <h4>{card.entity}</h4>
         <div className="conf">
-          <span>置信度 {card.confidence.toFixed(2)}</span>
+          <span>置信度 {pct}%</span>
           <span className="bar">
             <i style={{ width: `${pct}%` }} />
           </span>
@@ -501,11 +502,11 @@ export function DiagnosisCardView({
         ) : null}
         {card.citations.length > 0 ? (
           <>
-            <dt>关联知识库</dt>
+            <dt>参考来源</dt>
             <dd>
               {card.citations.map((c) => (
                 <div key={c.id}>
-                  {c.title}（{c.ref}）
+                  [{c.id}] {c.title}（{c.ref}）
                 </div>
               ))}
             </dd>
@@ -517,9 +518,13 @@ export function DiagnosisCardView({
             <dd>{card.caveats.join("；")}</dd>
           </>
         ) : null}
+        {card.escalate && <><dt>处置建议</dt><dd>{card.escalate}</dd></>}
       </dl>
       {version ? <div className="ver">数据版本：{version}</div> : null}
     </div>
+    {card.prevention?.plans.length ? <PreventionPlanView {...card.prevention} citations={card.citations}
+      onCite={onCite} onCiteHide={onCiteHide} /> : null}
+    </>
   );
 }
 
@@ -540,7 +545,7 @@ export function PreventionPlanView({
 }): React.ReactNode {
   const map = new Map((citations ?? []).map((c) => [c.id, c]));
   const allChecked = plans.length > 0 && plans.every((p) => p.redLineChecked);
-  const redWarn = !redLineSummary && !allChecked;
+  const redWarn = !allChecked;
   const red = redLineSummary ?? (allChecked ? "已核对现行禁限用名录" : "部分方案尚未核对禁限用名录，请以标签登记与当地植保部门指导为准");
   return (
     <div className="blk plan">
@@ -577,7 +582,7 @@ export function PreventionPlanView({
       })}
       <div className={`red ${redWarn ? "warn" : ""}`}>
         {redWarn ? <BannedRedline size={15} /> : <Check size={15} />}
-        <span>{red}</span>
+        <span>{red}{redWarn && redLineSummary ? " · 部分条目尚未核对禁限用名录" : ""}</span>
       </div>
     </div>
   );
