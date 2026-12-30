@@ -79,9 +79,16 @@ export const PROVINCES = [
   "香港特别行政区", "澳门特别行政区", "台湾省",
 ] as const;
 
-/** 记忆正文：结构化病例（复用诊断卡字段；允许额外键，但已知字段必须合法）。 */
+/** 记忆正文（存储/读取）：结构化病例（复用诊断卡字段；允许历史数据里的额外键，但已知字段必须合法）。 */
 export const memoryBodySchema = diagnosisCardSchema.partial().catchall(z.unknown());
 export type MemoryBody = z.infer<typeof memoryBodySchema>;
+
+/**
+ * 记忆正文（propose_memory 入参）：strict，未知键直接报错并提示正确字段。
+ * 避免模型自创「红线核对」「cases」等结构，落库后主实体/evidence 被默认值冲空。
+ */
+export const memoryBodyInputSchema = diagnosisCardSchema.partial().strict();
+export type MemoryBodyInput = z.infer<typeof memoryBodyInputSchema>;
 
 export const memoryCardStateSchema = z.enum(["saved", "dismissed"]);
 export type MemoryCardState = z.infer<typeof memoryCardStateSchema>;
@@ -127,6 +134,8 @@ export const modelConfigSchema = z.object({
   contextWindow: z.number().int().positive().default(131072),
   maxOutputTokens: z.number().int().positive().default(8192),
   temperature: z.number().min(0).max(2).optional(),
+  /** 思考档位（由 resolveModelConfig 从 model.think 解析；用于透传 reasoning_effort）。 */
+  think: z.enum(["low", "mid", "high"]).optional(),
 });
 export type ModelConfig = z.infer<typeof modelConfigSchema>;
 
@@ -183,6 +192,7 @@ export function resolveModelConfig(s: { model: ModelSettings }): ModelConfig | n
     contextWindow: entry.contextWindow,
     maxOutputTokens: entry.maxOutputTokens,
     temperature: THINK_TEMPERATURE[ms.think],
+    think: ms.think,
   };
 }
 
@@ -271,6 +281,8 @@ export const settingsSchema = z.object({
   memoryEnabled: z.boolean().default(true),
   sensorPollSeconds: z.number().min(1).max(60).default(2.5),
   archiveDir: z.string().optional(),
+  /** 情境日期（YYYY-MM-DD）：设置后系统提示词的「今天」与 L1 判定日期都用它；用于历史资料回放/测试。 */
+  simulatedToday: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   mcpServers: z.array(mcpServerSettingSchema).default([]),
 });
 export type SettingsDoc = z.infer<typeof settingsSchema>;
@@ -303,6 +315,7 @@ export const settingsPatchSchema = z
     memoryEnabled: z.boolean().optional(),
     sensorPollSeconds: z.number().min(1).max(60).optional(),
     archiveDir: z.string().optional(),
+    simulatedToday: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
     mcpServers: z.array(mcpServerSettingSchema).optional(),
   })
   .strict();
@@ -310,12 +323,27 @@ export type SettingsPatch = z.infer<typeof settingsPatchSchema>;
 
 /** 应用增量到设置文档：键级替换，model / webSearch 各合并一层。 */
 export function patchSettings(doc: SettingsDoc, patch: SettingsPatch): SettingsDoc {
-  return settingsSchema.parse({
+  const { simulatedToday, ...rest } = patch;
+  const next: Record<string, unknown> = {
     ...doc,
-    ...patch,
+    ...rest,
     model: { ...doc.model, ...patch.model },
     webSearch: { ...doc.webSearch, ...patch.webSearch },
-  });
+  };
+  if (simulatedToday === null) delete next.simulatedToday;
+  else if (simulatedToday !== undefined) next.simulatedToday = simulatedToday;
+  return settingsSchema.parse(next);
+}
+/**
+ * 当前生效的「今天」：情境日期优先（字符串 YYYY-MM-DD 按本地日期解析），否则取系统时钟。
+ * 用于系统提示词「今天」与 L1 名录生效日判定，保证两者同一口径。
+ */
+export function effectiveNow(settings: Pick<SettingsDoc, "simulatedToday">, realNow: Date): Date {
+  const s = settings.simulatedToday;
+  if (!s) return realNow;
+  const [y, m, d] = s.split("-").map(Number);
+  if (!y || !m || !d) return realNow;
+  return new Date(y, m - 1, d, 12, 0, 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -664,11 +692,36 @@ export const a2mBridgeCommands = {
     .object({ sessionId: z.string(), ...kbSearchParamsShape })
     .strict()
     .refine(hasKbSearchCriteria, { message: KB_SEARCH_CRITERIA_MESSAGE }),
+  /** 红线核对：按有效成分对现行禁限用名录逐一判定（四态 + 生效日 + 出处）。 */
+  "redline.check": z.object({ sessionId: z.string(), substances: z.array(z.string().min(1)).min(1).max(12), crop: z.string().optional() }).strict(),
   "memory.recall": z.object({ sessionId: z.string(), memoryId: z.string() }).strict(),
   "mcp.call": z.object({ sessionId: z.string(), serverId: z.string(), tool: z.string(), args: z.record(z.string(), z.unknown()).prefault({}) }).strict(),
   "asset.read": z.object({ sessionId: z.string(), assetId: z.string() }).strict(),
 } as const;
 export type A2mBridgeCommand = keyof typeof a2mBridgeCommands;
+
+export const redlineVerdictSchema = z.enum(["PROHIBITED", "RESTRICTED_OTHER", "NOT_LISTED", "UNKNOWN_SUBSTANCE"]);
+export type RedlineVerdict = z.infer<typeof redlineVerdictSchema>;
+
+export const redlineJudgementSchema = z.object({
+  substance: z.string(),
+  /** 归一化后的标准名（别名映射后）。 */
+  normalized: z.string(),
+  verdict: redlineVerdictSchema,
+  reason: z.string(),
+  /** 命中的名录条目（PROHIBITED / RESTRICTED_OTHER 时）。 */
+  matched: z.object({ substance: z.string(), prohibitedScope: z.string(), kind: z.enum(["banned", "restricted"]), effectiveFrom: z.string(), source: z.string() }).optional(),
+});
+export type RedlineJudgement = z.infer<typeof redlineJudgementSchema>;
+
+export const redlineCheckResultSchema = z.object({
+  crop: z.string(),
+  effectiveFrom: z.string(),
+  source: z.string(),
+  versionDate: z.string().optional(),
+  judgements: z.array(redlineJudgementSchema),
+});
+export type RedlineCheckResult = z.infer<typeof redlineCheckResultSchema>;
 
 /** asset.read 桥结果：成功给图像 data URI 素材，失败给可读原因（调用方必须告知模型，不得静默丢图）。 */
 export const assetReadResultSchema = z.union([

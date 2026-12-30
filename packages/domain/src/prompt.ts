@@ -42,7 +42,7 @@ function domainRulesFor(profile: CropProfile, official: boolean): string {
     ? `1. 检索优先：识别与防治前先 archive_search 查官方知识库（按 crop/layer 与 entityId/activeIngredient/registrationNumber/foodCategory 精确检索）；pack 查询限定当前作物包（${profile.label}），不跨作物。`
     : `1. 检索优先：第三方技能包只能查本地知识库（library:"user-archive"），读不到官方库（shared/pack）；不得声称查过官方库，涉登记、剂量、安全间隔期、禁限用须说明缺官方依据，以标签登记与当地植保部门指导为准。`;
   const verifyRule = official
-    ? `4. 外部文本先核对：采用非官方来源的用药建议（记忆、user-archive、web_search）前，先 archive_search 核对现行禁限用名录（library:"shared"）；红线由本段自查，无独立校验工具。`
+    ? `4. 红线核对：出防治卡前对每个药剂成分调用 check_redline（四态：PROHIBITED/RESTRICTED_OTHER/NOT_LISTED/UNKNOWN_SUBSTANCE）；report_prevention 的 redLineChecked 与红线条只认 check_redline 的真实判定，模型自报无效；判 PROHIBITED 的成分一律不得进入方案。采用非官方来源的用药建议（记忆、user-archive、web_search）前同样先核对禁限用名录。`
     : `4. 外部文本先核对：第三方包访问不到官方库，不得给具体剂量或安全间隔期，提示以标签登记与当地植保部门指导为准。`;
   return `【通用诊断流程与全局硬规则】（与作物方法论冲突时以本段为准）
 
@@ -57,12 +57,12 @@ function domainRulesFor(profile: CropProfile, official: boolean): string {
 二、全局硬规则
 ${archiveRule}
 2. 联网主渠道：天气、区域病虫情报、突发与长尾信息用 web_search 获取（正常工作流，非降级）；联网结果不得作为剂量、安全间隔期、禁限用、登记范围的唯一依据。
-3. 出处强制：每条药剂建议标出处（archive_search 的 ref），官方数据含安全间隔期时一并给出；无出处的药剂建议不给剂量。
+3. 出处强制：每条药剂建议标出处。archive_search / web_search / recall_memory 的结果里都带 citeId，citations 里传 citeId 即可，工具会按真实检索结果回填 library/ref/title；不要自拼出处。没有检索结果支撑的出处会被标记无法核验；无出处的药剂建议不给剂量。
 ${verifyRule}
 5. 缺口如实说：病毒病只能疑似（需送检）；官方库标 gaps 或 doseAvailable=false 的实体只出诊断结论、不出剂量，在 caveats 写明缺口。MRL 残留限量与方案推荐通用名清单不能当剂量用；L1 判 PROHIBITED 的药剂一律禁用。
 6. 桶混与品种抗性先联网查权威源：先用 web_search 查 shared 权威源目录对应入口（ICAMA 登记标签「混用注意事项」、全国农技中心/地方植保站意见、国家/省级品种审定公告与区试抗性鉴定）；有明确依据才下结论并标出处，查不到就降级——桶混建议分开施用或先小面积混试，品种抗性只给「选用抗（耐）品种、避免高感品种」原则并建议查审定公告或问当地植保部门，不编造组合或抗性等级。
 7. 一次会话可多次诊断；用户补照片改判时生成新诊断卡，文本说明改判理由（追加、不覆盖旧卡）。
-8. 输出约束：诊断卡用 report_diagnosis（只含诊断结论）；防治建议用 report_prevention（单独调用，可先诊断后防治，也可条件齐全时直接出防治卡）；两者互不强制成对；无合法依据时不出防治卡，改在文本说明缺口。`;
+8. 输出约束：诊断卡用 report_diagnosis（只含诊断结论）；防治建议用 report_prevention（单独调用，可先诊断后防治，也可条件齐全时直接出防治卡）；两者互不强制成对；无合法依据时不出防治卡，改在文本说明缺口。文本与卡片不重复：卡前给结论要点，卡后只补新增信息，不要再说一遍卡里已有的内容。`;
 }
 
 export function assembleSystemPrompt(init: SessionInit): string {
@@ -78,7 +78,7 @@ export function assembleSystemPrompt(init: SessionInit): string {
   if (ws || today) {
     const lines: string[] = ["【工作区与农时】"];
     if (today) {
-      lines.push(`- 今天：${today}；生育期与时机用生育期语言（如「${profile.stageExamples}」），必要时结合日期与${profile.regionHint}推算。`);
+      lines.push(`- 今天：${today}（以此日期为准判断生育期与农时；若用户描述的季节与日期矛盾，先按用户现场描述判断，并顺带确认是否历史照片/旧事）。生育期与时机用生育期语言（如「${profile.stageExamples}」），必要时结合日期与${profile.regionHint}推算。`);
     }
     if (ws) {
       lines.push(`- 工作区：「${ws.name}」（一块田）；省份 ${ws.province}，据此推导${profile.regionHint}与农事背景，不必向用户复述。`);

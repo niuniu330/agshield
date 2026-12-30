@@ -89,6 +89,8 @@ export interface Model {
   contextWindow: number;
   maxOutputTokens: number;
   temperature?: number;
+  /** 思考档位（low/mid/high）：适配层据此透传 reasoning_effort，不支持的端点自动忽略。 */
+  reasoningEffort?: "low" | "mid" | "high";
 }
 
 /** 工具最终/部分结果（pi types.ts:424-446 同形）。 */

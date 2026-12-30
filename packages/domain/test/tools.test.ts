@@ -4,6 +4,7 @@ import { searchWeb } from "../src/web-search.js";
 import type { KbSearchParams, KbSearchResult } from "../src/protocol.js";
 import {
   buildToolset,
+  createEvidenceLedger,
   makeArchiveSearchTool,
   makeGetCameraSnapshotTool,
   makeGetSensorDataTool,
@@ -263,7 +264,9 @@ describe("设备工具消费结构化结果", () => {
   });
 
   it("report_prevention 单独暴露 JSON Schema，校验 citationIds 必须指向 citations[].id 且带剂量必须有出处", async () => {
-    const tool = makeReportPreventionTool();
+    // 共享账本：每轮开始重置「本轮已出卡」标记（与 session 的行为一致），出处/红线判定跨轮保留
+    const ledger = createEvidenceLedger();
+    const tool = makeReportPreventionTool(true, "水稻", ledger);
     const params = tool.parameters as { type?: string; properties?: Record<string, { type?: string; default?: unknown }> };
     expect(params.properties?.plans?.type).toBe("array");
     expect(params.properties?.citations?.type).toBe("array");
@@ -281,6 +284,7 @@ describe("设备工具消费结构化结果", () => {
     const danglingText = dangling.content[0]?.type === "text" ? dangling.content[0].text : "";
     expect(danglingText).toContain("citations 中不存在的 id");
 
+    ledger.cards = {};
     const noSource = await tool.execute(
       "p2",
       {
@@ -292,7 +296,9 @@ describe("设备工具消费结构化结果", () => {
     const noSourceText = noSource.content[0]?.type === "text" ? noSource.content[0].text : "";
     expect(noSourceText).toContain("带剂量的方案未标注出处");
 
-    const ok = await tool.execute(
+    // 红线必须先用 check_redline 核对：未核对时即使模型自报 redLineChecked=true 也拒绝
+    ledger.cards = {};
+    const unchecked = await tool.execute(
       "p3",
       {
         plans: [{ name: "三环唑", dosage: "每亩 20 克", citationIds: ["c1"], redLineChecked: true }],
@@ -301,8 +307,228 @@ describe("设备工具消费结构化结果", () => {
       },
       undefined,
     );
+    expect(unchecked.isError).toBe(true);
+    const uncheckedText = unchecked.content[0]?.type === "text" ? unchecked.content[0].text : "";
+    expect(uncheckedText).toContain("未先用 check_redline 核对");
+  });
+
+  it("check_redline 四态判定进账本后，report_prevention 回填 redLineChecked 与红线条；PROHIBITED 拒绝", async () => {
+    const ledger = createEvidenceLedger();
+    const redlineCheck = async (p: { substances: string[] }) => ({
+      crop: "水稻",
+      effectiveFrom: "2026-07-13",
+      source: "农业农村部公告第1039号",
+      versionDate: "2026-12-25",
+      judgements: p.substances.map((s) =>
+        s === "甲胺磷"
+          ? { substance: s, normalized: s, verdict: "PROHIBITED" as const, reason: "列入全面禁用名单", matched: { substance: s, prohibitedScope: "全面禁用", kind: "banned" as const, effectiveFrom: "2026-07-13", source: "公告第1039号" } }
+          : { substance: s, normalized: s, verdict: "NOT_LISTED" as const, reason: "不在现行禁限用名录内" },
+      ),
+    });
+    const base = deps({ kbSearch: async () => [], redlineCheck }, { ledger });
+    const tools = buildToolset(base);
+    const check = tools.find((t) => t.name === "check_redline")!;
+    expect(check).toBeDefined();
+    const checkRes = await check.execute("r1", { substances: ["三环唑", "甲胺磷"] }, undefined);
+    expect(checkRes.isError).not.toBe(true);
+    expect(ledger.redline.get("三环唑")?.verdict).toBe("NOT_LISTED");
+
+    const prev = tools.find((t) => t.name === "report_prevention")!;
+    // 禁用成分进方案 → 拒绝
+    const banned = await prev.execute(
+      "p1",
+      { plans: [{ name: "甲胺磷", activeIngredient: "甲胺磷", dosage: "每亩 100 毫升", citationIds: ["c1"] }], citations: [{ id: "c1", library: "pack", ref: "x", title: "y" }] },
+      undefined,
+    );
+    expect(banned.isError).toBe(true);
+    expect(banned.content[0]?.type === "text" ? banned.content[0].text : "").toContain("PROHIBITED");
+
+    // 已核对成分：redLineChecked 由工具回填，模型手填 false 也会被覆盖为 true
+    ledger.cards = {};
+    const ok = await prev.execute(
+      "p2",
+      {
+        plans: [
+          { name: "三环唑 30% 悬浮剂", activeIngredient: "三环唑", dosage: "每亩 50 克", citationIds: ["c1"], redLineChecked: false },
+          { name: "病情监测与复治", timing: "分蘖期至破口前", citationIds: ["c1"] },
+        ],
+        citations: [{ id: "c1", library: "pack", ref: "x", title: "y" }],
+      },
+      undefined,
+    );
     expect(ok.isError).not.toBe(true);
-    expect(ok.structuredContent).toMatchObject({ plans: [{ name: "三环唑" }], redLineSummary: "已核对现行禁限用名录" });
+    const card = ok.structuredContent as { plans: Array<{ name: string; redLineChecked: boolean }>; redLineSummary?: string };
+    expect(card.plans[0]?.redLineChecked).toBe(true);
+    expect(card.plans[1]?.redLineChecked).toBe(false);
+    expect(card.redLineSummary).toContain("check_redline");
+    expect(card.redLineSummary).toContain("NOT_LISTED");
+  });
+
+  it("只写名称的药剂方案同样参与红线核对；农艺措施不参与", async () => {
+    const ledger = createEvidenceLedger();
+    const redlineCheck = async (p: { substances: string[] }) => ({
+      crop: "水稻",
+      effectiveFrom: "2026-07-13",
+      source: "农业农村部公告第1039号",
+      judgements: p.substances.map((s) => ({ substance: s, normalized: s, verdict: "NOT_LISTED" as const, reason: "不在现行禁限用名录内" })),
+    });
+    const tools = buildToolset(deps({ kbSearch: async () => [], redlineCheck }, { ledger }));
+    const check = tools.find((t) => t.name === "check_redline")!;
+    await check.execute("r1", { substances: ["三环唑"] }, undefined);
+    const prev = tools.find((t) => t.name === "report_prevention")!;
+    const res = await prev.execute(
+      "p1",
+      {
+        plans: [
+          // 模型没填 activeIngredient、也没给剂量（库里无剂量），只写了名称：仍必须核对红线
+          { name: "三环唑（保护性）", timing: "叶瘟初见病斑即施药", citationIds: ["c1"] },
+          { name: "病情监测与二次施药决策（农艺措施）", timing: "施药后 7 天复查", citationIds: ["c1"] },
+        ],
+        citations: [{ id: "c1", library: "pack", ref: "x", title: "y" }],
+      },
+      undefined,
+    );
+    expect(res.isError).not.toBe(true);
+    const card = res.structuredContent as { plans: Array<{ name: string; redLineChecked: boolean }>; redLineSummary?: string };
+    expect(card.plans[0]?.redLineChecked).toBe(true);
+    expect(card.plans[1]?.redLineChecked).toBe(false);
+    expect(card.redLineSummary).toContain("check_redline");
+    expect(card.redLineSummary).toContain("三环唑（保护性）");
+  });
+
+  it("只写名称的药剂方案未核对红线时，报告工具拒绝出卡", async () => {
+    const tools = buildToolset(deps({ kbSearch: async () => [] }));
+    const prev = tools.find((t) => t.name === "report_prevention")!;
+    const res = await prev.execute(
+      "p1",
+      { plans: [{ name: "吡唑醚菌酯（治疗性）", timing: "发病初期", citationIds: ["c1"] }], citations: [{ id: "c1", library: "pack", ref: "x", title: "y" }] },
+      undefined,
+    );
+    expect(res.isError).toBe(true);
+    const text = res.content[0]?.type === "text" ? res.content[0].text : "";
+    expect(text).toContain("未先用 check_redline 核对");
+  });
+
+  it("citations 只给 citeId（不给 ref/title）也能出卡并被回填；缺 ref/title 的未核验引用被剔除", async () => {
+    const hit: KbSearchResult = {
+      id: "entity:maize:maize-fall-armyworm",
+      title: "草地贪夜蛾（秋粘虫）",
+      snippet: "幼虫藏心叶内取食",
+      library: "pack",
+      ref: "官方知识库·玉米分区·草地贪夜蛾",
+      versionDate: "2026-12-30",
+      crop: "maize",
+      layer: "entities",
+    };
+    const ledger = createEvidenceLedger();
+    const tools = buildToolset(deps({ kbSearch: async () => [hit] }, { ledger }));
+    const search = tools.find((t) => t.name === "archive_search")!;
+    await search.execute("c1", { library: "pack", query: "草地贪夜蛾" }, undefined);
+    const diag = tools.find((t) => t.name === "report_diagnosis")!;
+    const ok = await diag.execute(
+      "c2",
+      // 只给 citeId：library/ref/title 全部省略，由工具按检索结果回填（真实会话里模型的写法）
+      { entity: "草地贪夜蛾", crop: "玉米", confidence: 0.8, citations: [{ id: "c1", citeId: "entity:maize:maize-fall-armyworm" }] },
+      undefined,
+    );
+    expect(ok.isError).not.toBe(true);
+    const card = ok.structuredContent as { citations: Array<{ ref: string; title: string; library: string }> };
+    expect(card.citations[0]?.ref).toBe("官方知识库·玉米分区·草地贪夜蛾");
+    expect(card.citations[0]?.title).toBe("草地贪夜蛾（秋粘虫）");
+    expect(card.citations[0]?.library).toBe("pack");
+
+    // citeId 不存在且没给 ref/title → 剔除该引用（不写没有出处的引用），但卡片照常出
+    ledger.cards = {};
+    const bogus = await diag.execute(
+      "c3",
+      { entity: "草地贪夜蛾", crop: "玉米", confidence: 0.8, citations: [{ id: "c1", citeId: "not-a-real-id", library: "pack" }] },
+      undefined,
+    );
+    expect(bogus.isError).not.toBe(true);
+    expect((bogus.structuredContent as { citations: unknown[] }).citations).toHaveLength(0);
+    expect((bogus.details as { unverifiedCitations: string[] }).unverifiedCitations).toContain("not-a-real-id");
+  });
+
+  it("字段不合法被拒时不占位：模型补齐字段重试能正常出卡", async () => {
+    const hit: KbSearchResult = {
+      id: "entity:maize:maize-fall-armyworm",
+      title: "草地贪夜蛾（秋粘虫）",
+      snippet: "幼虫藏心叶内取食",
+      library: "pack",
+      ref: "官方知识库·玉米分区·草地贪夜蛾",
+      versionDate: "2026-12-30",
+      crop: "maize",
+      layer: "entities",
+    };
+    const ledger = createEvidenceLedger();
+    const tools = buildToolset(deps({ kbSearch: async () => [hit] }, { ledger }));
+    const search = tools.find((t) => t.name === "archive_search")!;
+    await search.execute("c1", { library: "pack", query: "草地贪夜蛾" }, undefined);
+    const diag = tools.find((t) => t.name === "report_diagnosis")!;
+
+    // 第一次：confidence 类型不对 → 被拒
+    const rejected = await diag.execute(
+      "c2",
+      { entity: "草地贪夜蛾", crop: "玉米", confidence: "很高" as unknown as number },
+      undefined,
+    );
+    expect(rejected.isError).toBe(true);
+
+    // 第二次：模型补齐字段重试 —— 不应被「本轮已出诊断卡」拦下
+    const retry = await diag.execute(
+      "c3",
+      {
+        entity: "草地贪夜蛾",
+        crop: "玉米",
+        confidence: 0.8,
+        citations: [{ id: "c1", citeId: "entity:maize:maize-fall-armyworm" }],
+      },
+      undefined,
+    );
+    expect(retry.isError).not.toBe(true);
+    expect((retry.details as { skipped?: boolean }).skipped).toBeUndefined();
+    expect((retry.structuredContent as { entity: string }).entity).toBe("草地贪夜蛾");
+
+    // 第三次：卡已真的出了 → 才拦
+    const third = await diag.execute("c4", { entity: "草地贪夜蛾", crop: "玉米", confidence: 0.8 }, undefined);
+    expect((third.details as { skipped?: boolean }).skipped).toBe(true);
+  });
+
+  it("citations 传 citeId 时按真实检索结果回填 ref/title/library；自拼 ref 标记无法核验", async () => {
+    const hit: KbSearchResult = {
+      id: "l3:rice:doses:1",
+      title: "剂量：三环唑",
+      snippet: "防治稻瘟病",
+      library: "pack",
+      ref: "GB/T 8321.1 表1",
+      versionDate: "2026-12-30",
+      crop: "rice",
+      layer: "L3",
+    };
+    const tools = buildToolset(deps({ kbSearch: async () => [hit] }));
+    const search = tools.find((t) => t.name === "archive_search")!;
+    const s = await search.execute("c1", { library: "pack", query: "三环唑" }, undefined);
+    expect(s.content[0]?.type === "text" ? s.content[0].text : "").toContain("citeId=l3:rice:doses:1");
+
+    const diag = tools.find((t) => t.name === "report_diagnosis")!;
+    const r = await diag.execute(
+      "c2",
+      {
+        entity: "稻瘟病",
+        crop: "水稻",
+        confidence: 0.8,
+        citations: [
+          { id: "c1", citeId: "l3:rice:doses:1", library: "pack", ref: "随便写的", title: "随便写的" },
+          { id: "c2", library: "pack", ref: "自己编的出处", title: "编的" },
+        ],
+      },
+      undefined,
+    );
+    expect(r.isError).not.toBe(true);
+    const card = r.structuredContent as { citations: Array<{ id: string; ref: string; title: string }> };
+    expect(card.citations[0]).toMatchObject({ ref: "GB/T 8321.1 表1", title: "剂量：三环唑" });
+    expect(card.citations[1]?.ref).toBe("自己编的出处");
+    expect((r.details as { unverifiedCitations: string[] }).unverifiedCitations).toContain("自己编的出处");
   });
 
   it("默认区/关闭记忆时不暴露 propose_memory；有工作区时可提议记忆", () => {
@@ -320,9 +546,19 @@ describe("设备工具消费结构化结果", () => {
     expect(badBody.isError).toBe(true);
     const badTitle = await tool.execute("c2", { title: "  ", brief: "b", body: {} }, undefined);
     expect(badTitle.isError).toBe(true);
+    // 自创键（旧跑测里模型写过「红线核对」「cases」）被 strict 拒绝，并提示可用字段
+    const invented = await tool.execute("c4", { title: "病例", brief: "b", body: { entity: "稻瘟病", 红线核对: "未禁用", cases: [] } }, undefined);
+    expect(invented.isError).toBe(true);
+    const inventedText = invented.content[0]?.type === "text" ? invented.content[0].text : "";
+    expect(inventedText).toContain("可用字段");
+    expect(inventedText).toContain("caveats");
     const ok = await tool.execute("c3", { title: " 病例 ", brief: " 简述 ", body: { entity: "稻瘟病", confidence: 0.8 } }, undefined);
     expect(ok.isError).not.toBe(true);
     expect(ok.structuredContent).toMatchObject({ title: "病例", brief: "简述", body: { entity: "稻瘟病" } });
+    // body 的 JSON Schema 真实暴露诊断卡字段（不再只是 {type:"object"}）
+    const bodySchema = (tool.parameters as { properties?: { body?: { properties?: Record<string, unknown> } } }).properties?.body;
+    expect(bodySchema?.properties?.entity).toBeDefined();
+    expect(bodySchema?.properties?.citations).toBeDefined();
   });
 
   it("出处规则搬到 report_diagnosis 工具（2026-12-27 精简）：官方包列出 shared/pack 写法，第三方包只列本地/联网/记忆，字段说明在 schema", () => {

@@ -297,6 +297,41 @@ describe("createBridgeRouter（桥接 router module 的真实路由）", () => {
     if (!unknown.ok) expect(unknown.error.code).toBe("unknown_cmd");
   });
 
+  it("redline.check 按会话作物核对；第三方包拒绝；现在时刻（情境日期）透传", async () => {
+    const seen: Array<{ substances: string[]; crop: string; at: Date | undefined }> = [];
+    const store = {
+      sessionRecord: () => ({ workspaceId: "w1", cropPack: null }),
+      recallMemory: () => null,
+      workspaceIdOf: () => "w1",
+    };
+    const officialKb = {
+      search: () => [],
+      checkRedline: (substances: string[], crop: string, at?: Date) => {
+        seen.push({ substances, crop, at });
+        return {
+          crop,
+          effectiveFrom: "2026-07-13",
+          source: "公告第1039号",
+          judgements: substances.map((s) => ({ substance: s, normalized: s, verdict: s === "甲胺磷" ? "PROHIBITED" : "NOT_LISTED", reason: "r" })),
+        };
+      },
+    };
+    const router = createBridgeRouter({ store: store as never, mcp: { call: async () => ({ content: [], isError: false }) } as never, officialKb: officialKb as never, userArchive: { search: () => [] } as never, readAsset: () => null, now: () => new Date("2026-08-06T12:00:00") });
+    router.rememberSessionPack("s1", { official: true, crop: "玉米", knowledgePointer: "maize" });
+    const res = await router.route("redline.check", { sessionId: "s1", substances: ["甲胺磷", "三环唑"] });
+    expect(res.ok).toBe(true);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.crop).toBe("玉米");
+    expect(seen[0]?.at?.getMonth()).toBe(7);
+    if (res.ok) expect((res.result as { judgements: Array<{ verdict: string }> }).judgements.map((j) => j.verdict)).toEqual(["PROHIBITED", "NOT_LISTED"]);
+
+    router.rememberSessionPack("s2", { official: false, crop: "谷子" });
+    const denied = await router.route("redline.check", { sessionId: "s2", substances: ["甲胺磷"] });
+    expect(denied.ok).toBe(false);
+    const missing = await router.route("redline.check", { sessionId: "nope", substances: ["甲胺磷"] });
+    expect(missing.ok).toBe(false);
+  });
+
   it("过期桥请求或坏参数转成 ok:false 而不抛错", async () => {
     const router = makeRouter();
     const bad = await router.route("kb.search", { sessionId: "s1", library: "pack" });

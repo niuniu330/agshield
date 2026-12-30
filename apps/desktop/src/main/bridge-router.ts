@@ -4,8 +4,10 @@
  */
 import {
   a2mBridgeCommands,
+  CROP_LABELS,
   kbSearchParamsSchema,
   kbSearchResultSchema,
+  redlineCheckResultSchema,
   resolvePackCrop,
   type AssetReadResult,
   type KbCrop,
@@ -13,6 +15,7 @@ import {
   type KbSearchResult,
   type OfficialKbSearchRequest,
   type PackInfo,
+  type RedlineCheckResult,
 } from "@agri/domain";
 import type { McpHost } from "./mcp-host.js";
 import type { OfficialKb } from "./kb/official.js";
@@ -97,9 +100,11 @@ export function executeKbSearch(
 export interface BridgeRouterDeps {
   store: Pick<SessionStore, "sessionRecord" | "recallMemory" | "workspaceIdOf">;
   mcp: Pick<McpHost, "call">;
-  officialKb: Pick<OfficialKb, "search">;
+  officialKb: Pick<OfficialKb, "search"> & Partial<Pick<OfficialKb, "checkRedline">>;
   userArchive: Pick<UserArchive, "search">;
   readAsset: (assetId: string) => AssetReadResult | null;
+  /** 判定用「今天」（情境日期 settings.simulatedToday 优先）；缺省用系统时钟。 */
+  now?: () => Date;
 }
 
 export type BridgeResponse =
@@ -135,6 +140,22 @@ export function createBridgeRouter(deps: BridgeRouterDeps): BridgeRouter {
     return executeKbSearch(p, pack, deps.officialKb, deps.userArchive);
   };
 
+  const routeRedlineCheck = (params: unknown): RedlineCheckResult => {
+    const p = a2mBridgeCommands["redline.check"].parse(params);
+    const pack = packForSession(p.sessionId);
+    if (!pack) throw new Error(`会话未打开或不存在：${p.sessionId}`);
+    if (!pack.official) throw new Error("第三方技能包没有官方红线名录，不能核对禁限用名录");
+    if (!deps.officialKb.checkRedline) throw new Error("红线核对不可用（知识库未加载名录判定）");
+    // 作物名：显式传入优先；否则按当前会话作物包的 crop/knowledgePointer 推导
+    let cropLabel = p.crop?.trim() ?? "";
+    if (!cropLabel) {
+      const code = resolvePackCrop(pack);
+      cropLabel = code ? CROP_LABELS[code] : pack.crop;
+    }
+    const result = deps.officialKb.checkRedline(p.substances, cropLabel, deps.now?.());
+    return redlineCheckResultSchema.parse(result);
+  };
+
   return {
     packForSession,
     rememberSessionPack(sessionId, pack) {
@@ -147,6 +168,9 @@ export function createBridgeRouter(deps: BridgeRouterDeps): BridgeRouter {
       try {
         if (cmd === "kb.search") {
           return { ok: true, result: routeKbSearch(params) };
+        }
+        if (cmd === "redline.check") {
+          return { ok: true, result: routeRedlineCheck(params) };
         }
         if (cmd === "memory.recall") {
           const p = a2mBridgeCommands["memory.recall"].parse(params);

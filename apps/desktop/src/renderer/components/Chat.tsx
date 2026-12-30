@@ -968,7 +968,7 @@ function ModelPicker({ provider, onBack }: { provider: ProviderConfig | undefine
           );
         })}
       </div>
-      <div className="mnote">思考档位对不支持的模型/端点自动忽略。</div>
+      <div className="mnote">思考档位同时影响温度（低 0.2 / 中 0.4 / 高 0.7）并透传 reasoning_effort（低/中/高）；不支持的模型/端点会自动忽略 reasoning_effort。</div>
     </>
   );
 }

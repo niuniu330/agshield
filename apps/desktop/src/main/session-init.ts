@@ -2,7 +2,7 @@
  * 会话装配（SessionInit）：把存储事实（SessionStore）与运行时依赖（设置 / MCP / 时钟）拼成 agent 的 session.open 载荷。
  * 存储不读设置、不连 MCP、不取时钟；装配逻辑独立成纯函数，可用假 MCP 与固定日期直接测。
  */
-import { resolveModelConfig, type SessionInit, type SettingsDoc } from "@agri/domain";
+import { effectiveNow, resolveModelConfig, type SessionInit, type SettingsDoc } from "@agri/domain";
 import type { McpHost } from "./mcp-host.js";
 import { toPackInfo } from "./packs.js";
 import type { SessionStore } from "./session-store.js";
@@ -38,7 +38,7 @@ export function buildSessionInit(deps: SessionInitDeps, sessionId: string): Sess
     settings: {
       webSearchEnabled: settings.webSearch.enabled,
       memoryEnabled: settings.memoryEnabled,
-      today: deps.now().toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric", weekday: "long" }),
+      today: effectiveNow(settings, deps.now()).toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric", weekday: "long" }),
     },
     history: deps.store.rows(sessionId),
   };

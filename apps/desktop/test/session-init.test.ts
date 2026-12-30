@@ -117,6 +117,15 @@ describe("buildSessionInit（会话装配）", () => {
     expect(buildSessionInit(deps(), def.id).devices).toEqual({ sensor: false, camera: false });
   });
 
+  it("simulatedToday 设置后系统提示词的「今天」按情境日期（与红线判定同口径）", () => {
+    resetDb();
+    addWorkspace("w1", "东田");
+    const { id } = store.create({ workspaceId: "w1", cropPackId: "builtin-rice", modelSnapshot: null });
+    const simulated = { ...baseSettings, simulatedToday: "2026-08-06" };
+    const init = buildSessionInit(deps({ getSettings: () => simulated }), id);
+    expect(init.settings.today).toBe("2026年8月6日星期四");
+  });
+
   it("memoryEnabled=false 时不注入任何记忆", () => {
     resetDb();
     addWorkspace("w1", "东田");

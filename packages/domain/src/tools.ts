@@ -8,16 +8,18 @@
  */
 import type { AgentTool, McpContentPart } from "@agri/harness";
 import { z } from "zod";
-import { citationSchema, diagnosisCardSchema, preventionBlockSchema, sensorFieldsSchema, type DiagnosisCard, type SensorFields } from "./rows.js";
+import { citationCompleteSchema, citationInputSchema, diagnosisCardSchema, preventionBlockSchema, sensorFieldsSchema, type DiagnosisCard, type SensorFields } from "./rows.js";
 import {
   KB_CROPS,
   KB_QUERY_LAYERS,
   kbSearchParamsSchema,
-  memoryBodySchema,
+  memoryBodyInputSchema,
   type AssetReadResult,
   type DeviceAvailability,
   type KbSearchParams,
   type KbSearchResult,
+  type RedlineCheckResult,
+  type RedlineVerdict,
 } from "./protocol.js";
 import { localDate } from "./date.js";
 import { searchWeb } from "./web-search.js";
@@ -40,9 +42,45 @@ export interface McpCallResult {
 /** 桥方法（main 实现；票 03 §3 的四个数据操作）。 */
 export interface AgentBridge {
   kbSearch(p: KbSearchParams): Promise<KbSearchResult[]>;
+  /** 红线核对：按有效成分对现行禁限用名录判定（四态 + 生效日 + 出处）。 */
+  redlineCheck?(p: { substances: string[]; crop?: string }): Promise<RedlineCheckResult>;
   memoryRecall(memoryId: string): Promise<MemoryRecallResult | null>;
   mcpCall(serverId: string, tool: string, args: Record<string, unknown>): Promise<McpCallResult>;
   assetRead(assetId: string): Promise<AssetReadResult | null>;
+}
+
+/** 一条可被引用的真实检索证据（archive_search / web_search / recall_memory 返回的条目）。 */
+export interface EvidenceEntry {
+  citeId: string;
+  library: "shared" | "pack" | "user-archive" | "web" | "memory";
+  ref: string;
+  title: string;
+  url?: string;
+}
+
+/** 本会话已通过 check_redline 核对的成分判定。 */
+export interface RedlineRecord {
+  substance: string;
+  normalized: string;
+  verdict: RedlineVerdict;
+  reason: string;
+}
+
+/**
+ * 引用与红线凭证账本（会话级）：
+ * - citations：模型在 report_* 里只能引用这里出现过的 citeId，工具按真实检索结果回填 library/ref/title/url；
+ * - redline：report_prevention 的 redLineChecked 只能由这里的判定结果背书，不接受模型自报。
+ */
+export interface EvidenceLedger {
+  citations: Map<string, EvidenceEntry>;
+  redline: Map<string, RedlineRecord>;
+  redlineMeta?: { crop: string; effectiveFrom: string; source: string; versionDate?: string };
+  /** 本轮已出过的卡（每轮开始由调用方重置）：一轮一张诊断卡、一张防治卡，避免同一轮堆多张卡。 */
+  cards: { diagnosis?: boolean; prevention?: boolean };
+}
+
+export function createEvidenceLedger(): EvidenceLedger {
+  return { citations: new Map(), redline: new Map(), cards: {} };
 }
 
 export interface McpToolDecl {
@@ -68,10 +106,15 @@ export interface ToolDeps {
   official: boolean;
   /** 当前作物标签（水稻/小麦/玉米…），用于出处说明里的分区名。 */
   cropLabel: string;
+  /** 会话级引用/红线凭证账本；缺省时 buildToolset 创建一个（工具仍可用，但跨回合不保留）。 */
+  ledger?: EvidenceLedger;
 }
 
 // report_diagnosis 只产出诊断结论；防治建议是独立的 report_prevention 工具（模型按需单独调用）。
-const diagnosisPayloadSchema = diagnosisCardSchema.omit({ prevention: true });
+const diagnosisPayloadSchema = diagnosisCardSchema
+  .omit({ prevention: true })
+  // 入参宽松：只给 citeId 时 library/ref/title 由工具按检索结果回填；落库时再按 citationCompleteSchema 校验
+  .extend({ citations: z.array(citationInputSchema).default([]) });
 /** report_diagnosis 的入参 JSON Schema（Zod v4 生成；模型据此按类型产出参数；属性说明来自 rows.ts 的注释，解析不到时由下面兜底）。 */
 const diagnosisParameters: Record<string, unknown> = { ...z.toJSONSchema(diagnosisPayloadSchema, { io: "input" }) };
 delete diagnosisParameters["$schema"];
@@ -80,7 +123,7 @@ const preventionParameters: Record<string, unknown> = {
   ...z.toJSONSchema(
     preventionBlockSchema.extend({
       title: z.string().default("防治建议"),
-      citations: z.array(citationSchema).default([]),
+      citations: z.array(citationInputSchema).default([]),
     }),
     { io: "input" },
   ),
@@ -233,6 +276,7 @@ function recordOf(v: unknown): Record<string, unknown> | null {
 
 export function makeArchiveSearchTool(deps: ToolDeps): AgentTool {
   const libraries = deps.libraries;
+  const ledger = deps.ledger ?? createEvidenceLedger();
   return {
     name: "archive_search",
     label: "知识库检索",
@@ -317,6 +361,14 @@ export function makeArchiveSearchTool(deps: ToolDeps): AgentTool {
         ...(p.foodCategory ? { foodCategory: p.foodCategory } : {}),
       };
       const results = await deps.bridge.kbSearch(request);
+      for (const r of results) {
+        ledger.citations.set(r.id, {
+          citeId: r.id,
+          library: r.library,
+          ref: r.ref,
+          title: r.title,
+        });
+      }
       const text =
         results.length === 0
           ? "（无命中）知识库中没有找到相关内容。"
@@ -325,9 +377,9 @@ export function makeArchiveSearchTool(deps: ToolDeps): AgentTool {
                 const meta = [r.crop ? `分区 ${r.crop}` : "", r.layer ? `层 ${r.layer}` : "", r.versionDate ? `数据版本 ${r.versionDate}` : ""]
                   .filter(Boolean)
                   .join(" · ");
-                return `[${i + 1}] ${r.title}（出处：${r.ref}${meta ? ` · ${meta}` : ""}）\n${r.snippet}`;
+                return `[${i + 1}] ${r.title}（出处：${r.ref}${meta ? ` · ${meta}` : ""}；citeId=${r.id}）\n${r.snippet}`;
               })
-              .join("\n\n");
+              .join("\n\n") + "\n\n引用这些结果时，citations 里传 citeId 即可，出处字段由工具按检索结果回填。";
       return { content: [{ type: "text", text }], details: { count: results.length }, structuredContent: results };
     },
   };
@@ -338,6 +390,7 @@ export function makeArchiveSearchTool(deps: ToolDeps): AgentTool {
 // ---------------------------------------------------------------------------
 
 export function makeWebSearchTool(deps: ToolDeps): AgentTool {
+  const ledger = deps.ledger ?? createEvidenceLedger();
   return {
     name: "web_search",
     label: "联网检索",
@@ -376,10 +429,16 @@ export function makeWebSearchTool(deps: ToolDeps): AgentTool {
         };
       }
       const text = results
-        .map((r, i) => `[${i + 1}] ${r.title}\n${r.url}\n${r.snippet}`)
+        .map((r, i) => {
+          // 联网结果也进凭证账本：引用时传 citeId，工具回填标题与 URL。
+          const citeId = `web:${i + 1}`;
+          ledger.citations.set(citeId, { citeId, library: "web", ref: r.url, title: r.title, url: r.url });
+          const grade = r.source ? `【${r.source.label}】` : "";
+          return `[${i + 1}] ${grade}${r.title}\n${r.url}\n${r.snippet}\n（citeId=${citeId}）`;
+        })
         .join("\n\n");
       return {
-        content: [{ type: "text", text: `（检索时间：${new Date().toISOString().slice(0, 10)}；结果需自行判断时效）\n\n${text}` }],
+        content: [{ type: "text", text: `（检索时间：${new Date().toISOString().slice(0, 10)}；结果需自行判断时效；标【转载/自媒体】的结果须核对原始出处，不得直接当权威依据）\n\n${text}\n\n引用这些结果时，citations 里传 citeId 即可（library 写 web）。` }],
         details: { count: results.length },
         structuredContent: results,
       };
@@ -488,6 +547,7 @@ export function makeGetCameraSnapshotTool(deps: ToolDeps): AgentTool {
 
 export function makeRecallMemoryTool(deps: ToolDeps): AgentTool | null {
   if (!deps.memoryAvailable) return null;
+  const ledger = deps.ledger ?? createEvidenceLedger();
   return {
     name: "recall_memory",
     label: "取用记忆",
@@ -506,17 +566,173 @@ export function makeRecallMemoryTool(deps: ToolDeps): AgentTool | null {
       if (!m) {
         return { content: [{ type: "text", text: `记忆 ${p.memoryId} 不存在（可能已被用户删除）。` }], details: {}, isError: true };
       }
-      const text = `【记忆】${m.title}（保存于 ${localDate(m.createdAt)}）\n简述：${m.brief}\n正文：${JSON.stringify(m.body)}`;
+      const citeId = `memory:${p.memoryId}`;
+      ledger.citations.set(citeId, { citeId, library: "memory", ref: p.memoryId, title: m.title });
+      const text = `【记忆】${m.title}（保存于 ${localDate(m.createdAt)}）\n简述：${m.brief}\n正文：${JSON.stringify(m.body)}（citeId=${citeId}）`;
       return { content: [{ type: "text", text }], details: m, structuredContent: m };
     },
   };
 }
 
 // ---------------------------------------------------------------------------
+// 5b. check_redline —— 红线核对的唯一入口（四态判定 + 生效日 + 出处）
+// ---------------------------------------------------------------------------
+
+export function makeCheckRedlineTool(deps: ToolDeps): AgentTool | null {
+  if (!deps.official || !deps.bridge.redlineCheck) return null;
+  const ledger = deps.ledger ?? createEvidenceLedger();
+  return {
+    name: "check_redline",
+    label: "核对禁限用名录",
+    kind: "domain",
+    description:
+      "按有效成分对现行禁限用农药名录逐一核对（四态：PROHIBITED 禁用/限用范围命中、RESTRICTED_OTHER 在限用名录但不含该作物、NOT_LISTED 不在现行名录、UNKNOWN_SUBSTANCE 药名无法归一）。出防治卡前必须先调用本工具核对每个药剂成分：report_prevention 的 redLineChecked 只认本工具的判定结果，模型自报无效；判 PROHIBITED 的药剂一律不得进入方案。",
+    parameters: {
+      type: "object",
+      properties: {
+        substances: { type: "array", items: { type: "string" }, minItems: 1, maxItems: 12, description: "有效成分通用名列表（可带含量/剂型，工具会自动归一；复配剂可整串传）" },
+        crop: { type: "string", description: "作物中文名（如 水稻/玉米/小麦）；缺省用当前会话作物" },
+      },
+      required: ["substances"],
+      additionalProperties: false,
+    },
+    outputSchema: { type: "object" },
+    async execute(_id, params) {
+      const raw = recordOf(params) ?? {};
+      const list: unknown = raw.substances;
+      const substances: string[] = [];
+      if (Array.isArray(list)) {
+        for (const v of list) if (typeof v === "string" && v.trim()) substances.push(v.trim());
+      } else if (typeof list === "string" && list.trim()) {
+        substances.push(...list.split(/[,，、;；\n]+/).map((s) => s.trim()).filter(Boolean));
+      }
+      if (substances.length === 0) {
+        return { content: [{ type: "text", text: "substances 不能为空：至少给一个有效成分通用名。" }], details: {}, isError: true };
+      }
+      const crop = typeof raw.crop === "string" && raw.crop.trim() ? raw.crop.trim() : deps.cropLabel;
+      const res = await deps.bridge.redlineCheck!({ substances, crop });
+      for (const j of res.judgements) {
+        const record: RedlineRecord = {
+          substance: j.substance,
+          normalized: j.normalized,
+          verdict: j.verdict,
+          reason: j.reason,
+        };
+        ledger.redline.set(j.substance, record);
+        if (j.normalized) ledger.redline.set(j.normalized, record);
+        // 归一化主干也要能查到：模型写「三环唑（保护性）」时按主干命中
+        const stem = normalizeSubstanceName(j.substance);
+        if (stem) ledger.redline.set(stem, record);
+      }
+      ledger.redlineMeta = { crop: res.crop, effectiveFrom: res.effectiveFrom, source: res.source, versionDate: res.versionDate };
+      const lines = res.judgements.map((j) => {
+        const scope = j.matched ? `；命中条目：${j.matched.substance}（${j.matched.kind === "banned" ? "禁用" : "限用"}·${j.matched.prohibitedScope}，生效 ${j.matched.effectiveFrom}）` : "";
+        return `- ${j.substance} → ${j.verdict}（标准名 ${j.normalized}）：${j.reason}${scope}`;
+      });
+      const text = [
+        `红线核对（名录生效 ${res.effectiveFrom}，来源 ${res.source}${res.versionDate ? `，数据版本 ${res.versionDate}` : ""}）：`,
+        ...lines,
+        "说明：NOT_LISTED 仅表示不在现行禁限用名录，不代表允许；仍须核对登记作物范围、标签剂量与安全间隔期。",
+      ].join("\n");
+      return { content: [{ type: "text", text }], details: res, structuredContent: res };
+    },
+  };
+}
+
+/**
+ * 用会话检索账本回填 citations：模型传 citeId 的条目从真实检索结果取 library/ref/title/url；
+ * 未传 citeId 的条目若 ref 与账本中某条完全一致也视为真实引用；其余返回为「无法核验」列表（调用方决定是否拒绝）。
+ */
+function resolveCitations(
+  citations: Array<z.infer<typeof citationInputSchema>>,
+  ledger: EvidenceLedger,
+): { resolved: Array<z.infer<typeof citationCompleteSchema>>; unknown: string[] } {
+  const unknown: string[] = [];
+  const resolved: Array<z.infer<typeof citationCompleteSchema>> = [];
+  for (const c of citations) {
+    if (c.citeId) {
+      const hit = ledger.citations.get(c.citeId);
+      if (hit) {
+        resolved.push({ ...c, library: hit.library, ref: hit.ref, title: hit.title, ...(hit.url ? { url: hit.url } : {}) });
+        continue;
+      }
+      // 凭证不存在：只有自带 library+ref+title 时才保留原样（标记未核验），否则剔除（不写没有出处的引用）
+      unknown.push(c.citeId);
+      if (c.library && c.ref && c.title) resolved.push({ ...c, library: c.library, ref: c.ref, title: c.title });
+      continue;
+    }
+    const byRef = [...ledger.citations.values()].find((e) => e.ref === c.ref || (e.url && e.url === c.url));
+    if (byRef) {
+      resolved.push({ ...c, library: byRef.library, ref: byRef.ref, title: byRef.title, ...(byRef.url ? { url: byRef.url } : {}) });
+      continue;
+    }
+    unknown.push(c.ref || c.title || c.id);
+    if (c.library && c.ref && c.title) resolved.push({ ...c, library: c.library, ref: c.ref, title: c.title });
+  }
+  return { resolved, unknown };
+}
+
+/**
+ * 去掉方案名里的括号补充、含量与剂型规格，得到可比对的通用名主干。
+ * 「三环唑（保护性）」「30%悬浮剂 三环唑」「吡唑醚菌酯」→ 同一主干。
+ */
+export function normalizeSubstanceName(raw: string): string {
+  return raw
+    .replace(/[（(][^）)]*[）)]/g, " ")
+    .replace(/[0-9０-９]+\s*%/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** 农药通用名常见末字：识别「模型没填 activeIngredient、但写的确实是药剂」的方案。 */
+const PESTICIDE_NAME_TAIL = /(唑|胺|酯|酰|啉|噻|酮|灵|铜|锰|菌素)$/u;
+
+/** 是否属于要参与禁限用红线核对的药剂方案。 */
+export function isPesticidePlan(plan: { name: string; dosage?: string | null; phiDays?: number | null; activeIngredient?: string | null }): boolean {
+  if (plan.activeIngredient || plan.dosage) return true;
+  if (plan.phiDays !== undefined && plan.phiDays !== null) return true;
+  const stem = normalizeSubstanceName(plan.name);
+  return PESTICIDE_NAME_TAIL.test(stem) || stem.includes("·");
+}
+
+/** 在账本里找一个药剂的红线判定：精确名 → 归一化主干 → 名称包含（最长优先）。 */
+function lookupRedline(ledger: EvidenceLedger, names: string[]): RedlineRecord[] {
+  const out: RedlineRecord[] = [];
+  const seen = new Set<string>();
+  const push = (hit: RedlineRecord): void => {
+    if (seen.has(hit.substance)) return;
+    seen.add(hit.substance);
+    out.push(hit);
+  };
+  for (const raw of names) {
+    const name = raw.trim();
+    if (!name) continue;
+    const exact = ledger.redline.get(name);
+    if (exact) {
+      push(exact);
+      continue;
+    }
+    const stem = normalizeSubstanceName(name);
+    const byStem = ledger.redline.get(stem);
+    if (byStem) {
+      push(byStem);
+      continue;
+    }
+    // 名称包含账本里的成分（如「三环唑（保护性）」含「三环唑」）：取最长匹配，避免复配剂误配到单个成分
+    const contained = [...ledger.redline.entries()]
+      .filter(([key]) => key.length > 1 && stem.includes(key))
+      .sort((a, b) => b[0].length - a[0].length);
+    if (contained[0]) push(contained[0][1]);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
 // 6. report_diagnosis —— 结构化诊断结论（票 14 路线 A'：结构化回报工具，零副作用）
 // ---------------------------------------------------------------------------
 
-export function makeReportDiagnosisTool(official: boolean, cropLabel: string): AgentTool {
+export function makeReportDiagnosisTool(official: boolean, cropLabel: string, ledgerInput?: EvidenceLedger): AgentTool {
+  const ledger = ledgerInput ?? createEvidenceLedger();
   return {
     name: "report_diagnosis",
     label: "生成诊断结论",
@@ -524,11 +740,20 @@ export function makeReportDiagnosisTool(official: boolean, cropLabel: string): A
     description: [
       "给出结构化诊断结论卡（只含诊断结论，不含防治方案）；防治建议是独立的 report_prevention 工具，只有用户需要防治决策且依据齐备时才调用。",
       citationRuleText(official, cropLabel),
+      "citations 请优先传 citeId（archive_search/web_search/recall_memory 返回里标注的 citeId），只传 citeId 即可，library/ref/title 工具会按真实检索结果回填；只写不存在的 citeId 或自拼 ref 会被标记无法核验。有检索结果支撑时不要留空 citations。",
       "超出官方资料范围/无法判断的用药问题必须 refused=true，并在 caveats 说明缺少什么依据（不转人工、不外部转介）。",
+      "一轮只出一张诊断卡：同一轮第二次调用会被跳过并提示改写正文，补充信息不要重复出卡。",
     ].join(""),
     parameters: diagnosisParameters,
     outputSchema: { type: "object" },
     execute: async (_id, params) => {
+      // 一轮只出一张诊断卡：重复调用不再报错（避免模型重试风暴），只提示把补充写进正文
+      if (ledger.cards.diagnosis) {
+        return {
+          content: [{ type: "text", text: "本轮诊断卡已出，不再重复出卡；补充或更正请直接写进正文（卡外的新信息）。" }],
+          details: { skipped: true, reason: "本轮已出诊断卡" },
+        };
+      }
       const parsed = diagnosisPayloadSchema.safeParse(normalizeDiagnosisParams(params));
       if (!parsed.success) {
         return {
@@ -537,11 +762,19 @@ export function makeReportDiagnosisTool(official: boolean, cropLabel: string): A
           isError: true,
         };
       }
-      const card = parsed.data as DiagnosisCard;
+      const raw = parsed.data as DiagnosisCard;
+      const { resolved, unknown } = resolveCitations(raw.citations, ledger);
+      const card: DiagnosisCard = { ...raw, citations: resolved };
+      // 真正出卡后才占位：字段不合法被拒时不该占位，否则模型补齐字段重试会被自己的守卫拦下
+      ledger.cards.diagnosis = true;
       const cite = card.citations.map((c) => `「${c.title}」(${c.ref})`).join("；");
+      const warning =
+        unknown.length > 0
+          ? `\n注意：以下出处未能在本会话检索结果中核验（已保留原样，但可能不准确）：${unknown.join("、")}。请改用 archive_search 返回的 citeId。`
+          : "";
       return {
-        content: [{ type: "text", text: `诊断结论：${card.entity}（置信 ${card.confidence}）${cite ? `，出处：${cite}` : ""}` }],
-        details: card,
+        content: [{ type: "text", text: `诊断结论：${card.entity}（置信 ${card.confidence}）${cite ? `，出处：${cite}` : ""}${warning}` }],
+        details: { ...card, unverifiedCitations: unknown },
         structuredContent: card,
       };
     },
@@ -554,11 +787,13 @@ export function makeReportDiagnosisTool(official: boolean, cropLabel: string): A
 
 const preventionPayloadSchema = preventionBlockSchema.extend({
   title: z.string().default("防治建议"),
-  citations: z.array(citationSchema).default([]),
+  // 入参宽松：只给 citeId 时 library/ref/title 由工具按检索结果回填；落库时再按 citationCompleteSchema 校验
+  citations: z.array(citationInputSchema).default([]),
 });
 export type PreventionCard = z.infer<typeof preventionPayloadSchema>;
 
-export function makeReportPreventionTool(official: boolean, cropLabel: string): AgentTool {
+export function makeReportPreventionTool(official: boolean, cropLabel: string, ledgerInput?: EvidenceLedger): AgentTool {
+  const ledger = ledgerInput ?? createEvidenceLedger();
   return {
     name: "report_prevention",
     label: "生成防治建议",
@@ -567,11 +802,19 @@ export function makeReportPreventionTool(official: boolean, cropLabel: string): 
       "给出结构化防治建议卡（药剂/农艺措施、红线核对结论与出处）；与 report_diagnosis 分开，只在用户需要防治方案且依据齐备时调用。",
       "条件已齐全时（用户已明确描述病情或前面已出过诊断卡，能直接判断）也可以不重复出诊断卡、直接调用本工具。",
       "用户只问是什么病时不要调用本工具；无合法依据时不要调用，改在文本说明缺口。",
+      "出卡前必须先调用 check_redline 核对每个药剂成分：每条 plan 传 activeIngredient（或把成分写进 name）；redLineChecked 与 redLineSummary 由工具按 check_redline 的真实判定回填，模型手填无效。未用 check_redline 核对过的药剂会被拒绝；判 PROHIBITED 的成分一律拒绝。农艺措施不要填 activeIngredient。",
       citationRuleText(official, cropLabel, true),
     ].join(""),
     parameters: preventionParameters,
     outputSchema: { type: "object" },
     execute: async (_id, params) => {
+      // 一轮只出一张防治卡：重复调用不再报错（避免模型重试风暴），只提示把补充写进正文
+      if (ledger.cards.prevention) {
+        return {
+          content: [{ type: "text", text: "本轮防治卡已出，不再重复出卡；补充或更正请直接写进正文（卡外的新信息）。" }],
+          details: { skipped: true, reason: "本轮已出防治卡" },
+        };
+      }
       const parsed = preventionPayloadSchema.safeParse(normalizePreventionParams(params));
       if (!parsed.success) {
         return {
@@ -580,33 +823,76 @@ export function makeReportPreventionTool(official: boolean, cropLabel: string): 
           isError: true,
         };
       }
-      const card = parsed.data;
-      const citationIds = new Set(card.citations.map((c) => c.id));
+      const raw = parsed.data;
+      const { resolved, unknown } = resolveCitations(raw.citations, ledger);
+      const citationIds = new Set(resolved.map((c) => c.id));
       const dangling: string[] = [];
       const dosageWithoutSource: string[] = [];
-      for (const plan of card.plans) {
-        if (plan.dosage && plan.citationIds.length === 0) dosageWithoutSource.push(plan.name);
+      const unchecked: string[] = [];
+      const prohibited: string[] = [];
+      const plans = raw.plans.map((plan) => {
         for (const id of plan.citationIds) {
           if (!citationIds.has(id)) dangling.push(`${plan.name} → ${id}`);
         }
-      }
-      if (dangling.length > 0 || dosageWithoutSource.length > 0) {
-        const reasons: string[] = [];
-        if (dangling.length > 0) {
-          reasons.push(`plans[].citationIds 引用了 citations 中不存在的 id：${dangling.join("、")}（请先在 citations 中补充对应出处，或删除失效引用）`);
+        if (plan.dosage && plan.citationIds.length === 0) dosageWithoutSource.push(plan.name);
+        // 红线只认 check_redline 的判定。药剂方案即便模型没填 activeIngredient/剂量也要参与核对：
+        // 否则「三环唑（保护性）」这类只写名称的药剂方案会绕开红线核对。
+        if (!isPesticidePlan(plan)) {
+          return { ...plan, redLineChecked: false };
         }
-        if (dosageWithoutSource.length > 0) {
-          reasons.push(`带剂量的方案未标注出处：${dosageWithoutSource.join("、")}（请为每条带剂量的方案补 citationIds 指向 citations[].id，没有出处的药剂建议不得给具体剂量）`);
+        const names = plan.activeIngredient ? [plan.activeIngredient, plan.name] : [plan.name];
+        const hit = lookupRedline(ledger, names);
+        if (hit.length === 0) {
+          unchecked.push(plan.name);
+          return { ...plan, redLineChecked: false };
         }
+        const worst = hit.find((h) => h.verdict === "PROHIBITED");
+        if (worst) {
+          prohibited.push(`${plan.name} → ${worst.substance} 判定 PROHIBITED（${worst.reason}）`);
+          return { ...plan, redLineChecked: false };
+        }
+        const allOk = hit.every((h) => h.verdict === "NOT_LISTED" || h.verdict === "RESTRICTED_OTHER");
         return {
-          content: [{ type: "text", text: `防治卡出处校验未通过：${reasons.join("；")}` }],
-          details: { dangling, dosageWithoutSource },
+          ...plan,
+          redLineChecked: allOk,
+          activeIngredient: plan.activeIngredient ?? hit[0]?.normalized,
+          note: [plan.note, `红线核对：${hit.map((h) => `${h.substance} ${h.verdict}`).join("；")}`].filter(Boolean).join("；"),
+        };
+      });
+      const reasons: string[] = [];
+      if (dangling.length > 0) reasons.push(`plans[].citationIds 引用了 citations 中不存在的 id：${dangling.join("、")}`);
+      if (dosageWithoutSource.length > 0) reasons.push(`带剂量的方案未标注出处：${dosageWithoutSource.join("、")}（没有出处的药剂建议不得给具体剂量）`);
+      if (prohibited.length > 0) reasons.push(`含禁用/限用命中该作物的成分，不得进入防治方案：${prohibited.join("；")}`);
+      if (unchecked.length > 0) reasons.push(`以下方案未先用 check_redline 核对禁限用名录：${unchecked.join("、")}（请先调 check_redline 核对成分，再重新调用本工具）`);
+      if (reasons.length > 0) {
+        return {
+          content: [{ type: "text", text: `防治卡校验未通过：${reasons.join("；")}` }],
+          details: { dangling, dosageWithoutSource, prohibited, unchecked },
           isError: true,
         };
       }
+      // 红线总体结论由账本回填（不采信模型手写的 redLineSummary）
+      const checked = plans.filter((p) => p.redLineChecked);
+      const pesticidePlans = plans.filter((p) => isPesticidePlan(p));
+      const meta = ledger.redlineMeta;
+      const redLineSummary =
+        pesticidePlans.length === 0
+          ? "本卡为农艺措施，不涉及农药禁限用名录"
+          : checked.length > 0
+            ? `已用 check_redline 核对现行禁限用名录${meta ? `（生效 ${meta.effectiveFrom}，${meta.source}）` : ""}：${checked
+                .map((p) => {
+                  const hit = lookupRedline(ledger, p.activeIngredient ? [p.activeIngredient, p.name] : [p.name]);
+                  return `${p.name}：${hit.map((h) => h.verdict).join("/") || "已核对"}`;
+                })
+                .join("；")}。NOT_LISTED 仅表示不在禁限用名录，不等于允许，仍须按登记标签使用。`
+            : `本卡含 ${pesticidePlans.length} 条药剂方案，但未用 check_redline 核对禁限用名录，不得据此用药。`;
+      const card: PreventionCard = { ...raw, plans, citations: resolved, redLineSummary };
+      // 真正出卡后才占位：字段不合法或红线未核对被拒时不该占位，否则模型补齐后重试会被自己的守卫拦下
+      ledger.cards.prevention = true;
+      const warn = unknown.length > 0 ? `（有 ${unknown.length} 条出处未核验）` : "";
       return {
-        content: [{ type: "text", text: `防治建议：${card.plans.map((p) => p.name).join("、") || "（无方案）"}` }],
-        details: card,
+        content: [{ type: "text", text: `防治建议：${plans.map((p) => p.name).join("、") || "（无方案）"}${warn}` }],
+        details: { ...card, unverifiedCitations: unknown },
         structuredContent: card,
       };
     },
@@ -617,19 +903,22 @@ export function makeReportPreventionTool(official: boolean, cropLabel: string): 
 // 7. propose_memory —— 记忆提案（宿主介导写入，ADR-0021：agent 不落库）
 // ---------------------------------------------------------------------------
 
+const memoryBodyParameters: Record<string, unknown> = { ...z.toJSONSchema(memoryBodyInputSchema, { io: "input" }) };
+delete memoryBodyParameters["$schema"];
+
 export function makeProposeMemoryTool(): AgentTool {
   return {
     name: "propose_memory",
     label: "提议保存记忆",
     kind: "report",
     description:
-      "提议把本次病例保存为长期记忆（用户确认后才落库）。title 一句话概括，brief 两三句简述（会注入未来同田同作物的会话），body 为结构化病例（复用诊断卡字段：entity/confidence/evidence/differentials/citations，以及可选的 prevention 防治块）。只有用户明确希望记住本病例时才提议，不要主动频繁提议。",
+      "提议把本次病例保存为长期记忆（用户确认后才落库）。title 一句话概括，brief 两三句简述（会注入未来同田同作物的会话），body 为结构化病例（只能使用诊断卡字段：entity/entityType/crop/site/severity/confidence/evidence/differentials/citations/prevention/caveats/refused/escalate/dataVersion；不接受自创键名，备注写进 caveats）。只有用户明确说「记住/保存这个病例」或明确同意记住时才提议，不要主动频繁提议。",
     parameters: {
       type: "object",
       properties: {
         title: { type: "string", description: "一句话标题（如：东块田稻飞虱偏重发生，联苯菊酯+吡蚜酮防治）" },
         brief: { type: "string", description: "2-3 句简述（未来会话只注入这一段）" },
-        body: { type: "object", description: "结构化病例（诊断卡字段）" },
+        body: { ...memoryBodyParameters, description: "结构化病例（诊断卡字段；未知键会被拒绝，备注写 caveats）" },
       },
       required: ["title", "brief", "body"],
       additionalProperties: false,
@@ -642,10 +931,16 @@ export function makeProposeMemoryTool(): AgentTool {
       if (!title) {
         return { content: [{ type: "text", text: "记忆标题不能为空。" }], details: {}, isError: true };
       }
-      const body = memoryBodySchema.safeParse(p.body);
+      const body = memoryBodyInputSchema.safeParse(p.body);
       if (!body.success) {
+        const details = body.error.issues.map((i) => `${i.path.join(".") || "body"} ${i.message}`).join("; ");
         return {
-          content: [{ type: "text", text: `记忆正文不是结构化病例：${body.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}` }],
+          content: [
+            {
+              type: "text",
+              text: `记忆正文不是结构化病例：${details}。可用字段：entity/entityType/crop/site/severity/confidence/evidence/differentials/citations/prevention/caveats/refused/escalate/dataVersion（不要自创键名，备注写进 caveats）。`,
+            },
+          ],
           details: {},
           isError: true,
         };
@@ -686,16 +981,21 @@ export function makeMcpTool(decl: McpToolDecl, deps: ToolDeps): AgentTool {
 // ---------------------------------------------------------------------------
 
 export function buildToolset(deps: ToolDeps): AgentTool[] {
+  // 同一 toolset 内的所有工具共用一份凭证账本：archive_search 登记、report_* 回填与校验。
+  const ledger = deps.ledger ?? createEvidenceLedger();
+  const shared: ToolDeps = { ...deps, ledger };
   const tools: AgentTool[] = [];
-  tools.push(makeArchiveSearchTool(deps));
-  tools.push(makeWebSearchTool(deps));
+  tools.push(makeArchiveSearchTool(shared));
+  tools.push(makeWebSearchTool(shared));
   // 设备工具按会话所属工作区的设备配置存在性注册（票 43）：没配 → 模型读不到这两个工具
-  if (deps.devices.sensor) tools.push(makeGetSensorDataTool(deps));
-  if (deps.devices.camera) tools.push(makeGetCameraSnapshotTool(deps));
-  const recall = makeRecallMemoryTool(deps);
+  if (deps.devices.sensor) tools.push(makeGetSensorDataTool(shared));
+  if (deps.devices.camera) tools.push(makeGetCameraSnapshotTool(shared));
+  const recall = makeRecallMemoryTool(shared);
   if (recall) tools.push(recall);
-  tools.push(makeReportDiagnosisTool(deps.official, deps.cropLabel));
-  tools.push(makeReportPreventionTool(deps.official, deps.cropLabel));
+  const redline = makeCheckRedlineTool(shared);
+  if (redline) tools.push(redline);
+  tools.push(makeReportDiagnosisTool(deps.official, deps.cropLabel, ledger));
+  tools.push(makeReportPreventionTool(deps.official, deps.cropLabel, ledger));
   // 默认区没有工作区（记忆按工作区隔离，ADR-0020/0021）：不暴露 propose_memory，避免产生无法落库的死路卡片。
   if (deps.memoryWritable) tools.push(makeProposeMemoryTool());
   for (const decl of deps.mcpTools) {

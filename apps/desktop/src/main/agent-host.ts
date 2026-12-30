@@ -9,7 +9,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createInterface } from "node:readline";
 import { appendFileSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import { envelopeSchema, resolveModelConfig } from "@agri/domain";
+import { effectiveNow, envelopeSchema, resolveModelConfig } from "@agri/domain";
 import { a2mEvents, PROTOCOL_VERSION, type M2rEventMessage, type SessionInit, type SettingsDoc } from "@agri/domain";
 import type { McpHost } from "./mcp-host.js";
 import type { OfficialKb } from "./kb/official.js";
@@ -64,6 +64,8 @@ export class AgentHost {
       officialKb,
       userArchive,
       readAsset: (assetId) => assets.llmImage(assetId),
+      // 红线判定与系统提示词“今天”同一口径：情境日期优先
+      now: () => effectiveNow(this.getSettings(), this.now()),
     });
   }
 

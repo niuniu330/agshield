@@ -97,6 +97,10 @@ async function* streamOpenAiCompletions(
   yield { type: "start" };
 
   const partial: AssistantMessage = { role: "assistant", content: [], timestamp: Date.now() };
+  // 正文/思考流按块累积进 partial.content：done 的 message 会原样进入下一轮上下文。
+  // 连续 delta 合并到同一个块，避免每 token 一个 content 元素。
+  let thinkingBlock: Extract<AssistantMessage["content"][number], { type: "thinking" }> | null = null;
+  let textBlock: Extract<AssistantMessage["content"][number], { type: "text" }> | null = null;
   // 工具调用增量按 index 累计
   const tcAcc = new Map<number, { id: string; name: string; args: string; emitted: boolean }>();
 
@@ -112,6 +116,8 @@ async function* streamOpenAiCompletions(
   }
   if (typeof model.temperature === "number") body.temperature = model.temperature;
   if (model.maxOutputTokens > 0) body.max_tokens = model.maxOutputTokens;
+  // 思考档位 → reasoning_effort（OpenAI Chat Completions 兼容参数；不支持的端点会忽略）
+  if (model.reasoningEffort) body.reasoning_effort = model.reasoningEffort;
 
   let includeUsage = true;
 
@@ -189,10 +195,20 @@ async function* streamOpenAiCompletions(
         if (delta) {
           const reasoning = (delta.reasoning_content ?? delta.reasoning) as string | undefined;
           if (typeof reasoning === "string" && reasoning.length > 0) {
+            if (!thinkingBlock) {
+              thinkingBlock = { type: "thinking", thinking: "" };
+              partial.content.push(thinkingBlock);
+            }
+            thinkingBlock.thinking += reasoning;
             yield { type: "thinking_delta", thinking: reasoning };
           }
           const content = delta.content as string | undefined;
           if (typeof content === "string" && content.length > 0) {
+            if (!textBlock) {
+              textBlock = { type: "text", text: "" };
+              partial.content.push(textBlock);
+            }
+            textBlock.text += content;
             yield { type: "text_delta", text: content };
           }
           const toolCalls = delta.tool_calls as Array<Record<string, unknown>> | undefined;

@@ -27,7 +27,7 @@ import { request } from "../../rpc";
 import { assetUrl } from "../../lib/assets";
 import { useSmoothText } from "../../lib/useSmoothText";
 import { PhraseSpans } from "./Markdown";
-import { SENSOR_FIELD_LABELS, cropLabel, memoryProposalStructuredSchema, toolPresentation } from "@agri/domain";
+import { SENSOR_FIELD_LABELS, cropLabel, isPesticidePlan, memoryProposalStructuredSchema, toolPresentation } from "@agri/domain";
 import type {
   Citation,
   ConversationRow,
@@ -544,9 +544,17 @@ export function PreventionPlanView({
   onCiteHide?: () => void;
 }): React.ReactNode {
   const map = new Map((citations ?? []).map((c) => [c.id, c]));
-  const allChecked = plans.length > 0 && plans.every((p) => p.redLineChecked);
-  const redWarn = !allChecked;
-  const red = redLineSummary ?? (allChecked ? "已核对现行禁限用名录" : "部分方案尚未核对禁限用名录，请以标签登记与当地植保部门指导为准");
+  // 红线横幅只看药剂方案：农艺措施（监测/时机安排/释放天敌）不涉及禁限用名录，不应触发黄色警告。
+  const chemicalPlans = plans.filter((p) => isPesticidePlan(p));
+  const allChecked = chemicalPlans.length > 0 && chemicalPlans.every((p) => p.redLineChecked);
+  const redWarn = chemicalPlans.length > 0 && !allChecked;
+  const red =
+    redLineSummary ??
+    (chemicalPlans.length === 0
+      ? "本卡为农艺措施，不涉及农药禁限用名录"
+      : allChecked
+        ? "已核对现行禁限用名录"
+        : "部分方案尚未核对禁限用名录，请以标签登记与当地植保部门指导为准");
   return (
     <div className="blk plan">
       <div className="ov">
@@ -559,11 +567,13 @@ export function PreventionPlanView({
         if (p.dosage) parts.push(p.dosage);
         if (p.phiDays !== undefined) parts.push(`安全间隔期 ${p.phiDays} 天`);
         if (p.note) parts.push(p.note);
+        const chemical = isPesticidePlan(p);
         return (
           <div key={i} className="pi">
             <span className="n">{i + 1}</span>
             <div>
               <strong>{p.name}</strong>
+              {!chemical ? <span className="badge mute">农艺措施</span> : null}
               {parts.length > 0 ? `：${parts.join("；")}` : ""}
               {p.citationIds.map((id) => {
                 const c = map.get(id);

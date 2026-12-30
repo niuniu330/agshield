@@ -31,14 +31,16 @@ export function smokeFauxScript(): FauxScriptStep[] {
       },
     },
     {
+      toolCall: { id: "call_redline", name: "check_redline", arguments: { substances: ["吡蚜酮"] } },
+    },
+    {
       toolCall: {
         id: "call_3",
         name: "report_prevention",
         arguments: {
           title: "防治建议",
-          redLineSummary: "已核对现行禁限用名录（公告第 1039 号）",
           citations: [{ id: "c1", library: "pack", ref: "官方知识库·水稻分区·稻飞虱", title: "全国农技中心·年度水稻病虫害防控技术方案" }],
-          plans: [{ name: "吡蚜酮", timing: "分蘖期百丛虫量 1000 头以上达标防治", citationIds: ["c1"], redLineChecked: true, note: "安全间隔期以农药标签为准" }],
+          plans: [{ name: "吡蚜酮", activeIngredient: "吡蚜酮", timing: "分蘖期百丛虫量 1000 头以上达标防治", citationIds: ["c1"], redLineChecked: true, note: "安全间隔期以农药标签为准" }],
         },
       },
     },

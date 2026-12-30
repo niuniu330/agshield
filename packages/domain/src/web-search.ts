@@ -6,6 +6,8 @@ export interface WebSearchHit {
   title: string;
   url: string;
   snippet: string;
+  /** 来源分级（结果标注，仅提示可信度，不拦截）。 */
+  source?: { grade: "official" | "reprint" | "unknown"; label: string };
 }
 
 export interface WebSearchOutcome {
@@ -15,6 +17,54 @@ export interface WebSearchOutcome {
 
 const DEFAULT_SEARXNG_BASE = "https://degoog.org";
 const EXA_MCP_URL = "https://mcp.exa.ai/mcp";
+/** 单个出口超时（毫秒）：出口 403/无响应时快速失败，不让整轮等 3 秒以上。 */
+const ENGINE_TIMEOUT_MS = 6000;
+/** 出口熔断：连续失败达阈值后，在冷却期内直接跳过该出口（避免每次查询都白等）。 */
+const BREAKER_THRESHOLD = 2;
+const BREAKER_COOLDOWN_MS = 5 * 60 * 1000;
+
+interface BreakerState {
+  failures: number;
+  openUntil: number;
+}
+const breakers = new Map<string, BreakerState>();
+
+function withTimeout(signal: AbortSignal | undefined, ms: number): { signal: AbortSignal; cleanup: () => void } {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new Error("搜索出口超时")), ms);
+  const onAbort = (): void => controller.abort(signal?.reason);
+  if (signal) {
+    if (signal.aborted) controller.abort(signal.reason);
+    else signal.addEventListener("abort", onAbort, { once: true });
+  }
+  return {
+    signal: controller.signal,
+    cleanup: () => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", onAbort);
+    },
+  };
+}
+
+/** 来源分级：官方/科研一级来源 vs 转载/聚合站点；模型据此判断可信度（仅提示，不拦截）。 */
+const FIRST_PARTY_HOSTS = [
+  "gov.cn", "edu.cn", "ac.cn", "org.cn", "moa.gov.cn", "agri.cn", "icama.cn",
+  "eppo.int", "fao.org", "ipm.ucanr.edu", "cropprotectionnetwork.org", "irri.org",
+  "cnki.net", "chinagrisci.com", "openstd.samr.gov.cn", "vipplant.com",
+];
+const REPRINT_HINTS = ["toutiao.com", "163.com", "qq.com", "sohu.com", "sina.", "baijiahao", "zhihu.com", "douyin", "kuaishou", "xiaohongshu"];
+
+export function gradeSource(url: string): { grade: "official" | "reprint" | "unknown"; label: string } {
+  let host = "";
+  try {
+    host = new URL(url).hostname.toLowerCase();
+  } catch {
+    return { grade: "unknown", label: "来源未知" };
+  }
+  if (FIRST_PARTY_HOSTS.some((d) => host === d || host.endsWith(`.${d}`))) return { grade: "official", label: "官方/学术来源" };
+  if (REPRINT_HINTS.some((d) => host.includes(d))) return { grade: "reprint", label: "转载/自媒体（需核对原始出处）" };
+  return { grade: "unknown", label: "第三方站点" };
+}
 
 async function searxngSearch(baseUrl: string, query: string, limit: number, signal?: AbortSignal): Promise<WebSearchHit[]> {
   const url = `${baseUrl.replace(/\/+$/, "")}/search?q=${encodeURIComponent(query)}&format=json`;
@@ -94,31 +144,60 @@ function isPublicHttpUrl(raw: string): boolean {
 }
 
 /** 按优先级尝试出口，返回第一个非空结果；全部失败返回 failures（不静默）。 */
+/** 出口是否处于熔断冷却期；冷却结束后放行一次（半开）。 */
+function breakerOpen(name: string, now: number): boolean {
+  const b = breakers.get(name);
+  if (!b || b.openUntil <= now) return false;
+  return true;
+}
+
+function noteOutcome(name: string, ok: boolean, now: number): void {
+  const prev = breakers.get(name) ?? { failures: 0, openUntil: 0 };
+  if (ok) {
+    breakers.delete(name);
+    return;
+  }
+  const failures = prev.failures + 1;
+  breakers.set(name, { failures, openUntil: failures >= BREAKER_THRESHOLD ? now + BREAKER_COOLDOWN_MS : 0 });
+}
+
 export async function searchWeb(
   p: { query: string; limit: number; mode: "default" | "custom"; customSearxngUrl?: string },
   signal?: AbortSignal,
 ): Promise<WebSearchOutcome> {
-  const engines: Array<() => Promise<WebSearchHit[]>> = [];
+  const engines: Array<{ name: string; run: (s: AbortSignal) => Promise<WebSearchHit[]> }> = [];
   if (p.mode === "custom") {
     const baseUrl = p.customSearxngUrl?.trim();
     if (!baseUrl) return { results: [], failures: ["请在设置中填写自建 SearXNG 地址"] };
-    engines.push(() => searxngSearch(baseUrl, p.query, p.limit, signal));
+    engines.push({ name: `searxng:${baseUrl}`, run: (s) => searxngSearch(baseUrl, p.query, p.limit, s) });
   } else {
-    engines.push(() => searxngSearch(DEFAULT_SEARXNG_BASE, p.query, p.limit, signal));
-    engines.push(() => exaMcpSearch(p.query, p.limit, signal));
+    engines.push({ name: "degoog", run: (s) => searxngSearch(DEFAULT_SEARXNG_BASE, p.query, p.limit, s) });
+    engines.push({ name: "exa", run: (s) => exaMcpSearch(p.query, p.limit, s) });
   }
   const failures: string[] = [];
+  const now = Date.now();
   for (const engine of engines) {
     signal?.throwIfAborted();
+    if (breakerOpen(engine.name, now)) {
+      // 熔断期内直接跳过，不再白等一个超时
+      failures.push(`${engine.name} 熔断中（连续失败，稍后自动重试）`);
+      continue;
+    }
+    const timeout = withTimeout(signal, ENGINE_TIMEOUT_MS);
     try {
-      const results = (await engine()).filter((r) => isPublicHttpUrl(r.url));
+      const results = (await engine.run(timeout.signal)).filter((r) => isPublicHttpUrl(r.url));
       if (results.length === 0) {
-        failures.push("出口返回 0 条");
+        noteOutcome(engine.name, false, now);
+        failures.push(`${engine.name} 返回 0 条`);
         continue;
       }
-      return { results, failures };
+      noteOutcome(engine.name, true, now);
+      return { results: results.map((r) => ({ ...r, source: gradeSource(r.url) })), failures };
     } catch (err) {
+      noteOutcome(engine.name, false, now);
       failures.push(err instanceof Error ? err.message : String(err));
+    } finally {
+      timeout.cleanup();
     }
   }
   return { results: [], failures };

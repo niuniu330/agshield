@@ -13,9 +13,13 @@ import {
   packInfoSchema,
   parseR2mCommand,
   parseR2mResult,
+  patchSettings,
+  resolveModelConfig,
+  effectiveNow,
   r2mCommands,
   r2mResults,
   PROVINCES,
+  redlineCheckResultSchema,
 } from "../src/protocol.js";
 import { conversationRowSchema } from "../src/rows.js";
 
@@ -84,6 +88,44 @@ describe("settings / pack（票 08/21）", () => {
     expect(s.webSearch.mode).toBe("default");
     expect(s.memoryEnabled).toBe(true);
     expect(s.sensorPollSeconds).toBe(2.5);
+  });
+  it("情境日期：simulatedToday 可设置/清除，effectiveNow 按它算「今天」，非法格式被拒", () => {
+    const base = settingsSchema.parse({});
+    const withDate = patchSettings(base, { simulatedToday: "2026-08-06" });
+    expect(withDate.simulatedToday).toBe("2026-08-06");
+    expect(effectiveNow(withDate, new Date("2026-12-30T08:00:00")).getMonth()).toBe(7);
+    const cleared = patchSettings(withDate, { simulatedToday: null });
+    expect(cleared.simulatedToday).toBeUndefined();
+    expect(effectiveNow(cleared, new Date("2026-12-30T08:00:00")).getMonth()).toBe(11);
+    expect(() => patchSettings(base, { simulatedToday: "2026/08/06" })).toThrow();
+  });
+  it("思考档位经 ModelConfig.think 透传（resolveModelConfig）", () => {
+    const s = settingsSchema.parse({
+      model: {
+        providers: [{ id: "p1", name: "P", baseUrl: "https://x/v1", apiKey: "k", models: [{ id: "m1", contextWindow: 1000, maxOutputTokens: 100 }] }],
+        activeProviderId: "p1",
+        activeModelId: "m1",
+        think: "high",
+      },
+    });
+    const cfg = resolveModelConfig(s);
+    expect(cfg?.think).toBe("high");
+    expect(cfg?.temperature).toBe(0.7);
+  });
+  it("redline.check 桥命令与结果形状（四态 + 名录元数据）", () => {
+    const cmd = a2mBridgeCommands["redline.check"].parse({ sessionId: "s1", substances: ["甲胺磷", "三环唑"], crop: "水稻" });
+    expect(cmd.substances).toEqual(["甲胺磷", "三环唑"]);
+    expect(() => a2mBridgeCommands["redline.check"].parse({ sessionId: "s1", substances: [] })).toThrow();
+    const r = redlineCheckResultSchema.parse({
+      crop: "水稻",
+      effectiveFrom: "2026-07-13",
+      source: "公告第1039号",
+      judgements: [
+        { substance: "甲胺磷", normalized: "甲胺磷", verdict: "PROHIBITED", reason: "禁用", matched: { substance: "甲胺磷", prohibitedScope: "全面禁用", kind: "banned", effectiveFrom: "2026-07-13", source: "公告第1039号" } },
+        { substance: "三环唑", normalized: "三环唑", verdict: "NOT_LISTED", reason: "不在名录" },
+      ],
+    });
+    expect(r.judgements.map((j) => j.verdict)).toEqual(["PROHIBITED", "NOT_LISTED"]);
   });
   it("libraries 字段可表达收窄（结构性收窄在包装载与装配层实施，见 librariesForPack）", () => {
     const third = packInfoSchema.parse({ id: "x", name: "x", crop: "x", version: "0.1.0", official: false, libraries: ["user-archive"] });

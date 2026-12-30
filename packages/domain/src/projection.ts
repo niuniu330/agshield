@@ -3,7 +3,7 @@
  * UI 只装配行，不做语义推断；新增一种行 = 投影 + 渲染两端同时改。
  */
 import type { AgentEvent, AssistantMessage } from "@agri/harness";
-import { citationSchema, diagnosisCardSchema, preventionBlockSchema, type ConversationRow, type RowDelta } from "./rows.js";
+import { citationCompleteSchema, diagnosisCardSchema, preventionBlockSchema, type ConversationRow, type RowDelta } from "./rows.js";
 import { cameraStructuredSchema, sensorStructuredSchema, toolLabel } from "./tool-presentation.js";
 
 export interface AssetMeta {
@@ -343,7 +343,7 @@ export function createProjection(seed: ConversationRow[] = [], firstRowId = 1): 
             if (parsedPrevention.success) {
               const citations = Array.isArray(prevention.citations)
                 ? prevention.citations.flatMap((c) => {
-                    const p = citationSchema.safeParse(c);
+                    const p = citationCompleteSchema.safeParse(c);
                     return p.success ? [p.data] : [];
                   })
                 : [];

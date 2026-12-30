@@ -127,6 +127,23 @@ export const TOOL_PRESENTATION: Record<string, ToolPresentation> = {
     argDetail: (args) => str(args, "memoryId") || "记忆",
     resultDetail: () => "已取用",
   },
+  check_redline: {
+    label: "核对禁限用名录",
+    verb: "核对禁限用名录",
+    glyph: "check",
+    argDetail: (args) => {
+      const list = args["substances"];
+      const names = Array.isArray(list) ? list.map(String) : typeof list === "string" ? [list] : [];
+      return names.length > 0 ? names.join("、") : "有效成分";
+    },
+    resultDetail: (row) => {
+      const out = row.output ?? "";
+      const verdicts = [...out.matchAll(/→\s*(PROHIBITED|RESTRICTED_OTHER|NOT_LISTED|UNKNOWN_SUBSTANCE)/g)].map((m) => m[1]);
+      if (verdicts.length === 0) return firstLine(out);
+      const uniq = [...new Set(verdicts)];
+      return uniq.length === 1 ? uniq[0]! : uniq.join(" / ");
+    },
+  },
   report_diagnosis: {
     label: "诊断报告",
     verb: "诊断报告正在生成中",

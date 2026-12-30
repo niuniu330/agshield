@@ -3,7 +3,7 @@
  * 约定：executeAgentCommand 返回即代表命令已被接受；抛出则代表拒绝。
  * 调用方（index.ts）必须为每个 req 发送恰好一个 res（成功或失败），禁止提前 return 吞掉回执。
  */
-import { m2aCommands, type AssetReadResult, type KbSearchResult, type McpCallResult, type MemoryRecallResult, type RowDelta, type SessionInit } from "@agri/domain";
+import { m2aCommands, type AssetReadResult, type KbSearchResult, type McpCallResult, type MemoryRecallResult, type RedlineCheckResult, type RowDelta, type SessionInit } from "@agri/domain";
 import { createFauxStreamFn } from "@agri/harness";
 import { SessionRuntime, type Bridge } from "./session.js";
 import { smokeFauxScript } from "./smoke-script.js";
@@ -59,6 +59,7 @@ export function createAgentCommandHandler(deps: AgentCommandDeps): {
   /** 唯一的 Bridge 构造处：wire 命令名与返回类型集中在这里，调用方只看见 Bridge。 */
   const createBridge = (call: typeof bridgeCall): Bridge => ({
     kbSearch: (p) => call<KbSearchResult[]>("kb.search", { ...p }),
+    redlineCheck: (p) => call<RedlineCheckResult>("redline.check", { ...p }),
     memoryRecall: (sessionId, memoryId) => call<MemoryRecallResult | null>("memory.recall", { sessionId, memoryId }),
     mcpCall: (sessionId, serverId, tool, args) => call<McpCallResult>("mcp.call", { sessionId, serverId, tool, args }),
     assetRead: (sessionId, assetId) => call<AssetReadResult | null>("asset.read", { sessionId, assetId }),
@@ -71,6 +72,11 @@ export function createAgentCommandHandler(deps: AgentCommandDeps): {
   };
   const lazyBridge: Bridge = {
     kbSearch: (p) => requireBridge().kbSearch(p),
+    redlineCheck: (p) => {
+      const bridge = requireBridge();
+      if (!bridge.redlineCheck) throw new Error("红线核对桥未就绪");
+      return bridge.redlineCheck(p);
+    },
     memoryRecall: (sessionId, memoryId) => requireBridge().memoryRecall(sessionId, memoryId),
     mcpCall: (sessionId, serverId, tool, args) => requireBridge().mcpCall(sessionId, serverId, tool, args),
     assetRead: (sessionId, assetId) => requireBridge().assetRead(sessionId, assetId),

@@ -57,7 +57,15 @@ describe.skipIf(!existsSync(agentEntry))("AgentHost ↔ agent 子进程命令回
       agentEntry,
       store,
       { toolDeclarations: () => [], workspaceDevices: () => ({ sensor: false, camera: false }), ensureWorkspaceDevices: async () => ({ sensor: false, camera: false }), call: async () => ({}) } as never,
-      {} as never,
+      {
+        search: () => [],
+        checkRedline: (substances: string[], crop: string) => ({
+          crop,
+          effectiveFrom: "2026-07-13",
+          source: "公告第1039号",
+          judgements: substances.map((s) => ({ substance: s, normalized: s, verdict: "NOT_LISTED", reason: "不在现行禁限用名录内" })),
+        }),
+      } as never,
       {} as never,
       () => settings,
       {

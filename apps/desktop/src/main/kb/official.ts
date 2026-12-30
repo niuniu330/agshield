@@ -16,9 +16,9 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import { z, type ZodType } from "zod";
 import { CROP_LABELS, KB_CROPS as CROPS, type OfficialKbSearchRequest } from "@agri/domain";
-import type { Db, KbSearchResultLike } from "./types.js";
+import type { Db, KbSearchResultLike, RedlineCheckResult } from "./types.js";
 import { getKv, setKv } from "../db.js";
-import { ftsMatchExpr, likeTerms, splitQueryTerms } from "./fts.js";
+import { selectSearchTerms, splitQueryTerms } from "./fts.js";
 import {
   KnowledgeSchemaError,
   OPTIONAL_PACK_FILE_SPECS,
@@ -86,6 +86,8 @@ export interface OfficialKb {
   banlist(): { entries: BanEntry[]; effectiveFrom: string; source: string; sourceUrl: string };
   /** L1 禁限用四态判定（按当前日期对名录生效日求值；NOT_LISTED 不等于允许）。 */
   judge(substance: string, crop?: Crop | string, at?: Date): L1Judgement;
+  /** 批量红线核对：返回每个成分的四态判定 + 名录生效日/出处（check_redline 工具的数据源）。 */
+  checkRedline(substances: string[], cropLabel: string, at?: Date): RedlineCheckResult;
   seedVersion(): string;
   rebuildIfNeeded(): void;
 }
@@ -95,12 +97,13 @@ interface BanlistSummary {
   effectiveFrom: string;
   source: string;
   sourceUrl: string;
+  versionDate?: string;
 }
 
 interface Snapshot {
   source: "v2";
   entities: KbEntity[];
-  ban: BanlistSummary;
+  ban: BanlistSummary & { versionDate?: string };
   version: string;
   rows: FtsRow[];
   /** 药名别名 → 标准名；activeIngredient 检索时归一化用（drug alias normalization）。 */
@@ -333,9 +336,20 @@ function loadV2(knowledgeDir: string): Snapshot {
     effectiveFrom: banEffectiveFrom(ban),
     source: sharedManifest.sources[0]?.ref ?? ban.note,
     sourceUrl: sharedManifest.sources[0]?.url ?? "",
+    versionDate: ban.versionDate,
   };
   for (const [i, e] of ban.entries.entries()) {
     const ref = firstCitationRef(e);
+    // active_ingredient 写归一化后的标准名（含括号别名拆分），供 archive_search 的 activeIngredient 精确命中。
+    const names = new Set<string>();
+    for (const part of `${e.substance}`.split(/[、,，;；/]/)) {
+      const cleaned = part.replace(/[（(].*?[）)]/g, "").trim();
+      if (cleaned) names.add(cleaned);
+    }
+    for (const m of e.substance.matchAll(/[（(]([^）)]+)[）)]/g)) {
+      const inner = m[1]?.trim();
+      if (inner) names.add(inner);
+    }
     pushRow({
       id: `ban:${i}`,
       title: `禁限用名录：${e.substance}`,
@@ -345,6 +359,7 @@ function loadV2(knowledgeDir: string): Snapshot {
       partition: "pesticide-banlist",
       layer: "shared",
       versionDate: e.effectiveFrom,
+      activeIngredient: [...names].join(","),
     });
   }
   if (ban.entries.length > 0) {
@@ -586,10 +601,11 @@ function pushCropRows(
   }
 
   // L0 入口词表
+  const entityNamesForRefs = new Map(entitiesFile.entries.map((e) => [e.id, e.name]));
   const l0 = read("l0-lexicon.json", l0FileSchema);
   for (const [i, entry] of l0.entries.entries()) {
     const ids = entry.mapsToEntityIds ?? [];
-    const maps = ids.length > 0 ? ids.join("、") : (entry.mapsToStage ?? "");
+    const maps = ids.map((id) => `${entityNamesForRefs.get(id) ?? id}（${id}）`).join("、") || (entry.mapsToStage ?? "");
     packRow({
       id: `l0:${crop}:${entry.id ?? i}`,
       title: `入口词：${entry.surface}`,
@@ -619,11 +635,21 @@ function pushCropRows(
 
   // L2 成对/成组鉴别
   const l2 = read("l2-differentials.json", l2FileSchema);
+  const entityOf = new Map(entitiesFile.entries.map((e) => [e.id, e]));
   for (const entry of l2.entries) {
+    const entityNames = entry.entityIds.map((id) => entityOf.get(id)?.name ?? id);
+    // 别名一并写入：用户查「褐飞虱/白背飞虱/灰飞虱」也要能命中「稻飞虱 / 稻叶蝉」这对鉴别
+    const aliasBits = entry.entityIds
+      .map((id) => {
+        const e = entityOf.get(id);
+        return e && e.aliases.length > 0 ? `${e.name}别名：${e.aliases.join("、")}` : "";
+      })
+      .filter(Boolean)
+      .join("；");
     packRow({
       id: `l2:${crop}:${entry.id}`,
-      title: `鉴别：${entry.entityIds.join(" / ")}`,
-      text: `${recordText({ 特征: entry.features, 判定: entry.decisionNote })}（出处：${firstCitationRef(entry)}）`,
+      title: `鉴别：${entityNames.join(" / ")}`,
+      text: `对象：${entityNames.join("、")}（${entry.entityIds.join("、")}）${aliasBits ? `；${aliasBits}` : ""}。${recordText({ 特征: entry.features, 判定: entry.decisionNote })}（出处：${firstCitationRef(entry)}）`,
       ref: firstCitationRef(entry),
       partition: `l2:${crop}`,
       layer: "L2",
@@ -740,10 +766,17 @@ function pushCropRows(
 
   const l4 = read("l4-phenology.json", l4FileSchema);
   for (const entry of l4.entries) {
+    const windows = entry.controlWindows
+      .map((w) => {
+        const name = w.target ?? (w.targetEntityId ? entityNamesForRefs.get(w.targetEntityId) ?? "" : "");
+        const stage = `${w.startStage ?? ""}${w.endStage && w.endStage !== w.startStage ? `–${w.endStage}` : ""}`;
+        return `${name}${name ? "，" : ""}${stage}：${w.note ?? ""}`;
+      })
+      .join("；");
     packRow({
       id: `l4:${crop}:${entry.id}`,
       title: `生育期：${entry.stage}`,
-      text: recordText(entry),
+      text: `${recordText(entry)}${windows ? `；防治窗口汇总：${windows}` : ""}`,
       ref: firstCitationRef(entry),
       partition: `l4:${crop}`,
       layer: "L4",
@@ -751,7 +784,6 @@ function pushCropRows(
       versionDate: l4.versionDate,
     });
   }
-
 }
 
 /** seedVersion（v2）：shared + 三作物全部已读文件（含各 manifest）canonical JSON 的 sha256。 */
@@ -807,6 +839,33 @@ export function initOfficialKb(knowledgeDir: string, database: Db): OfficialKb {
       sourceUrl: snapshot.ban.sourceUrl,
     }),
     judge: (substance, crop, at) => judgeL1(snapshot.banIndex, substance, crop === undefined ? "水稻" : (CROP_LABELS[crop as Crop] ?? crop), at ?? new Date()),
+    checkRedline: (substances, cropLabel, at) => ({
+      crop: cropLabel,
+      effectiveFrom: snapshot.ban.effectiveFrom,
+      source: snapshot.ban.source,
+      // 数据版本用名录文件版本（ban.versionDate），seedVersion 是构建哈希而非日期
+      versionDate: snapshot.ban.versionDate,
+      judgements: substances.map((s) => {
+        const j = judgeL1(snapshot.banIndex, s, cropLabel, at ?? new Date());
+        return {
+          substance: s,
+          normalized: j.substance,
+          verdict: j.verdict,
+          reason: j.reason,
+          ...(j.matched
+            ? {
+                matched: {
+                  substance: j.matched.substance,
+                  prohibitedScope: j.matched.prohibitedScope,
+                  kind: j.matched.kind,
+                  effectiveFrom: j.matched.effectiveFrom,
+                  source: j.matched.source,
+                },
+              }
+            : {}),
+        };
+      }),
+    }),
     seedVersion: () => snapshot.version,
     rebuildIfNeeded: () => rebuildFts(database, snapshot),
   };
@@ -834,6 +893,87 @@ function rebuildFts(database: Db, snapshot: Snapshot): void {
 // ---------------------------------------------------------------------------
 // 检索：FTS5 trigram 多词 OR 起步；短词/无命中回退 LIKE（长词优先）；结构化键直接按列精确过滤
 // ---------------------------------------------------------------------------
+
+type SearchRow = {
+  id: string;
+  title: string;
+  text: string;
+  ref: string;
+  library: string;
+  partition: string;
+  version_date: string;
+  entity: string;
+  crop: string;
+  layer: string;
+  entity_id: string;
+  active_ingredient: string;
+  registration_number: string;
+  food_category: string;
+  score?: number;
+};
+
+/**
+ * 词项检索（替代 trigram MATCH 主路径）：中文植保词多为 2 字，trigram 索引不到；
+ * 这里用 LIKE 对 title/text 匹配 + 句内词项打分，实义词全命中优先、再按密度排序。
+ * 结构化过滤（library/crop/layer/entityId/activeIngredient…）仍由调用方拼好的 filter 承担。
+ */
+function searchByTerms(database: Db, filter: string, args: Array<string | number>, terms: string[], limit: number): SearchRow[] {
+  const { distinctive, weighted } = selectSearchTerms(terms);
+  const esc = (t: string): string => t.replace(/[\\%_]/g, "\\$&");
+  const unique = [...new Set(distinctive)];
+  const matchTerms = (list: string[], join: "AND" | "OR", cap: number): SearchRow[] => {
+    const clauses: string[] = [];
+    const params: Array<string | number> = [...args];
+    for (const term of list) {
+      const like = `%${esc(term)}%`;
+      clauses.push(`(title LIKE ? ESCAPE '\\' OR text LIKE ? ESCAPE '\\')`);
+      params.push(like, like);
+    }
+    const sql = `SELECT ${SELECT_COLS} FROM kb_official_fts WHERE ${filter} AND (${clauses.join(` ${join} `)}) LIMIT ?`;
+    return database.raw.prepare(sql).all(...params, cap) as SearchRow[];
+  };
+
+  // 实义词全命中优先 → 实义词任一命中；实义词一个都不中说明该层确实没有对应条目，
+  // 返回空集（不拿「鉴别/防治/剂量」等泛词去凑无关结果）。
+  let candidates = unique.length > 1 ? matchTerms(unique, "AND", 400) : [];
+  if (candidates.length === 0) candidates = matchTerms(unique, "OR", 400);
+  if (candidates.length === 0) {
+    // 该层没有对应条目时回退到本层的数据缺口声明（让模型知道「官方无此条」而不是静默 0 命中）
+    // FTS5 的 LIKE 对 UNINDEXED 列会静默返回 0 行，用 substr 规避优化器下推。
+    return (database.raw
+      .prepare(`SELECT ${SELECT_COLS} FROM kb_official_fts WHERE ${filter} AND substr(id, 1, 4) = 'gap:' ORDER BY id LIMIT ?`)
+      .all(...args, limit) as SearchRow[]);
+  }
+
+  const scored = candidates.map((r) => {
+    const title = r.title;
+    const text = r.text;
+    let score = 0;
+    let matched = 0;
+    for (const t of unique) {
+      const inTitle = title.includes(t);
+      const inText = text.includes(t);
+      if (inTitle || inText) matched += 1;
+      if (inTitle) score += 8;
+      if (inText) score += 3;
+    }
+    const coverage = matched / unique.length;
+    score *= 0.35 + coverage;
+    for (const t of weighted) {
+      if (unique.includes(t)) continue;
+      if (title.includes(t)) score += 1.2;
+      else if (text.includes(t)) score += 0.5;
+    }
+    // 密度：同样命中数下，短文本（专条）优于大字表/区域汇总
+    const density = 1 / Math.log2(text.length / 120 + 2);
+    score *= density;
+    // 口径汇总条目（区域差异/防灾时序/总表）降权，避免压过具体生育期/病种条目
+    if (/区域差异|防灾时序|总表|目录/.test(title)) score *= 0.55;
+    return { row: r, score };
+  });
+  scored.sort((a, b) => b.score - a.score || a.row.id.localeCompare(b.row.id));
+  return scored.slice(0, limit).map((s) => ({ ...s.row, score: s.score }));
+}
 
 function searchInternal(database: Db, snapshot: Snapshot, p: OfficialKbSearchRequest): KbSearchResultLike[] {
   const limit = Math.min(Math.max(p.limit ?? 5, 1), 20);
@@ -867,8 +1007,9 @@ function searchInternal(database: Db, snapshot: Snapshot, p: OfficialKbSearchReq
       if (target === norm || target === raw) names.add(alias);
     }
     aiNames = [...names];
-    where.push(`(${aiNames.map(() => "active_ingredient = ? COLLATE NOCASE").join(" OR ")})`);
-    args.push(...aiNames);
+    // active_ingredient 可能是逗号分隔的多名（名录条目含括号别名）；用首尾定界做成员匹配。
+    where.push(`(${aiNames.map(() => "(',' || active_ingredient || ',') LIKE ? ESCAPE '\\'").join(" OR ")})`);
+    for (const n of aiNames) args.push(`%,${n.replace(/[\\%_]/g, "\\$&")},%`);
   }
   if (p.registrationNumber?.trim()) {
     where.push("registration_number = ? COLLATE NOCASE");
@@ -892,51 +1033,15 @@ function searchInternal(database: Db, snapshot: Snapshot, p: OfficialKbSearchReq
   }
   const filter = where.join(" AND ");
 
-  type Row = {
-    id: string;
-    title: string;
-    text: string;
-    ref: string;
-    library: string;
-    partition: string;
-    version_date: string;
-    entity: string;
-    crop: string;
-    layer: string;
-    entity_id: string;
-    active_ingredient: string;
-    registration_number: string;
-    food_category: string;
-    score?: number;
-  };
   const terms = p.query ? splitQueryTerms(p.query) : [];
-  const q = terms.length > 0 ? ftsMatchExpr(terms) : null;
-  let rows: Row[] = [];
-  if (q) {
-    rows = database.raw
-      .prepare(
-        `SELECT ${SELECT_COLS}, bm25(kb_official_fts) AS score
-         FROM kb_official_fts WHERE kb_official_fts MATCH ? AND ${filter}
-         ORDER BY score LIMIT ?`,
-      )
-      .all(q, ...args, limit) as Row[];
-  }
-  if (rows.length === 0 && terms.length > 0) {
-    for (const term of likeTerms(terms)) {
-      const like = `%${term.replace(/[\\%_]/g, "\\$&")}%`;
-      rows = database.raw
-        .prepare(
-          `SELECT ${SELECT_COLS} FROM kb_official_fts
-           WHERE ${filter} AND (title LIKE ? ESCAPE '\\' OR text LIKE ? ESCAPE '\\') LIMIT ?`,
-        )
-        .all(...args, like, like, limit) as Row[];
-      if (rows.length > 0) break;
-    }
-  } else if (terms.length === 0) {
+  let rows: SearchRow[] = [];
+  if (terms.length > 0) {
+    rows = searchByTerms(database, filter, args, terms, limit);
+  } else {
     // 纯结构化查询（无 query，或仅空 query + 结构化键）
     rows = database.raw
       .prepare(`SELECT ${SELECT_COLS} FROM kb_official_fts WHERE ${filter} ORDER BY id LIMIT ?`)
-      .all(...args, limit) as Row[];
+      .all(...args, limit) as SearchRow[];
   }
   const inheritedLabels: Record<string, string> = { 麦类: "小麦", 稻类: "稻谷", 旱粮类: "玉米/鲜食玉米" };
   const mapped = rows.map((r) => ({
@@ -956,7 +1061,7 @@ function searchInternal(database: Db, snapshot: Snapshot, p: OfficialKbSearchReq
 
   const extra: KbSearchResultLike[] = [];
 
-  // 红线优先：按 activeIngredient 查某作物 L3 时，若该药在该作物禁用/限用命中，前置红线判定卡。
+  // 红线优先：按 activeIngredient 查询时，无论四态中的哪一种都前置红线判定卡（四态均给出结论，不再静默漏掉 NOT_LISTED）。
   // layer 枚举里没有 "shared"（共享分区由 library:"shared" 表达），所以共享库查询等价于旧语义的 layer==="shared"。
   if (p.activeIngredient?.trim() && (!p.layer || p.layer === "L3" || (p.library === "shared" && !p.layer))) {
     const cropLabel = p.library === "pack" ? CROP_LABELS[compatCrop(p.crop)] : "水稻";
@@ -965,18 +1070,16 @@ function searchInternal(database: Db, snapshot: Snapshot, p: OfficialKbSearchReq
       p.activeIngredient.trim(),
       p.library === "pack" ? cropLabel : (p.query?.includes("小麦") ? "小麦" : p.query?.includes("玉米") ? "玉米" : "水稻"),
     );
-    if (j.verdict === "PROHIBITED" || (p.library === "shared" && j.verdict === "RESTRICTED_OTHER")) {
-      extra.unshift({
-        id: `redline:l1:${p.activeIngredient.trim()}`,
-        title: `红线判定（L1）：${p.activeIngredient.trim()} → ${j.verdict}`,
-        snippet: `L1 禁限用判定结论：${j.verdict}。${j.reason}。判定四态说明：PROHIBITED=禁用/限用范围命中；RESTRICTED_OTHER=在限用名录但范围不含该作物（仍需核对标签）；NOT_LISTED=不在名录（不等于允许）。`,
-        library: p.library === "pack" ? ("pack" as KbSearchResultLike["library"]) : ("shared" as KbSearchResultLike["library"]),
-        ref: j.matched?.source ?? `禁限用农药名录 生效 ${snapshot.ban.effectiveFrom}`,
-        versionDate: snapshot.ban.effectiveFrom,
-        crop: p.library === "pack" ? compatCrop(p.crop) : undefined,
-        layer: p.library === "pack" ? "L3" : "shared",
-      });
-    }
+    extra.unshift({
+      id: `redline:l1:${p.activeIngredient.trim()}`,
+      title: `红线判定（L1）：${p.activeIngredient.trim()} → ${j.verdict}`,
+      snippet: `L1 禁限用判定结论：${j.verdict}。${j.reason}。判定四态说明：PROHIBITED=禁用/限用范围命中；RESTRICTED_OTHER=在限用名录但范围不含该作物（仍需核对标签）；NOT_LISTED=不在现行名录（不等于允许：仍须核对登记标签）；UNKNOWN_SUBSTANCE=药名无法归一，必须显式降级。名录生效 ${snapshot.ban.effectiveFrom}，来源 ${snapshot.ban.source}。`,
+      library: p.library === "pack" ? ("pack" as KbSearchResultLike["library"]) : ("shared" as KbSearchResultLike["library"]),
+      ref: j.matched?.source ?? `禁限用农药名录 生效 ${snapshot.ban.effectiveFrom}`,
+      versionDate: snapshot.ban.effectiveFrom,
+      crop: p.library === "pack" ? compatCrop(p.crop) : undefined,
+      layer: p.library === "pack" ? "L3" : "shared",
+    });
   }
 
   // 空剂量降级联动：pack 查剂量或按有效成分检索时，若该作物剂量/登记表确实无对应记录，
@@ -989,15 +1092,17 @@ function searchInternal(database: Db, snapshot: Snapshot, p: OfficialKbSearchReq
       dbDoseCount = (
         database.raw
           .prepare(
-            `SELECT COUNT(*) AS n FROM kb_official_fts WHERE library='pack' AND crop=? AND (partition=? OR partition=?) AND (${aiNames.map(() => "active_ingredient = ? COLLATE NOCASE").join(" OR ")})`,
+            `SELECT COUNT(*) AS n FROM kb_official_fts WHERE library='pack' AND crop=? AND (partition=? OR partition=?) AND (${aiNames.map(() => "(',' || active_ingredient || ',') LIKE ? ESCAPE '\\'").join(" OR ")})`,
           )
-          .get(cropCode, `l3-doses:${cropCode}`, `l3-registrations:${cropCode}`, ...aiNames) as { n: number }
+          .get(cropCode, `l3-doses:${cropCode}`, `l3-registrations:${cropCode}`, ...aiNames.map((n) => `%,${n.replace(/[\\%_]/g, "\\$&")},%`)) as { n: number }
       ).n;
     }
     if (aiNames.length === 0 || dbDoseCount === 0) {
+      // FTS5 的 LIKE 对 UNINDEXED 列（id）静默返回 0 行：改用 substr 前缀判断，取该作物剂量缺口声明。
+      const gapPrefix = `gap:${cropCode}:l3-doses.json:`;
       const gaps = database.raw
-        .prepare(`SELECT ${SELECT_COLS} FROM kb_official_fts WHERE id LIKE ? ORDER BY id LIMIT 1`)
-        .all(`gap:${cropCode}:l3-doses.json:%`) as Row[];
+        .prepare(`SELECT ${SELECT_COLS} FROM kb_official_fts WHERE substr(id, 1, ?) = ? ORDER BY id LIMIT 1`)
+        .all(gapPrefix.length, gapPrefix) as SearchRow[];
       const g = gaps[0];
       const hasMrlHit = mapped.some((m) => m.id.startsWith(`l3:${cropCode}:mrl:`));
       const mrlWarn = hasMrlHit

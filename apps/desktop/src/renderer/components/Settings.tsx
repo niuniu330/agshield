@@ -211,11 +211,17 @@ function Dropdown<T extends string>({ value, options, onChange, className }: { v
 function GeneralPage(): React.ReactNode {
   const settings = useStore((s) => s.settings);
   const packs = useStore((s) => s.packs);
+  const saveSettings = useStore((s) => s.saveSettings);
   const [, force] = useState(0);
+  const [todayDraft, setTodayDraft] = useState<string>("");
+  useEffect(() => {
+    setTodayDraft(settings?.simulatedToday ?? "");
+  }, [settings?.simulatedToday]);
   if (!settings) return null;
   const builtin = packs.find((p) => p.official) ?? packs[0];
   const startup = uiPrefs.get("startup");
   const defaultPack = uiPrefs.get("defaultPack") || builtin?.id || "";
+  const todayValid = todayDraft === "" || /^\d{4}-\d{2}-\d{2}$/.test(todayDraft);
   return (
     <div>
       <h1>常规</h1>
@@ -252,6 +258,46 @@ function GeneralPage(): React.ReactNode {
             />
           }
         />
+      </div>
+      <h2>情境日期</h2>
+      <div className="scard">
+        <Row
+          label="情境日期（YYYY-MM-DD）"
+          control={
+            <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+              <input
+                className="inp"
+                value={todayDraft}
+                placeholder="留空 = 用系统日期"
+                maxLength={10}
+                spellCheck={false}
+                style={{ width: 140 }}
+                onChange={(e) => setTodayDraft(e.target.value.trim())}
+                onBlur={() => {
+                  if (!todayValid) {
+                    useStore.getState().showToast("情境日期格式应为 YYYY-MM-DD，例如 2026-08-06");
+                    setTodayDraft(settings.simulatedToday ?? "");
+                    return;
+                  }
+                  const next = todayDraft === "" ? null : todayDraft;
+                  if (next !== (settings.simulatedToday ?? null)) void saveSettings({ simulatedToday: next });
+                }}
+              />
+              <button
+                className="bs"
+                onClick={() => {
+                  setTodayDraft("");
+                  if (settings.simulatedToday) void saveSettings({ simulatedToday: null });
+                }}
+              >
+                恢复系统日期
+              </button>
+            </div>
+          }
+        />
+      </div>
+      <div className="mnote" style={{ marginTop: 6 }}>
+        用于回放历史资料与测试：系统提示词的「今天」与禁限用名录生效日判定都按此日期计算；新建/重开会话生效。留空即用系统当天日期。
       </div>
       <h2>版本</h2>
       <div className="scard">

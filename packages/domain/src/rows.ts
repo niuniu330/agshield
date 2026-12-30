@@ -19,14 +19,29 @@ export const rowBase = {
 // 防治方案拆成独立的 prevention 块（每条带出处 + 安全间隔期 + 红线核对声明）。
 // ---------------------------------------------------------------------------
 
+/**
+ * 引用（落库形态）：library 必填，卡片展示与核验都依赖它。
+ */
 export const citationSchema = z.object({
   /** 出处 id（卡内引用键，稳定于本次诊断）。 */
   id: z.string(),
+  /** 检索凭证：archive_search 返回条目的 id。 */
+  citeId: z.string().optional(),
+  /** 来源库。 */
   library: z.enum(["shared", "pack", "user-archive", "web", "memory"]),
   /** 机器可读定位：GB/T 部分号+行 / 文档名+片段 / URL / 记忆 id。 */
-  ref: z.string(),
-  title: z.string(),
+  ref: z.string().optional(),
+  title: z.string().optional(),
   url: z.string().optional(),
+});
+/**
+ * 引用（模型入参形态）：给了 citeId 时 library/ref/title 均可省略 —— 工具按检索结果回填。
+ * 不给 citeId 时必须自述 library+ref+title，否则出处无法核验。
+ */
+export const citationInputSchema = citationSchema.partial({ library: true }).extend({ id: z.string() });
+/** 落库引用完整性：有检索凭证（citeId），或自述 ref+title。 */
+export const citationCompleteSchema = citationSchema.refine((c) => Boolean(c.citeId) || (Boolean(c.ref) && Boolean(c.title)), {
+  message: "引用需给 citeId（检索凭证），或同时给 ref 与 title",
 });
 
 /**
@@ -44,7 +59,9 @@ export const preventionPlanSchema = z.object({
   phiDays: z.number().optional(),
   /** 指向本卡 citations[].id；不能悬空；带 dosage 的方案至少一个。 */
   citationIds: z.array(z.string()).default([]),
-  /** 红线核对：本条用药是否已核对现行禁限用名录（模型按提示词自查，无独立校验工具）。 */
+  /** 有效成分通用名（红线核对用；缺省时由工具从 name 匹配判定结果）。 */
+  activeIngredient: z.string().optional(),
+  /** 红线核对：本条用药是否已核对现行禁限用名录（由工具按本回合 check_redline 判定结果回填，模型手填无效）。 */
   redLineChecked: z.boolean().default(false),
   /** 红线核对说明 / 缺失依据说明（红线依据、缺口等）。 */
   note: z.string().optional(),
@@ -83,7 +100,7 @@ export const diagnosisCardSchema = z.object({
    * 出处：library = shared（官方共享：红线+权威源目录）/ pack（官方作物分区）/ user-archive（本地资料）/ web / memory；
    * ref 定位：官方数据写「GB/T 8321.x 表/行」或「农业农村部公告第xxxx号」；实体卡写「官方知识库·<作物>分区·实体名」；网页写完整 URL；记忆写记忆 id。
    */
-  citations: z.array(citationSchema).default([]),
+  citations: z.array(citationCompleteSchema).default([]),
   /** 防治决策块（与诊断结论分块；无合法依据时缺省，并在 caveats 说明）。 */
   prevention: preventionBlockSchema.optional(),
   /** 不确定性说明 / 拒答说明（拿不准、覆盖面外、数据缺口）。 */
@@ -231,7 +248,7 @@ export const conversationRowSchema = z.discriminatedUnion("kind", [
     plans: z.array(preventionPlanSchema).default([]),
     redLineSummary: z.string().optional(),
     /** 本卡的出处（与 plans[].citationIds 对应）；旧版诊断卡内联防治块无此字段。 */
-    citations: z.array(citationSchema).default([]),
+    citations: z.array(citationCompleteSchema).default([]),
   }),
   z.object({
     ...rowBase,

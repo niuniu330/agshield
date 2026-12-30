@@ -322,6 +322,7 @@ export function Sidebar(): React.ReactNode {
                         className={`session ${id === activeId ? "active" : ""}`}
                         onClick={() => showSession(id)}
                         title={title}
+                        data-session-id={id}
                       >
                         <CropIcon crop={cropPackName ?? ""} size={17} />
                         <span className="s-title">

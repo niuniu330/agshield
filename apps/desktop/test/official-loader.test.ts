@@ -548,7 +548,10 @@ describe("官方知识库加载器：新布局 v2（合成三作物目录）", (
     expect(hits.every((h) => h.crop === "wheat")).toBe(true);
     const riceHits = kb.search({ library: "pack", crop: "rice", query: "稻瘟病", limit: 10 });
     expect(riceHits.every((h) => h.crop === "rice")).toBe(true);
-    expect(kb.search({ library: "pack", crop: "wheat", query: "稻瘟病", limit: 10 }).length).toBe(0);
+    // 小麦分区查不到稻瘟病；无对应条目时只回小麦自己的缺口声明行（仍是 wheat，不泄漏水稻内容）
+    const wheatMiss = kb.search({ library: "pack", crop: "wheat", query: "稻瘟病", limit: 10 });
+    expect(wheatMiss.every((h) => h.crop === "wheat" && h.id.startsWith("gap:"))).toBe(true);
+    expect(wheatMiss.some((h) => h.id.startsWith("gap:rice:"))).toBe(false);
   });
 
   it("layer 过滤：L3 层只返回剂量/阈值/登记等数值规则行", () => {

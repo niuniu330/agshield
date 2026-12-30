@@ -90,6 +90,58 @@ describe("官方知识库替身（ADR-0006/0009：接口即缝）", () => {
   });
 });
 
+describe("检索回归：真实跑测中翻车的查询（2 字中文词 / AND 优先 / 红线可查）", () => {
+  it("2 字词「缺钾/赤枯」在 L1 层命中生理性赤枯（缺钾型）", () => {
+    const hits = kb.search({ library: "pack", crop: "rice", layer: "L1", query: "缺钾 赤枯 叶尖发黄发褐 非病害排除", limit: 5 });
+    expect(hits[0]?.id).toBe("l1:rice:l1-physiological-blast");
+  });
+
+  it("飞虱若虫鉴别命中稻飞虱/稻叶蝉鉴别对（实体别名进 L2 文本）", () => {
+    const hits = kb.search({ library: "pack", crop: "rice", layer: "L2", query: "褐飞虱 白背飞虱 灰飞虱 若虫 茎基部 鉴别", limit: 5 });
+    expect(hits[0]?.id).toBe("l2:rice:l2-rice-pair-08");
+  });
+
+  it("L2 无对应鉴别对时返回该层数据缺口声明，不拿泛词凑无关条目", () => {
+    const hits = kb.search({ library: "pack", crop: "maize", layer: "L2", query: "草地贪夜蛾 玉米螟 鉴别 虫粪 排孔", limit: 5 });
+    expect(hits.length).toBeGreaterThan(0);
+    expect(hits.every((h) => h.id.startsWith("gap:maize:l2-differentials.json:"))).toBe(true);
+  });
+
+  it("L4 草地贪夜蛾心叶施药命中大喇叭口期（窗口文本含实体中文名）", () => {
+    const hits = kb.search({ library: "pack", crop: "maize", layer: "L4", query: "草地贪夜蛾 心叶 点喷 喷雾 部位 施药方式", limit: 5 });
+    expect(hits[0]?.id).toBe("l4:maize:l4-maize-bell");
+  });
+
+  it("L4 南方锈病命中含该病防控窗口的生育期（不再只返回「区域差异」）", () => {
+    const hits = kb.search({ library: "pack", crop: "maize", layer: "L4", query: "南方锈病 大斑病 防治时机 推荐药剂 通用名", limit: 5 });
+    expect(hits.some((h) => h.id === "l4:maize:l4-maize-bell" || h.id === "l4:maize:l4-maize-tassel")).toBe(true);
+  });
+
+  it("禁限用名录行可按 activeIngredient 查到（甲胺磷 PROHIBITED）", () => {
+    const hits = kb.search({ library: "shared", query: "甲胺磷 禁用", activeIngredient: "甲胺磷", limit: 5 });
+    expect(hits[0]?.title).toContain("红线判定（L1）");
+    expect(hits[0]?.title).toContain("PROHIBITED");
+    expect(hits.some((h) => h.id.startsWith("ban:") && h.title.includes("甲胺磷"))).toBe(true);
+  });
+
+  it("不在名录的药剂也给出红线判定卡（NOT_LISTED 不再静默缺席）", () => {
+    const hits = kb.search({ library: "shared", query: "三环唑 禁限用 红线", activeIngredient: "三环唑", limit: 5 });
+    expect(hits[0]?.title).toContain("红线判定（L1）");
+    expect(hits[0]?.title).toContain("NOT_LISTED");
+  });
+
+  it("checkRedline 批量判定：四态 + 生效日 + 出处", () => {
+    const r = kb.checkRedline(["三环唑", "甲胺磷", "1605"], "水稻", new Date("2026-12-30T12:00:00"));
+    const verdictOf = (name: string): string | undefined => r.judgements.find((j) => j.substance === name)?.verdict;
+    expect(verdictOf("三环唑")).toBe("NOT_LISTED");
+    expect(verdictOf("甲胺磷")).toBe("PROHIBITED");
+    // 别名 1605 → 对硫磷（禁用）
+    expect(verdictOf("1605")).toBe("PROHIBITED");
+    expect(r.effectiveFrom).toBeTruthy();
+    expect(r.source).toBeTruthy();
+  });
+});
+
 describe("官方知识库质量修复回归（真实 assets/knowledge）", () => {
   it("玉米/小麦 MRL 数值准确且标明非剂量；类别继承专行优先", () => {
     const acetochlor = kb.search({ library: "pack", crop: "maize", activeIngredient: "乙草胺", foodCategory: "玉米", limit: 20 });

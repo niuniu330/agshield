@@ -22,9 +22,12 @@ import {
   type McpToolDecl,
   type MemoryRecallResult,
   type Projection,
+  type RedlineCheckResult,
   type RowDelta,
   type SessionInit,
   type SettingsDoc,
+  createEvidenceLedger,
+  type EvidenceLedger,
 } from "@agri/domain";
 
 export interface SessionEvents {
@@ -38,6 +41,8 @@ export type KbSearchBridgeParams = KbSearchParams & { sessionId: string };
 /** agent 子进程内带 sessionId 的桥（工具层的 AgentBridge 由 toolset() 绑定 sessionId 后得到）。 */
 export interface Bridge {
   kbSearch(p: KbSearchBridgeParams): Promise<KbSearchResult[]>;
+  /** 红线核对：按有效成分对现行禁限用名录逐一判定（四态 + 生效日 + 出处）。 */
+  redlineCheck?(p: { sessionId: string; substances: string[]; crop?: string }): Promise<RedlineCheckResult>;
   memoryRecall(sessionId: string, memoryId: string): Promise<MemoryRecallResult | null>;
   mcpCall(sessionId: string, serverId: string, tool: string, args: Record<string, unknown>): Promise<McpCallResult>;
   assetRead(sessionId: string, assetId: string): Promise<AssetReadResult | null>;
@@ -66,6 +71,8 @@ export class SessionRuntime {
   private runDone: Promise<void> | null = null;
   private steerQueue: string[] = [];
   private streamFn: StreamFn;
+  /** 会话级引用/红线凭证账本：跨回合保留检索证据与 check_redline 判定结果。 */
+  private ledger: EvidenceLedger = createEvidenceLedger();
   /** 报告类工具开始「生成中」的时间（toolCallId → 毫秒时间戳），用于保证最短展示 minRunMs。 */
   private reportStartedAt = new Map<string, number>();
   /** 最短展示时长未到前暂缓应用的事件：保持「生成中」停留，同时不改变卡片与后续文本的先后顺序。 */
@@ -106,13 +113,16 @@ export class SessionRuntime {
       contextWindow: m.contextWindow,
       maxOutputTokens: m.maxOutputTokens,
       temperature: m.temperature,
+      reasoningEffort: m.think,
     };
   }
 
   private toolset(webSearch?: SettingsDoc["webSearch"]): import("@agri/harness").AgentTool[] {
     const sessionId = this.init.sessionId;
+    const redlineCheck = this.bridge.redlineCheck?.bind(this.bridge);
     const bridge: AgentBridge = {
       kbSearch: (p) => this.bridge.kbSearch({ ...p, sessionId }),
+      ...(redlineCheck ? { redlineCheck: (p: { substances: string[]; crop?: string }) => redlineCheck({ ...p, sessionId }) } : {}),
       memoryRecall: (memoryId) => this.bridge.memoryRecall(sessionId, memoryId),
       mcpCall: (serverId, tool, args) => this.bridge.mcpCall(sessionId, serverId, tool, args),
       assetRead: (assetId) => this.bridge.assetRead(sessionId, assetId),
@@ -131,6 +141,7 @@ export class SessionRuntime {
       memoryWritable: Boolean(this.init.workspace) && this.init.settings.memoryEnabled,
       official: this.init.cropPack.official,
       cropLabel: cropProfileForPack(this.init.cropPack).label,
+      ledger: this.ledger,
     };
     return buildToolset(deps);
   }
@@ -196,6 +207,8 @@ export class SessionRuntime {
         contextWindow: model.contextWindow,
         maxOutputTokens: model.maxOutputTokens,
       });
+      // 一轮一张卡：重置本轮出卡标记（凭证账本本身跨轮保留）
+      this.ledger.cards = {};
       const { stream, result } = agentLoop(
         [{ role: "user", content, timestamp: Date.now() }],
         {
