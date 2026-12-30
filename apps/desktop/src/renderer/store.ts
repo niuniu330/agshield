@@ -3,7 +3,7 @@
  * view：chat / market / kb（市场与知识库为内容区整页，左栏保留——票 16 布局）。
  */
 import { create } from "zustand";
-import { activeWorkspaceIdOf, applyRowDeltas, createUiPrefs, deviceSaveParams, type DeviceConfigInput } from "@agri/domain";
+import { applyRowDeltas, createUiPrefs, deviceSaveParams, type DeviceConfigInput } from "@agri/domain";
 import { request } from "./rpc";
 import type {
   AppInfo,
@@ -58,7 +58,17 @@ export interface QueuedMessage {
   id: string;
   text: string;
   assetIds: string[];
+  /** 发送失败标记：暂停队列自动发送，等用户点重试。 */
+  failed?: boolean;
 }
+
+/** 输入条草稿（key 为会话 id，"" 代表首页尚未创建会话的草稿）。 */
+export interface Draft {
+  text: string;
+  attachments: Attachment[];
+}
+
+export const EMPTY_DRAFT: Draft = { text: "", attachments: [] };
 
 export interface SessionState {
   rows: ConversationRow[];
@@ -105,13 +115,15 @@ interface Store {
   toast: string | null;
   /** 右栏工作台折叠（组件级卸载——窗控与折叠按钮随所有权迁移，参照 ZCode）。 */
   paneCollapsed: boolean;
-  /** composer 附件条（摄像头抓帧与右栏共用）。 */
-  attachments: Attachment[];
   /** 记忆确认卡状态（`${sessionId}:${rowId}` → saved / dismissed；rowId 跨会话与重新生成后会复用，必须带会话前缀）。 */
   memCards: Record<string, "saved" | "dismissed">;
   /** 右栏打开的标签与当前标签（折叠右栏会卸载组件，状态放 store 以便恢复）。 */
   paneTabs: string[];
   paneActive: string;
+  /** 输入条草稿（含首页 "" 键）：切换会话各自恢复，发送成功后清空。 */
+  drafts: Record<string, Draft>;
+  /** 搜索命中后要定位并高亮的回合（openSession(id, turnId) 设置）。 */
+  focusTurn: { id: string } | null;
   /** Ctrl+K 信号（Sidebar 监听自增以打开会话搜索框）。 */
   sessionSearchNonce: number;
   /** 应用内确认框请求（替代原生 window.confirm：沙箱/失焦窗口下原生框可能不弹或直接返回 false）。 */
@@ -120,9 +132,11 @@ interface Store {
   // actions
   boot(): Promise<void>;
   refreshSessions(): Promise<void>;
-  openSession(id: string): Promise<void>;
+  openSession(id: string, turnId?: string): Promise<void>;
   /** 进入新建会话草稿页（不建会话；发送时按草稿选择建会话）。 */
   startNewSession(): void;
+  /** 回到诊断首页草稿页（点击左栏品牌）。 */
+  goHome(): void;
   setDraftWorkspace(id: string | null): void;
   setDraftPack(id: string): void;
   send(text: string, assetIds: string[]): Promise<string | null>;
@@ -133,6 +147,15 @@ interface Store {
   removeQueued(sessionId: string, id: string): void;
   /** 取出队首消息（没有则返回 null）。 */
   shiftQueued(sessionId: string): QueuedMessage | null;
+  /** 标记/清除队首消息的发送失败状态（失败暂停自动发送，重试后恢复）。 */
+  setQueueFailed(sessionId: string, id: string, failed: boolean): void;
+  /** 更新某会话（或首页 ""）的输入草稿。 */
+  updateDraft(key: string, patch: Partial<Draft>): void;
+  addDraftAttachment(key: string, a: Attachment): void;
+  removeDraftAttachment(key: string, assetId: string): void;
+  clearDraft(key: string): void;
+  /** 导出会话为 Markdown（toast 汇报成功/失败）。 */
+  exportSession(id: string): Promise<void>;
   renameSession(id: string, title: string): Promise<void>;
   deleteSession(id: string): Promise<void>;
   /** 删除工作区（连带其会话与记忆），并同步清理本地会话/记忆缓存。 */
@@ -142,9 +165,6 @@ interface Store {
   closeSettings(): void;
   togglePane(): void;
   setFlyout(f: Flyout): void;
-  addAttachment(a: Attachment): void;
-  removeAttachment(assetId: string): void;
-  clearAttachments(): void;
   setMemCard(key: string, state: "saved" | "dismissed"): void;
   setPaneTabs(tabs: string[]): void;
   setPaneActive(a: string): void;
@@ -156,8 +176,10 @@ interface Store {
   refreshKb(crop?: KbCrop): Promise<void>;
   /** 切换知识库作物分区：先显示缓存（若有），无缓存则加载；不清空其他作物。 */
   selectKbCrop(crop: KbCrop): Promise<void>;
-  /** 读一次传感器：不传 workspaceId 时按看板选择（跟随当前会话工作区）。 */
-  refreshSensor(workspaceId?: string | null): Promise<void>;
+  /** 读一次传感器（看板轮询循环调用；store 只落结果）。 */
+  setSensorLive(live: SensorLive | { error: string }): void;
+  /** 设置页单次读取（结果进 sensorLive 并返回）。 */
+  readSensorOnce(workspaceId: string): Promise<void>;
   setDashWorkspace(id: string | null): void;
   refreshDeviceWorkspaces(): Promise<void>;
   /** 设备配置变更后刷新当前会话的设备可用性（输入条设备入口显隐）。 */
@@ -172,7 +194,7 @@ interface Store {
   saveMcpServer(server: McpServerSetting): Promise<void>;
   /** 删除第三方 MCP 服务器：写回 settings。 */
   deleteMcpServer(id: string): Promise<void>;
-  saveSettings(patch: SettingsPatch): Promise<void>;
+  saveSettings(patch: SettingsPatch): Promise<boolean>;
   handleEvent(evt: M2rEventMessage): void;
   showToast(msg: string): void;
   /** 弹出应用内确认框，返回用户是否确认。 */
@@ -217,7 +239,8 @@ export const useStore = create<Store>((set, get) => ({
   toast: null,
   // 右栏看板默认收起：点标题栏的「展开右栏」键才拉出（ZCode 侧栏同理）
   paneCollapsed: true,
-  attachments: [],
+  drafts: {},
+  focusTurn: null,
   memCards: {},
   paneTabs: ["new"],
   paneActive: "new",
@@ -241,7 +264,7 @@ export const useStore = create<Store>((set, get) => ({
   async refreshSessions() {
     set({ sessions: await request("session.list") });
   },
-  async openSession(id: string) {
+  async openSession(id: string, turnId?: string) {
     const seq = ++openSessionSeq;
     const res = await request("session.open", { id });
     set((s) => {
@@ -264,16 +287,21 @@ export const useStore = create<Store>((set, get) => ({
         ...(seq === openSessionSeq ? { activeSessionId: id, view: "chat" as const } : {}),
         bySession: { ...s.bySession, [id]: next },
         memCards,
-        ...(seq === openSessionSeq ? { sessionDevices: res.devices ?? { sensor: false, camera: false } } : {}),
+        ...(seq === openSessionSeq ? { sessionDevices: res.devices ?? { sensor: false, camera: false }, focusTurn: turnId ? { id: turnId } : null } : {}),
       };
     });
     get().refreshSessions().catch(() => undefined);
+  },
+  goHome() {
+    ++openSessionSeq;
+    set({ view: "chat", flyout: null, activeSessionId: null, focusTurn: null, sessionDevices: { sensor: false, camera: false } });
   },
   startNewSession() {
     set((s) => ({
       view: "chat",
       flyout: null,
       activeSessionId: null,
+      focusTurn: null,
       sessionDevices: { sensor: false, camera: false },
       draftWorkspaceId: null,
       draftPackId: preferredPackId(s.packs) || s.draftPackId,
@@ -354,6 +382,49 @@ export const useStore = create<Store>((set, get) => ({
     }
     return first;
   },
+  setQueueFailed(sessionId, id, failed) {
+    set((s) => {
+      const cur = s.bySession[sessionId];
+      if (!cur) return {};
+      return { bySession: { ...s.bySession, [sessionId]: { ...cur, queue: cur.queue.map((q) => (q.id === id ? { ...q, failed } : q)) } } };
+    });
+  },
+  updateDraft(key, patch) {
+    set((s) => ({ drafts: { ...s.drafts, [key]: { ...EMPTY_DRAFT, ...s.drafts[key], ...patch } } }));
+  },
+  addDraftAttachment(key, a) {
+    set((s) => {
+      const cur = s.drafts[key] ?? EMPTY_DRAFT;
+      return { drafts: { ...s.drafts, [key]: { ...cur, attachments: [...cur.attachments.filter((x) => x.assetId !== a.assetId), a].slice(0, 4) } } };
+    });
+  },
+  removeDraftAttachment(key, assetId) {
+    set((s) => {
+      const cur = s.drafts[key];
+      if (!cur) return {};
+      return { drafts: { ...s.drafts, [key]: { ...cur, attachments: cur.attachments.filter((x) => x.assetId !== assetId) } } };
+    });
+  },
+  clearDraft(key) {
+    set((s) => {
+      if (!s.drafts[key]) return {};
+      const drafts = { ...s.drafts };
+      delete drafts[key];
+      return { drafts };
+    });
+  },
+  async exportSession(id: string) {
+    try {
+      const r = await request("session.export", { id });
+      if (!r.path) return;
+      const details = [];
+      if (r.images > 0) details.push(`含 ${r.images} 张图片`);
+      if (r.missing !== undefined && r.missing > 0) details.push(`缺少 ${r.missing} 张原图`);
+      get().showToast(`已导出${details.length > 0 ? `（${details.join("，")}）` : ""}：${r.path}`);
+    } catch (err) {
+      get().showToast("导出失败，" + (err instanceof Error ? err.message : String(err)));
+    }
+  },
   async renameSession(id: string, title: string) {
     await request("session.rename", { id, title });
     get().refreshSessions().catch(() => undefined);
@@ -363,11 +434,13 @@ export const useStore = create<Store>((set, get) => ({
     set((s) => {
       const bySession = { ...s.bySession };
       delete bySession[id];
+      const drafts = { ...s.drafts };
+      delete drafts[id];
       const memCards = { ...s.memCards };
       for (const key of Object.keys(memCards)) {
         if (key.startsWith(`${id}:`)) delete memCards[key];
       }
-      return { bySession, memCards, activeSessionId: s.activeSessionId === id ? null : s.activeSessionId };
+      return { bySession, drafts, memCards, activeSessionId: s.activeSessionId === id ? null : s.activeSessionId, focusTurn: s.focusTurn?.id && s.activeSessionId === id ? null : s.focusTurn };
     });
     get().refreshSessions().catch(() => undefined);
   },
@@ -377,6 +450,8 @@ export const useStore = create<Store>((set, get) => ({
       const gone = new Set(s.sessions.filter((x) => x.workspaceId === id).map((x) => x.id));
       const bySession = { ...s.bySession };
       for (const sid of gone) delete bySession[sid];
+      const drafts = { ...s.drafts };
+      for (const sid of gone) delete drafts[sid];
       const memCards = { ...s.memCards };
       for (const key of Object.keys(memCards)) {
         if (gone.has(key.split(":")[0] ?? "")) delete memCards[key];
@@ -386,6 +461,7 @@ export const useStore = create<Store>((set, get) => ({
         workspaces: s.workspaces.filter((w) => w.id !== id),
         memories: s.memories.filter((m) => m.workspaceId !== id),
         bySession,
+        drafts,
         memCards,
         activeSessionId: s.activeSessionId && gone.has(s.activeSessionId) ? null : s.activeSessionId,
         // 看板所选田块被删 → 回到跟随当前会话（票 43）
@@ -394,12 +470,11 @@ export const useStore = create<Store>((set, get) => ({
       };
     });
     await Promise.all([get().refreshWorkspaces(), get().refreshSessions(), get().refreshMemories(), get().refreshDeviceWorkspaces()]).catch(() => undefined);
-    void get().refreshSensor();
   },
   setView(v) {
     // 显隐全部由组件级条件渲染负责；此前这里还切 body 类，
     // 但 openSession 直接改 view 绕过本方法，残留 body.market-open 会把中栏藏成白屏
-    set({ view: v, flyout: null });
+    set({ view: v, flyout: null, focusTurn: null });
   },
   openSettings(page) {
     set({ settingsOpen: true, settingsPage: page });
@@ -417,15 +492,6 @@ export const useStore = create<Store>((set, get) => ({
   },
   setFlyout(f) {
     set({ flyout: f });
-  },
-  addAttachment(a) {
-    set((s) => ({ attachments: [...s.attachments.filter((x) => x.assetId !== a.assetId), a].slice(0, 4) }));
-  },
-  removeAttachment(assetId) {
-    set((s) => ({ attachments: s.attachments.filter((x) => x.assetId !== assetId) }));
-  },
-  clearAttachments() {
-    set({ attachments: [] });
   },
   setMemCard(key, state) {
     set((s) => ({ memCards: { ...s.memCards, [key]: state } }));
@@ -483,7 +549,6 @@ export const useStore = create<Store>((set, get) => ({
   },
   setDashWorkspace(id) {
     set({ dashWorkspaceId: id, sensorLive: null });
-    void get().refreshSensor(id);
   },
   async refreshDeviceWorkspaces() {
     try {
@@ -501,17 +566,13 @@ export const useStore = create<Store>((set, get) => ({
       /* 忽略 */
     }
   },
-  async refreshSensor(workspaceId) {
-    // 目标工作区 = 显式传入 / 看板选择 / 当前会话所属工作区；默认区（null）没有设备，直接给空态不发请求
-    const s = get();
-    const activeWs = activeWorkspaceIdOf(s.sessions, s.activeSessionId);
-    const target = workspaceId !== undefined ? workspaceId : s.dashWorkspaceId ?? activeWs;
-    if (!target) {
-      set({ sensorLive: { error: "当前会话在默认区，没有设备配置。请在工作区中配置传感器与摄像头。" } });
-      return;
-    }
+  setSensorLive(live) {
+    set({ sensorLive: live });
+  },
+  /** 读一次传感器（设置页「读取一次」用），结果落到 sensorLive。 */
+  async readSensorOnce(workspaceId: string): Promise<void> {
     try {
-      set({ sensorLive: await request("device.sensorLive", { workspaceId: target }) });
+      set({ sensorLive: await request("device.sensorLive", { workspaceId }) });
     } catch (err) {
       set({ sensorLive: { error: err instanceof Error ? err.message : String(err) } });
     }
@@ -554,8 +615,14 @@ export const useStore = create<Store>((set, get) => ({
     set({ settings: r.settings });
   },
   async saveSettings(patch) {
-    const next = await request("settings.set", { patch });
-    set({ settings: next });
+    try {
+      const next = await request("settings.set", { patch });
+      set({ settings: next });
+      return true;
+    } catch (err) {
+      get().showToast(err instanceof Error ? err.message : String(err));
+      return false;
+    }
   },
   handleEvent(evt) {
     switch (evt.type) {

@@ -4,13 +4,13 @@
  * - 输入条：附件缩略图条、运行中排队条、发送/停止同一颗键形变接力、上下文圆环、模型两级弹层
  * - 吸底跟随 + 「有新内容」跳转按钮；引用出处浮层；图片大图浮层
  */
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, MapPin } from "lucide-react";
-import { useStore, type Attachment, type QueuedMessage } from "../store";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ArrowDown, ClipboardList, MapPin, Settings2, ShieldCheck } from "lucide-react";
+import { useStore, EMPTY_DRAFT, type Attachment, type QueuedMessage } from "../store";
 import { request } from "../rpc";
 import { assetUrl, fileToBase64, resolvePickedImages } from "../lib/assets";
 import { activeWorkspaceIdOf, resolveModelConfig, type Citation, type ConversationRow, type ProviderConfig } from "@agri/domain";
-import { ChevD, ChevR, CropIcon, FileIcon, Sun, PaneOpen, ImageIcon, SensorIcon, CameraIcon, Plus, X, Back, Check, Leaf, Send, StopGenerate } from "./icons";
+import { ChevD, ChevR, CropIcon, FileIcon, Sun, PaneOpen, ImageIcon, SensorIcon, CameraIcon, Plus, X, Back, Check, Send, StopGenerate } from "./icons";
 import { Lightbox } from "./chat/FlowComponents";
 import { groupTurns, TurnView, type FlySource } from "./chat/TurnView";
 import { usePopover } from "../lib/popover";
@@ -43,22 +43,27 @@ export function Chat(): React.ReactNode {
   const queue = useStore((s) => (activeId ? s.bySession[activeId]?.queue ?? EMPTY_QUEUE : EMPTY_QUEUE));
   const renameSession = useStore((s) => s.renameSession);
   const settings = useStore((s) => s.settings);
+  const focusTurn = useStore((s) => s.focusTurn);
   const paneCollapsed = useStore((s) => s.paneCollapsed);
   const togglePane = useStore((s) => s.togglePane);
   const openSettings = useStore((s) => s.openSettings);
-  const attachments = useStore((s) => s.attachments);
   const draftWorkspaceId = useStore((s) => s.draftWorkspaceId);
   const draftPackId = useStore((s) => s.draftPackId);
   const setDraftWorkspace = useStore((s) => s.setDraftWorkspace);
   const setDraftPack = useStore((s) => s.setDraftPack);
-  const addAttachment = useStore((s) => s.addAttachment);
   const sessionDevices = useStore((s) => s.sessionDevices);
-  const removeAttachment = useStore((s) => s.removeAttachment);
-  const clearAttachments = useStore((s) => s.clearAttachments);
   const lastUsage = useStore((s) => (activeId ? s.bySession[activeId]?.usage : undefined));
   const showToast = useStore((s) => s.showToast);
 
-  const [text, setText] = useState("");
+  // 输入条草稿按会话保存（"" = 首页未创建会话）：切换会话各自恢复，发送成功后清空
+  const draftKey = activeId ?? "";
+  const composerDraft = useStore((s) => s.drafts[draftKey] ?? EMPTY_DRAFT);
+  const { text, attachments } = composerDraft;
+  const updateDraft = useStore((s) => s.updateDraft);
+  const addAttachment = useStore((s) => s.addDraftAttachment);
+  const removeAttachment = useStore((s) => s.removeDraftAttachment);
+  const clearAttachments = useStore((s) => s.clearDraft);
+  const setText = (value: string): void => updateDraft(draftKey, { text: value });
   // 三个弹层共用 popover module：互斥与点外部/Escape 关闭由 module 保证
   const plusPop = usePopover("chat:plus");
   const ctxPop = usePopover("chat:ctx");
@@ -143,6 +148,23 @@ export function Chat(): React.ReactNode {
     return () => cancelAnimationFrame(raf);
   }, [activeId]);
 
+  // 搜索跳转：滚动到目标回合并短暂高亮（openSession(id, turnId) 设置 focusTurn）
+  useLayoutEffect(() => {
+    const chat = chatRef.current;
+    if (!chat || !focusTurn) return;
+    const target = Array.from(chat.querySelectorAll<HTMLElement>("[data-turn]")).find((el) => el.dataset.turn === focusTurn.id);
+    if (!target) {
+      useStore.setState({ focusTurn: null });
+      return;
+    }
+    stickRef.current = false;
+    target.scrollIntoView({ block: "start" });
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      target.animate([{ backgroundColor: "var(--accent-soft)" }, { backgroundColor: "transparent" }], { duration: 1400 });
+    }
+    useStore.setState({ focusTurn: null });
+  }, [focusTurn]);
+
   // 流式文本逐短语揭示会持续撑高内容：吸底时随高度增长跟随
   useEffect(() => {
     const thread = threadRef.current;
@@ -176,7 +198,8 @@ export function Chat(): React.ReactNode {
     return () => clearTimeout(t);
   }, [awaitingStream]);
   useEffect(() => {
-    if (!activeId || status !== "idle" || queue.length === 0 || !modelConfigured || awaitingStream) return;
+    const failed = queue[0]?.failed === true;
+    if (!activeId || status !== "idle" || queue.length === 0 || failed || !modelConfigured || awaitingStream) return;
     const timer = setTimeout(() => {
       const st = useStore.getState();
       if (sendingRef.current || (st.bySession[activeId]?.status ?? "idle") !== "idle") return;
@@ -185,12 +208,21 @@ export function Chat(): React.ReactNode {
       setAwaitingStream(true);
       stickRef.current = true;
       st.send(next.text, next.assetIds).catch((err) => {
+        // 发送失败：消息回到队首并标记失败，暂停自动发送等用户重试
         setAwaitingStream(false);
+        st.setQueueFailed(activeId, next.id, true);
         st.showToast(err instanceof Error ? err.message : String(err));
       });
     }, 500);
     return () => clearTimeout(timer);
-  }, [activeId, status, queue.length, modelConfigured, shiftQueued, awaitingStream]);
+  }, [activeId, status, queue, modelConfigured, shiftQueued, awaitingStream]);
+
+  const retryQueued = (): void => {
+    if (!activeId) return;
+    const first = queue[0];
+    if (!first) return;
+    useStore.getState().setQueueFailed(activeId, first.id, false);
+  };
 
   const captureFly = (textValue: string, assetIds: string[]): FlySource | null => {
     const ta = taRef.current;
@@ -217,8 +249,7 @@ export function Chat(): React.ReactNode {
     if (activeId && (streaming || awaitingStream)) {
       enqueue(activeId, msgText, assetIds);
       if (fromComposer) {
-        setText("");
-        clearAttachments();
+        clearDraft();
         fitTextarea();
       }
       return;
@@ -232,8 +263,7 @@ export function Chat(): React.ReactNode {
     const prevAtts: Attachment[] = attachments;
     const fly = fromComposer ? captureFly(msgText, assetIds) : null;
     if (fromComposer) {
-      setText("");
-      clearAttachments();
+      clearDraft();
       fitTextarea();
     }
     stickRef.current = true;
@@ -249,8 +279,8 @@ export function Chat(): React.ReactNode {
       setPendingFly(null);
       setAwaitingStream(false);
       if (fromComposer) {
-        setText(rawText);
-        for (const a of prevAtts) addAttachment(a);
+        // 失败恢复：原文字 + 原附件写回当前会话草稿
+        updateDraft(draftKey, { text: rawText, attachments: prevAtts });
       }
       showToast(err instanceof Error ? err.message : String(err));
     } finally {
@@ -258,12 +288,21 @@ export function Chat(): React.ReactNode {
     }
   };
 
+  /** 清空当前草稿（文字 + 附件一起）。 */
+  const clearDraft = (): void => {
+    clearAttachments(draftKey);
+  };
+
   const pickImages = async (): Promise<void> => {
     try {
+      if (attachments.length >= 4) {
+        showToast("每次最多发送 4 张照片");
+        return;
+      }
       const picked = await window.agri.pickImage();
       const { assets, errors } = await resolvePickedImages(picked, (p) => request("asset.ingestImage", p));
       for (const a of assets) {
-        addAttachment({ assetId: a.assetId, mimeType: a.mimeType, kind: "image" });
+        addAttachment(draftKey, { assetId: a.assetId, mimeType: a.mimeType, kind: "image" });
       }
       if (errors.length > 0) showToast(errors.join("；"));
     } catch (err) {
@@ -280,7 +319,9 @@ export function Chat(): React.ReactNode {
     }
     const assets: Array<{ assetId: string; mimeType: string }> = [];
     const errors: string[] = [];
-    for (const f of images) {
+    const available = 4 - attachments.length;
+    if (images.length > available) errors.push("每次最多发送 4 张照片");
+    for (const f of images.slice(0, available)) {
       try {
         const dataBase64 = await fileToBase64(f);
         assets.push(
@@ -294,7 +335,7 @@ export function Chat(): React.ReactNode {
         errors.push(`${f.name || "图片"}：${err instanceof Error ? err.message : "无法读取"}`);
       }
     }
-    for (const a of assets) addAttachment({ assetId: a.assetId, mimeType: a.mimeType, kind: "image" });
+    for (const a of assets) addAttachment(draftKey, { assetId: a.assetId, mimeType: a.mimeType, kind: "image" });
     if (errors.length > 0) showToast(errors.join("；"));
   };
 
@@ -310,14 +351,29 @@ export function Chat(): React.ReactNode {
         showToast(r.error);
         return;
       }
-      addAttachment({ assetId: r.assetId, mimeType: r.mimeType, kind: "camera" });
+      addAttachment(draftKey, { assetId: r.assetId, mimeType: r.mimeType, kind: "camera" });
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err));
     }
   };
 
   const attachSensor = (): void => {
-    setText((t) => (t ? `${t}\n（请读取当前田块传感器数据，结合它分析）` : "（请读取当前田块传感器数据，结合它分析）"));
+    setText(text ? `${text}\n（请读取当前田块传感器数据，结合它分析）` : "（请读取当前田块传感器数据，结合它分析）");
+  };
+
+  /** 症状模板：补齐受害部位、特征、时间范围、近期用药四个字段，光标停在首个冒号后。 */
+  const insertSymptomTemplate = (): void => {
+    const prompt = "受害部位：\n症状特征：\n出现时间与范围：\n近期施肥或用药：";
+    const prefix = text.trim() ? text + "\n" : "";
+    setText(prefix + prompt);
+    requestAnimationFrame(() => {
+      const input = taRef.current;
+      if (!input) return;
+      input.focus();
+      const pos = prompt.indexOf("：");
+      const cursor = pos < 0 ? input.value.length : prefix.length + pos + 1;
+      input.setSelectionRange(cursor, cursor);
+    });
   };
 
   const showCite = (el: HTMLElement, citation: Citation): void => {
@@ -338,15 +394,9 @@ export function Chat(): React.ReactNode {
     void regenerate(turnId).catch((err) => showToast(err instanceof Error ? err.message : String(err)));
   };
 
-  const exportCurrent = async (): Promise<void> => {
+  const exportCurrent = (): void => {
     if (!session) return;
-    try {
-      const r = await request("session.export", { id: session.id });
-      if (!r.path) return;
-      showToast(`已导出${r.images > 0 ? `（含 ${r.images} 张图片）` : ""}：${r.path}`);
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : String(err));
-    }
+    void useStore.getState().exportSession(session.id);
   };
 
   // 上下文圆环百分比：本轮用量未知时用当前模型条目的上下文窗口兜底，不再显示 "?"
@@ -520,7 +570,7 @@ export function Chat(): React.ReactNode {
                     <SensorIcon size={17} />
                   </span>
                   <span>传感器快照</span>
-                  <button type="button" className="x" aria-label="移除附件" onClick={() => removeAttachment(a.assetId)}>
+                  <button type="button" className="x" aria-label="移除附件" onClick={() => removeAttachment(draftKey, a.assetId)}>
                     <X size={10} />
                   </button>
                 </span>
@@ -539,7 +589,7 @@ export function Chat(): React.ReactNode {
                     aria-label="移除附件"
                     onClick={(e) => {
                       e.stopPropagation();
-                      removeAttachment(a.assetId);
+                      removeAttachment(draftKey, a.assetId);
                     }}
                   >
                     <X size={10} />
@@ -588,7 +638,8 @@ export function Chat(): React.ReactNode {
           />
           {queue.length > 0 ? (
             <div className="qbar">
-              <span>排队中，本轮结束后发送</span>
+              <span>{queue[0]?.failed ? "发送失败，已暂停排队" : "排队中，本轮结束后发送"}</span>
+              {activeId && queue[0]?.failed ? <button className="queue-retry" onClick={retryQueued}>重试</button> : null}
               {queue.map((q) => (
                 <span key={q.id} className="qc">
                   <span>{q.text || "（图片）"}</span>
@@ -794,6 +845,13 @@ export function Chat(): React.ReactNode {
             </div>
           </div>
         </div>
+        {draft && !modelConfigured ? (
+          <button className="model-setup" onClick={() => openSettings("model")}>
+            <Settings2 size={17} />
+            <span>首次诊断需要连接模型，照片和描述将发往你配置的服务。</span>
+            <strong>配置模型 <ChevR size={13} /></strong>
+          </button>
+        ) : null}
         {draft && (
           <div className="hero-chips">
             <button className="hero-chip" onClick={() => void pickImages()}>
@@ -806,12 +864,19 @@ export function Chat(): React.ReactNode {
             </button>
             <button
               className="hero-chip"
+              onClick={() => insertSymptomTemplate()}
+            >
+              <ClipboardList size={15} />
+              症状模板
+            </button>
+            <button
+              className="hero-chip"
               onClick={() => {
                 setText("稻飞虱用什么药？帮我查登记剂量、安全间隔期和禁限用情况。");
                 taRef.current?.focus();
               }}
             >
-              <Leaf size={17} />
+              <ShieldCheck size={15} />
               用药安全查询
             </button>
             {sessionDevices.sensor ? (

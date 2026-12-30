@@ -2,10 +2,10 @@
  * 右栏工作台（原型 1:1）：可关闭标签系统（数据看板/知识库/摄像头画面/+ 新标签页），左缘可拖动调宽。
  * 看板：田块实时环境（六格 + 叶面湿度 sparkline）+ 诊断足迹（作用域切换）。
  */
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
-import { CROP_LABELS, SENSOR_FIELD_LABELS, UI_PREF_LIMITS, activeWorkspaceIdOf, deviceClientKey, type DiagnosisRecentItem } from "@agri/domain";
+import { CROP_LABELS, SENSOR_FIELD_LABELS, UI_PREF_LIMITS, activeWorkspaceIdOf, type DiagnosisRecentItem } from "@agri/domain";
 import { assetUrl } from "../lib/assets";
 import { Chart, Book, CameraIcon, X, Plus, PaneToggle, Search } from "./icons";
 import { KbCropSwitcher, KbEntityList, filterKbEntities } from "./KbCropSwitch";
@@ -33,6 +33,12 @@ function sensorDecimals(): number {
 }
 
 export function RightPane(): React.ReactNode {
+  const activeSessionId = useStore((s) => s.activeSessionId);
+  const sessions = useStore((s) => s.sessions);
+  const homeWorkspaceId = useStore((s) => s.draftWorkspaceId);
+  const camPaneKey = activeSessionId
+    ? activeWorkspaceIdOf(sessions, activeSessionId) ?? ""
+    : homeWorkspaceId ?? "";
   const togglePane = useStore((s) => s.togglePane);
   // 标签状态放 store：折叠右栏会卸载本组件，再展开时恢复原标签
   const openTabs = useStore((s) => s.paneTabs);
@@ -135,7 +141,7 @@ export function RightPane(): React.ReactNode {
 
       {active === "dash" && openTabs.includes("dash") && <Dashboard />}
       {active === "kb" && openTabs.includes("kb") && <KnowledgePane />}
-      {active === "cam" && openTabs.includes("cam") && <CamPane />}
+      {active === "cam" && openTabs.includes("cam") && <CamPane key={camPaneKey} />}
       {active === "new" && (
         <div className="pane-body scroll">
           <h3 style={{ fontSize: 16, fontWeight: 600, margin: "2px 0 8px" }}>工作台</h3>
@@ -175,11 +181,11 @@ function Dashboard(): React.ReactNode {
   const dashWorkspaceId = useStore((s) => s.dashWorkspaceId);
   const setDashWorkspace = useStore((s) => s.setDashWorkspace);
   const deviceWorkspaces = useStore((s) => s.deviceWorkspaces);
+  const pollSeconds = useStore((s) => s.settings?.sensorPollSeconds ?? 2.5);
   const [leafHist, setLeafHist] = useState<number[]>([]);
   const [ago, setAgo] = useState(0);
-  const [scope, setScope] = useState(0);
+  const [scope, setScope] = useState("all");
   const [footprints, setFootprints] = useState<DiagnosisRecentItem[]>([]);
-  const lastLeaf = useRef<number | null>(null);
 
   const activeWsId = activeWorkspaceIdOf(sessions, activeSessionId);
   // 看板看哪块田：显式选择优先，默认跟随当前会话（票 43）；只列已配置传感器的工作区，默认区不在列表里
@@ -188,27 +194,60 @@ function Dashboard(): React.ReactNode {
   const wsOptions = deviceWorkspaces
     .map((id) => workspaces.find((w) => w.id === id))
     .filter((w): w is NonNullable<typeof w> => Boolean(w));
+  const configured = Boolean(viewWsId && deviceWorkspaces.includes(viewWsId));
 
+  // 轮询收口：只有看板打开时循环读取；窗口隐藏暂停，恢复可见立即读一次
   useEffect(() => {
-    void useStore.getState().refreshDeviceWorkspaces();
-    void useStore.getState().refreshSensor();
-    void request("diagnosis.recent").then(setFootprints).catch(() => undefined);
-  }, [activeSessionId, dashWorkspaceId]);
-
-  useEffect(() => {
-    // 选中工作区变化时清空 sparkline 历史，避免把两块田的读数连成一条线
     setLeafHist([]);
-    lastLeaf.current = null;
-  }, [viewWsId]);
+    setAgo(0);
+    useStore.setState({ sensorLive: null });
+    if (!viewWsId || !configured) return;
+    let disposed = false;
+    let reading = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const poll = async (): Promise<void> => {
+      if (document.hidden || disposed || reading) return;
+      reading = true;
+      const result = await request("device.sensorLive", { workspaceId: viewWsId }).catch((error: unknown) => ({
+        error: error instanceof Error ? error.message : String(error),
+      }));
+      reading = false;
+      if (disposed || document.hidden) return;
+      useStore.getState().setSensorLive(result);
+      if ("fields" in result) {
+        setLeafHist((h) => [...h.slice(-25), result.fields.leafWetnessPct]);
+        setAgo(0);
+      }
+      timer = setTimeout(() => void poll(), Math.max(1, pollSeconds) * 1000);
+    };
+    const onVisibility = (): void => {
+      clearTimeout(timer);
+      if (!document.hidden) void poll();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    void poll();
+    return () => {
+      disposed = true;
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [viewWsId, configured, pollSeconds]);
 
+  // 诊断足迹：按选择的工作区服务端过滤（all = 全部田块）
   useEffect(() => {
-    const f = sensor && "fields" in sensor ? sensor.fields : null;
-    if (f) {
-      setLeafHist((h) => [...h.slice(-25), f.leafWetnessPct]);
-      lastLeaf.current = f.leafWetnessPct;
-      setAgo(0);
-    }
-  }, [sensor]);
+    let current = true;
+    const workspaceId = scope === "all" ? undefined : scope === "default" ? null : scope;
+    void request("diagnosis.recent", { workspaceId })
+      .then((rows) => {
+        if (current) setFootprints(rows);
+      })
+      .catch(() => {
+        if (current) setFootprints([]);
+      });
+    return () => {
+      current = false;
+    };
+  }, [scope, sessions, activeSessionId]);
 
   useEffect(() => {
     const t = setInterval(() => setAgo((a) => a + 1), 1000);
@@ -216,7 +255,7 @@ function Dashboard(): React.ReactNode {
   }, []);
 
   const f = sensor && "fields" in sensor ? sensor.fields : undefined;
-  const err = sensor && "error" in sensor ? sensor.error : null;
+  const err = !configured ? "该工作区尚未启用传感器" : sensor && "error" in sensor ? sensor.error : null;
   const dec = sensorDecimals();
 
   // sparkline（叶面湿度随机游走 → 与数值联动）
@@ -232,24 +271,20 @@ function Dashboard(): React.ReactNode {
     return { points: pts, dotY: ly, label: `${last.toFixed(dec)}%` };
   }, [leafHist, dec]);
 
-  // 诊断足迹作用域：全部田块 → 各工作区 → 默认区
-  const scopes = useMemo(() => ["全部田块", ...workspaces.map((w) => w.name), "默认区"], [workspaces]);
-  const curScope = scopes[Math.min(scope, scopes.length - 1)];
-  const footRows = footprints.filter((x) => {
-    if (curScope === "全部田块") return true;
-    if (curScope === "默认区") return !x.workspaceId;
-    return x.workspaceName === curScope;
-  });
-  const wkCount = curScope === "全部田块" ? footprints.length : footRows.length;
+  const footRows = footprints;
 
   return (
     <div className="pane-body scroll">
       <div className="pane-h" style={{ marginTop: 0 }}>
         <b>田块实时环境</b>
-        <span className="right live">
-          <span className="pulse" />
-          {err ? "传感器不可用" : "实时"} · {ago <= 0 ? "刚刚" : `${ago} 秒前`}
-        </span>
+        {f ? (
+          <span className="right live">
+            <span className="pulse" />
+            {ago <= 0 ? "刚刚更新" : `${ago} 秒前更新`}
+          </span>
+        ) : (
+          <span className="right">{err ? "暂无读数" : "读取中…"}</span>
+        )}
       </div>
       {wsOptions.length > 0 ? (
         <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 8, fontSize: 11.5, color: "var(--fg-3)" }}>
@@ -321,10 +356,20 @@ function Dashboard(): React.ReactNode {
       <div className="pane-h">
         <b>诊断足迹</b>
         <span className="right" style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          本周 <b style={{ fontSize: 12.5 }}>{wkCount}</b> 次
-          <span className="chip" title="点击切换田块作用域" style={{ padding: "1px 8px", fontSize: 11 }} onClick={() => setScope((s) => (s + 1) % scopes.length)}>
-            {curScope}
-          </span>
+          <select
+            className="chip footprint-filter"
+            aria-label="筛选诊断足迹"
+            value={scope}
+            onChange={(e) => setScope(e.target.value)}
+          >
+            <option value="all">全部田块</option>
+            {workspaces.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.name}
+              </option>
+            ))}
+            <option value="default">默认区</option>
+          </select>
         </span>
       </div>
       <div className="chartbox" style={{ padding: "4px 4px 2px" }}>
@@ -458,14 +503,15 @@ function CamPane(): React.ReactNode {
   const mcpStatus = useStore((s) => s.mcpStatus);
   const sessions = useStore((s) => s.sessions);
   const activeSessionId = useStore((s) => s.activeSessionId);
-  const addAttachment = useStore((s) => s.addAttachment);
+  const draftWorkspaceId = useStore((s) => s.draftWorkspaceId);
+  const addAttachment = useStore((s) => s.addDraftAttachment);
   const showToast = useStore((s) => s.showToast);
   const [frame, setFrame] = useState<{ assetId: string; time: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  // 摄像头属于会话所属工作区（票 43）；默认区没有设备
-  const activeWsId = activeWorkspaceIdOf(sessions, activeSessionId);
-  const camKey = activeWsId ? deviceClientKey(activeWsId, "camera") : "";
+  // 摄像头属于会话所属工作区（票 43）；草稿页没有设备
+  const activeWsId = activeSessionId ? activeWorkspaceIdOf(sessions, activeSessionId) : draftWorkspaceId;
+  const camKey = activeWsId ?? "";
 
   const refresh = async (): Promise<void> => {
     setErr(null);
@@ -541,7 +587,7 @@ function CamPane(): React.ReactNode {
             style={{ width: "100%" }}
             onClick={() => {
               if (frame) {
-                addAttachment({ assetId: frame.assetId, mimeType: "image/jpeg", kind: "camera" });
+                addAttachment("", { assetId: frame.assetId, mimeType: "image/jpeg", kind: "camera" });
                 showToast("已加入输入条附件，写一句话即可发送");
               }
             }}

@@ -7,6 +7,8 @@ export interface AgriPreload {
   revealUserData(): Promise<void>;
   winControl(cmd: "minimize" | "maximize" | "close"): void;
   onWinState(cb: (state: { maximized: boolean }) => void): () => void;
+  /** 界面字号 → webFrame.setZoomFactor（原生缩放，设置页外观调用）。 */
+  setUiSize(size: number): void;
 }
 
 declare global {

@@ -24,7 +24,7 @@ import {
   SourcesView,
   ToolLineView,
 } from "./FlowComponents";
-import { isToolHiddenWhenDone, toolResultCard, type Citation, type ConversationRow } from "@agri/domain";
+import { formatAnswerRow, turnCitations, isToolHiddenWhenDone, toolResultCard, type Citation, type ConversationRow } from "@agri/domain";
 
 export interface Turn {
   id: string;
@@ -178,7 +178,7 @@ export interface TurnViewProps {
   onFlyDone?: () => void;
 }
 
-export function TurnView({
+function TurnContent({
   turn,
   isLast,
   streaming,
@@ -218,13 +218,7 @@ export function TurnView({
     return set;
   }, [turn.rows]);
 
-  const citations = useMemo(() => {
-    const out: Citation[] = [];
-    for (const r of turn.rows) {
-      if (r.kind === "diagnosis") out.push(...r.card.citations);
-    }
-    return out;
-  }, [turn.rows]);
+  const citations = useMemo(() => turnCitations(turn.rows), [turn.rows]);
 
   const interrupted = turn.rows.some(
     (r) => (r.kind === "assistantText" && r.status === "interrupted") || (r.kind === "toolCall" && r.status === "interrupted"),
@@ -237,10 +231,11 @@ export function TurnView({
   );
   const showPlaceholder = isLast && streaming && !hasActive;
 
-  const answerText = turn.rows
-    .map((r) => (r.kind === "assistantText" ? r.text : ""))
-    .filter(Boolean)
-    .join("\n\n");
+  // 复制/导出共用 domain 的结构化格式：诊断卡、防治卡与出处一并带走，不再只剩纯文本
+  const answerText = useMemo(
+    () => turn.rows.map((r) => formatAnswerRow(r, citations)).filter(Boolean).join("\n\n"),
+    [turn.rows, citations],
+  );
   const hasOutput = turn.rows.some(
     (r) =>
       r.kind === "assistantText" ||
@@ -275,8 +270,7 @@ export function TurnView({
       document.body.appendChild(t);
       t.select();
       try {
-        document.execCommand("copy");
-        showToast("已复制回答");
+        showToast(document.execCommand("copy") ? "已复制回答" : "复制失败，请手动选择文本");
       } catch {
         showToast("复制失败，请手动选择文本");
       }
@@ -287,7 +281,7 @@ export function TurnView({
   const restRows = firstUserIdx >= 0 ? turn.rows.slice(firstUserIdx + 1) : turn.rows;
 
   return (
-    <section className={`turn ${interrupted ? "held" : ""}`}>
+    <section data-turn={turn.id} className={`turn ${interrupted ? "held" : ""}`}>
       {firstUser ? (
         <UserMessageView row={firstUser} metas={metas} fly={fly} onFlyDone={onFlyDone} onLightbox={onLightbox} />
       ) : null}
@@ -449,3 +443,14 @@ export function TurnView({
     </section>
   );
 }
+
+// 每个流式批次都会重新分组；未变化的行保留引用，历史回合跳过 Markdown 与卡片重渲染
+export const TurnView = React.memo(TurnContent, (prev, next) => {
+  const { turn: before, ...rest } = prev;
+  const { turn: after, ...updated } = next;
+  if (before.id !== after.id || before.rows.length !== after.rows.length) return false;
+  for (const key of Object.keys(updated) as (keyof typeof updated)[]) {
+    if (rest[key] !== updated[key]) return false;
+  }
+  return before.rows.every((row, index) => row === after.rows[index]);
+});

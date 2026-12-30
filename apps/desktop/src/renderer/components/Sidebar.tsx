@@ -1,10 +1,11 @@
 /** 左栏（原型 1:1）：品牌、导航、按田分组会话、新建工作区、底部账号。 */
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { UI_PREF_LIMITS, type SessionSummary, type Workspace } from "@agri/domain";
+import { MoreHorizontal } from "lucide-react";
+import { UI_PREF_LIMITS, type SessionMatch, type SessionSummary, type Workspace } from "@agri/domain";
 import { useStore, uiPrefs } from "../store";
 import { request } from "../rpc";
 import { usePopover } from "../lib/popover";
-import { Leaf, NewChat, Plus, Book, Market, Search, Gear } from "./icons";
+import { CropIcon, Leaf, NewChat, Plus, Book, Market, Search, Gear, X } from "./icons";
 
 function relTime(ts: number, absolute: boolean): string {
   if (absolute) return new Date(ts).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -20,7 +21,7 @@ interface Group {
   key: string;
   name: string;
   prov: string;
-  sessionIds: string[];
+  sessions: SessionSummary[];
   /** 工作区 id；默认区为 null（默认区不可删除）。 */
   workspaceId: string | null;
 }
@@ -42,8 +43,41 @@ export function Sidebar(): React.ReactNode {
   const renameSession = useStore((s) => s.renameSession);
   const showToast = useStore((s) => s.showToast);
   const searchNonce = useStore((s) => s.sessionSearchNonce);
+  const goHome = useStore((s) => s.goHome);
   const [filter, setFilter] = useState("");
   const [filterOpen, setFilterOpen] = useState(false);
+  const [hits, setHits] = useState<Map<string, SessionMatch>>(new Map());
+  const [searching, setSearching] = useState(false);
+  const query = filter.trim().toLowerCase();
+  const closeSearch = (): void => {
+    setFilter("");
+    setHits(new Map());
+    setFilterOpen(false);
+  };
+
+  // 正文/作物/田块全文搜索（session.search 返回每会话最近命中与片段）；无命中字段时按标题兜底
+  useEffect(() => {
+    setHits(new Map());
+    setSearching(Boolean(query));
+    if (!query) return;
+    let current = true;
+    const timer = setTimeout(() => {
+      void request("session.search", { query })
+        .then((matches) => {
+          if (current) setHits(new Map(matches.map((m) => [m.sessionId, m])));
+        })
+        .catch(() => {
+          if (current) showToast("正文搜索失败，已按标题、作物和工作区筛选");
+        })
+        .finally(() => {
+          if (current) setSearching(false);
+        });
+    }, 200);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [query, sessions, showToast]);
   const [folded, setFolded] = useState<Record<string, boolean>>({});
   const [menu, setMenu] = useState<CtxMenu | null>(null);
   const menuPop = usePopover("sidebar:menu");
@@ -76,15 +110,9 @@ export function Sidebar(): React.ReactNode {
     };
   }, [menuPop.open]);
 
-  const exportSession = async (s: SessionSummary): Promise<void> => {
+  const exportSession = (s: SessionSummary): Promise<void> => {
     closeMenu();
-    try {
-      const r = await request("session.export", { id: s.id });
-      if (!r.path) return;
-      showToast(`已导出${r.images > 0 ? `（含 ${r.images} 张图片）` : ""}：${r.path}`);
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : String(err));
-    }
+    return useStore.getState().exportSession(s.id);
   };
 
   const deleteWorkspaceFromMenu = async (w: Workspace): Promise<void> => {
@@ -135,31 +163,27 @@ export function Sidebar(): React.ReactNode {
     }
   }, [searchNonce]);
 
-  // 按田分组（票 33 方案 B）：工作区顺序 + 默认区殿后
+  // 按田分组（票 33 方案 B）：工作区顺序 + 默认区殿后；搜索时过滤命中会话
   const groups = useMemo<Group[]>(() => {
-    const byWs = new Map<string, string[]>();
-    for (const s of sessions) {
-      const key = s.workspaceId ?? "__default__";
-      const arr = byWs.get(key) ?? [];
-      arr.push(s.id);
-      byWs.set(key, arr);
+    const byWs = new Map<string | null, Group>();
+    for (const w of workspaces) {
+      byWs.set(w.id, { key: w.id, name: w.name, prov: w.province, sessions: [], workspaceId: w.id });
     }
-    // 所有工作区都显示（含暂无会话的），避免新建后"消失"；默认区仅在有会话或没有工作区时显示
-    const out: Group[] = workspaces.map((w) => ({
-      key: w.id,
-      name: w.name,
-      prov: w.province,
-      sessionIds: byWs.get(w.id) ?? [],
-      workspaceId: w.id,
-    }));
-    const def = byWs.get("__default__") ?? [];
-    if (def.length > 0 || workspaces.length === 0) {
-      out.push({ key: "__default__", name: "默认区", prov: "", sessionIds: def, workspaceId: null });
+    byWs.set(null, { key: "__default__", name: "默认区", prov: "", sessions: [], workspaceId: null });
+    for (const session of sessions) {
+      const group = byWs.get(session.workspaceId);
+      if (!group) continue;
+      if (query && !hits.has(session.id) && ![session.title, session.cropPackName, group.name, group.prov].some((v) => v?.toLowerCase().includes(query))) continue;
+      group.sessions.push(session);
     }
-    return out;
-  }, [sessions, workspaces]);
+    return [...byWs.values()].filter((g) => g.sessions.length > 0 || (!query && (g.workspaceId !== null || workspaces.length === 0)));
+  }, [sessions, workspaces, query, hits]);
 
-  const match = (title: string): boolean => !filter.trim() || title.includes(filter.trim());
+  const showSession = (id: string): void => {
+    void openSession(id, hits.get(id)?.turnId);
+  };
+
+  const matchSession = (id: string): SessionMatch | undefined => hits.get(id);
 
   // 拖右缘调宽：夹紧 [240, min(480, 窗口宽-560)]
   const startSideResize = (e: React.PointerEvent<HTMLDivElement>): void => {
@@ -188,12 +212,12 @@ export function Sidebar(): React.ReactNode {
     <aside className="col-side" style={{ width: sideWidth }}>
       {/* 右缘拖动条：调整左栏宽度 */}
       <div className="side-resizer" title="拖动调整左栏宽度" onPointerDown={startSideResize} />
-      <div className="brand">
+      <button className="brand" title="返回诊断首页" onClick={goHome}>
         <div className="brand-mark">
           <Leaf size={15} />
         </div>
         <span className="brand-name">Agshield</span>
-      </div>
+      </button>
 
       <nav className="nav">
         <button
@@ -232,15 +256,33 @@ export function Sidebar(): React.ReactNode {
         <div style={{ padding: "0 10px 6px" }}>
           <div className="s-search" style={{ height: 28 }}>
             <Search size={16} />
-            <input ref={filterRef} placeholder="搜索会话" value={filter} onChange={(e) => setFilter(e.target.value)} />
+            <input
+              ref={filterRef}
+              placeholder="标题、作物、田块或正文"
+              value={filter}
+              maxLength={80}
+              onChange={(e) => setFilter(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing) return;
+                if (e.key === "Escape") {
+                  e.stopPropagation();
+                  closeSearch();
+                }
+                const first = groups[0]?.sessions[0];
+                if (e.key === "Enter" && first) showSession(first.id);
+              }}
+            />
+            <button aria-label="关闭搜索" onClick={closeSearch}>
+              <X size={12} />
+            </button>
           </div>
         </div>
       )}
       <div className="sessions scroll" style={{ flex: 1, minHeight: 0 }}>
+        {query && groups.length === 0 ? <div className="grp-empty" role="status">{searching ? "正在搜索…" : "没有匹配的会话"}</div> : null}
         {groups.map((g) => {
-          const ids = g.sessionIds.filter((id) => match(sessions.find((s) => s.id === id)?.title ?? ""));
-          if (ids.length === 0 && filter.trim()) return null;
-          const fold = folded[g.key] ?? false;
+          const ids = g.sessions;
+          const fold = !query && (folded[g.key] ?? false);
           return (
             <div key={g.key} className={`grp ${fold ? "folded" : ""}`}>
               <button
@@ -264,31 +306,53 @@ export function Sidebar(): React.ReactNode {
                 </span>
               </button>
               <div className="grp-sessions">
-                {ids.length === 0 && !filter.trim() ? <div className="grp-empty">暂无会话</div> : null}
-                {ids.map((id) => {
-                  const s = sessions.find((x) => x.id === id);
-                  if (!s) return null;
+                {ids.length === 0 ? <div className="grp-empty">{query && !searching ? "没有匹配的会话" : "暂无会话"}</div> : null}
+                {ids.map((s) => {
+                  const { id, title, cropPackName } = s;
+                  const hit = matchSession(id);
                   return (
-                    <button
+                    <div
+                      className="session-row"
                       key={id}
-                      className={`session ${id === activeId ? "active" : ""}`}
-                      onClick={() => void openSession(id)}
-                      title="右键：重命名 / 导出 / 删除"
                       onContextMenu={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
                         openMenu({ kind: "session", id, x: e.clientX, y: e.clientY });
                       }}
                     >
-                      <span className="s-title">{s.title}</span>
-                      <span className="s-time">{relTime(s.updatedAt, uiPrefs.get("timeFormat") === "absolute")}</span>
-                    </button>
+                      <button
+                        className={`session ${id === activeId ? "active" : ""}`}
+                        onClick={() => showSession(id)}
+                        title={title}
+                      >
+                        <CropIcon crop={cropPackName ?? ""} size={17} />
+                        <span className="s-title">
+                          {title}
+                          {hit ? <small>{hit.snippet}</small> : null}
+                        </span>
+                        <span className="s-time">{relTime(s.updatedAt, uiPrefs.get("timeFormat") === "absolute")}</span>
+                      </button>
+                      <button
+                        className="session-actions"
+                        aria-label="会话操作"
+                        title="重命名 / 导出 / 删除"
+                        onClick={(e) => {
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          openMenu({ kind: "session", id, x: rect.right, y: rect.top });
+                        }}
+                      >
+                        <MoreHorizontal size={16} />
+                      </button>
+                    </div>
                   );
                 })}
               </div>
             </div>
           );
         })}
+      </div>
+
+      <div className="side-bottom">
         <button className="ghost-add" data-flyout-trigger="workspace" onClick={() => setFlyout("workspace")}>
           <Plus size={15} strokeWidth={2} />
           新建工作区

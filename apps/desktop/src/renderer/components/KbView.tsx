@@ -5,7 +5,7 @@
 import React, { useEffect, useState } from "react";
 import { useStore } from "../store";
 import { request } from "../rpc";
-import { CROP_LABELS, type ArchiveScanResult } from "@agri/domain";
+import { CROP_LABELS } from "@agri/domain";
 import { KbCropSwitcher, KbEntityList } from "./KbCropSwitch";
 
 export function KbView(): React.ReactNode {

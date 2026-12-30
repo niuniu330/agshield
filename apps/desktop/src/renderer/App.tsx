@@ -2,18 +2,20 @@
  * 应用壳（原型 1:1）：左栏 + 中栏/内容区整页 + 右栏，设置模态框、浮层、快捷键。
  * 事件接线：boot 后订阅 rows/status/usage/agent/mcp/tool.confirm/detector。
  */
-import React, { useEffect } from "react";
+import React, { lazy, Suspense, useEffect } from "react";
 import { useStore, uiPrefs } from "./store";
 import { connect, onEvent, request } from "./rpc";
 import { resolvePickedImages } from "./lib/assets";
 import { Sidebar } from "./components/Sidebar";
 import { Chat } from "./components/Chat";
-import { RightPane } from "./components/RightPane";
-import { Settings } from "./components/Settings";
-import { MarketView } from "./components/MarketView";
-import { KbView } from "./components/KbView";
 import { Flyouts } from "./components/Flyouts";
 import { WindowControls } from "./components/WindowControls";
+
+// 首屏只装配左栏 + 中栏；右栏 / 设置 / 知识库 / 市场按需加载
+const RightPane = lazy(() => import("./components/RightPane").then((m) => ({ default: m.RightPane })));
+const Settings = lazy(() => import("./components/Settings").then((m) => ({ default: m.Settings })));
+const MarketView = lazy(() => import("./components/MarketView").then((m) => ({ default: m.MarketView })));
+const KbView = lazy(() => import("./components/KbView").then((m) => ({ default: m.KbView })));
 
 function applyTheme(theme: "light" | "dark" | "system") {
   const dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
@@ -44,24 +46,13 @@ export default function App(): React.ReactNode {
     })();
   }, [handleEvent]);
 
-  // 看板轮询周期跟随设置（传感器与摄像头页「刷新间隔」）；未配置传感器时轮空
-  const sensorPollMs = Math.max(1, Math.min(60, settings?.sensorPollSeconds ?? 2.5)) * 1000;
-  useEffect(() => {
-    const timer = setInterval(() => {
-      if (useStore.getState().sensorLive !== null) {
-        void useStore.getState().refreshSensor();
-      }
-    }, sensorPollMs);
-    return () => clearInterval(timer);
-  }, [sensorPollMs]);
-
   useEffect(() => {
     if (settings?.theme) applyTheme(settings.theme);
   }, [settings?.theme]);
 
-  // 界面字号（外观页可调，localStorage 持久化）
+  // 界面字号：原生缩放（webFrame.setZoomFactor），避免 CSS zoom 的命中区/滚动条偏差
   useEffect(() => {
-    document.documentElement.style.zoom = String(uiPrefs.get("uiSize") / 14);
+    window.agri.setUiSize(uiPrefs.get("uiSize"));
   }, []);
 
   // 全局快捷键（票 22 收口清单：Ctrl+N/K/B/U/, + Escape）
@@ -88,8 +79,9 @@ export default function App(): React.ReactNode {
           .pickImage()
           .then(async (picked) => {
             const { assets, errors } = await resolvePickedImages(picked, (p) => request("asset.ingestImage", p));
+            const key = useStore.getState().activeSessionId ?? "";
             for (const a of assets) {
-              s.addAttachment({ assetId: a.assetId, mimeType: a.mimeType, kind: "image" });
+              s.addDraftAttachment(key, { assetId: a.assetId, mimeType: a.mimeType, kind: "image" });
             }
             if (errors.length > 0) s.showToast(errors.join("；"));
           })
@@ -110,12 +102,14 @@ export default function App(): React.ReactNode {
   return (
     <div className="app">
       <Sidebar />
-      {view === "chat" && <Chat />}
-      {view === "chat" && !paneCollapsed && <RightPane />}
-      <MarketView />
-      <KbView />
+      <Suspense fallback={null}>
+        {view === "chat" && <Chat />}
+        {view === "chat" && !paneCollapsed && <RightPane />}
+        <MarketView />
+        <KbView />
+        <Settings />
+      </Suspense>
       <Flyouts />
-      <Settings />
       <WindowControls />
       <ConfirmDialog />
       {toast && <div className="toast">{toast}</div>}

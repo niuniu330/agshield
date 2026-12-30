@@ -61,7 +61,10 @@ export function Settings(): React.ReactNode {
         if (e.target === e.currentTarget) close();
       }}
     >
-      <div className="s-frame">
+      <div className="s-frame" role="dialog" aria-modal="true" aria-label="设置">
+        <button className="icon-btn settings-close" aria-label="关闭设置" title="关闭设置（Esc）" onClick={close}>
+          ×
+        </button>
         <aside className="s-nav">
           <div className="s-nav-top">
             <div className="s-head">
@@ -290,19 +293,16 @@ function AppearancePage(): React.ReactNode {
         <Row
           label="界面字号"
           control={
-            <div className="num">
-              <input
-                value={uiSize}
-                inputMode="numeric"
-                onChange={(e) => {
-                  const v = Math.min(18, Math.max(12, parseInt(e.target.value, 10) || 14));
-                  uiPrefs.set("uiSize", v);
-                  document.documentElement.style.zoom = String(v / 14);
-                  force((n) => n + 1);
-                }}
-              />
-              <span>px</span>
-            </div>
+            <Dropdown
+              value={String(uiSize)}
+              options={[12, 13, 14, 15, 16, 17, 18].map((size) => ({ value: String(size), label: `${size} px` }))}
+              onChange={(value) => {
+                const size = Number(value);
+                uiPrefs.set("uiSize", size);
+                window.agri.setUiSize(size);
+                force((n) => n + 1);
+              }}
+            />
           }
         />
       </div>
@@ -362,42 +362,51 @@ function ModelPage(): React.ReactNode {
   const [editingModel, setEditingModel] = useState<{ providerId: string; index: number; draft: ModelEntry } | null>(null);
   const [addingModel, setAddingModel] = useState<string | null>(null);
   const [testing, setTesting] = useState(false);
-  // Base URL / API Key 本地草稿：受控值直接经 settings.set IPC 回写会在快速输入时丢字符
-  const [urlDraft, setUrlDraft] = useState("");
-  const [keyDraft, setKeyDraft] = useState("");
-  const urlDraftRef = useRef(urlDraft);
-  const keyDraftRef = useRef(keyDraft);
-  urlDraftRef.current = urlDraft;
-  keyDraftRef.current = keyDraft;
+  type ProviderDraft = Pick<ProviderConfig, "id" | "name" | "baseUrl" | "apiKey">;
+  const [draft, setDraft] = useState<ProviderDraft | null>(null);
+  const current = draft?.id === selId ? draft : null;
+  const pending = useRef<ProviderDraft | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  // 切换选中供应商时同步草稿（只依赖 selId：落库回写 settings 时不能覆盖正在输入的草稿）
-  const [nameDraft, setNameDraft] = useState("");
+  // 切换选中供应商时同步草稿
   useEffect(() => {
     const st = useStore.getState();
     const cur = (st.settings?.model.providers ?? []).find((p) => p.id === selId) ?? st.settings?.model.providers[0];
-    setNameDraft(cur?.name ?? "");
-    setUrlDraft(cur?.baseUrl ?? "");
-    setKeyDraft(cur?.apiKey ?? "");
+    setDraft(cur ? { id: cur.id, name: cur.name, baseUrl: cur.baseUrl, apiKey: cur.apiKey } : null);
+    pending.current = null;
+    clearTimeout(timer.current);
   }, [selId]);
 
-  // 草稿（名称 / Base URL / API Key）停顿 400ms 后落库（从 store 取最新设置，避开闭包过期）
-  useEffect(() => {
-    const t = setTimeout(() => {
-      const st = useStore.getState();
-      const msNow = st.settings?.model;
-      const cur = msNow?.providers.find((p) => p.id === selId) ?? msNow?.providers[0];
-      if (!msNow || !cur) return;
-      const name = nameDraft.trim() || cur.name;
-      if (cur.baseUrl !== urlDraft || cur.apiKey !== keyDraft || cur.name !== name) {
-        void st.saveSettings({
-          model: {
-            providers: msNow.providers.map((p) => (p.id === cur.id ? { ...p, name, baseUrl: urlDraft, apiKey: keyDraft } : p)),
-          },
-        });
-      }
-    }, 400);
-    return () => clearTimeout(t);
-  }, [nameDraft, urlDraft, keyDraft, selId]);
+  // 只为真正编辑过的供应商写入；始终合并最新 providers，避免防抖回写覆盖刚添加的模型
+  const flush = (): void => {
+    clearTimeout(timer.current);
+    const edit = pending.current;
+    pending.current = null;
+    if (!edit) return;
+    const state = useStore.getState();
+    const latest = state.settings?.model.providers;
+    if (!latest?.some((p) => p.id === edit.id)) return;
+    void state.saveSettings({ model: { providers: latest.map((p) => mergeDraft(p, edit)) } });
+  };
+  useEffect(() => flush, [selId]);
+
+  function mergeDraft(p: ProviderConfig, edit: ProviderDraft): ProviderConfig {
+    if (p.id !== edit.id) return p;
+    const baseUrl = edit.baseUrl.trim();
+    const apiKey = edit.apiKey.trim();
+    const status = p.baseUrl === baseUrl && p.apiKey === apiKey ? p.status : "untested";
+    return { ...p, name: edit.name.trim() || p.name, baseUrl, apiKey, status };
+  }
+
+  const editProvider = (patch: Partial<ProviderDraft>): void => {
+    if (!sel) return;
+    const base = draft?.id === sel.id ? draft : { id: sel.id, name: sel.name, baseUrl: sel.baseUrl, apiKey: sel.apiKey };
+    const edit = { ...base, ...patch };
+    setDraft(edit);
+    pending.current = edit;
+    clearTimeout(timer.current);
+    timer.current = setTimeout(flush, 400);
+  };
 
   const ms = settings?.model;
   const providers = ms?.providers ?? [];
@@ -405,34 +414,42 @@ function ModelPage(): React.ReactNode {
 
   if (!settings || !ms) return null;
 
-  const updateProviders = (next: ProviderConfig[]): Promise<void> => saveSettings({ model: { providers: next } });
+  const updateProviders = (next: ProviderConfig[]): Promise<boolean> => {
+    flush();
+    return saveSettings({ model: { providers: next } });
+  };
 
-  const patchProvider = (id: string, patch: Partial<ProviderConfig>): Promise<void> => updateProviders(providers.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+  const patchProvider = (id: string, patch: Partial<ProviderConfig>): Promise<boolean> => {
+    const latest = useStore.getState().settings?.model.providers ?? [];
+    return updateProviders(latest.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+  };
 
   const addProvider = async (): Promise<void> => {
     const id = `p_${Date.now().toString(36)}`;
-    await updateProviders([...providers, { id, name: `供应商 ${providers.length + 1}`, baseUrl: "", apiKey: "", status: "untested", enabled: true, models: [] }]);
-    setSelId(id);
+    const ok = await updateProviders([...providers, { id, name: `供应商 ${providers.length + 1}`, baseUrl: "", apiKey: "", status: "untested", enabled: true, models: [] }]);
+    if (ok) setSelId(id);
   };
 
   const removeProvider = async (id: string): Promise<void> => {
     if (!(await useStore.getState().askConfirm("删除该供应商及其模型列表？", { okText: "删除" }))) return;
-    await updateProviders(providers.filter((p) => p.id !== id));
+    if (!(await updateProviders(providers.filter((p) => p.id !== id)))) return;
     if (ms.activeProviderId === id) await saveSettings({ model: { activeProviderId: undefined, activeModelId: undefined } });
     setSelId(null);
   };
 
-  const saveModels = async (providerId: string, models: ModelEntry[]): Promise<void> => patchProvider(providerId, { models });
+  const saveModels = (providerId: string, models: ModelEntry[]): Promise<boolean> => patchProvider(providerId, { models });
 
   const testProvider = async (p: ProviderConfig, modelId?: string): Promise<void> => {
     const m = modelId ?? p.models[0]?.id;
     // 用当前选中的供应商当前草稿值（400ms 去抖落库前的输入内容），避免测到旧端点
-    const draftBaseUrl = p.id === sel?.id ? urlDraftRef.current : p.baseUrl;
-    const draftApiKey = p.id === sel?.id ? keyDraftRef.current : p.apiKey;
+    const isSel = p.id === sel?.id;
+    const draftBaseUrl = (isSel ? current?.baseUrl ?? p.baseUrl : p.baseUrl).trim();
+    const draftApiKey = (isSel ? current?.apiKey ?? p.apiKey : p.apiKey).trim();
     if (!draftBaseUrl || !m) {
       showToast("先填 Base URL 并至少添加一个模型");
       return;
     }
+    flush();
     setTesting(true);
     try {
       const r = await request("model.test", {
@@ -440,7 +457,10 @@ function ModelPage(): React.ReactNode {
         apiKey: draftApiKey,
         model: m,
       });
-      await patchProvider(p.id, { status: r.ok ? "ok" : "fail" });
+      // 测试期间端点又被编辑过 → 结果只反映当前端点，不写回旧供应商
+      const latest = useStore.getState().settings?.model.providers.find((item) => item.id === p.id);
+      if (latest?.baseUrl !== draftBaseUrl || latest.apiKey !== draftApiKey || pending.current?.id === p.id) return;
+      if (!(await patchProvider(p.id, { status: r.ok ? "ok" : "fail" }))) return;
       const detail = r.ok && r.message === "连接成功" ? "" : ` · ${r.message}`;
       showToast(`${r.ok ? "连接成功" : "连接失败"}${detail}${r.latencyMs ? ` · ${r.latencyMs}ms` : ""}`);
     } catch (err) {
@@ -494,20 +514,20 @@ function ModelPage(): React.ReactNode {
             </div>
             <div className="mform">
               <Field label="名称">
-                <input className="inp" value={nameDraft} maxLength={40} spellCheck={false} placeholder="供应商名称" onChange={(e) => setNameDraft(e.target.value)} />
+                <input className="inp" value={current?.name ?? ""} maxLength={40} spellCheck={false} placeholder="供应商名称" onChange={(e) => editProvider({ name: e.target.value })} />
               </Field>
               <Field label="Base URL">
-                <input className="inp" value={urlDraft} spellCheck={false} placeholder="https://api.example.com/v1" onChange={(e) => setUrlDraft(e.target.value)} />
+                <input className="inp" value={current?.baseUrl ?? ""} spellCheck={false} placeholder="https://api.example.com/v1" onChange={(e) => editProvider({ baseUrl: e.target.value })} />
               </Field>
               <Field label="API Key">
                 <div className="inp-wrap">
                   <input
                     className="inp"
                     type={keyVis[sel.id] ? "text" : "password"}
-                    value={keyDraft}
+                    value={current?.apiKey ?? ""}
                     spellCheck={false}
                     placeholder="sk-…"
-                    onChange={(e) => setKeyDraft(e.target.value)}
+                    onChange={(e) => editProvider({ apiKey: e.target.value })}
                   />
                   <button type="button" className="bs" onClick={() => setKeyVis((v) => ({ ...v, [sel.id]: !v[sel.id] }))}>
                     {keyVis[sel.id] ? "隐藏" : "显示"}
@@ -548,13 +568,24 @@ function ModelPage(): React.ReactNode {
                     showToast("模型 id 不能为空");
                     return;
                   }
+                  if (sel.models.some((m, i) => m.id === draft.id.trim() && (editingModel ? i !== editingModel.index : true))) {
+                    showToast("该供应商已添加同名模型");
+                    return;
+                  }
+                  if (!Number.isSafeInteger(draft.contextWindow) || draft.contextWindow < 1 || !Number.isSafeInteger(draft.maxOutputTokens) || draft.maxOutputTokens < 1) {
+                    showToast("上下文窗口和最大输出需要填写正整数");
+                    return;
+                  }
+                  if (draft.maxOutputTokens >= draft.contextWindow) {
+                    showToast("最大输出需要小于上下文窗口");
+                    return;
+                  }
+                  const clean = { ...draft, id: draft.id.trim() };
                   if (editingModel) {
-                    const next = sel.models.map((m, i) => (i === editingModel.index ? draft : m));
-                    await saveModels(sel.id, next);
-                    setEditingModel(null);
+                    const next = sel.models.map((m, i) => (i === editingModel.index ? clean : m));
+                    if (await saveModels(sel.id, next)) setEditingModel(null);
                   } else {
-                    await saveModels(sel.id, [...sel.models, draft]);
-                    setAddingModel(null);
+                    if (await saveModels(sel.id, [...sel.models, clean])) setAddingModel(null);
                   }
                 }}
               />
@@ -1179,7 +1210,7 @@ function DeviceMcpPage({ initialWorkspaceId }: { initialWorkspaceId: string }): 
                   onClick={() =>
                     void useStore
                       .getState()
-                      .refreshSensor(wsId)
+                      .readSensorOnce(wsId)
                       .then(() => {
                         const r = useStore.getState().sensorLive;
                         showToast(r && "error" in r ? r.error : "已读取一次传感器");
