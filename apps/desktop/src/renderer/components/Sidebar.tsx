@@ -311,15 +311,7 @@ export function Sidebar(): React.ReactNode {
                   const { id, title, cropPackName } = s;
                   const hit = matchSession(id);
                   return (
-                    <div
-                      className="session-row"
-                      key={id}
-                      onContextMenu={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        openMenu({ kind: "session", id, x: e.clientX, y: e.clientY });
-                      }}
-                    >
+                    <div className="session-row" key={id}>
                       <button
                         className={`session ${id === activeId ? "active" : ""}`}
                         onClick={() => showSession(id)}
@@ -336,9 +328,11 @@ export function Sidebar(): React.ReactNode {
                         className="session-actions"
                         aria-label="会话操作"
                         title="重命名 / 导出 / 删除"
+                        data-popover-trigger
                         onClick={(e) => {
+                          e.stopPropagation();
                           const rect = e.currentTarget.getBoundingClientRect();
-                          openMenu({ kind: "session", id, x: rect.right, y: rect.top });
+                          openMenu({ kind: "session", id, x: rect.right, y: rect.bottom + 2 });
                         }}
                       >
                         <MoreHorizontal size={16} />

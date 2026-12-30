@@ -74,7 +74,7 @@ input,textarea{font-family:inherit}
 .sect .tools button{display:grid;place-items:center;width:20px;height:20px;border-radius:5px}
 .sect .tools button:hover{background:var(--surface-3);color:var(--fg)}
 .sessions{padding:0 8px 8px;display:flex;flex-direction:column;gap:1px}
-.session{display:flex;align-items:baseline;gap:8px;padding:6px 9px;border-radius:var(--radius);text-align:left;width:100%}
+.session{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:var(--radius);text-align:left;width:100%}
 .session:hover{background:var(--surface-3)}
 .session.active{background:var(--accent-soft)}
 .session.active .s-title{color:var(--accent);font-weight:500}
