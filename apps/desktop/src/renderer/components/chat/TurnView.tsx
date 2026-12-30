@@ -2,9 +2,8 @@
  * 单个回合：用户消息（发送后从输入框飞入）+ 随文过程流（思考 / 工具 / 正文 / 特殊组件）+ 操作条。
  */
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ThumbsDown } from "lucide-react";
 import { useStore } from "../../store";
-import { CopyAction, FeedbackLike, RetryAction } from "../icons";
+import { CopyAction, FeedbackDislike, FeedbackLike, RetryAction } from "../icons";
 import { assetUrl } from "../../lib/assets";
 import { MarkdownView } from "./Markdown";
 import {
@@ -433,7 +432,7 @@ function TurnContent({
             aria-label="没帮助"
             onClick={() => setFeedback((f) => (f === "down" ? null : "down"))}
           >
-            <ThumbsDown size={15} />
+            <FeedbackDislike size={15} />
           </button>
           <span className="ameta">
             用时 {fmtSec(elapsedMs)} 秒 · {modelId}

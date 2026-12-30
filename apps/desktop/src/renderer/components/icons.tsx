@@ -21,6 +21,7 @@ import degradeNoticeUrl from "../assets/icons/degrade-notice.png";
 import diagnosisCardUrl from "../assets/icons/diagnosis-card.png";
 import docFileUrl from "../assets/icons/doc-file.png";
 import eyeLiveUrl from "../assets/icons/eye-live.png";
+import feedbackDislikeUrl from "../assets/icons/feedback-dislike.png";
 import feedbackLikeUrl from "../assets/icons/feedback-like.png";
 import gaugeEnvUrl from "../assets/icons/gauge-env.png";
 import generalSlidersUrl from "../assets/icons/general-sliders.png";
@@ -123,6 +124,7 @@ export const StopGenerate = icon(stopGenerateUrl, 15);
 export const CopyAction = icon(copyActionUrl, 16);
 export const RetryAction = icon(retryActionUrl, 16);
 export const FeedbackLike = icon(feedbackLikeUrl, 16);
+export const FeedbackDislike = icon(feedbackDislikeUrl, 16);
 
 const CROP_URLS: Record<string, string> = {
   水稻: cropRiceUrl,

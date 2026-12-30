@@ -46,6 +46,8 @@ export default function App(): React.ReactNode {
     })();
   }, [handleEvent]);
 
+  // 主题：与设置 schema 同步在首帧前应用（未配置时按系统，避免 light 默认闪屏/图标错位）；此后随设置变化更新
+  applyTheme(settings?.theme ?? "system");
   useEffect(() => {
     if (settings?.theme) applyTheme(settings.theme);
   }, [settings?.theme]);
