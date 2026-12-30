@@ -5,12 +5,12 @@
  * - 吸底跟随 + 「有新内容」跳转按钮；引用出处浮层；图片大图浮层
  */
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowDown, ClipboardList, MapPin, Settings2, ShieldCheck } from "lucide-react";
+import { ArrowDown, ClipboardList, MapPin, Moon, Settings2, ShieldCheck, Sun } from "lucide-react";
 import { useStore, EMPTY_DRAFT, type Attachment, type QueuedMessage } from "../store";
 import { request } from "../rpc";
 import { assetUrl, fileToBase64, resolvePickedImages } from "../lib/assets";
 import { activeWorkspaceIdOf, resolveModelConfig, type Citation, type ConversationRow, type ProviderConfig } from "@agri/domain";
-import { ChevD, ChevR, CropIcon, FileIcon, Sun, PaneOpen, ImageIcon, SensorIcon, CameraIcon, Plus, X, Back, Check, Send, StopGenerate } from "./icons";
+import { ChevD, ChevR, CropIcon, FileIcon, PaneOpen, ImageIcon, SensorIcon, CameraIcon, Plus, X, Back, Check, Send, StopGenerate } from "./icons";
 import { Lightbox } from "./chat/FlowComponents";
 import { groupTurns, TurnView, type FlySource } from "./chat/TurnView";
 import { usePopover } from "../lib/popover";
@@ -448,9 +448,10 @@ export function Chat(): React.ReactNode {
           <button
             className="icon-btn"
             title="切换主题"
-            onClick={() => void useStore.getState().saveSettings({ theme: useStore.getState().settings?.theme === "dark" ? "light" : "dark" })}
+            aria-label="切换主题"
+            onClick={() => void useStore.getState().saveSettings({ theme: document.documentElement.dataset.theme === "dark" ? "light" : "dark" })}
           >
-            <Sun size={17} />
+            {document.documentElement.dataset.theme === "dark" ? <Moon size={16} /> : <Sun size={17} />}
           </button>
           {paneCollapsed ? (
             <button className="icon-btn" title="展开右栏工作台" onClick={togglePane}>

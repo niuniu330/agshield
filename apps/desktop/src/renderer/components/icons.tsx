@@ -112,8 +112,6 @@ export const Lock = icon(privacyLockUrl, 17);
 export const Info = icon(infoAboutUrl, 17);
 export const Keyboard = icon(keyboardUrl, 17);
 export const ThemeSun = icon(themeSunUrl, 17);
-/** 标题栏主题切换图标。 */
-export const Sun = ThemeSun;
 export const Sliders = icon(generalSlidersUrl, 17);
 
 /* ---------- 操作与工具行 ---------- */
