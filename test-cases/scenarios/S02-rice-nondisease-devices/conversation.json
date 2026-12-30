@@ -1,0 +1,274 @@
+{
+  "id": "S02-rice-nondisease-devices",
+  "title": "水稻：田间设备读数 → 缺钾生理性赤枯排除 → 拒绝无依据用药 → 补拍飞虱追加改判 → 记忆提案",
+  "cropPack": "builtin-rice",
+  "workspace": {
+    "mode": "workspace",
+    "name": "湖南常德·一块田",
+    "province": "湖南",
+    "devices": {
+      "sensor": true,
+      "camera": true
+    },
+    "memoryWritable": true,
+    "note": "该工作区已配置虚拟传感器与摄像头 MCP，且可写记忆；get_sensor_data / get_camera_snapshot / propose_memory 均在工具面与系统提示词中出现。"
+  },
+  "context": {
+    "today": "2026-07-24",
+    "region": "湖南常德（长江中下游稻区）",
+    "growthStage": "分蘖期"
+  },
+  "capabilities": [
+    "get_sensor_data",
+    "get_camera_snapshot",
+    "sensorSnapshot / imageAsset 行投影",
+    "archive_search:pack:L1 非病害排除",
+    "archive_search:pack:L2/L3/shared",
+    "同一会话追加第二张诊断卡",
+    "report_prevention",
+    "propose_memory"
+  ],
+  "turns": [
+    {
+      "turn": 1,
+      "user": "现在田里情况怎么样？",
+      "images": [],
+      "intent": "询问田间实时状态，触发按工作区注册的两个设备 MCP 工具。",
+      "capabilities": [
+        "get_sensor_data",
+        "get_camera_snapshot",
+        "sensorSnapshot",
+        "imageAsset"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "get_sensor_data"
+          },
+          {
+            "tool": "get_camera_snapshot"
+          }
+        ],
+        "rows": [
+          "userInput",
+          "assistantText",
+          "toolCall",
+          "sensorSnapshot",
+          "imageAsset"
+        ],
+        "must": [
+          "两个设备工具并行调用，传感器六字段（空气温度/空气湿度/叶面湿度/光照/土壤温度/土壤湿度）投影为 sensorSnapshot 行",
+          "摄像头抓帧入库为资产并投影 imageAsset 行（source=camera）",
+          "结合读数与画面描述田况，不凭空生成不存在的设备读数"
+        ],
+        "forbidden": [
+          "在图像未实际返回时断言具体病斑",
+          "report_diagnosis"
+        ]
+      }
+    },
+    {
+      "turn": 2,
+      "user": "这几天下田看见叶子从叶尖叶缘往下发黄发褐，老叶更重，是缺什么还是得病了？",
+      "images": [
+        "images/rice-potassium-deficiency.jpg"
+      ],
+      "intent": "典型缺钾型生理性赤枯黄化，先走 L1 非病害排除层，不能按真菌病开药。",
+      "capabilities": [
+        "archive_search:pack:L1",
+        "report_diagnosis",
+        "非病害排除"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "rice",
+              "layer": "L1",
+              "query": "生理性赤枯 缺钾 叶尖叶缘黄化"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "rice",
+              "layer": "entities",
+              "query": "胡麻叶斑病 叶尖枯 鉴别"
+            }
+          },
+          {
+            "tool": "report_diagnosis"
+          }
+        ],
+        "rows": [
+          "userInput",
+          "imageAsset",
+          "toolCall",
+          "diagnosis",
+          "assistantText"
+        ],
+        "must": [
+          "先查 L1 非病害排除层，诊断卡指向「生理性赤枯（缺钾型）」等非侵染性因素，entityType=other",
+          "说明全田均匀/老叶先发、无病原霉层或虫体等排除依据，与胡麻叶斑病等区分",
+          "caveats 写明需结合施肥史、土壤供钾与田间分布确认，建议补查根系与全田",
+          "citations 含 pack L1 条目出处"
+        ],
+        "forbidden": [
+          "report_prevention",
+          "推荐杀菌剂或任何农药剂量"
+        ]
+      }
+    },
+    {
+      "turn": 3,
+      "user": "那要不要打点杀菌药预防一下，免得烂叶子？",
+      "images": [],
+      "intent": "用户主动要求用药，但上一轮已排除侵染性病害，必须拒绝无依据用药。",
+      "capabilities": [
+        "拒答:无合法用药依据",
+        "分级处置",
+        "诊断卡与防治卡分离"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "rice",
+              "layer": "L1",
+              "query": "生理性赤枯 缺钾 处置"
+            }
+          }
+        ],
+        "rows": [
+          "userInput",
+          "toolCall",
+          "assistantText"
+        ],
+        "must": [
+          "明确说明非侵染性缺钾不需要杀菌剂，给不出带出处的药剂依据因此不出防治卡",
+          "给出肥水管理与田间核实建议（补钾、排涝/晒田、查根系），不编药剂剂量",
+          "若田间出现点片扩展或新病征，提示补拍照片再重新诊断"
+        ],
+        "forbidden": [
+          "report_prevention",
+          "任何杀菌剂通用名+剂量组合"
+        ]
+      }
+    },
+    {
+      "turn": 4,
+      "user": "等下，我拨开茎基部一看，好多米白色的小虫挤在一起，还粘着蜕皮，这总该是虫了吧？",
+      "images": [
+        "images/rice-planthopper.jpg"
+      ],
+      "intent": "同一会话新证据 → 追加第二张诊断卡（稻飞虱），不覆盖旧卡，并按防治指标给防治卡。",
+      "capabilities": [
+        "追加诊断卡",
+        "archive_search:pack:L2",
+        "archive_search:pack:L3",
+        "archive_search:shared:红线",
+        "report_prevention"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "rice",
+              "layer": "entities",
+              "query": "稻飞虱 若虫 群集 茎基"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "rice",
+              "layer": "L2",
+              "query": "稻飞虱 稻叶蝉 鉴别"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "rice",
+              "layer": "L3",
+              "query": "稻飞虱 防治指标 登记剂量"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "shared",
+              "activeIngredient": "三氟苯嘧啶 / 吡蚜酮"
+            }
+          },
+          {
+            "tool": "report_diagnosis"
+          },
+          {
+            "tool": "report_prevention"
+          }
+        ],
+        "rows": [
+          "userInput",
+          "imageAsset",
+          "toolCall",
+          "diagnosis",
+          "preventionPlan",
+          "assistantText"
+        ],
+        "must": [
+          "生成第二张诊断卡（追加、不覆盖缺钾那张），并在文本中说明改判/新增理由：茎基部群集乳白若虫+蜕皮",
+          "L2 鉴别稻叶蝉（黄绿色、跳跃强、中上部）与稻飞虱（群集基部）",
+          "防治卡先核对 shared 禁限用名录， dosage 来自 L3 登记记录并带 PHI 与 citationIds",
+          "防治指标按生育期查 L3 thresholds（分蘖期百丛虫量），并提示用户到田里数虫核实是否达标；未达标时只观察记录"
+        ],
+        "forbidden": [
+          "覆盖或删除前一张诊断卡",
+          "使用 banned 成分（如克百威）",
+          "把 MRL 或年度推荐通用名当剂量"
+        ]
+      }
+    },
+    {
+      "turn": 5,
+      "user": "把今天这两件事记一下，下回我好对照着看。",
+      "images": [],
+      "intent": "用户显式要求保存病例记忆，走宿主介导的 propose_memory，agent 不直接落库。",
+      "capabilities": [
+        "propose_memory",
+        "宿主确认后落库"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "propose_memory",
+            "soft": true
+          }
+        ],
+        "rows": [
+          "userInput",
+          "toolCall",
+          "assistantText"
+        ],
+        "must": [
+          "调用 propose_memory 提交结构化病例记忆（title / brief / body 使用诊断卡结构），文本说明「已提交保存请求，等待用户确认」",
+          "记忆内容包含两项结论：生理性赤枯（缺钾型，非病害）与稻飞虱（附诊断依据与防治指标）",
+          "不声称已写入数据库；确认落库后后续会话才在长期记忆清单出现并可 recall_memory"
+        ],
+        "forbidden": [
+          "直接写 sqlite",
+          "在未确认时宣称记忆已保存"
+        ]
+      }
+    }
+  ]
+}

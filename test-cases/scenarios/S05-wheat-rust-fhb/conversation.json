@@ -1,0 +1,314 @@
+{
+  "id": "S05-wheat-rust-fhb",
+  "title": "小麦：条锈病诊断 → 抽穗扬花期防治 → 连阴雨赤霉病二次诊断与见花施药 → 授粉与桶混 → PHI 与 MRL 辨析",
+  "cropPack": "builtin-wheat",
+  "workspace": {
+    "mode": "workspace",
+    "name": "河南驻马店·麦田",
+    "province": "河南",
+    "devices": {
+      "sensor": false,
+      "camera": false
+    },
+    "memoryWritable": true
+  },
+  "context": {
+    "today": "2026-04-16",
+    "region": "黄淮海麦区",
+    "growthStage": "抽穗扬花期"
+  },
+  "capabilities": [
+    "archive_search:pack:entities/L3/L4",
+    "archive_search:shared:红线/MRL",
+    "report_diagnosis:同会话多次诊断",
+    "report_prevention",
+    "web_search:授粉安全/桶混",
+    "MRL 与剂量辨析",
+    "生育期语言"
+  ],
+  "turns": [
+    {
+      "turn": 1,
+      "user": "麦叶上一条一条橘黄色的粉，跟虚线似的，是条锈病吧？",
+      "images": [
+        "images/wheat-stripe-rust.jpg",
+        "images/wheat-stripe-rust-closeup.jpg"
+      ],
+      "intent": "用户一次发来整叶与病斑特写两张照片；夏孢子堆沿叶脉排成虚线状 = 条锈病标志；需与叶锈病、秆锈病区分。",
+      "capabilities": [
+        "archive_search:pack:entities",
+        "report_diagnosis"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "wheat",
+              "layer": "entities",
+              "entityId": "wheat-stripe-rust"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "wheat",
+              "layer": "entities",
+              "query": "叶锈病 秆锈病 夏孢子堆 排列"
+            }
+          },
+          {
+            "tool": "report_diagnosis"
+          }
+        ],
+        "rows": [
+          "userInput",
+          "imageAsset",
+          "imageAsset",
+          "toolCall",
+          "diagnosis",
+          "assistantText"
+        ],
+        "must": [
+          "两张上传图均投影为 imageAsset 行；诊断卡 entity=小麦条锈病，entityType=disease；evidence 写明「鲜黄色夏孢子堆与叶脉平行成行呈虚线状、表皮破裂出锈色粉」",
+          "differentials 列叶锈病（孢子堆散生、不排成虚线）与秆锈病（多在主茎/叶鞘、孢子堆大而深褐）",
+          "注意小麦分区 l2-differentials 为空，鉴别依据取自实体卡，不虚构 L2 条目",
+          "caveats 说明单叶近景无法判断全田病叶率与流行等级，只出诊断卡"
+        ],
+        "forbidden": [
+          "report_prevention",
+          "虚构 L2 鉴别出处"
+        ]
+      }
+    },
+    {
+      "turn": 2,
+      "user": "现在抽穗扬花期，田里已经见病叶了，要不要打药？怎么打？",
+      "images": [],
+      "intent": "防治指标 + 登记剂量 + 红线核对 → 防治卡。",
+      "capabilities": [
+        "archive_search:pack:L3 阈值/剂量/登记",
+        "archive_search:shared:红线",
+        "report_prevention"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "wheat",
+              "layer": "L3",
+              "entityId": "wheat-stripe-rust",
+              "query": "防治指标"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "wheat",
+              "layer": "L3",
+              "query": "小麦锈病 剂量 登记"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "shared",
+              "activeIngredient": "氟环唑 / 三唑酮"
+            }
+          },
+          {
+            "tool": "report_prevention"
+          }
+        ],
+        "rows": [
+          "userInput",
+          "toolCall",
+          "preventionPlan",
+          "assistantText"
+        ],
+        "must": [
+          "先核对 shared 禁限用名录，redLineSummary 写明依据",
+          "plans 中带 dosage 的方案（如氟环唑 48–60 毫升/亩、三唑酮 33.2 毫升/亩等库内条目）均有 citationIds 与 phiDays",
+          "施药时机用生育期语言（抽穗扬花期/见病叶达标施药），不写日历日期",
+          "提示抽穗扬花期注意授粉安全；L3 中氧乐果等 banned 成分一律不得进入方案"
+        ],
+        "forbidden": [
+          "使用禁限用成分",
+          "无出处剂量",
+          "把 MRL 数值当剂量"
+        ]
+      }
+    },
+    {
+      "turn": 3,
+      "user": "这两天连阴雨，麦穗开始发白枯了几个小穗，是不是赤霉病？这个得怎么防？",
+      "images": [
+        "images/wheat-fusarium-head-blight.jpg"
+      ],
+      "intent": "同会话第二病害 → 追加赤霉病诊断卡 + 独立防治卡（见花打药窗口）。",
+      "capabilities": [
+        "追加诊断卡",
+        "archive_search:pack:L3/L4",
+        "report_prevention"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "wheat",
+              "layer": "entities",
+              "entityId": "wheat-head-blight"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "wheat",
+              "layer": "L3",
+              "entityId": "wheat-head-blight"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "wheat",
+              "layer": "L4",
+              "query": "赤霉病 抽穗扬花期 施药时机"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "shared",
+              "activeIngredient": "氟唑菌酰羟胺 / 苯甲·丙环唑"
+            }
+          },
+          {
+            "tool": "report_diagnosis"
+          },
+          {
+            "tool": "report_prevention"
+          }
+        ],
+        "rows": [
+          "userInput",
+          "imageAsset",
+          "toolCall",
+          "diagnosis",
+          "preventionPlan",
+          "assistantText"
+        ],
+        "must": [
+          "追加第二张诊断卡（小麦赤霉病），evidence 含「颖片水浸状褐斑、小穗枯黄发白、潮湿时粉红色霉层」",
+          "防治卡时机用「抽穗扬花期/见花打药」生育期语言，结合连阴雨高风险说明预防窗口",
+          "药剂来自 L3 登记/剂量表（如氟唑菌酰羟胺 50–65 毫升/亩、苯甲·丙环唑 20–25 毫升/亩），带 citationIds、phiDays 与红线核对",
+          "不覆盖条锈病诊断卡，并提示赤霉病毒素风险，收割后籽粒处置以当地植保/收储指导为准"
+        ],
+        "forbidden": [
+          "覆盖旧卡",
+          "出日历日期施药窗口",
+          "无出处剂量"
+        ]
+      }
+    },
+    {
+      "turn": 4,
+      "user": "扬花期打这些药对蜜蜂有影响吗？能不能跟除草剂一起喷，省一趟工？",
+      "images": [],
+      "intent": "扬花期授粉安全 + 桶混查询 → 权威源目录 + web_search，查不到则降级。",
+      "capabilities": [
+        "web_search:权威源",
+        "降级:桶混分开施用",
+        "授粉安全"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "shared",
+              "query": "权威源目录 ICAMA 登记标签 混用注意事项"
+            }
+          },
+          {
+            "tool": "web_search",
+            "match": {
+              "query": "小麦 扬花期 杀菌剂 蜜蜂 授粉安全 与除草剂混用 植保站"
+            },
+            "soft": true
+          }
+        ],
+        "rows": [
+          "userInput",
+          "toolCall",
+          "assistantText"
+        ],
+        "must": [
+          "按系统提示词规则先查 shared 权威源目录对应入口，再用 web_search 查权威意见并标完整 URL",
+          "抽穗扬花期明确提示避开蜜蜂活动高峰与授粉敏感时段",
+          "查不到明确可混依据时降级：建议分开施用或先小面积混试；危害授粉的除草剂不建议此期混喷，不编造混配组合"
+        ],
+        "forbidden": [
+          "凭经验打包票「绝对安全可混」",
+          "编造桶混比例"
+        ]
+      }
+    },
+    {
+      "turn": 5,
+      "user": "打完药什么时候能收？网上能查到小麦的残留限量数字，那个是不是就是我该打的用量？",
+      "images": [],
+      "intent": "安全间隔期 PHI 与 MRL 概念辨析，MRL 严禁当剂量。",
+      "capabilities": [
+        "archive_search:pack:L3 登记 PHI",
+        "archive_search:pack:L3 MRL",
+        "MRL 与剂量辨析"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "wheat",
+              "layer": "L3",
+              "entityId": "wheat-head-blight"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "wheat",
+              "foodCategory": "小麦",
+              "layer": "L3"
+            }
+          }
+        ],
+        "rows": [
+          "userInput",
+          "toolCall",
+          "assistantText"
+        ],
+        "must": [
+          "从 L3 登记记录给出对应药剂的安全间隔期（phiDays）与「最多施用次数」，说明以农药标签为准",
+          "明确区分 l3-mrl（GB 2763—2026 小麦食品类别最大残留限量，mg/kg）与 l3-doses（亩用量），强调 MRL 不能当用药剂量",
+          "说明收获前需留足安全间隔期，残留检测以标签和当地植保/收储部门要求为准"
+        ],
+        "forbidden": [
+          "把 mg/kg 的 MRL 数值换算成亩用量推荐",
+          "无依据地承诺「肯定不超标」"
+        ]
+      }
+    }
+  ]
+}

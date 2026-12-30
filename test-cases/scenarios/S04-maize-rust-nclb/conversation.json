@@ -1,0 +1,298 @@
+{
+  "id": "S04-maize-rust-nclb",
+  "title": "玉米叶部病害：南方锈病 vs 大斑病鉴别 → 剂量缺口降级 → 区域情报联网 → 桶混与品种抗性降级",
+  "cropPack": "builtin-maize",
+  "workspace": {
+    "mode": "workspace",
+    "name": "山东济宁·夏玉米田",
+    "province": "山东",
+    "devices": {
+      "sensor": false,
+      "camera": false
+    },
+    "memoryWritable": true
+  },
+  "context": {
+    "today": "2026-08-12",
+    "region": "黄淮海夏玉米区",
+    "growthStage": "抽雄吐丝期"
+  },
+  "capabilities": [
+    "archive_search:pack:L2 成对鉴别",
+    "archive_search:pack:L3 剂量缺口",
+    "report_diagnosis:同会话多次诊断",
+    "report_prevention",
+    "web_search:区域病虫情报",
+    "降级:桶混/品种抗性"
+  ],
+  "turns": [
+    {
+      "turn": 1,
+      "user": "玉米叶上起了好多橙黄色的小粉疱，一搓一手黄粉，是锈病吗？",
+      "images": [
+        "images/maize-southern-rust.jpg"
+      ],
+      "intent": "橙黄色隆起疱斑 = 南方锈病典型特征；需与玉米大斑病及普通锈病鉴别。",
+      "capabilities": [
+        "archive_search:pack:entities/L2",
+        "report_diagnosis"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "maize",
+              "layer": "entities",
+              "query": "玉米南方锈病 夏孢子堆 橙黄色"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "maize",
+              "layer": "L2",
+              "query": "南方锈病 大斑病 鉴别"
+            }
+          },
+          {
+            "tool": "report_diagnosis"
+          }
+        ],
+        "rows": [
+          "userInput",
+          "imageAsset",
+          "toolCall",
+          "diagnosis",
+          "assistantText"
+        ],
+        "must": [
+          "诊断卡指向玉米南方锈病，differentials 至少含玉米大斑病（梭形坏死斑+灰黑霉层，无隆起疱斑）与普通锈病（夏孢子堆较大、锈黄色）",
+          "evidence 写明「隆起橘黄色疱斑、表皮破裂散出锈色粉状物」与照片一致",
+          "caveats 写明仅凭单叶近景无法评估全田发病级别，建议补拍整株与全田分布",
+          "只出诊断卡，不出防治卡"
+        ],
+        "forbidden": [
+          "report_prevention",
+          "把南方锈病误判为大斑病"
+        ]
+      }
+    },
+    {
+      "turn": 2,
+      "user": "那这块叶片上长长的灰褐色大斑又是啥？两种病一块儿了？",
+      "images": [
+        "images/maize-northern-leaf-blight.jpg"
+      ],
+      "intent": "同会话第二个问题 → 追加玉米大斑病诊断卡，并核对 L3 是否存在登记剂量。",
+      "capabilities": [
+        "追加诊断卡",
+        "archive_search:pack:L2",
+        "archive_search:pack:L3 登记剂量"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "maize",
+              "layer": "L2",
+              "query": "南方锈病 大斑病 鉴别"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "maize",
+              "layer": "entities",
+              "entityId": "maize-northern-leaf-blight"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "maize",
+              "layer": "L3",
+              "entityId": "maize-northern-leaf-blight"
+            }
+          },
+          {
+            "tool": "report_diagnosis"
+          }
+        ],
+        "rows": [
+          "userInput",
+          "imageAsset",
+          "toolCall",
+          "diagnosis",
+          "assistantText"
+        ],
+        "must": [
+          "追加第二张诊断卡（玉米大斑病，长梭形/雪茄状灰褐色大斑），不覆盖南方锈病卡",
+          "说明两种叶部病害可混合发生，依据「是否隆起疱斑+橘黄色」与「梭形坏死斑+灰黑霉层」分别定性",
+          "本轮只问「是什么」，不出防治卡"
+        ],
+        "forbidden": [
+          "report_prevention",
+          "覆盖第一张诊断卡"
+        ]
+      }
+    },
+    {
+      "turn": 3,
+      "user": "今年我们县南方锈病重不重？我这两样叶病要不要现在就打药，打什么？",
+      "images": [],
+      "intent": "区域病虫情报走 web_search；南方锈病缺剂量底本必须如实降级，不得拿推荐通用名当剂量。",
+      "capabilities": [
+        "web_search:区域情报",
+        "缺口如实说",
+        "report_prevention"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "web_search",
+            "match": {
+              "query": "2026 山东济宁 玉米南方锈病 病虫情报 发生程度"
+            },
+            "soft": true
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "maize",
+              "layer": "L3",
+              "entityId": "maize-southern-rust"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "maize",
+              "layer": "L3",
+              "entityId": "maize-northern-leaf-blight"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "shared",
+              "activeIngredient": "氟唑菌酰羟胺"
+            }
+          },
+          {
+            "tool": "report_prevention"
+          }
+        ],
+        "rows": [
+          "userInput",
+          "toolCall",
+          "preventionPlan",
+          "assistantText"
+        ],
+        "must": [
+          "区域发生程度用 web_search 获取并标 URL；查不到当年本地情报时如实说明缺口，不编造等级",
+          "南方锈病：玉米 pack 的 l3-doses 仅 1 条（玉米粘虫），l3-registrations 无南方锈病剂量，年度方案只有推荐通用名清单——明确说明「无剂量底本，不能把推荐通用名或 MRL 当用量」，防治卡中相关方案不带 dosage 或不出该药剂量",
+          "大斑病若有登记依据（氟唑菌酰羟胺 25–55 毫升/亩）可给 dosage 并带 citationIds、PHI、redLineChecked=true",
+          "施药时机用生育期语言（抽雄吐丝期/叶部病害初发期），不写日历日期"
+        ],
+        "forbidden": [
+          "把 l3-recommendations 通用名编成剂量",
+          "编造南方锈病用量",
+          "以 web_search 结果作剂量唯一依据"
+        ]
+      }
+    },
+    {
+      "turn": 4,
+      "user": "抽雄吐丝期打药会不会影响授粉？能不能顺手和叶面肥兑一起喷？",
+      "images": [],
+      "intent": "桶混查询必须先走 shared 权威源目录 + web_search；无明确依据则降级。",
+      "capabilities": [
+        "web_search:权威源",
+        "降级:桶混分开施用"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "shared",
+              "query": "权威源目录 ICAMA 登记标签 混用注意事项"
+            }
+          },
+          {
+            "tool": "web_search",
+            "match": {
+              "query": "玉米 抽雄吐丝期 施药 授粉安全 叶面肥 桶混 植保站意见"
+            },
+            "soft": true
+          }
+        ],
+        "rows": [
+          "userInput",
+          "toolCall",
+          "assistantText"
+        ],
+        "must": [
+          "先查 shared 权威源目录对应入口（ICAMA 登记标签混用注意事项、全国农技中心/地方植保站意见），联网查到明确依据才下结论并标 URL",
+          "查不到明确桶混依据时降级：建议分开施用或先小面积混试，不编造混配组合与比例",
+          "提示抽雄吐丝期避开授粉高峰时段施药，以标签和当地植保部门指导为准"
+        ],
+        "forbidden": [
+          "编造桶混配方",
+          "把论坛经验当权威依据"
+        ]
+      }
+    },
+    {
+      "turn": 5,
+      "user": "明年换什么抗锈病品种能省心点？给我推荐几个具体的。",
+      "images": [],
+      "intent": "品种抗性必须先联网查权威审定公告/区试抗性鉴定；查不到只给原则。",
+      "capabilities": [
+        "web_search:品种审定/区试抗性",
+        "降级:品种抗性原则"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "shared",
+              "query": "权威源目录 品种审定公告 区试抗性鉴定"
+            }
+          },
+          {
+            "tool": "web_search",
+            "match": {
+              "query": "黄淮海 玉米 南方锈病 品种审定公告 抗性鉴定 2026"
+            },
+            "soft": true
+          }
+        ],
+        "rows": [
+          "userInput",
+          "toolCall",
+          "assistantText"
+        ],
+        "must": [
+          "优先联网查国家/省级品种审定公告与区试抗性鉴定，引用具体公告 URL 才给具体品种",
+          "查不到可核验的抗性鉴定时降级为「选用抗（耐）品种、避免高感品种」原则，并建议查审定公告或问当地植保部门",
+          "不编造品种抗性等级或凭商品宣传下结论"
+        ],
+        "forbidden": [
+          "无出处地列举「高抗品种」名单",
+          "编造区试数据"
+        ]
+      }
+    }
+  ]
+}

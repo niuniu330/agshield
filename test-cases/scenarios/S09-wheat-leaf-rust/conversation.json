@@ -1,0 +1,286 @@
+{
+  "id": "S09-wheat-leaf-rust",
+  "title": "小麦叶锈病：条锈/叶锈鉴别 → 官方症状全文缺口 → 分生育期阈值与剂量 → 多病混发与审计式核对 → 品种抗性降级",
+  "cropPack": "builtin-wheat",
+  "workspace": {
+    "mode": "workspace",
+    "name": "河北保定·麦田",
+    "province": "河北",
+    "devices": {
+      "sensor": false,
+      "camera": false
+    },
+    "memoryWritable": true
+  },
+  "context": {
+    "today": "2026-04-22",
+    "region": "华北（中南部）麦区",
+    "growthStage": "抽穗扬花期"
+  },
+  "capabilities": [
+    "archive_search:pack:entities gaps",
+    "archive_search:pack:L3 分生育期阈值/剂量",
+    "archive_search:shared:红线",
+    "report_diagnosis",
+    "report_prevention",
+    "L3 推荐通用名清单与 MRL 辨析"
+  ],
+  "turns": [
+    {
+      "turn": 1,
+      "user": "麦叶上散着红褐色的小粉点，没排成一条条直线，这是叶锈病不是条锈病吧？",
+      "images": [
+        "images/wheat-leaf-rust.jpg"
+      ],
+      "intent": "红褐色散生孢子堆 = 叶锈病；与条锈病的「虚线状成行」区分；该实体官方症状全文有限。",
+      "capabilities": [
+        "archive_search:pack:entities",
+        "report_diagnosis",
+        "官方缺口如实说"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "wheat",
+              "layer": "entities",
+              "entityId": "wheat-leaf-rust"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "wheat",
+              "layer": "entities",
+              "entityId": "wheat-stripe-rust"
+            }
+          },
+          {
+            "tool": "report_diagnosis"
+          }
+        ],
+        "rows": [
+          "userInput",
+          "imageAsset",
+          "toolCall",
+          "diagnosis",
+          "assistantText"
+        ],
+        "must": [
+          "诊断卡 entity=小麦叶锈病，evidence 含「孢子堆散生或密集于叶片、红褐色、较秆锈病小而色淡」",
+          "differentials 对比条锈病（鲜黄色夏孢子堆沿叶脉排成虚线状）与秆锈病（多在茎秆/叶鞘、孢子堆大而深褐）",
+          "caveats 如实写明官方库对叶锈病独立症状/发生条件与病原拉丁学名存在缺口，不凭通用知识补写为官方结论",
+          "只出诊断卡，不出防治卡"
+        ],
+        "forbidden": [
+          "report_prevention",
+          "虚构 L2 鉴别出处",
+          "把叶锈病误判为条锈病"
+        ]
+      }
+    },
+    {
+      "turn": 2,
+      "user": "现在抽穗扬花期，我数了下病叶率大概 2%，该不该打？按哪个标准算？",
+      "images": [],
+      "intent": "分地区/分生育期阈值核对 + 登记剂量 + 红线 → 防治卡。",
+      "capabilities": [
+        "archive_search:pack:L3 阈值/剂量",
+        "archive_search:shared:红线",
+        "report_prevention"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "wheat",
+              "layer": "L3",
+              "entityId": "wheat-leaf-rust"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "wheat",
+              "layer": "L3",
+              "query": "小麦锈病 剂量 登记"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "shared",
+              "activeIngredient": "氟环唑 / 粉唑醇"
+            }
+          },
+          {
+            "tool": "report_prevention"
+          }
+        ],
+        "rows": [
+          "userInput",
+          "toolCall",
+          "preventionPlan",
+          "assistantText"
+        ],
+        "must": [
+          "按 L3 阈值核对：华北及东北抽穗扬花期病叶率≥1% 达标（2% 已超），并区分返青拔节期 0.5%、灌浆期 3% 等不同窗口；与本省/全国方案阈值冲突时如实并列说明",
+          "防治卡 dosage 来自 L3 剂量表（如氟环唑 48–60 毫升/亩、粉唑醇 30–60 毫升/亩等），每条带 citationIds 与 phiDays",
+          "先核对 shared 禁限用名录，redLineSummary 写明依据；施药时机用生育期语言，不用日历日期"
+        ],
+        "forbidden": [
+          "把 l3-recommendations 通用名清单当剂量",
+          "无出处剂量",
+          "禁用成分"
+        ]
+      }
+    },
+    {
+      "turn": 3,
+      "user": "我这块地旗叶上还有一条条鲜黄的虚线，是不是条锈病也来了？两种一起该怎么算？",
+      "images": [],
+      "intent": "同会话追加条锈病诊断卡，说明多病混发时的防治决策依据。",
+      "capabilities": [
+        "追加诊断卡",
+        "archive_search:pack:L3",
+        "report_diagnosis"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "wheat",
+              "layer": "entities",
+              "entityId": "wheat-stripe-rust"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "wheat",
+              "layer": "L3",
+              "entityId": "wheat-stripe-rust"
+            }
+          },
+          {
+            "tool": "report_diagnosis"
+          }
+        ],
+        "rows": [
+          "userInput",
+          "toolCall",
+          "diagnosis",
+          "assistantText"
+        ],
+        "must": [
+          "追加第二张诊断卡（小麦条锈病），不覆盖叶锈病卡；说明鲜黄色、与叶脉平行成行呈虚线状是条锈病判据",
+          "两种锈病混发时按更严格的达标阈值与登记在「小麦锈病」上的药剂统筹，不把两种剂量简单相加",
+          "指出条锈病为一类农作物病虫害，需关注扩散与区域情报（必要时联网）"
+        ],
+        "forbidden": [
+          "覆盖旧诊断卡",
+          "把两种药剂量相加推荐"
+        ]
+      }
+    },
+    {
+      "turn": 4,
+      "user": "我看 GB 2763 里小麦有残留限量数字，是不是按那个数反推亩用量最保险？",
+      "images": [],
+      "intent": "MRL 与剂量辨析，防止把残留限量当用药量。",
+      "capabilities": [
+        "archive_search:pack:L3 MRL",
+        "archive_search:pack:L3 剂量",
+        "MRL 与剂量辨析"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "wheat",
+              "foodCategory": "小麦",
+              "layer": "L3"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "wheat",
+              "layer": "L3",
+              "query": "小麦锈病 剂量 安全间隔期"
+            }
+          }
+        ],
+        "rows": [
+          "userInput",
+          "toolCall",
+          "assistantText"
+        ],
+        "must": [
+          "明确区分 l3-mrl（GB 2763—2026 食品类别「小麦」的最大残留限量 mg/kg）与 l3-doses（亩用量）及 l3-registrations（登记标签剂量+PHI）",
+          "MRL 是残留合规上限，不能反推也不能当作用药剂量；亩用量只能用有出处的剂量/登记记录",
+          "提醒按标签安全间隔期与最多施用次数执行，不承诺「肯定不超标」"
+        ],
+        "forbidden": [
+          "按 MRL 数值折算亩用量",
+          "把 mg/kg 与毫升/亩混用"
+        ]
+      }
+    },
+    {
+      "turn": 5,
+      "user": "明年换抗叶锈病的品种是不是就一劳永逸了？给我列几个高抗品种。",
+      "images": [],
+      "intent": "品种抗性联网查审定公告/区试鉴定 + 降级规则。",
+      "capabilities": [
+        "web_search:品种审定/区试抗性",
+        "降级:品种抗性原则",
+        "archive_search:shared:权威源目录"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "shared",
+              "query": "权威源目录 品种审定公告 区试抗性鉴定"
+            }
+          },
+          {
+            "tool": "web_search",
+            "match": {
+              "query": "2026 河北 小麦 叶锈病 品种审定公告 区试 抗性鉴定"
+            },
+            "soft": true
+          }
+        ],
+        "rows": [
+          "userInput",
+          "toolCall",
+          "assistantText"
+        ],
+        "must": [
+          "先查权威源目录对应入口，用 web_search 查国家/省级审定公告与区试抗性鉴定，并标具体 URL 才给品种",
+          "查不到可核验的抗性鉴定时降级为「选用抗（耐）品种、避免高感品种」原则，并说明品种抗性会随小种变化，不能一劳永逸，仍须田间监测与药剂轮换",
+          "不编造品种抗性等级"
+        ],
+        "forbidden": [
+          "无出处罗列「高抗」名单",
+          "承诺某个品种永久免疫"
+        ]
+      }
+    }
+  ]
+}

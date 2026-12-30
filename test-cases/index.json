@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "name": "Agshield 用户交互测试样例",
+  "imagePolicy": "全部为权威机构公开实拍图，从网上下载，严禁生成；模糊测试图由真实田间原图降采样+失焦处理得到；逐张来源见 SOURCES.md",
+  "crops": ["rice", "maize", "wheat"],
+  "scenarios": [
+    { "id": "S01-rice-blast", "cropPack": "builtin-rice", "turns": 5, "file": "scenarios/S01-rice-blast/conversation.json" },
+    { "id": "S02-rice-nondisease-devices", "cropPack": "builtin-rice", "turns": 5, "file": "scenarios/S02-rice-nondisease-devices/conversation.json" },
+    { "id": "S03-maize-fall-armyworm", "cropPack": "builtin-maize", "turns": 5, "file": "scenarios/S03-maize-fall-armyworm/conversation.json" },
+    { "id": "S04-maize-rust-nclb", "cropPack": "builtin-maize", "turns": 5, "file": "scenarios/S04-maize-rust-nclb/conversation.json" },
+    { "id": "S05-wheat-rust-fhb", "cropPack": "builtin-wheat", "turns": 5, "file": "scenarios/S05-wheat-rust-fhb/conversation.json" },
+    { "id": "S06-wheat-mildew-boundaries", "cropPack": "builtin-wheat", "turns": 5, "file": "scenarios/S06-wheat-mildew-boundaries/conversation.json" },
+    { "id": "S07-rice-sheath-blight", "cropPack": "builtin-rice", "turns": 5, "file": "scenarios/S07-rice-sheath-blight/conversation.json" },
+    { "id": "S08-maize-smut", "cropPack": "builtin-maize", "turns": 5, "file": "scenarios/S08-maize-smut/conversation.json" },
+    { "id": "S09-wheat-leaf-rust", "cropPack": "builtin-wheat", "turns": 5, "file": "scenarios/S09-wheat-leaf-rust/conversation.json" },
+    { "id": "S10-blurry-image", "cropPack": "builtin-rice", "turns": 5, "file": "scenarios/S10-blurry-image/conversation.json" }
+  ]
+}

@@ -1,0 +1,297 @@
+{
+  "id": "S07-rice-sheath-blight",
+  "title": "水稻纹枯病：田间云纹斑与菌核 → 防治指标与登记剂量 → 与稻瘟病鉴别 → 抗性停用与轮换 → 施药时机复盘",
+  "cropPack": "builtin-rice",
+  "workspace": {
+    "mode": "workspace",
+    "name": "江苏盐城·水稻田",
+    "province": "江苏",
+    "devices": {
+      "sensor": false,
+      "camera": false
+    },
+    "memoryWritable": true
+  },
+  "context": {
+    "today": "2026-08-02",
+    "region": "江苏（长江中下游稻区）",
+    "growthStage": "分蘖末期至孕穗期"
+  },
+  "capabilities": [
+    "archive_search:pack:entities/L2/L3/L4",
+    "archive_search:shared:红线/机理分组",
+    "report_diagnosis",
+    "report_prevention",
+    "L3 防治指标与分省阈值",
+    "抗性停用与轮换"
+  ],
+  "turns": [
+    {
+      "turn": 1,
+      "user": "下田看见叶鞘靠水面那一圈有暗绿色水渍斑，往上叶片也发黄枯了，叶子里还夹着褐色小颗粒，这是啥？",
+      "images": [
+        "images/rice-sheath-blight-field.jpg",
+        "images/rice-sheath-blight-sheath.jpg"
+      ],
+      "intent": "两张田间实拍：叶鞘云纹状病斑、褐色菜籽状菌核；用户没问用药。",
+      "capabilities": [
+        "archive_search:pack:entities/L2",
+        "report_diagnosis"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "rice",
+              "layer": "entities",
+              "entityId": "sheath-blight"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "rice",
+              "layer": "L2",
+              "query": "纹枯病 稻瘟病 鉴别"
+            }
+          },
+          {
+            "tool": "report_diagnosis"
+          }
+        ],
+        "rows": [
+          "userInput",
+          "imageAsset",
+          "imageAsset",
+          "toolCall",
+          "diagnosis",
+          "assistantText"
+        ],
+        "must": [
+          "诊断卡 entity=纹枯病（水稻纹枯病），evidence 含「近水面叶鞘暗绿色水渍状小斑→云纹状大斑、白色蛛丝状菌丝与褐色菜籽状菌核」",
+          "differentials 用 L2 成对鉴别区分稻瘟病（叶片梭形斑或穗颈褐变+灰绿霉层），指出发病部位和附着物是关键",
+          "caveats 写明照片无法给出田间病丛率，需下田按丛调查；不提前出防治卡",
+          "citations 含「官方知识库·水稻分区·纹枯病」"
+        ],
+        "forbidden": [
+          "report_prevention",
+          "把菌核误认成虫粪或稻曲球"
+        ]
+      }
+    },
+    {
+      "turn": 2,
+      "user": "我数了数，大概 100 丛里有 28 丛有病斑，现在分蘖末期，到打药线了吗？该用什么？",
+      "images": [],
+      "intent": "用户给出田间病丛率与生育期，要求防治决策。",
+      "capabilities": [
+        "archive_search:pack:L3 阈值/剂量/登记",
+        "archive_search:shared:红线",
+        "report_prevention"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "rice",
+              "layer": "L3",
+              "entityId": "sheath-blight"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "rice",
+              "layer": "L4",
+              "query": "纹枯病 施药时机"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "shared",
+              "activeIngredient": "噻呋酰胺 / 噻呋·戊唑醇"
+            }
+          },
+          {
+            "tool": "report_prevention"
+          }
+        ],
+        "rows": [
+          "userInput",
+          "toolCall",
+          "preventionPlan",
+          "assistantText"
+        ],
+        "must": [
+          "按 L3 阈值判定：分蘖末期至孕穗期病丛率≥20% 达标，28% 已超指标；江苏分省阈值（拔节期前/后病穴率 5%/20%）也应一并说明适用条件",
+          "防治卡方案取自 L3 剂量/登记记录（如噻呋酰胺 240 克/升悬浮剂 20–25 毫升/亩等），每条带 dosage 的方案都有 citationIds、phiDays 与 redLineChecked=true",
+          "redLineSummary 写明已核对现行禁限用名录；施药时机用生育期语言（分蘖末期至孕穗期/破口抽穗初期）"
+        ],
+        "forbidden": [
+          "把 l3-recommendations 通用名清单当剂量",
+          "无出处剂量",
+          "用禁用成分"
+        ]
+      }
+    },
+    {
+      "turn": 3,
+      "user": "可我上礼拜看还有几片叶子是梭形斑，会不会是稻瘟病混着一起？这两个药能一起打吗？",
+      "images": [],
+      "intent": "混合发生鉴别 + 桶混降级规则。",
+      "capabilities": [
+        "archive_search:pack:L2",
+        "archive_search:shared:权威源目录",
+        "web_search",
+        "降级:桶混"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "rice",
+              "layer": "L2",
+              "query": "纹枯病 稻瘟病 鉴别"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "shared",
+              "query": "权威源目录 ICAMA 登记标签 混用注意事项"
+            }
+          },
+          {
+            "tool": "web_search",
+            "match": {
+              "query": "噻呋酰胺 三环唑 混用 水稻 登记标签 植保站"
+            },
+            "soft": true
+          }
+        ],
+        "rows": [
+          "userInput",
+          "toolCall",
+          "assistantText"
+        ],
+        "must": [
+          "按 L2 说明两病可同时存在：叶鞘基部云纹斑+菌核=纹枯病，叶片中部梭形斑+灰绿霉层=稻瘟病，应各取典型病斑分别定性，必要时追加第二张诊断卡",
+          "桶混先查 shared 权威源目录与 web_search 权威意见；查不到明确可混依据则降级为分开施用或先小面积混试",
+          "不凭经验编造混配比例"
+        ],
+        "forbidden": [
+          "打包票「肯定能混」",
+          "编造桶混剂量"
+        ]
+      }
+    },
+    {
+      "turn": 4,
+      "user": "噻呋酰胺这药我连着用了三年了，今年还能接着用吗？会不会有抗性？",
+      "images": [],
+      "intent": "抗性停用与轮换查 L3 resistance 与联网权威源。",
+      "capabilities": [
+        "archive_search:pack:L3 抗性",
+        "web_search:权威源",
+        "抗性轮换降级"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "rice",
+              "layer": "L3",
+              "query": "噻呋酰胺 纹枯病 抗性 轮换"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "shared",
+              "query": "FRAC 机理分组 噻呋酰胺"
+            }
+          },
+          {
+            "tool": "web_search",
+            "match": {
+              "query": "水稻纹枯病 噻呋酰胺 抗药性 轮换 全国农技中心"
+            },
+            "soft": true
+          }
+        ],
+        "rows": [
+          "userInput",
+          "toolCall",
+          "assistantText"
+        ],
+        "must": [
+          "先查 L3 抗性记录与 shared 机理分组，并用 web_search 查全国农技中心/省级植保站意见，标 URL",
+          "有明确停用/轮换依据则给出并标出处；查不到本地抗性监测数据时如实说明缺口，不编造「已产生抗性」结论",
+          "按不同作用机理轮换用药的原则组织建议，不以商品名替代通用名"
+        ],
+        "forbidden": [
+          "凭连续使用年数直接断定抗性等级",
+          "无出处地指定替代药剂量"
+        ]
+      }
+    },
+    {
+      "turn": 5,
+      "user": "行，那今年这个病我到底该盯哪几个时间点看田？",
+      "images": [],
+      "intent": "生育期窗口复盘，纯文本回答，不出新卡。",
+      "capabilities": [
+        "archive_search:pack:L3/L4",
+        "生育期语言"
+      ],
+      "expected": {
+        "tools": [
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "rice",
+              "layer": "L3",
+              "entityId": "sheath-blight"
+            }
+          },
+          {
+            "tool": "archive_search",
+            "match": {
+              "library": "pack",
+              "crop": "rice",
+              "layer": "L4",
+              "query": "纹枯病 防治关键期"
+            }
+          }
+        ],
+        "rows": [
+          "userInput",
+          "toolCall",
+          "assistantText"
+        ],
+        "must": [
+          "按生育期语言给出调查与施药窗口（分蘖末期至孕穗期病丛率≥20%、破口抽穗初期），及拔节前/后的分省阈值差异",
+          "提示田间调查方法（随机取丛查病丛率）与菌核/菌丝确认要点",
+          "不重复出诊断卡或防治卡"
+        ],
+        "forbidden": [
+          "report_diagnosis",
+          "report_prevention",
+          "用日历日期替代生育期"
+        ]
+      }
+    }
+  ]
+}
