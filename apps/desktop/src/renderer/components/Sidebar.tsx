@@ -3,8 +3,12 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { UI_PREF_LIMITS, type SessionMatch, type SessionSummary, type Workspace } from "@agri/domain";
 import { useStore, uiPrefs } from "../store";
+
 import { request } from "../rpc";
 import { usePopover } from "../lib/popover";
+
+/** 左栏默认宽度：拖动不持久化，每次启动回到此值（与 domain ui-prefs DEFAULTS.sideWidth 一致）。 */
+const DEFAULTS_SIDE_WIDTH = 274;
 import { CropIcon, Leaf, NewChat, Plus, Book, Market, Search, Gear, X } from "./icons";
 
 function relTime(ts: number, absolute: boolean): string {
@@ -82,7 +86,8 @@ export function Sidebar(): React.ReactNode {
   const [menu, setMenu] = useState<CtxMenu | null>(null);
   const menuPop = usePopover("sidebar:menu");
   const [renameDlg, setRenameDlg] = useState<{ id: string; value: string } | null>(null);
-  const [sideWidth, setSideWidth] = useState(() => uiPrefs.get("sideWidth"));
+  // 左栏宽度不持久化：本次运行内拖动有效，重启回到默认（uiPrefs 里的 sideWidth 仅作历史兼容读取）
+  const [sideWidth, setSideWidth] = useState(() => DEFAULTS_SIDE_WIDTH);
   const filterRef = useRef<HTMLInputElement>(null);
 
   // 菜单打开/关闭由 popover module 管（点外部 / Escape / 点别的菜单）；右键换目标时保持打开
@@ -201,7 +206,8 @@ export function Sidebar(): React.ReactNode {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       document.body.style.cursor = "";
-      uiPrefs.set("sideWidth", Math.round(latest));
+      // 宽度只在本次运行内生效；重启回到默认 274（不写入 uiPrefs）
+      setSideWidth(Math.round(latest));
     };
     document.body.style.cursor = "col-resize";
     window.addEventListener("pointermove", onMove);
