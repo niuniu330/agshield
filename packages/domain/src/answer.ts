@@ -49,17 +49,6 @@ export function formatAnswerRow(row: ConversationRow, fallback: Citation[] = [])
       const citations = row.citations.length ? row.citations : fallback;
       return ["## " + row.title, ...formatPlans(row.plans, citations, row.redLineSummary), ...sources(citations)].join("\n");
     }
-    case "askUser":
-      return [row.question, ...row.options.map((o) => "- " + o.label)].join("\n");
-    case "degrade":
-      return ["## " + row.title, ...row.candidates.map((c) => "- " + [c.name, c.fits, c.need && "待确认：" + c.need].filter(Boolean).join(" · ")), row.lacks].filter(Boolean).join("\n");
-    case "notice":
-      return "> " + row.text;
-    case "sources":
-      return row.items.map((item, i) => {
-        const info = [item.title, item.ref, item.url !== item.ref && item.url].filter(Boolean);
-        return "- [" + (item.id ?? i + 1) + "] " + info.join(" · ");
-      }).join("\n");
     default:
       return "";
   }

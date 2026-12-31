@@ -2,9 +2,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { searchWeb } from "../src/web-search.js";
 import type { KbSearchParams, KbSearchResult } from "../src/protocol.js";
+import { createEvidenceLedger } from "../src/report.js";
 import {
   buildToolset,
-  createEvidenceLedger,
   makeArchiveSearchTool,
   makeGetCameraSnapshotTool,
   makeGetSensorDataTool,
@@ -284,7 +284,7 @@ describe("设备工具消费结构化结果", () => {
     const danglingText = dangling.content[0]?.type === "text" ? dangling.content[0].text : "";
     expect(danglingText).toContain("citations 中不存在的 id");
 
-    ledger.cards = {};
+    ledger.beginTurn();
     const noSource = await tool.execute(
       "p2",
       {
@@ -297,7 +297,7 @@ describe("设备工具消费结构化结果", () => {
     expect(noSourceText).toContain("带剂量的方案未标注出处");
 
     // 红线必须先用 check_redline 核对：未核对时即使模型自报 redLineChecked=true 也拒绝
-    ledger.cards = {};
+    ledger.beginTurn();
     const unchecked = await tool.execute(
       "p3",
       {
@@ -331,7 +331,7 @@ describe("设备工具消费结构化结果", () => {
     expect(check).toBeDefined();
     const checkRes = await check.execute("r1", { substances: ["三环唑", "甲胺磷"] }, undefined);
     expect(checkRes.isError).not.toBe(true);
-    expect(ledger.redline.get("三环唑")?.verdict).toBe("NOT_LISTED");
+    expect(ledger.redlineFor(["三环唑"])[0]?.verdict).toBe("NOT_LISTED");
 
     const prev = tools.find((t) => t.name === "report_prevention")!;
     // 禁用成分进方案 → 拒绝
@@ -344,7 +344,7 @@ describe("设备工具消费结构化结果", () => {
     expect(banned.content[0]?.type === "text" ? banned.content[0].text : "").toContain("PROHIBITED");
 
     // 已核对成分：redLineChecked 由工具回填，模型手填 false 也会被覆盖为 true
-    ledger.cards = {};
+    ledger.beginTurn();
     const ok = await prev.execute(
       "p2",
       {
@@ -438,7 +438,7 @@ describe("设备工具消费结构化结果", () => {
     expect(card.citations[0]?.library).toBe("pack");
 
     // citeId 不存在且没给 ref/title → 剔除该引用（不写没有出处的引用），但卡片照常出
-    ledger.cards = {};
+    ledger.beginTurn();
     const bogus = await diag.execute(
       "c3",
       { entity: "草地贪夜蛾", crop: "玉米", confidence: 0.8, citations: [{ id: "c1", citeId: "not-a-real-id", library: "pack" }] },

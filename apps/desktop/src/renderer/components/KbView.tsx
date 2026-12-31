@@ -4,17 +4,19 @@
  */
 import React, { useEffect, useState } from "react";
 import { useStore } from "../store";
-import { request } from "../rpc";
-import { CROP_LABELS } from "@agri/domain";
+import { CROP_LABELS, type KbEntity } from "@agri/domain";
 import { KbCropSwitcher, KbEntityList } from "./KbCropSwitch";
+
+const EMPTY_KB_ENTITIES: KbEntity[] = [];
 
 export function KbView(): React.ReactNode {
   const view = useStore((s) => s.view);
   const setView = useStore((s) => s.setView);
   const archive = useStore((s) => s.archive);
   const refreshArchive = useStore((s) => s.refreshArchive);
-  const entities = useStore((s) => s.kbEntities);
-  const kbMeta = useStore((s) => s.kbMeta);
+  const kbData = useStore((s) => s.kbByCrop[s.kbCrop]);
+  const entities = kbData?.entities ?? EMPTY_KB_ENTITIES;
+  const kbMeta = kbData?.meta ?? null;
   const kbCrop = useStore((s) => s.kbCrop);
   const refreshKb = useStore((s) => s.refreshKb);
   const showToast = useStore((s) => s.showToast);
@@ -36,9 +38,9 @@ export function KbView(): React.ReactNode {
   const scan = async (cmd: "archive.scanDir" | "archive.rescan" | "archive.addFiles"): Promise<void> => {
     setScanning(true);
     try {
-      const r = await request(cmd);
+      const st = useStore.getState();
+      const r = cmd === "archive.scanDir" ? await st.scanArchiveDir() : cmd === "archive.rescan" ? await st.rescanArchive() : await st.addArchiveFiles();
       setScanResult(`新增 ${r.added} · 失败 ${r.failed} · 跳过 ${r.skipped}${r.messages.length > 0 ? `\n${r.messages.join("\n")}` : ""}`);
-      await refreshArchive();
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err));
     } finally {
@@ -48,8 +50,7 @@ export function KbView(): React.ReactNode {
 
   const removeInvalid = async (docId: string): Promise<void> => {
     try {
-      await request("archive.removeDoc", { docId });
-      await refreshArchive();
+      await useStore.getState().removeArchiveDoc(docId);
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err));
     }

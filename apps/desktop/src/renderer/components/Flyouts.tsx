@@ -4,7 +4,6 @@
  */
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useStore } from "../store";
-import { request } from "../rpc";
 import { PROVINCES } from "@agri/domain";
 import { usePopover } from "../lib/popover";
 import { X, ChevD } from "./icons";
@@ -12,7 +11,6 @@ import { X, ChevD } from "./icons";
 export function Flyouts(): React.ReactNode {
   const flyout = useStore((s) => s.flyout);
   const setFlyout = useStore((s) => s.setFlyout);
-  const refreshWorkspaces = useStore((s) => s.refreshWorkspaces);
   const setDraftWorkspace = useStore((s) => s.setDraftWorkspace);
   const showToast = useStore((s) => s.showToast);
 
@@ -85,8 +83,7 @@ export function Flyouts(): React.ReactNode {
     }
     setCreating(true);
     try {
-      const created = await request("workspace.create", { name: wsName.trim(), province: wsProv, address: wsAddr.trim() || undefined });
-      await refreshWorkspaces();
+      const created = await useStore.getState().createWorkspace({ name: wsName.trim(), province: wsProv, address: wsAddr.trim() || undefined });
       // 草稿页新建的工作区直接选中，方便马上开始会话
       if (useStore.getState().activeSessionId === null) setDraftWorkspace(created.id);
       setWsName("");

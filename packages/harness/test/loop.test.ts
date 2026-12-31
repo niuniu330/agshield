@@ -8,7 +8,6 @@ const MODEL = { id: "faux", api: "openai-completions" as const, baseUrl: "", con
 function makeTool(name: string, result: string, opts: { terminate?: boolean; sequential?: boolean } = {}): AgentTool {
   return {
     name,
-    label: name,
     description: "test tool",
     parameters: { type: "object", properties: {} },
     executionMode: opts.sequential ? "sequential" : undefined,

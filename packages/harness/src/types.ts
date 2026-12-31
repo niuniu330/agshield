@@ -110,8 +110,6 @@ export interface AgentToolResult<TDetails = unknown> {
 /** 工具定义（pi types.ts:478-511 同形，参数为任意 JSON Schema）。 */
 export interface AgentTool<TParams = Record<string, unknown>> {
   name: string;
-  /** 人类可读标签（UI 展示）。 */
-  label: string;
   description: string;
   /** JSON Schema 参数声明。 */
   parameters: object;

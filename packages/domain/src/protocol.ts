@@ -266,6 +266,7 @@ export const deviceSaveParamsSchema = z
     enabled: z.boolean().default(true),
   })
   .strict();
+export type DeviceSaveParams = z.infer<typeof deviceSaveParamsSchema>;
 
 export const settingsSchema = z.object({
   theme: z.enum(["light", "dark", "system"]).default("system"),
@@ -685,7 +686,12 @@ export const kbSearchParamsSchema = z.object(kbSearchParamsShape).strict().refin
 export type KbSearchParams = z.infer<typeof kbSearchParamsSchema>;
 
 /** 官方库检索请求（shared/pack）：user-archive 走本地资料库，不需要此类型。 */
-export type OfficialKbSearchRequest = Omit<KbSearchParams, "library" | "query"> & { library: "shared" | "pack"; query?: string };
+export type OfficialKbSearchRequest = Omit<KbSearchParams, "library" | "query"> & {
+  library: "shared" | "pack";
+  query?: string;
+  /** shared 查询的红线判定上下文（当前会话作物中文名）；pack 查询用 crop 字段。 */
+  cropContext?: string;
+};
 
 export const a2mBridgeCommands = {
   "kb.search": z

@@ -6,7 +6,6 @@ import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePopover } from "../lib/popover";
 import { useStore, uiPrefs } from "../store";
-import { request } from "../rpc";
 import { cropLabel, deviceClientKey, emptyMcpFormDraft, mcpFormToSetting, settingToMcpForm, type InstalledPack, type McpFormDraft, type McpServerSetting, type ModelEntry, type ProviderConfig, type Workspace, type MemoryItem, type MemoryBody } from "@agri/domain";
 import { Search, ModelLayers, CropPack, McpServer, Sliders, ThemeSun, Keyboard, MemoryCase, CameraIcon, Lock, Info, Plus, Star, Bolt, Edit, Trash } from "./icons";
 
@@ -498,7 +497,7 @@ function ModelPage(): React.ReactNode {
     flush();
     setTesting(true);
     try {
-      const r = await request("model.test", {
+      const r = await useStore.getState().testModel({
         baseUrl: draftBaseUrl,
         apiKey: draftApiKey,
         model: m,
@@ -748,7 +747,6 @@ function ModelDraft({ initial, onSubmit, onCancel }: { initial: ModelEntry; onSu
 
 function PacksPage(): React.ReactNode {
   const packs = useStore((s) => s.packs);
-  const refreshPacks = useStore((s) => s.refreshPacks);
   const showToast = useStore((s) => s.showToast);
   const setView = useStore((s) => s.setView);
   const openMarket = () => setView("market");
@@ -758,9 +756,8 @@ function PacksPage(): React.ReactNode {
   const installDir = async (): Promise<void> => {
     setBusy("dir");
     try {
-      const r = await request("pack.installFromDir");
+      const r = await useStore.getState().installPackFromDir();
       showToast(r.message);
-      await refreshPacks();
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err));
     } finally {
@@ -772,9 +769,8 @@ function PacksPage(): React.ReactNode {
     if (!gitUrl.trim()) return;
     setBusy("git");
     try {
-      const r = await request("pack.installFromGit", { url: gitUrl.trim() });
+      const r = await useStore.getState().installPackFromGit(gitUrl.trim());
       showToast(r.message);
-      await refreshPacks();
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err));
     } finally {
@@ -785,9 +781,8 @@ function PacksPage(): React.ReactNode {
   const uninstall = async (p: InstalledPack): Promise<void> => {
     if (!(await useStore.getState().askConfirm(`卸载技能包「${p.name}」？`, { okText: "卸载" }))) return;
     try {
-      const r = await request("pack.uninstall", { id: p.id });
+      const r = await useStore.getState().uninstallPack(p.id);
       showToast(r.message);
-      await refreshPacks();
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err));
     }
@@ -897,9 +892,8 @@ function MemoryPage(): React.ReactNode {
     }
     try {
       // 就地更新：保留 id、创建时间与来源（ADR-0021：可删可编辑）
-      await request("memory.update", { id: editing.id, title: draft.title.trim(), brief: draft.brief, body: parsed as MemoryBody });
+      await useStore.getState().updateMemory({ id: editing.id, title: draft.title.trim(), brief: draft.brief, body: parsed as MemoryBody });
       setEditing(null);
-      await refresh();
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err));
     }
@@ -937,9 +931,8 @@ function MemoryPage(): React.ReactNode {
                     type="button"
                     onClick={async () => {
                       if (!(await useStore.getState().askConfirm(`清空「${ws.name}」的全部 ${items.length} 条记忆？`, { okText: "清空" }))) return;
-                      await request("memory.clearWorkspace", { workspaceId: ws.id });
+                      await useStore.getState().clearWorkspaceMemories(ws.id);
                       if (editing?.workspaceId === ws.id) setEditing(null);
-                      await refresh();
                     }}
                   >
                     清空
@@ -993,8 +986,7 @@ function MemoryPage(): React.ReactNode {
                         className="bs"
                         onClick={async () => {
                           if (!(await useStore.getState().askConfirm(`删除记忆「${m.title}」？`, { okText: "删除" }))) return;
-                          await request("memory.delete", { id: m.id });
-                          await refresh();
+                          await useStore.getState().deleteMemory(m.id);
                         }}
                       >
                         删除
@@ -1355,7 +1347,7 @@ function DevicesPage(): React.ReactNode {
     if (!form) return;
     setTestState("连接中…");
     try {
-      const r = await request("mcp.test", { server: mcpFormToSetting(form) });
+      const r = await useStore.getState().testMcpServer(mcpFormToSetting(form));
       setTestState(r.message);
     } catch (err) {
       setTestState(err instanceof Error ? err.message : String(err));

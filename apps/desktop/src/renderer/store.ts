@@ -1,24 +1,48 @@
 /**
  * 全局状态（zustand，只一个 store——票 02 Q4）。
  * view：chat / market / kb（市场与知识库为内容区整页，左栏保留——票 16 布局）。
+ * 本 module 是 renderer 的数据 seam：组件只读快照、只调动作；所有 RPC 调用与写入后的状态刷新都在这里。
  */
 import { create } from "zustand";
-import { applyRowDeltas, createUiPrefs, deviceSaveParams, type DeviceConfigInput } from "@agri/domain";
+import {
+  applyRowDeltas,
+  createUiPrefs,
+  deviceSaveParams,
+  deviceSaveParamsFromSetting,
+  resolveModelConfig,
+  type DeviceConfigInput,
+} from "@agri/domain";
 import { request } from "./rpc";
+import {
+  createChatController,
+  type Attachment,
+  type ChatController,
+  type ChatSnapshot,
+  type Draft,
+  type QueuedMessage,
+  type SubmitOptions,
+  type SubmitResult,
+} from "./chat-controller";
 import type {
   AppInfo,
+  ArchiveScanResult,
   ArchiveStatus,
+  CameraFrameResult,
   ConversationRow,
   DeviceAvailability,
   DeviceRole,
+  DiagnosisRecentItem,
+  IngestedAsset,
   InstalledPack,
-  KbEntity,
   KbCrop,
+  KbEntity,
   KbMeta,
   MarketEntry,
   McpServerSetting,
+  MemoryBody,
   MemoryItem,
   M2rEventMessage,
+  SessionMatch,
   SessionSummary,
   SettingsDoc,
   SettingsPatch,
@@ -46,29 +70,6 @@ export interface KbCropData {
   entities: KbEntity[];
   meta: KbMeta | null;
 }
-
-export interface Attachment {
-  assetId: string;
-  mimeType: string;
-  kind: "image" | "camera" | "sensor";
-}
-
-/** 运行中排队的下一条消息（本轮结束后自动发送）。 */
-export interface QueuedMessage {
-  id: string;
-  text: string;
-  assetIds: string[];
-  /** 发送失败标记：暂停队列自动发送，等用户点重试。 */
-  failed?: boolean;
-}
-
-/** 输入条草稿（key 为会话 id，"" 代表首页尚未创建会话的草稿）。 */
-export interface Draft {
-  text: string;
-  attachments: Attachment[];
-}
-
-export const EMPTY_DRAFT: Draft = { text: "", attachments: [] };
 
 export interface SessionState {
   rows: ConversationRow[];
@@ -99,8 +100,6 @@ interface Store {
   packs: InstalledPack[];
   market: MarketEntry[];
   archive: ArchiveStatus | null;
-  kbEntities: KbEntity[];
-  kbMeta: KbMeta | null;
   /** 当前查看的官方知识库作物分区（三作物切换器 / 会话包跟随的目标）。 */
   kbCrop: KbCrop;
   /** 各作物分区已加载的实体与元数据（按 crop 独立缓存，切换不覆盖他人）。 */
@@ -139,16 +138,14 @@ interface Store {
   goHome(): void;
   setDraftWorkspace(id: string | null): void;
   setDraftPack(id: string): void;
-  send(text: string, assetIds: string[]): Promise<string | null>;
+  /** 发送 / 排队 / 回滚统一入口（由聊天控制器拥有状态机）。 */
+  submit(text: string, assetIds: string[], opts?: SubmitOptions): Promise<SubmitResult>;
   abort(): Promise<void>;
   /** 删除该回合及之后的行并用原消息重新生成。 */
   regenerate(turnId: string): Promise<void>;
-  enqueue(sessionId: string, text: string, assetIds: string[]): void;
   removeQueued(sessionId: string, id: string): void;
-  /** 取出队首消息（没有则返回 null）。 */
-  shiftQueued(sessionId: string): QueuedMessage | null;
-  /** 标记/清除队首消息的发送失败状态（失败暂停自动发送，重试后恢复）。 */
-  setQueueFailed(sessionId: string, id: string, failed: boolean): void;
+  /** 清除队首失败标记并恢复自动发送。 */
+  retryQueued(sessionId: string): void;
   /** 更新某会话（或首页 ""）的输入草稿。 */
   updateDraft(key: string, patch: Partial<Draft>): void;
   addDraftAttachment(key: string, a: Attachment): void;
@@ -195,6 +192,36 @@ interface Store {
   /** 删除第三方 MCP 服务器：写回 settings。 */
   deleteMcpServer(id: string): Promise<void>;
   saveSettings(patch: SettingsPatch): Promise<boolean>;
+  // 组件通过动作使用 RPC，不直接 import request（renderer 数据 seam）
+  ingestImage(p: { dataBase64: string; mimeType?: string; name?: string }): Promise<IngestedAsset>;
+  grabCameraFrame(workspaceId: string): Promise<CameraFrameResult>;
+  readSensorLive(workspaceId: string | null): Promise<SensorLive | { error: string }>;
+  loadRecentDiagnoses(workspaceId?: string | null): Promise<DiagnosisRecentItem[]>;
+  createWorkspace(p: { name: string; province: string; address?: string }): Promise<Workspace>;
+  searchSessions(query: string): Promise<SessionMatch[]>;
+  previewWorkspaceDelete(id: string): Promise<{ sessions: number; memories: number }>;
+  testModel(p: { baseUrl: string; apiKey: string; model: string }): Promise<{ ok: boolean; latencyMs: number; message: string }>;
+  testMcpServer(server: McpServerSetting): Promise<{ ok: boolean; message: string }>;
+  installPackFromDir(): Promise<{ ok: boolean; message: string; pack?: InstalledPack }>;
+  installPackFromGit(url: string): Promise<{ ok: boolean; message: string; pack?: InstalledPack }>;
+  uninstallPack(id: string): Promise<{ ok: boolean; message: string }>;
+  createMemory(p: {
+    workspaceId: string | null;
+    crop: string;
+    title: string;
+    brief: string;
+    body: MemoryBody;
+    sourceSessionId?: string;
+    rowId?: number;
+  }): Promise<MemoryItem>;
+  updateMemory(p: { id: string; title: string; brief: string; body: MemoryBody }): Promise<MemoryItem>;
+  deleteMemory(id: string): Promise<void>;
+  clearWorkspaceMemories(workspaceId: string): Promise<void>;
+  dismissMemory(sessionId: string, rowId: number): Promise<void>;
+  scanArchiveDir(): Promise<ArchiveScanResult>;
+  rescanArchive(): Promise<ArchiveScanResult>;
+  addArchiveFiles(): Promise<ArchiveScanResult>;
+  removeArchiveDoc(docId: string): Promise<ArchiveStatus>;
   handleEvent(evt: M2rEventMessage): void;
   showToast(msg: string): void;
   /** 弹出应用内确认框，返回用户是否确认。 */
@@ -207,7 +234,12 @@ interface Store {
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
 /** openSession 竞态序号：快速连点 A→B 时，晚到的 A 响应不能把 activeSessionId 抢回 A。 */
 let openSessionSeq = 0;
-
+/** 聊天控制器（模块级单例）：store 动作委托它，状态变化经 syncChatState 回写。 */
+let chatController: ChatController | null = null;
+const chat = (): ChatController => {
+  if (!chatController) throw new Error("聊天控制器尚未就绪");
+  return chatController;
+};
 
 export const useStore = create<Store>((set, get) => ({
   booted: false,
@@ -228,8 +260,6 @@ export const useStore = create<Store>((set, get) => ({
   packs: [],
   market: [],
   archive: null,
-  kbEntities: [],
-  kbMeta: null,
   kbCrop: "rice",
   kbByCrop: {},
   sensorLive: null,
@@ -290,6 +320,7 @@ export const useStore = create<Store>((set, get) => ({
         ...(seq === openSessionSeq ? { sessionDevices: res.devices ?? { sensor: false, camera: false }, focusTurn: turnId ? { id: turnId } : null } : {}),
       };
     });
+    chatController?.onStatus(id, res.status ?? "idle");
     get().refreshSessions().catch(() => undefined);
   },
   goHome() {
@@ -313,41 +344,8 @@ export const useStore = create<Store>((set, get) => ({
   setDraftPack(id) {
     set({ draftPackId: id });
   },
-  async send(text: string, assetIds: string[]) {
-    let sessionId = get().activeSessionId;
-    let createdId: string | null = null;
-    if (!sessionId) {
-      // 草稿页首次发送：按所选作物包与工作区建会话（行号从 1 开始，发送后草稿态自然结束）
-      const s = get();
-      const packId = s.draftPackId || preferredPackId(s.packs);
-      if (!packId) throw new Error("请先安装作物技能包");
-      const created = await request("session.create", { workspaceId: s.draftWorkspaceId, cropPackId: packId });
-      await s.openSession(created.id);
-      sessionId = created.id;
-      createdId = created.id;
-    }
-    try {
-      const res = await request("session.send", { sessionId, text, assetIds });
-      // autoTitle 在 main 落库；刷新列表让侧栏立刻显示新标题与 updated_at 排序
-      get().refreshSessions().catch(() => undefined);
-      return res.turnId;
-    } catch (err) {
-      if (createdId) {
-        // 发送失败：回滚刚建的会话，留在草稿页保留所选作物包与工作区
-        await request("session.delete", { id: createdId }).catch(() => undefined);
-        set((st) => {
-          const bySession = { ...st.bySession };
-          delete bySession[createdId as string];
-          return {
-            activeSessionId: null,
-            bySession,
-            sessions: st.sessions.filter((x) => x.id !== createdId),
-          };
-        });
-        get().refreshSessions().catch(() => undefined);
-      }
-      throw err;
-    }
+  async submit(text, assetIds, opts) {
+    return await chat().submit(text, assetIds, opts);
   },
   async abort() {
     const sessionId = get().activeSessionId;
@@ -360,58 +358,23 @@ export const useStore = create<Store>((set, get) => ({
     await request("session.regenerate", { sessionId, turnId });
     get().refreshSessions().catch(() => undefined);
   },
-  enqueue(sessionId, text, assetIds) {
-    const item: QueuedMessage = { id: `q_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, text, assetIds };
-    set((s) => {
-      const cur = s.bySession[sessionId] ?? { rows: [], status: "idle" as const, queue: [] };
-      return { bySession: { ...s.bySession, [sessionId]: { ...cur, queue: [...cur.queue, item] } } };
-    });
-  },
   removeQueued(sessionId, id) {
-    set((s) => {
-      const cur = s.bySession[sessionId];
-      if (!cur) return {};
-      return { bySession: { ...s.bySession, [sessionId]: { ...cur, queue: cur.queue.filter((q) => q.id !== id) } } };
-    });
+    chat().removeQueued(sessionId, id);
   },
-  shiftQueued(sessionId) {
-    const cur = get().bySession[sessionId];
-    const first = cur?.queue[0] ?? null;
-    if (first && cur) {
-      set((s) => ({ bySession: { ...s.bySession, [sessionId]: { ...cur, queue: cur.queue.slice(1) } } }));
-    }
-    return first;
-  },
-  setQueueFailed(sessionId, id, failed) {
-    set((s) => {
-      const cur = s.bySession[sessionId];
-      if (!cur) return {};
-      return { bySession: { ...s.bySession, [sessionId]: { ...cur, queue: cur.queue.map((q) => (q.id === id ? { ...q, failed } : q)) } } };
-    });
+  retryQueued(sessionId) {
+    chat().retryQueued(sessionId);
   },
   updateDraft(key, patch) {
-    set((s) => ({ drafts: { ...s.drafts, [key]: { ...EMPTY_DRAFT, ...s.drafts[key], ...patch } } }));
+    chat().updateDraft(key, patch);
   },
   addDraftAttachment(key, a) {
-    set((s) => {
-      const cur = s.drafts[key] ?? EMPTY_DRAFT;
-      return { drafts: { ...s.drafts, [key]: { ...cur, attachments: [...cur.attachments.filter((x) => x.assetId !== a.assetId), a].slice(0, 4) } } };
-    });
+    chat().addDraftAttachment(key, a);
   },
   removeDraftAttachment(key, assetId) {
-    set((s) => {
-      const cur = s.drafts[key];
-      if (!cur) return {};
-      return { drafts: { ...s.drafts, [key]: { ...cur, attachments: cur.attachments.filter((x) => x.assetId !== assetId) } } };
-    });
+    chat().removeDraftAttachment(key, assetId);
   },
   clearDraft(key) {
-    set((s) => {
-      if (!s.drafts[key]) return {};
-      const drafts = { ...s.drafts };
-      delete drafts[key];
-      return { drafts };
-    });
+    chat().clearDraft(key);
   },
   async exportSession(id: string) {
     try {
@@ -431,6 +394,7 @@ export const useStore = create<Store>((set, get) => ({
   },
   async deleteSession(id: string) {
     await request("session.delete", { id });
+    chat().forgetSession(id);
     set((s) => {
       const bySession = { ...s.bySession };
       delete bySession[id];
@@ -445,9 +409,10 @@ export const useStore = create<Store>((set, get) => ({
     get().refreshSessions().catch(() => undefined);
   },
   async deleteWorkspace(id: string) {
+    const gone = new Set(get().sessions.filter((x) => x.workspaceId === id).map((x) => x.id));
     await request("workspace.delete", { id });
+    chat().forgetSessions(gone);
     set((s) => {
-      const gone = new Set(s.sessions.filter((x) => x.workspaceId === id).map((x) => x.id));
       const bySession = { ...s.bySession };
       for (const sid of gone) delete bySession[sid];
       const drafts = { ...s.drafts };
@@ -530,21 +495,11 @@ export const useStore = create<Store>((set, get) => ({
       entities: entities.map((e) => ({ ...e, crop: e.crop ?? target })),
       meta: meta ? { ...meta, crop: meta.crop ?? target } : null,
     };
-    set((s) => {
-      const next: Partial<Record<KbCrop, KbCropData>> = { ...s.kbByCrop, [target]: data };
-      return {
-        kbByCrop: next,
-        ...(s.kbCrop === target ? { kbEntities: data.entities, kbMeta: data.meta } : {}),
-      };
-    });
+    set((s) => ({ kbByCrop: { ...s.kbByCrop, [target]: data } }));
   },
   async selectKbCrop(crop) {
     // 立即切换视图；若已有该作物缓存先展示缓存，再从后端刷新（不阻塞切换，也不清空其他分区）。
-    const cached = get().kbByCrop[crop];
-    set({
-      kbCrop: crop,
-      ...(cached ? { kbEntities: cached.entities, kbMeta: cached.meta } : {}),
-    });
+    set({ kbCrop: crop });
     await get().refreshKb(crop);
   },
   setDashWorkspace(id) {
@@ -571,11 +526,7 @@ export const useStore = create<Store>((set, get) => ({
   },
   /** 读一次传感器（设置页「读取一次」用），结果落到 sensorLive。 */
   async readSensorOnce(workspaceId: string): Promise<void> {
-    try {
-      set({ sensorLive: await request("device.sensorLive", { workspaceId }) });
-    } catch (err) {
-      set({ sensorLive: { error: err instanceof Error ? err.message : String(err) } });
-    }
+    set({ sensorLive: await get().readSensorLive(workspaceId) });
   },
   async saveDeviceConfig(p) {
     const r = await request("device.save", deviceSaveParams(p));
@@ -591,18 +542,7 @@ export const useStore = create<Store>((set, get) => ({
   async toggleDeviceConfig(server) {
     if (!server.workspaceId) return;
     if (server.id !== "sensor" && server.id !== "camera") return;
-    const r = await request("device.save", {
-      workspaceId: server.workspaceId,
-      role: server.id,
-      transport: server.transport,
-      command: server.command,
-      args: server.args,
-      env: server.env,
-      url: server.url,
-      headers: server.headers,
-      timeoutMs: server.timeoutMs,
-      enabled: !server.enabled,
-    });
+    const r = await request("device.save", deviceSaveParamsFromSetting(server, !server.enabled));
     set({ settings: r.settings });
     await get().refreshSessionDevices();
   },
@@ -624,6 +564,95 @@ export const useStore = create<Store>((set, get) => ({
       return false;
     }
   },
+  async ingestImage(p) {
+    return await request("asset.ingestImage", p);
+  },
+  async grabCameraFrame(workspaceId) {
+    return await request("device.cameraFrame", { workspaceId });
+  },
+  async readSensorLive(workspaceId) {
+    try {
+      return await request("device.sensorLive", { workspaceId });
+    } catch (err) {
+      return { error: err instanceof Error ? err.message : String(err) };
+    }
+  },
+  async loadRecentDiagnoses(workspaceId) {
+    return await request("diagnosis.recent", { workspaceId });
+  },
+  async createWorkspace(p) {
+    const created = await request("workspace.create", p);
+    await get().refreshWorkspaces();
+    return created;
+  },
+  async searchSessions(query) {
+    return await request("session.search", { query });
+  },
+  async previewWorkspaceDelete(id) {
+    return await request("workspace.deletePreview", { id });
+  },
+  async testModel(p) {
+    return await request("model.test", p);
+  },
+  async testMcpServer(server) {
+    return await request("mcp.test", { server });
+  },
+  async installPackFromDir() {
+    const r = await request("pack.installFromDir");
+    if (r.ok) await get().refreshPacks();
+    return r;
+  },
+  async installPackFromGit(url) {
+    const r = await request("pack.installFromGit", { url });
+    if (r.ok) await get().refreshPacks();
+    return r;
+  },
+  async uninstallPack(id) {
+    const r = await request("pack.uninstall", { id });
+    if (r.ok) await get().refreshPacks();
+    return r;
+  },
+  async createMemory(p) {
+    const item = await request("memory.create", p);
+    await get().refreshMemories();
+    return item;
+  },
+  async updateMemory(p) {
+    const item = await request("memory.update", p);
+    await get().refreshMemories();
+    return item;
+  },
+  async deleteMemory(id) {
+    await request("memory.delete", { id });
+    await get().refreshMemories();
+  },
+  async clearWorkspaceMemories(workspaceId) {
+    await request("memory.clearWorkspace", { workspaceId });
+    await get().refreshMemories();
+  },
+  async dismissMemory(sessionId, rowId) {
+    await request("memory.dismiss", { sessionId, rowId });
+  },
+  async scanArchiveDir() {
+    const r = await request("archive.scanDir");
+    await get().refreshArchive();
+    return r;
+  },
+  async rescanArchive() {
+    const r = await request("archive.rescan");
+    await get().refreshArchive();
+    return r;
+  },
+  async addArchiveFiles() {
+    const r = await request("archive.addFiles");
+    await get().refreshArchive();
+    return r;
+  },
+  async removeArchiveDoc(docId) {
+    const archive = await request("archive.removeDoc", { docId });
+    set({ archive });
+    return archive;
+  },
   handleEvent(evt) {
     switch (evt.type) {
       case "rows": {
@@ -640,6 +669,7 @@ export const useStore = create<Store>((set, get) => ({
           const cur = s.bySession[evt.sessionId] ?? { rows: [], status: "idle" as const, queue: [] };
           return { bySession: { ...s.bySession, [evt.sessionId]: { ...cur, status: evt.status } } };
         });
+        chatController?.onStatus(evt.sessionId, evt.status);
         break;
       }
       case "usage": {
@@ -682,3 +712,57 @@ export const useStore = create<Store>((set, get) => ({
     req.resolve(ok);
   },
 }));
+
+/** 把聊天控制器的草稿 / 队列镜像回 store（组件只读 store 快照）。 */
+function syncChatState(snap: ChatSnapshot): void {
+  useStore.setState((s) => {
+    const bySession = { ...s.bySession };
+    for (const id of Object.keys(bySession)) {
+      const queue = snap.queues[id] ?? [];
+      if (bySession[id]!.queue !== queue) bySession[id] = { ...bySession[id]!, queue };
+    }
+    return { drafts: snap.drafts, bySession };
+  });
+}
+
+chatController = createChatController({
+  transport: {
+    createSession: (p) => request("session.create", p),
+    sendMessage: (p) => request("session.send", p),
+    deleteSession: (id) =>
+      request("session.delete", { id }).then(() => undefined),
+  },
+  getContext: () => {
+    const s = useStore.getState();
+    return {
+      activeSessionId: s.activeSessionId,
+      draftWorkspaceId: s.draftWorkspaceId,
+      draftPackId: s.draftPackId || preferredPackId(s.packs),
+      modelConfigured: Boolean(s.settings && resolveModelConfig({ model: s.settings.model })),
+      statusOf: (id) => s.bySession[id]?.status ?? "idle",
+    };
+  },
+  openSession: (id) => useStore.getState().openSession(id),
+  onSessionRollback: (id) => {
+    useStore.setState((st) => {
+      const bySession = { ...st.bySession };
+      delete bySession[id];
+      return {
+        activeSessionId: st.activeSessionId === id ? null : st.activeSessionId,
+        bySession,
+        sessions: st.sessions.filter((x) => x.id !== id),
+      };
+    });
+  },
+  refreshSessions: () => {
+    void useStore.getState().refreshSessions().catch(() => undefined);
+  },
+  openSettings: (page) => useStore.getState().openSettings(page),
+  showToast: (msg) => useStore.getState().showToast(msg),
+  onChange: () => {
+    if (chatController) syncChatState(chatController.snapshot());
+  },
+  now: () => Date.now(),
+  setTimeout: (fn, ms) => setTimeout(fn, ms),
+  clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+});

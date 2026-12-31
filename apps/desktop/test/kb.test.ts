@@ -9,7 +9,7 @@ import path from "node:path";
 import { kbSearchParamsSchema } from "@agri/domain";
 import { initOfficialKb, type OfficialKb } from "../src/main/kb/official.js";
 import { UserArchive } from "../src/main/kb/user.js";
-import { executeKbSearch } from "../src/main/bridge-router.js";
+import { createKnowledgeRetrieval, type PackRef } from "../src/main/kb/search.js";
 import { openOfficialDb, openUserArchiveDb, type Db } from "../src/main/db.js";
 import { resolveDirs } from "../src/main/paths.js";
 
@@ -205,24 +205,21 @@ describe("官方知识库质量修复回归（真实 assets/knowledge）", () =>
 
   it("红线卡与剂量缺口卡前置且不破坏桥层 kbSearchResultSchema 过滤", () => {
     const pack = { official: true, crop: "水稻", knowledgePointer: "rice" as const };
+    const retrievalFor = (p: PackRef) => createKnowledgeRetrieval({ officialKb: kb, userArchive: archive, packForSession: () => p });
 
-    const red = executeKbSearch(
-      kbSearchParamsSchema.parse({ library: "pack", activeIngredient: "氧乐果", limit: 5 }),
-      pack,
-      kb,
-      archive,
-    );
+    const red = retrievalFor(pack).searchFromBridge({
+      sessionId: "s1",
+      ...kbSearchParamsSchema.parse({ library: "pack", activeIngredient: "氧乐果", limit: 5 }),
+    });
     expect(red.length).toBeGreaterThan(0);
     expect(red[0]?.title).toContain("红线判定（L1）");
     expect(red[0]?.title).toContain("PROHIBITED");
 
     const maizePack = { official: true, crop: "玉米", knowledgePointer: "maize" as const };
-    const gap = executeKbSearch(
-      kbSearchParamsSchema.parse({ library: "pack", activeIngredient: "四唑虫酰胺", limit: 10 }),
-      maizePack,
-      kb,
-      archive,
-    );
+    const gap = retrievalFor(maizePack).searchFromBridge({
+      sessionId: "s1",
+      ...kbSearchParamsSchema.parse({ library: "pack", activeIngredient: "四唑虫酰胺", limit: 10 }),
+    });
     expect(gap.some((h) => h.title.includes("剂量缺口提示") || h.title.startsWith("数据缺口"))).toBe(true);
     expect(gap.some((h) => h.title.startsWith("推荐通用名药剂"))).toBe(true);
   });

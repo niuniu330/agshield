@@ -7,7 +7,7 @@
  * 全部收在这里（并在 protocol.test 里测形状与往返），renderer 只做展示。
  */
 import { z } from "zod";
-import { deviceRoleSchema, mcpServerSettingSchema, type DeviceRole, type McpServerSetting } from "./protocol.js";
+import { deviceRoleSchema, mcpServerSettingSchema, type DeviceRole, type DeviceSaveParams, type McpServerSetting } from "./protocol.js";
 
 // ---------------------------------------------------------------------------
 // 通用 MCP 服务器表单草稿
@@ -147,4 +147,42 @@ export function deviceSaveParams(input: DeviceConfigInput) {
 /** 设备配置的展示名（协议里的 name 字段由角色决定）。 */
 export function deviceName(role: DeviceRole): string {
   return role === "sensor" ? "传感器 MCP" : "摄像头 MCP";
+}
+
+/** device.save 参数 → MCP 配置行（设备 id 固定 sensor/camera；transport 决定保留 command 还是 url）。 */
+export function deviceServerSetting(p: DeviceSaveParams): McpServerSetting {
+  return mcpServerSettingSchema.parse({
+    id: p.role,
+    name: deviceName(p.role),
+    kind: "device",
+    workspaceId: p.workspaceId,
+    transport: p.transport,
+    command: p.transport === "stdio" ? p.command?.trim() || undefined : undefined,
+    args: p.args,
+    env: p.env,
+    url: p.transport === "http" ? p.url?.trim() : undefined,
+    headers: p.headers,
+    timeoutMs: p.timeoutMs,
+    exposure: "direct",
+    enabled: p.enabled,
+  }) as McpServerSetting;
+}
+
+/** 已有设备配置 → device.save 参数（启停切换用；保留 args/env/headers/timeoutMs）。 */
+export function deviceSaveParamsFromSetting(s: McpServerSetting, enabled = s.enabled): DeviceSaveParams {
+  if (!s.workspaceId || (s.id !== "sensor" && s.id !== "camera")) {
+    throw new Error("设备配置缺少工作区或角色");
+  }
+  return {
+    workspaceId: s.workspaceId,
+    role: s.id,
+    transport: s.transport,
+    command: s.transport === "stdio" ? s.command?.trim() || undefined : undefined,
+    args: s.args,
+    env: s.env,
+    url: s.transport === "http" ? s.url?.trim() || undefined : undefined,
+    headers: s.headers,
+    timeoutMs: s.timeoutMs,
+    enabled,
+  };
 }

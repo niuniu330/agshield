@@ -31,11 +31,14 @@ function createKbHandlers() {
     officialKb,
     dirs: resolveDirs(tmp, path.join(root, "assets")),
     db,
-    getSettings: () => {
-      throw new Error("kb.entities/kb.meta 不应读取设置");
+    settings: {
+      get: () => {
+        throw new Error("kb.entities/kb.meta 不应读取设置");
+      },
+      update: async () => {
+        throw new Error("kb.entities/kb.meta 不应写入设置");
+      },
     },
-    setSettings: () => undefined,
-    saveSettings: () => undefined,
     agentHost: {},
     sessionStore: {},
     mcp: {},

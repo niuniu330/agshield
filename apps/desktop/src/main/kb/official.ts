@@ -18,7 +18,6 @@ import { z, type ZodType } from "zod";
 import { CROP_LABELS, KB_CROPS as CROPS, type OfficialKbSearchRequest } from "@agri/domain";
 import type { Db, KbSearchResultLike, RedlineCheckResult } from "./types.js";
 import { getKv, setKv } from "../db.js";
-import { selectSearchTerms, splitQueryTerms } from "./fts.js";
 import {
   KnowledgeSchemaError,
   OPTIONAL_PACK_FILE_SPECS,
@@ -51,7 +50,7 @@ import {
   type Layer,
   type ValidationError,
 } from "./schema.js";
-import { buildAliasMap, compileBanIndex, judgeL1, normalizeSubstance, type BanIndex, type L1Judgement } from "./judge.js";
+import { buildAliasMap, compileBanIndex, judgeL1, normalizeSubstance, type BanIndex } from "./judge.js";
 
 export interface KbEntity {
   id: string;
@@ -84,12 +83,9 @@ export interface OfficialKb {
   entityById(id: string): KbEntity | null;
   search(p: OfficialKbSearchRequest): KbSearchResultLike[];
   banlist(): { entries: BanEntry[]; effectiveFrom: string; source: string; sourceUrl: string };
-  /** L1 禁限用四态判定（按当前日期对名录生效日求值；NOT_LISTED 不等于允许）。 */
-  judge(substance: string, crop?: Crop | string, at?: Date): L1Judgement;
   /** 批量红线核对：返回每个成分的四态判定 + 名录生效日/出处（check_redline 工具的数据源）。 */
   checkRedline(substances: string[], cropLabel: string, at?: Date): RedlineCheckResult;
   seedVersion(): string;
-  rebuildIfNeeded(): void;
 }
 
 interface BanlistSummary {
@@ -838,7 +834,6 @@ export function initOfficialKb(knowledgeDir: string, database: Db): OfficialKb {
       source: snapshot.ban.source,
       sourceUrl: snapshot.ban.sourceUrl,
     }),
-    judge: (substance, crop, at) => judgeL1(snapshot.banIndex, substance, crop === undefined ? "水稻" : (CROP_LABELS[crop as Crop] ?? crop), at ?? new Date()),
     checkRedline: (substances, cropLabel, at) => ({
       crop: cropLabel,
       effectiveFrom: snapshot.ban.effectiveFrom,
@@ -867,9 +862,8 @@ export function initOfficialKb(knowledgeDir: string, database: Db): OfficialKb {
       }),
     }),
     seedVersion: () => snapshot.version,
-    rebuildIfNeeded: () => rebuildFts(database, snapshot),
   };
-  api.rebuildIfNeeded();
+  rebuildFts(database, snapshot);
   return api;
 }
 
@@ -911,6 +905,84 @@ type SearchRow = {
   food_category: string;
   score?: number;
 };
+
+/**
+ * 知识库检索词构造（官方库）：
+ * - trigram FTS 只索引 ≥3 字，2 字植保词（缺钾/赤枯/飞虱/叶瘟/条锈…）会被全部丢弃；
+ *   这里改为在 SQL 侧对 title/text 做 LIKE 打分检索：全部词 AND 优先，命中不足再 OR 兜底按匹配度排序。
+ * - 「鉴别/症状/防治/剂量」这类泛词只用于排序加权，不作为限定词（否则会召回所有同类行）。
+ */
+function splitQueryTerms(query: string): string[] {
+  return query
+    .replace(/["'`]/g, " ")
+    .split(/[\s,，、;；]+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+}
+
+/** 领域泛词：查询里出现时只降权，不参与“必须命中”的限定（仍有其它实义词时）。 */
+const GENERIC_TERM_LIST = [
+  "鉴别",
+  "鉴别要点",
+  "区分",
+  "区别",
+  "诊断",
+  "识别",
+  "症状",
+  "防治",
+  "防治要点",
+  "防治时机",
+  "施药时机",
+  "施药",
+  "施药方式",
+  "用药",
+  "药剂",
+  "治疗",
+  "方法",
+  "要点",
+  "措施",
+  "标准",
+  "剂量",
+  "用量",
+  "登记",
+  "登记标签",
+  "标签",
+  "安全间隔期",
+  "推荐",
+  "推荐药剂",
+  "通用名",
+  "防治指标",
+  "防治阈值",
+  "阈值",
+  "指标",
+  "红线",
+  "红线判定",
+  "禁限用",
+  "名录",
+  "状态",
+  "监测",
+  "轮换",
+  "抗性",
+  "抗药性",
+  "抗性鉴定",
+  "鉴定",
+  "部位",
+  "种子处理",
+  "拌种",
+  "喷雾",
+  "点喷",
+  "处置",
+] as const;
+const GENERIC_TERMS: Record<string, true> = Object.fromEntries(GENERIC_TERM_LIST.map((t) => [t, true]));
+
+/**
+ * 把查询词分成「实义词」与「泛词」：实义词优先 AND，泛词只加权；
+ * 全是泛词时退回原词表（仍能按泛词检索条目）。
+ */
+function selectSearchTerms(terms: string[]): { distinctive: string[]; weighted: string[] } {
+  const distinctive = terms.filter((t) => GENERIC_TERMS[t] !== true);
+  return { distinctive: distinctive.length > 0 ? distinctive : [...terms], weighted: terms };
+}
 
 /**
  * 词项检索（替代 trigram MATCH 主路径）：中文植保词多为 2 字，trigram 索引不到；
@@ -1064,12 +1136,8 @@ function searchInternal(database: Db, snapshot: Snapshot, p: OfficialKbSearchReq
   // 红线优先：按 activeIngredient 查询时，无论四态中的哪一种都前置红线判定卡（四态均给出结论，不再静默漏掉 NOT_LISTED）。
   // layer 枚举里没有 "shared"（共享分区由 library:"shared" 表达），所以共享库查询等价于旧语义的 layer==="shared"。
   if (p.activeIngredient?.trim() && (!p.layer || p.layer === "L3" || (p.library === "shared" && !p.layer))) {
-    const cropLabel = p.library === "pack" ? CROP_LABELS[compatCrop(p.crop)] : "水稻";
-    const j = judgeL1(
-      snapshot.banIndex,
-      p.activeIngredient.trim(),
-      p.library === "pack" ? cropLabel : (p.query?.includes("小麦") ? "小麦" : p.query?.includes("玉米") ? "玉米" : "水稻"),
-    );
+    const cropLabel = p.library === "pack" ? CROP_LABELS[compatCrop(p.crop)] : (p.cropContext ?? "水稻");
+    const j = judgeL1(snapshot.banIndex, p.activeIngredient.trim(), cropLabel);
     extra.unshift({
       id: `redline:l1:${p.activeIngredient.trim()}`,
       title: `红线判定（L1）：${p.activeIngredient.trim()} → ${j.verdict}`,

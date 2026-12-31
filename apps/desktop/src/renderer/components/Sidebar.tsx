@@ -4,7 +4,6 @@ import { MoreHorizontal } from "lucide-react";
 import { UI_PREF_LIMITS, type SessionMatch, type SessionSummary, type Workspace } from "@agri/domain";
 import { useStore, uiPrefs } from "../store";
 
-import { request } from "../rpc";
 import { usePopover } from "../lib/popover";
 
 /** 左栏默认宽度：拖动不持久化，每次启动回到此值（与 domain ui-prefs DEFAULTS.sideWidth 一致）。 */
@@ -66,7 +65,7 @@ export function Sidebar(): React.ReactNode {
     if (!query) return;
     let current = true;
     const timer = setTimeout(() => {
-      void request("session.search", { query })
+      void useStore.getState().searchSessions(query)
         .then((matches) => {
           if (current) setHits(new Map(matches.map((m) => [m.sessionId, m])));
         })
@@ -123,7 +122,7 @@ export function Sidebar(): React.ReactNode {
   const deleteWorkspaceFromMenu = async (w: Workspace): Promise<void> => {
     closeMenu();
     try {
-      const preview = await request("workspace.deletePreview", { id: w.id });
+      const preview = await useStore.getState().previewWorkspaceDelete(w.id);
       if (
         !(await useStore
           .getState()

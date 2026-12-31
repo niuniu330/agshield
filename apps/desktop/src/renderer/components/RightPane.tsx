@@ -4,13 +4,14 @@
  */
 import React, { useEffect, useMemo, useState } from "react";
 import { useStore, uiPrefs } from "../store";
-import { request } from "../rpc";
-import { CROP_LABELS, SENSOR_FIELD_LABELS, UI_PREF_LIMITS, activeWorkspaceIdOf, type DiagnosisRecentItem } from "@agri/domain";
+import { CROP_LABELS, SENSOR_FIELD_LABELS, UI_PREF_LIMITS, activeWorkspaceIdOf, type DiagnosisRecentItem, type KbEntity } from "@agri/domain";
 import { assetUrl } from "../lib/assets";
 import { Chart, Book, CameraIcon, X, Plus, PaneToggle, Search } from "./icons";
 import { KbCropSwitcher, KbEntityList, filterKbEntities } from "./KbCropSwitch";
 
 type TabId = "dash" | "kb" | "cam";
+
+const EMPTY_KB_ENTITIES: KbEntity[] = [];
 
 const NEW_TAB_ICON = (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
@@ -208,9 +209,7 @@ function Dashboard(): React.ReactNode {
     const poll = async (): Promise<void> => {
       if (document.hidden || disposed || reading) return;
       reading = true;
-      const result = await request("device.sensorLive", { workspaceId: viewWsId }).catch((error: unknown) => ({
-        error: error instanceof Error ? error.message : String(error),
-      }));
+      const result = await useStore.getState().readSensorLive(viewWsId);
       reading = false;
       if (disposed || document.hidden) return;
       useStore.getState().setSensorLive(result);
@@ -237,7 +236,7 @@ function Dashboard(): React.ReactNode {
   useEffect(() => {
     let current = true;
     const workspaceId = scope === "all" ? undefined : scope === "default" ? null : scope;
-    void request("diagnosis.recent", { workspaceId })
+    void useStore.getState().loadRecentDiagnoses(workspaceId)
       .then((rows) => {
         if (current) setFootprints(rows);
       })
@@ -408,9 +407,10 @@ function Dashboard(): React.ReactNode {
 // ---------------------------------------------------------------------------
 
 function KnowledgePane(): React.ReactNode {
-  const entities = useStore((s) => s.kbEntities);
+  const kbData = useStore((s) => s.kbByCrop[s.kbCrop]);
+  const entities = kbData?.entities ?? EMPTY_KB_ENTITIES;
   const kbCrop = useStore((s) => s.kbCrop);
-  const kbMeta = useStore((s) => s.kbMeta);
+  const kbMeta = kbData?.meta ?? null;
   const archive = useStore((s) => s.archive);
   const setView = useStore((s) => s.setView);
   const [query, setQuery] = useState("");
@@ -522,7 +522,7 @@ function CamPane(): React.ReactNode {
     }
     setBusy(true);
     try {
-      const r = await request("device.cameraFrame", { workspaceId: activeWsId });
+      const r = await useStore.getState().grabCameraFrame(activeWsId);
       if ("error" in r) {
         setFrame(null);
         setErr(r.error);

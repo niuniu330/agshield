@@ -8,9 +8,7 @@ import {
   Alert,
   BannedRedline,
   Book,
-  ChatThread,
   Check,
-  DegradeNotice,
   DiagnosisCard as DiagnosisCardIcon,
   EyeLive,
   FileIcon,
@@ -23,7 +21,6 @@ import {
   ThinkSpark,
 } from "../icons";
 import { useStore, uiPrefs } from "../../store";
-import { request } from "../../rpc";
 import { assetUrl } from "../../lib/assets";
 import { useSmoothText } from "../../lib/useSmoothText";
 import { PhraseSpans } from "./Markdown";
@@ -248,23 +245,17 @@ export function ToolLineView({ row }: { row: ToolCallRow }): React.ReactNode {
 }
 
 // ---------------------------------------------------------------------------
-// 图像证据（模型直接视觉识别后标注；无 YOLO）
+// 摄像头帧 / 图像证据
 // ---------------------------------------------------------------------------
 
 export function ImageEvidenceView({
   assetId,
   title,
-  description,
-  notes,
-  boxes,
   sourceLabel,
   meta,
 }: {
   assetId: string;
   title?: string;
-  description?: string;
-  notes?: string[];
-  boxes?: Array<{ label: string; x: number; y: number; w: number; h: number }>;
   sourceLabel?: string;
   /** 收尾一行的小字（如「摄像头 · 20:27:04」），不解释、只留事实。 */
   meta?: string;
@@ -272,7 +263,6 @@ export function ImageEvidenceView({
   const [open, setOpen] = useState(false);
   const [drawn, setDrawn] = useState(false);
   const [big, setBig] = useState(false);
-  const list = boxes ?? [];
 
   useEffect(() => {
     if (!open) return;
@@ -317,39 +307,11 @@ export function ImageEvidenceView({
             }}
           >
             <div className="pic-in">
-              <img src={assetUrl(assetId, !big)} alt={title || "图像证据"} draggable={false} />
-              {list.length > 0 ? (
-                <svg className="ovl" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                  {list.map((b, i) => (
-                    <rect
-                      key={i}
-                      className="det"
-                      x={b.x * 100}
-                      y={b.y * 100}
-                      width={b.w * 100}
-                      height={b.h * 100}
-                      pathLength={100}
-                      vectorEffect="non-scaling-stroke"
-                      fill="none"
-                    />
-                  ))}
-                </svg>
-              ) : null}
-              {list.map((b, i) =>
-                b.label ? (
-                  <span key={i} className="dlab" style={{ left: `${(b.x + b.w / 2) * 100}%`, top: `${b.y * 100}%` }}>
-                    {b.label}
-                  </span>
-                ) : null,
-              )}
+              <img src={assetUrl(assetId, !big)} alt={title || "摄像头画面"} draggable={false} />
             </div>
           </div>
           <div className="etxt">
             {title ? <b>{title}</b> : null}
-            {description ? <span>{description}</span> : null}
-            {(notes ?? []).map((n, i) => (
-              <span key={i}>{n}</span>
-            ))}
             {sourceLabel || meta ? <span className="meta">{sourceLabel && meta ? `${sourceLabel} · ${meta}` : (sourceLabel ?? meta)}</span> : null}
           </div>
         </div>
@@ -435,7 +397,8 @@ export function DiagnosisCardView({
   onCite?: (el: HTMLElement, c: Citation) => void;
   onCiteHide?: () => void;
 }): React.ReactNode {
-  const kbMeta = useStore((s) => s.kbMeta);
+  const kbData = useStore((s) => s.kbByCrop[s.kbCrop]);
+  const kbMeta = kbData?.meta ?? null;
   const low = card.refused || card.confidence < 0.7;
   const pct = Math.round(Math.max(0, Math.min(1, card.confidence)) * 100);
   const version =
@@ -598,122 +561,9 @@ export function PreventionPlanView({
   );
 }
 
-export function SourcesView({
-  items,
-}: {
-  items: Array<{ id?: string; title: string; ref: string; url?: string }>;
-}): React.ReactNode {
-  return (
-    <div className="blk srcs">
-      {items.map((it, i) => (
-        <div key={i}>
-          <b>[{it.id ?? i + 1}]</b>
-          <span title={it.url}>
-            {it.title}
-            {it.ref ? ` — ${it.ref}` : ""}
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 // ---------------------------------------------------------------------------
-// 降级输出 / 追问 / 提示条 / 记忆确认卡
+// 记忆确认卡
 // ---------------------------------------------------------------------------
-
-export function DegradeView({
-  title,
-  candidates,
-  lacks,
-}: {
-  title: string;
-  candidates: Array<{ name: string; fits: string; need: string }>;
-  lacks: string;
-}): React.ReactNode {
-  return (
-    <div className="blk deg">
-      <div className="ov">
-        <DegradeNotice size={15} />
-        <span>{title || "依据不足，先给方向"}</span>
-      </div>
-      {candidates.map((c, i) => (
-        <div key={i} className="cand">
-          <b>{c.name}</b>
-          <div className="pt">
-            {c.fits ? (
-              <>
-                <i>符合</i>
-                {c.fits}
-              </>
-            ) : null}
-            {c.fits && c.need ? <br /> : null}
-            {c.need ? (
-              <>
-                <i>待确认</i>
-                {c.need}
-              </>
-            ) : null}
-          </div>
-        </div>
-      ))}
-      {lacks ? (
-        <div className="lack">
-          <b>还缺什么依据</b>　{lacks}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-export function AskUserView({
-  question,
-  options,
-  interactive,
-  onReply,
-}: {
-  question: string;
-  options: Array<{ label: string; reply: string }>;
-  interactive: boolean;
-  onReply: (text: string) => void;
-}): React.ReactNode {
-  const [replied, setReplied] = useState(false);
-  const disabled = !interactive || replied;
-  return (
-    <div className="blk ask">
-      <div className="qt">{question}</div>
-      {options.length > 0 ? (
-        <div className="chips">
-          {options.map((o, i) => (
-            <button
-              key={i}
-              type="button"
-              className="qchip"
-              disabled={disabled}
-              onClick={() => {
-                if (disabled) return;
-                setReplied(true);
-                onReply(o.reply);
-              }}
-            >
-              <ChatThread size={15} />
-              <span>{o.label}</span>
-            </button>
-          ))}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-export function NoticeView({ tone, text }: { tone: "info" | "warn"; text: string }): React.ReactNode {
-  return (
-    <div className={`blk note ${tone === "warn" ? "warn" : ""}`}>
-      {tone === "warn" ? <Alert size={15} /> : <ChatThread size={15} />}
-      <span>{text}</span>
-    </div>
-  );
-}
 
 /** 记忆确认卡（票 34：行内卡，点击才落库；宿主介导写入）。 */
 export function MemoryCardView({ row }: { row: ConversationRow & { kind: "toolCall" } }): React.ReactNode {
@@ -745,7 +595,7 @@ export function MemoryCardView({ row }: { row: ConversationRow & { kind: "toolCa
 
   const save = async (): Promise<void> => {
     try {
-      await request("memory.create", {
+      await useStore.getState().createMemory({
         workspaceId: session?.workspaceId ?? null,
         crop: pack ? cropLabel(pack.crop) : "",
         title: p.title,
@@ -763,7 +613,7 @@ export function MemoryCardView({ row }: { row: ConversationRow & { kind: "toolCa
 
   const dismiss = async (): Promise<void> => {
     try {
-      if (activeId) await request("memory.dismiss", { sessionId: activeId, rowId: row.rowId });
+      if (activeId) await useStore.getState().dismissMemory(activeId, row.rowId);
       setMemCard(cardKey, "dismissed");
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err));

@@ -14,15 +14,16 @@ import {
   parseR2mResult,
   type M2rEventMessage,
   type PickedImageResult,
-  type SettingsDoc,
   type MarketEntry,
 } from "@agri/domain";
 import { resolveDirs, shardDir, type AppDirs } from "./paths.js";
 import { getKv, openDb, openOfficialDb, openUserArchiveDb, type Db } from "./db.js";
-import { loadSettings, saveSettings } from "./settings.js";
+import { loadSettings } from "./settings.js";
+import { createSettingsModule } from "./settings-module.js";
 import * as assets from "./assets.js";
 import { McpHost } from "./mcp-host.js";
-import { AgentHost, setAgentLogPath } from "./agent-host.js";
+import { AgentHost } from "./agent-host.js";
+import { setAgentLogPath } from "./agent-log.js";
 import { initOfficialKb } from "./kb/official.js";
 import { UserArchive } from "./kb/user.js";
 import { createPackStore, type PackStore } from "./packs.js";
@@ -247,14 +248,13 @@ app.whenReady().then(async () => {
   extraKbDbs = [officialDb, archiveDb];
   assets.initAssets(dirs, db);
 
-  const settingsHolder: { current: SettingsDoc } = { current: loadSettings(dirs.settings) };
-  const persistSettings = () => saveSettings(dirs.settings, settingsHolder.current);
+  const initialSettings = loadSettings(dirs.settings);
 
   const knowledgeDir = path.join(appAssetsDir(), "knowledge");
   const officialKb = initOfficialKb(knowledgeDir, officialDb);
-  const userArchive = new UserArchive(archiveDb, settingsHolder.current.archiveDir, appAssetsDir());
+  const userArchive = new UserArchive(archiveDb, initialSettings.archiveDir, appAssetsDir());
   // 票 44：旧主库本地索引不迁移；新库为空且保留了 archiveDir 时后台重扫一次
-  if (settingsHolder.current.archiveDir && !getKv(archiveDb, "archive_last_scan")) {
+  if (initialSettings.archiveDir && !getKv(archiveDb, "archive_last_scan")) {
     void userArchive.scanDir().catch((err) => mainLog(`archive rescan failed: ${err instanceof Error ? err.message : String(err)}`));
   }
   const packs: PackStore = createPackStore(dirs, KB_CROPS.map((crop) => path.join(appAssetsDir(), "packs", crop)));
@@ -273,25 +273,29 @@ app.whenReady().then(async () => {
     mainLog(`mcp ${s.serverId}: ${s.status}${s.message ? " — " + s.message : ""}`);
     sendToRenderer({ type: "mcp", ...s });
   });
-  void mcp.start(settingsHolder.current.mcpServers);
+  let agentHostRef: AgentHost | null = null;
+  const settingsModule = createSettingsModule({
+    file: dirs.settings,
+    initial: initialSettings,
+    mcp,
+    agentHost: () => agentHostRef,
+  });
+  void mcp.start(settingsModule.get().mcpServers);
 
   const sessionStore = createSessionStore({ db, packs });
   const agentEntry = path.resolve(import.meta.dirname, "../agent/index.js");
-  const agentHost = new AgentHost(agentEntry, sessionStore, mcp, officialKb, userArchive, () => settingsHolder.current, {
+  const agentHost = new AgentHost(agentEntry, sessionStore, mcp, officialKb, userArchive, () => settingsModule.get(), {
     sendToRenderer,
     onAgentStatus(status, message) {
       sendToRenderer({ type: "agent", status, message });
     },
   });
+  agentHostRef = agentHost;
 
   const ctx: MainContext = {
     dirs,
     db,
-    getSettings: () => settingsHolder.current,
-    setSettings: (doc) => {
-      settingsHolder.current = doc;
-    },
-    saveSettings: persistSettings,
+    settings: settingsModule,
     agentHost,
     sessionStore,
     mcp,

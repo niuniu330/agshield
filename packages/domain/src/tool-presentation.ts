@@ -1,7 +1,6 @@
 /**
  * 工具呈现契约：一个工具"长什么样"的唯一归属（标签、进行时动词、图标、参数/结果摘要、完成后是否隐藏工具行）。
  * projection 用 label 写 row.label；renderer 直接消费 verb/glyph/argDetail/resultDetail，不维护第二套按 toolName 分派的表。
- * 旧版已下线工具保留条目，仅用于渲染历史会话行。
  */
 import { z } from "zod";
 import { diagnosisCardSchema, preventionBlockSchema, sensorFieldsSchema, type ConversationRow } from "./rows.js";
@@ -58,12 +57,6 @@ function str(args: Record<string, unknown>, key: string): string {
 function firstLine(text: string | undefined, max = 56): string {
   const line = (text ?? "").split("\n").find((l) => l.trim())?.trim() ?? "";
   return line.length > max ? `${line.slice(0, max)}…` : line;
-}
-
-function countOf(value: unknown, key: string): number {
-  if (value === null || typeof value !== "object") return 0;
-  const list = (value as Record<string, unknown>)[key];
-  return Array.isArray(list) ? list.length : 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -175,58 +168,6 @@ export const TOOL_PRESENTATION: Record<string, ToolPresentation> = {
     resultCard: "memoryProposal",
     argDetail: (args) => firstLine(str(args, "title")) || "记忆提案",
     resultDetail: () => "待用户确认",
-  },
-
-  // -------------------------------------------------------------------------
-  // 旧版已下线工具（仅历史会话行）
-  // -------------------------------------------------------------------------
-  show_image_evidence: {
-    label: "标注图像证据",
-    verb: "标注图像证据",
-    glyph: "eye",
-    hiddenWhenDone: true,
-    argDetail: (args) => firstLine(str(args, "title")) || "图像",
-    resultDetail: (row) => `标出 ${countOf(row.structured, "boxes")} 处`,
-  },
-  present_prevention_plan: {
-    label: "生成防治建议",
-    verb: "生成防治建议",
-    glyph: "doc",
-    hiddenWhenDone: true,
-    argDetail: (args) => firstLine(str(args, "title")) || "防治方案",
-    resultDetail: (row) => `${countOf(row.structured, "plans")} 条建议`,
-  },
-  ask_user: {
-    label: "向你确认",
-    verb: "向你确认",
-    glyph: "doc",
-    hiddenWhenDone: true,
-    argDetail: (args) => firstLine(str(args, "question"), 40),
-    resultDetail: () => "等待回答",
-  },
-  show_degrade: {
-    label: "列出可能方向",
-    verb: "列出可能方向",
-    glyph: "alert",
-    hiddenWhenDone: true,
-    argDetail: (args) => firstLine(str(args, "title")) || "可能方向",
-    resultDetail: (row) => `${countOf(row.structured, "candidates")} 个可能方向`,
-  },
-  show_notice: {
-    label: "显示提示",
-    verb: "显示提示",
-    glyph: "alert",
-    hiddenWhenDone: true,
-    argDetail: (args) => firstLine(str(args, "text"), 40),
-    resultDetail: () => "提示已展示",
-  },
-  show_sources: {
-    label: "列出来源",
-    verb: "列出来源",
-    glyph: "search",
-    hiddenWhenDone: true,
-    argDetail: (args) => `${Array.isArray(args["items"]) ? args["items"].length : 0} 条来源`,
-    resultDetail: (row) => `${countOf(row.structured, "items")} 条来源`,
   },
 };
 

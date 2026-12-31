@@ -3,8 +3,9 @@
  * UI 只装配行，不做语义推断；新增一种行 = 投影 + 渲染两端同时改。
  */
 import type { AgentEvent, AssistantMessage } from "@agri/harness";
-import { citationCompleteSchema, diagnosisCardSchema, preventionBlockSchema, type ConversationRow, type RowDelta } from "./rows.js";
-import { cameraStructuredSchema, sensorStructuredSchema, toolLabel } from "./tool-presentation.js";
+import type { ConversationRow, RowDelta } from "./rows.js";
+import { deriveToolRows } from "./report.js";
+import { toolLabel } from "./tool-presentation.js";
 
 export interface AssetMeta {
   assetId: string;
@@ -302,62 +303,13 @@ export function createProjection(seed: ConversationRow[] = [], firstRowId = 1): 
           }
 
           if (ev.isError) return;
-          const structured = ev.result.structuredContent;
-
-          const sensor = sensorStructuredSchema.safeParse(structured);
-          if (ev.toolName === "get_sensor_data" && sensor.success) {
+          for (const derived of deriveToolRows(ev.toolName, ev.result.structuredContent)) {
             push({
-              kind: "sensorSnapshot",
+              ...derived,
               rowId: allocId(),
               turnId: currentTurnId,
               createdAt: Date.now(),
-              fields: sensor.data.fields,
-              capturedAt: sensor.data.capturedAt ?? Date.now(),
-            });
-          }
-          const camera = cameraStructuredSchema.safeParse(structured);
-          if (ev.toolName === "get_camera_snapshot" && camera.success) {
-            push({
-              kind: "imageAsset",
-              rowId: allocId(),
-              turnId: currentTurnId,
-              createdAt: Date.now(),
-              assetId: camera.data.assetId,
-              mimeType: "image/jpeg",
-              source: "camera",
-            });
-          }
-          const card = diagnosisCardSchema.safeParse(structured);
-          if (ev.toolName === "report_diagnosis" && card.success) {
-            push({
-              kind: "diagnosis",
-              rowId: allocId(),
-              turnId: currentTurnId,
-              createdAt: Date.now(),
-              card: card.data,
-            });
-          }
-          const prevention = structured && typeof structured === "object" ? (structured as Record<string, unknown>) : null;
-          if (ev.toolName === "report_prevention" && prevention) {
-            const parsedPrevention = preventionBlockSchema.safeParse(prevention);
-            if (parsedPrevention.success) {
-              const citations = Array.isArray(prevention.citations)
-                ? prevention.citations.flatMap((c) => {
-                    const p = citationCompleteSchema.safeParse(c);
-                    return p.success ? [p.data] : [];
-                  })
-                : [];
-              push({
-                kind: "preventionPlan",
-                rowId: allocId(),
-                turnId: currentTurnId,
-                createdAt: Date.now(),
-                title: typeof prevention.title === "string" ? prevention.title : "防治建议",
-                plans: parsedPrevention.data.plans,
-                ...(parsedPrevention.data.redLineSummary ? { redLineSummary: parsedPrevention.data.redLineSummary } : {}),
-                citations,
-              });
-            }
+            } as ConversationRow);
           }
           return;
         }

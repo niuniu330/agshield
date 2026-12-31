@@ -39,7 +39,6 @@ export async function exportSession(ctx: MainContext, _sessionId: string, title:
   const citations = new Map<string, Citation[]>();
   const referenced = new Set<string>();
   for (const row of rows) {
-    if (row.kind === "imageEvidence") referenced.add(row.turnId + ":" + row.assetId);
     if (row.kind === "userInput") {
       for (const id of row.assetIds) referenced.add(row.turnId + ":" + id);
     }
@@ -59,10 +58,6 @@ export async function exportSession(ctx: MainContext, _sessionId: string, title:
       case "assistantText":
       case "diagnosis":
       case "preventionPlan":
-      case "askUser":
-      case "degrade":
-      case "notice":
-      case "sources":
         lines.push(formatAnswerRow(row, citations.get(row.turnId)), "");
         break;
       case "toolCall":
@@ -76,16 +71,6 @@ export async function exportSession(ctx: MainContext, _sessionId: string, title:
           "",
         );
         break;
-      case "imageEvidence": {
-        lines.push(await imageLink(row.assetId, "图像证据"), "");
-        lines.push(
-          `**图像证据**：${row.title}${row.description ? ` —— ${row.description}` : ""}`,
-          ...row.notes.map((n) => `- ${n}`),
-          ...(row.boxes.length > 0 ? [`- 标注：${row.boxes.map((b) => `${b.label || "区域"}（x=${b.x.toFixed(2)}, y=${b.y.toFixed(2)}, w=${b.w.toFixed(2)}, h=${b.h.toFixed(2)}）`).join("；")}`] : []),
-          "",
-        );
-        break;
-      }
       case "imageAsset":
         if (row.source === "camera" && !referenced.has(row.turnId + ":" + row.assetId)) {
           lines.push(await imageLink(row.assetId, "摄像头当前帧"), "");

@@ -6,8 +6,8 @@
  */
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ClipboardList, MapPin, Moon, Settings2, ShieldCheck, Sun } from "lucide-react";
-import { useStore, EMPTY_DRAFT, type Attachment, type QueuedMessage } from "../store";
-import { request } from "../rpc";
+import { useStore } from "../store";
+import { EMPTY_DRAFT, type QueuedMessage } from "../chat-controller";
 import { assetUrl, fileToBase64, resolvePickedImages } from "../lib/assets";
 import { activeWorkspaceIdOf, resolveModelConfig, type Citation, type ConversationRow, type ProviderConfig } from "@agri/domain";
 import { ChevD, ChevR, CropIcon, FileIcon, PaneOpen, ImageIcon, SensorIcon, CameraIcon, Plus, X, Back, Check, Send, StopGenerate } from "./icons";
@@ -34,12 +34,10 @@ export function Chat(): React.ReactNode {
   const status = useStore((s) => s.bySession[activeId ?? ""]?.status ?? "idle");
   const packs = useStore((s) => s.packs);
   const workspaces = useStore((s) => s.workspaces);
-  const send = useStore((s) => s.send);
   const abort = useStore((s) => s.abort);
   const regenerate = useStore((s) => s.regenerate);
-  const enqueue = useStore((s) => s.enqueue);
   const removeQueued = useStore((s) => s.removeQueued);
-  const shiftQueued = useStore((s) => s.shiftQueued);
+  const retryQueued = useStore((s) => s.retryQueued);
   const queue = useStore((s) => (activeId ? s.bySession[activeId]?.queue ?? EMPTY_QUEUE : EMPTY_QUEUE));
   const renameSession = useStore((s) => s.renameSession);
   const settings = useStore((s) => s.settings);
@@ -62,7 +60,6 @@ export function Chat(): React.ReactNode {
   const updateDraft = useStore((s) => s.updateDraft);
   const addAttachment = useStore((s) => s.addDraftAttachment);
   const removeAttachment = useStore((s) => s.removeDraftAttachment);
-  const clearAttachments = useStore((s) => s.clearDraft);
   const setText = (value: string): void => updateDraft(draftKey, { text: value });
   // 三个弹层共用 popover module：互斥与点外部/Escape 关闭由 module 保证
   const plusPop = usePopover("chat:plus");
@@ -77,7 +74,6 @@ export function Chat(): React.ReactNode {
   const [citePop, setCitePop] = useState<{ x: number; y: number; below: boolean; citation: Citation } | null>(null);
   const [endedAtByTurn, setEndedAtByTurn] = useState<Record<string, number>>({});
   const prevRunRef = useRef({ sessionId: activeId, status });
-  const [awaitingStream, setAwaitingStream] = useState(false);
 
   const chatRef = useRef<HTMLDivElement>(null);
   const threadRef = useRef<HTMLDivElement>(null);
@@ -85,7 +81,6 @@ export function Chat(): React.ReactNode {
   const attRef = useRef<HTMLDivElement>(null);
   const stickRef = useRef(true);
   const [pendingFly, setPendingFly] = useState<{ turnId: string; source: FlySource } | null>(null);
-  const sendingRef = useRef(false);
 
   const session = sessions.find((s) => s.id === activeId);
   const modelSettings = settings?.model;
@@ -188,42 +183,6 @@ export function Chat(): React.ReactNode {
     return () => document.removeEventListener("keydown", onKey);
   }, [streaming, abort, lightbox]);
 
-  // 排队消息：本轮结束（idle）后自动发下一条；awaitingStream 等 streaming 落地或超时兜底释放，避免极快结束的回合卡死队列
-  useEffect(() => {
-    if (status === "streaming" || status === "error") setAwaitingStream(false);
-  }, [status]);
-  useEffect(() => {
-    if (!awaitingStream) return;
-    const t = setTimeout(() => setAwaitingStream(false), 1500);
-    return () => clearTimeout(t);
-  }, [awaitingStream]);
-  useEffect(() => {
-    const failed = queue[0]?.failed === true;
-    if (!activeId || status !== "idle" || queue.length === 0 || failed || !modelConfigured || awaitingStream) return;
-    const timer = setTimeout(() => {
-      const st = useStore.getState();
-      if (sendingRef.current || (st.bySession[activeId]?.status ?? "idle") !== "idle") return;
-      const next = shiftQueued(activeId);
-      if (!next) return;
-      setAwaitingStream(true);
-      stickRef.current = true;
-      st.send(next.text, next.assetIds).catch((err) => {
-        // 发送失败：消息回到队首并标记失败，暂停自动发送等用户重试
-        setAwaitingStream(false);
-        st.setQueueFailed(activeId, next.id, true);
-        st.showToast(err instanceof Error ? err.message : String(err));
-      });
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [activeId, status, queue, modelConfigured, shiftQueued, awaitingStream]);
-
-  const retryQueued = (): void => {
-    if (!activeId) return;
-    const first = queue[0];
-    if (!first) return;
-    useStore.getState().setQueueFailed(activeId, first.id, false);
-  };
-
   const captureFly = (textValue: string, assetIds: string[]): FlySource | null => {
     const ta = taRef.current;
     const bubbleRect = ta?.getBoundingClientRect();
@@ -238,59 +197,28 @@ export function Chat(): React.ReactNode {
     return { text: textValue, assetIds, bubbleRect: bubbleRect ?? undefined, chipRects };
   };
 
-  /** 发送/排队统一入口：override 传值时来自快捷回答/继续对话/队列（不飞入、不清输入框）。 */
+  /** 发送/排队统一入口：override 传值时来自快捷回答/继续对话（不飞入、不清输入框）。 */
   const submit = async (overrideText?: string, overrideAssetIds?: string[]): Promise<void> => {
     const fromComposer = overrideText === undefined;
     const rawText = overrideText !== undefined ? overrideText : text;
     const msgText = rawText.trim();
     const assetIds = overrideAssetIds ?? attachments.map((a) => a.assetId);
     if (!msgText && assetIds.length === 0) return;
-
-    if (activeId && (streaming || awaitingStream)) {
-      enqueue(activeId, msgText, assetIds);
-      if (fromComposer) {
-        clearDraft();
-        fitTextarea();
-      }
-      return;
-    }
-    if (sendingRef.current) return;
-    if (!modelConfigured) {
-      openSettings("model");
-      return;
-    }
-
-    const prevAtts: Attachment[] = attachments;
     const fly = fromComposer ? captureFly(msgText, assetIds) : null;
-    if (fromComposer) {
-      clearDraft();
-      fitTextarea();
-    }
     stickRef.current = true;
     setJumpVisible(false);
     setCitePop(null);
-    sendingRef.current = true;
-    setAwaitingStream(true);
-    try {
-      const turnId = await send(msgText, assetIds);
+    const result = await useStore.getState().submit(rawText, assetIds, { draftKey, fromComposer });
+    if (fromComposer) fitTextarea();
+    if (result.status === "sent") {
       // 回合身份来自 session.send 回执（seam 带出），不再靠文本相等反推
-      if (turnId && fly) setPendingFly({ turnId, source: fly });
-    } catch (err) {
-      setPendingFly(null);
-      setAwaitingStream(false);
-      if (fromComposer) {
-        // 失败恢复：原文字 + 原附件写回当前会话草稿
-        updateDraft(draftKey, { text: rawText, attachments: prevAtts });
-      }
-      showToast(err instanceof Error ? err.message : String(err));
-    } finally {
-      sendingRef.current = false;
+      if (result.turnId && fly) setPendingFly({ turnId: result.turnId, source: fly });
+      return;
     }
-  };
-
-  /** 清空当前草稿（文字 + 附件一起）。 */
-  const clearDraft = (): void => {
-    clearAttachments(draftKey);
+    if (result.status === "error") {
+      setPendingFly(null);
+      if (result.error) showToast(result.error);
+    }
   };
 
   const pickImages = async (): Promise<void> => {
@@ -300,7 +228,7 @@ export function Chat(): React.ReactNode {
         return;
       }
       const picked = await window.agri.pickImage();
-      const { assets, errors } = await resolvePickedImages(picked, (p) => request("asset.ingestImage", p));
+      const { assets, errors } = await resolvePickedImages(picked, (p) => useStore.getState().ingestImage(p));
       for (const a of assets) {
         addAttachment(draftKey, { assetId: a.assetId, mimeType: a.mimeType, kind: "image" });
       }
@@ -325,7 +253,7 @@ export function Chat(): React.ReactNode {
       try {
         const dataBase64 = await fileToBase64(f);
         assets.push(
-          await request("asset.ingestImage", {
+          await useStore.getState().ingestImage({
             dataBase64,
             mimeType: f.type || undefined,
             name: f.name || undefined,
@@ -346,7 +274,7 @@ export function Chat(): React.ReactNode {
         showToast("当前会话在默认区，没有设备配置；请到工作区里配置摄像头");
         return;
       }
-      const r = await request("device.cameraFrame", { workspaceId });
+      const r = await useStore.getState().grabCameraFrame(workspaceId);
       if ("error" in r) {
         showToast(r.error);
         return;
@@ -474,7 +402,6 @@ export function Chat(): React.ReactNode {
                   sessionStreaming={streaming}
                   modelId={modelId}
                   endedAt={endedAtByTurn[turn.id]}
-                  onAskReply={(reply) => void submit(reply, [])}
                   onContinue={handleContinue}
                   onRegenerate={handleRegenerate}
                   onLightbox={(src, caption) => setLightbox({ src, caption })}
@@ -640,7 +567,7 @@ export function Chat(): React.ReactNode {
           {queue.length > 0 ? (
             <div className="qbar">
               <span>{queue[0]?.failed ? "发送失败，已暂停排队" : "排队中，本轮结束后发送"}</span>
-              {activeId && queue[0]?.failed ? <button className="queue-retry" onClick={retryQueued}>重试</button> : null}
+              {activeId && queue[0]?.failed ? <button className="queue-retry" onClick={() => retryQueued(activeId)}>重试</button> : null}
               {queue.map((q) => (
                 <span key={q.id} className="qc">
                   <span>{q.text || "（图片）"}</span>

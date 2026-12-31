@@ -19,6 +19,7 @@ import { openDb, type Db } from "../src/main/db.js";
 import { resolveDirs } from "../src/main/paths.js";
 import { createSessionStore } from "../src/main/session-store.js";
 import { createHandlers, type MainContext } from "../src/main/handlers.js";
+import { createSettingsModule } from "../src/main/settings-module.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const tmp = mkdtempSync(path.join(tmpdir(), "agri-handlers-ws-test-"));
@@ -68,6 +69,18 @@ const store = createSessionStore({
 });
 
 let closeCalls = 0;
+const settingsModule = createSettingsModule({
+  file: path.join(tmp, "settings-workspace.json"),
+  initial: settings,
+  mcp: {
+    syncDevices: () => undefined,
+    resetDevice: () => undefined,
+    ensureWorkspaceDevices: async () => ({ sensor: false, camera: false }),
+    upsertGeneric: () => undefined,
+    remove: () => undefined,
+  },
+});
+
 const handlers = createHandlers({
   db,
   sessionStore: store,
@@ -77,9 +90,7 @@ const handlers = createHandlers({
       throw new Error("agent 命令超时：session.close");
     },
   } as never,
-  getSettings: () => settings,
-  setSettings: () => undefined,
-  saveSettings: () => undefined,
+  settings: settingsModule,
   dirs: resolveDirs(tmp, path.join(root, "assets")),
   mcp: { removeWorkspace: () => undefined, workspaceDevices: () => ({ sensor: false, camera: false }), ensureWorkspaceDevices: async () => ({ sensor: false, camera: false }), syncDevices: () => undefined, sensorLive: async () => ({ error: "未配置" }), cameraFrame: async () => ({ error: "未配置" }) },
   officialKb: {},
@@ -129,15 +140,22 @@ describe("workspace.delete（连带删除 + 关闭失败不阻塞）", () => {
         { id: "u_weather", name: "天气", transport: "http", url: "http://y/mcp", args: [], env: {}, headers: {}, timeoutMs: 30000, exposure: "direct", enabled: true },
       ],
     });
+    const settingsModule = createSettingsModule({
+      file: path.join(tmp, "settings-workspace-delete.json"),
+      initial: doc,
+      mcp: {
+        syncDevices: () => undefined,
+        resetDevice: () => undefined,
+        ensureWorkspaceDevices: async () => ({ sensor: false, camera: false }),
+        upsertGeneric: () => undefined,
+        remove: () => undefined,
+      },
+    });
     const h = createHandlers({
       db,
       sessionStore: store,
       agentHost: { closeSession: async () => undefined, refreshWorkspaceSessions: async () => undefined } as never,
-      getSettings: () => doc,
-      setSettings: (next: typeof doc) => {
-        doc = next;
-      },
-      saveSettings: () => undefined,
+      settings: settingsModule,
       dirs: resolveDirs(tmp, path.join(root, "assets")),
       mcp: { syncDevices: () => undefined, workspaceDevices: () => ({ sensor: false, camera: false }) },
       officialKb: {},
@@ -151,6 +169,6 @@ describe("workspace.delete（连带删除 + 关闭失败不阻塞）", () => {
     db.raw.prepare("INSERT INTO workspace (id, name, province, address, created_at) VALUES (?, ?, ?, ?, ?)").run("w2", "西田", "湖南省", null, 2);
 
     await h("workspace.delete", { id: "w1" });
-    expect(doc.mcpServers.map((s) => s.id)).toEqual(["camera", "u_weather"]);
+    expect(settingsModule.get().mcpServers.map((s) => s.id)).toEqual(["camera", "u_weather"]);
   });
 });

@@ -6,7 +6,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { settingsSchema, type InstalledPack, type SettingsDoc } from "@agri/domain";
+import { settingsSchema, type InstalledPack } from "@agri/domain";
 
 vi.mock("electron", () => ({
   dialog: { showOpenDialog: vi.fn(), showSaveDialog: vi.fn() },
@@ -18,6 +18,7 @@ import { openDb, type Db } from "../src/main/db.js";
 import { resolveDirs } from "../src/main/paths.js";
 import { createSessionStore } from "../src/main/session-store.js";
 import { createHandlers, type MainContext } from "../src/main/handlers.js";
+import { createSettingsModule } from "../src/main/settings-module.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const tmp = mkdtempSync(path.join(tmpdir(), "agri-handlers-memory-test-"));
@@ -47,25 +48,41 @@ const store = createSessionStore({
   packs: { byId: (id: string) => (id === pack.id ? pack : null) } as never,
 });
 
-let current = settingsSchema.parse({
-  model: {
-    providers: [
-      {
-        id: "p1",
-        name: "P",
-        baseUrl: "https://x/v1",
-        apiKey: "k",
-        status: "untested",
-        enabled: true,
-        models: [{ id: "m1", contextWindow: 128000, maxOutputTokens: 8192 }],
-      },
-    ],
-    activeProviderId: "p1",
-    activeModelId: "m1",
-    think: "mid",
-  },
-});
 let refreshCalls = 0;
+const settingsModule = createSettingsModule({
+  file: path.join(tmp, "settings.json"),
+  initial: settingsSchema.parse({
+    model: {
+      providers: [
+        {
+          id: "p1",
+          name: "P",
+          baseUrl: "https://x/v1",
+          apiKey: "k",
+          status: "untested",
+          enabled: true,
+          models: [{ id: "m1", contextWindow: 128000, maxOutputTokens: 8192 }],
+        },
+      ],
+      activeProviderId: "p1",
+      activeModelId: "m1",
+      think: "mid",
+    },
+  }),
+  mcp: {
+    syncDevices: () => undefined,
+    resetDevice: () => undefined,
+    ensureWorkspaceDevices: async () => ({ sensor: false, camera: false }),
+    upsertGeneric: () => undefined,
+    remove: () => undefined,
+  },
+  agentHost: () => ({
+    refreshOpenSessions: async () => {
+      refreshCalls += 1;
+    },
+    refreshWorkspaceSessions: async () => undefined,
+  }),
+});
 
 const handlers = createHandlers({
   db,
@@ -73,21 +90,13 @@ const handlers = createHandlers({
   agentHost: {
     viewSession: async (id: string) => store.rows(id),
     closeSession: async () => undefined,
-    refreshOpenSessions: async () => {
-      refreshCalls += 1;
-    },
   } as never,
-  getSettings: () => current,
-  setSettings: (doc: SettingsDoc) => {
-    current = doc;
-  },
-  saveSettings: () => undefined,
+  settings: settingsModule,
   dirs: resolveDirs(tmp, path.join(root, "assets")),
   mcp: {
     workspaceDevices: () => ({ sensor: false, camera: false }),
     ensureWorkspaceDevices: async () => ({ sensor: false, camera: false }),
     syncDevices: () => undefined,
-    removeWorkspace: () => undefined,
   },
   officialKb: {},
   userArchive: {},

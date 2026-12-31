@@ -208,7 +208,7 @@ export class SessionRuntime {
         maxOutputTokens: model.maxOutputTokens,
       });
       // 一轮一张卡：重置本轮出卡标记（凭证账本本身跨轮保留）
-      this.ledger.cards = {};
+      this.ledger.beginTurn();
       const { stream, result } = agentLoop(
         [{ role: "user", content, timestamp: Date.now() }],
         {

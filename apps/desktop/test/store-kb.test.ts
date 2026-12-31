@@ -73,7 +73,7 @@ beforeEach(() => {
   responses["meta:wheat"] = meta("wheat");
   responses["entities:maize"] = [];
   responses["meta:maize"] = meta("maize");
-  useStore.setState({ kbCrop: "rice", kbEntities: [], kbMeta: null, kbByCrop: {} });
+  useStore.setState({ kbCrop: "rice", kbByCrop: {} });
 });
 
 describe("resolvePackCrop（按包解析官方知识库分区）", () => {
@@ -88,7 +88,7 @@ describe("resolvePackCrop（按包解析官方知识库分区）", () => {
 });
 
 describe("store 知识库作物分区（按 crop 加载 / 独立缓存 / 不覆盖他人）", () => {
-  it("refreshKb(crop) 带 crop 请求并回填 kbEntities/kbMeta（含 crop 字段）", async () => {
+  it("refreshKb(crop) 带 crop 请求并写入该作物缓存（含 crop 字段）", async () => {
     await useStore.getState().refreshKb("wheat");
     const kbCalls = calls.filter((c) => c.cmd.startsWith("kb."));
     expect(kbCalls).toEqual([
@@ -96,11 +96,10 @@ describe("store 知识库作物分区（按 crop 加载 / 独立缓存 / 不覆�
       { cmd: "kb.meta", params: { crop: "wheat" } },
     ]);
     const s = useStore.getState();
-    // 当前视图分区仍是 rice（未 selectKbCrop）时不误写 kbEntities；数据只进 wheat 缓存。
+    // 当前视图分区仍是 rice（未 selectKbCrop）：数据只进 wheat 缓存，不影响当前分区。
     expect(s.kbByCrop.wheat?.entities.map((e) => e.id)).toEqual(["stripe", "powdery"]);
     expect(s.kbByCrop.wheat?.meta?.crop).toBe("wheat");
-    expect(s.kbEntities).toEqual([]);
-    expect(s.kbMeta).toBeNull();
+    expect(s.kbByCrop.rice).toBeUndefined();
   });
 
   it("selectKbCrop 切换分区：显示该作物真实实体/元数据，不覆盖其他作物缓存", async () => {
@@ -108,13 +107,13 @@ describe("store 知识库作物分区（按 crop 加载 / 独立缓存 / 不覆�
     await useStore.getState().selectKbCrop("wheat");
     let s = useStore.getState();
     expect(s.kbCrop).toBe("wheat");
-    expect(s.kbEntities.map((e) => e.id)).toEqual(["stripe", "powdery"]);
-    expect(s.kbMeta?.crop).toBe("wheat");
+    expect(s.kbByCrop.wheat?.entities.map((e) => e.id)).toEqual(["stripe", "powdery"]);
+    expect(s.kbByCrop.wheat?.meta?.crop).toBe("wheat");
     // 切回 rice 用缓存（不再请求）且 wheat 缓存仍在
     calls.length = 0;
     await useStore.getState().selectKbCrop("rice");
     s = useStore.getState();
-    expect(s.kbEntities.map((e) => e.id)).toEqual(["blast"]);
+    expect(s.kbByCrop.rice?.entities.map((e) => e.id)).toEqual(["blast"]);
     expect(s.kbByCrop.wheat?.entities).toHaveLength(2);
     expect(s.kbByCrop.rice?.entities).toHaveLength(1);
   });
@@ -122,14 +121,14 @@ describe("store 知识库作物分区（按 crop 加载 / 独立缓存 / 不覆�
   it("空分区（wheat/maize 未迁移）如实返回空数组，不伪造实体；元数据保留 crop", async () => {
     await useStore.getState().selectKbCrop("maize");
     const s = useStore.getState();
-    expect(s.kbEntities).toEqual([]);
-    expect(s.kbMeta?.crop).toBe("maize");
-    expect(s.kbMeta?.banlistCount).toBe(80);
+    expect(s.kbByCrop.maize?.entities).toEqual([]);
+    expect(s.kbByCrop.maize?.meta?.crop).toBe("maize");
+    expect(s.kbByCrop.maize?.meta?.banlistCount).toBe(80);
   });
 
   it("丢失 crop 字段的旧实体负载按目标 crop 补全（迁移期兼容）", async () => {
     responses["entities:rice"] = [{ ...entity("rice", "legacy"), crop: undefined }];
     await useStore.getState().selectKbCrop("rice");
-    expect(useStore.getState().kbEntities[0]?.crop).toBe("rice");
+    expect(useStore.getState().kbByCrop.rice?.entities[0]?.crop).toBe("rice");
   });
 });

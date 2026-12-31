@@ -262,7 +262,7 @@ describe("kb.entities / kb.meta 的 crop 参数与实体形状（strict schema�
   });
 });
 
-describe("conversationRow（7 种行）", () => {
+describe("conversationRow（8 种行）", () => {
   const base = { rowId: 1, turnId: "t", createdAt: 1 };
   it("userInput", () => {
     expect(conversationRowSchema.safeParse({ ...base, kind: "userInput", text: "hi", assetIds: [] }).success).toBe(true);

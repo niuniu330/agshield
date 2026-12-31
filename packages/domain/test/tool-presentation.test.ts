@@ -37,9 +37,9 @@ describe("工具呈现契约", () => {
     expect(prev?.resultDetail(row({ toolName: "report_prevention", structured: { plans: [{ name: "吡蚜酮" }] } }))).toBe("1 条建议");
   });
 
-  it("历史旧工具仍可呈现；完成后是否隐藏工具行由契约声明", () => {
-    expect(toolPresentation("show_sources")?.hiddenWhenDone).toBe(true);
-    expect(toolPresentation("show_sources")?.resultDetail(row({ toolName: "show_sources", structured: { items: [1, 2] } }))).toBe("2 条来源");
+  it("已下线工具不再保留呈现条目；完成后是否隐藏工具行由契约声明", () => {
+    expect(toolPresentation("show_sources")).toBeNull();
+    expect(toolPresentation("ask_user")).toBeNull();
     expect(TOOL_PRESENTATION.get_sensor_data?.hiddenWhenDone).toBe(true);
     expect(TOOL_PRESENTATION.get_camera_snapshot?.hiddenWhenDone).toBe(true);
     expect(TOOL_PRESENTATION.propose_memory?.hiddenWhenDone).toBeUndefined();
@@ -99,8 +99,8 @@ describe("工具呈现契约", () => {
     expect(toolResultCard(row({ toolName: "propose_memory", status: "done" }))).toBe("memoryProposal");
     expect(toolResultCard(row({ toolName: "propose_memory", status: "error" }))).toBeNull();
     expect(toolResultCard(row({ toolName: "get_sensor_data", status: "done" }))).toBeNull();
-    expect(isToolHiddenWhenDone(row({ toolName: "show_sources", status: "done" }))).toBe(true);
-    expect(isToolHiddenWhenDone(row({ toolName: "show_sources", status: "streaming" }))).toBe(false);
+    expect(isToolHiddenWhenDone(row({ toolName: "get_sensor_data", status: "done" }))).toBe(true);
+    expect(isToolHiddenWhenDone(row({ toolName: "get_sensor_data", status: "streaming" }))).toBe(false);
     expect(isToolHiddenWhenDone(row({ toolName: "propose_memory", status: "done" }))).toBe(false);
   });
 });

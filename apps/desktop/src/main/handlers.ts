@@ -8,16 +8,12 @@ import path from "node:path";
 import { createMcpClient } from "@agri/harness";
 import {
   parseR2mCommand,
-  patchSettings,
   resolveModelConfig,
-  deviceName,
+  deviceServerSetting,
   type MarketEntry,
-  type McpServerSetting,
   type R2mCommand,
   type R2mParams,
   type R2mResult,
-  type SettingsDoc,
-  type SettingsPatch,
 } from "@agri/domain";
 import type { Db } from "./db.js";
 import * as assets from "./assets.js";
@@ -29,13 +25,12 @@ import type { OfficialKb } from "./kb/official.js";
 import type { UserArchive } from "./kb/user.js";
 import type { PackStore } from "./packs.js";
 import { exportSession } from "./exporter.js";
+import type { SettingsModule } from "./settings-module.js";
 
 export interface MainContext {
   dirs: AppDirs;
   db: Db;
-  getSettings(): SettingsDoc;
-  setSettings(doc: SettingsDoc): void;
-  saveSettings(): void;
+  settings: SettingsModule;
   agentHost: AgentHost;
   sessionStore: SessionStore;
   mcp: McpHost;
@@ -64,21 +59,6 @@ export function createHandlers(ctx: MainContext) {
       };
     });
 
-  const persistSettings = (patch: SettingsPatch): SettingsDoc => {
-    const prev = ctx.getSettings();
-    const next = patchSettings(prev, patch);
-    ctx.setSettings(next);
-    try {
-      ctx.saveSettings();
-    } catch (error) {
-      ctx.setSettings(prev);
-      throw error;
-    }
-    // 记忆开关是全局的且工具/注入清单在会话打开时装配：切换后重开空闲会话立即生效（流式中的等本轮结束）
-    if (next.memoryEnabled !== prev.memoryEnabled) void ctx.agentHost.refreshOpenSessions().catch(() => undefined);
-    return next;
-  };
-
   const handlers: R2mHandlers = {
     "app.info": () => ({
       version: ctx.getAppVersion(),
@@ -88,7 +68,7 @@ export function createHandlers(ctx: MainContext) {
       dataDirDisplay: ctx.dirs.root,
       usageBytes: assets.usageBytes(),
       sessionCount: ctx.sessionStore.sessionCount(),
-      theme: ctx.getSettings().theme,
+      theme: ctx.settings.get().theme,
     }),
 
     "asset.ingestImage": (p) => {
@@ -111,7 +91,7 @@ export function createHandlers(ctx: MainContext) {
     // 会话
     // ------------------------------------------------------------------
     "session.create": (p) => {
-      const model = resolveModelConfig(ctx.getSettings());
+      const model = resolveModelConfig(ctx.settings.get());
       const modelSnapshot = model ? { model: model.model, contextWindow: model.contextWindow } : null;
       return ctx.sessionStore.create({ ...p, modelSnapshot });
     },
@@ -120,7 +100,7 @@ export function createHandlers(ctx: MainContext) {
     "session.open": async (p) => {
       const rows = await ctx.agentHost.viewSession(p.id);
       const usage = ctx.sessionStore.lastUsage(p.id);
-      const fallbackWindow = resolveModelConfig(ctx.getSettings())?.contextWindow ?? 131072;
+      const fallbackWindow = resolveModelConfig(ctx.settings.get())?.contextWindow ?? 131072;
       return {
         meta: ctx.sessionStore.meta(p.id),
         rows,
@@ -188,11 +168,10 @@ export function createHandlers(ctx: MainContext) {
         // 关闭运行时失败（agent 未就绪/崩溃）不阻塞本地数据删除，与会话删除一致
         await ctx.agentHost.closeSession(sid).catch(() => undefined);
       }
-      // 票 43：删除工作区连带删设备配置；先回收设备连接再落库
-      const next = persistSettings({
-        mcpServers: ctx.getSettings().mcpServers.filter((s) => !(s.kind === "device" && s.workspaceId === p.id)),
+      // 票 43：删除工作区连带删设备配置；settings module 负责回收设备连接
+      await ctx.settings.update({
+        mcpServers: ctx.settings.get().mcpServers.filter((s) => !(s.kind === "device" && s.workspaceId === p.id)),
       });
-      ctx.mcp.syncDevices(next.mcpServers);
       ctx.sessionStore.deleteWorkspace(p.id);
       return {};
     },
@@ -219,8 +198,8 @@ export function createHandlers(ctx: MainContext) {
     // ------------------------------------------------------------------
     // 设置
     // ------------------------------------------------------------------
-    "settings.get": () => ctx.getSettings(),
-    "settings.set": (p) => persistSettings(p.patch),
+    "settings.get": () => ctx.settings.get(),
+    "settings.set": async (p) => await ctx.settings.update(p.patch),
     "model.test": async (p) => {
       const started = Date.now();
       try {
@@ -266,7 +245,7 @@ export function createHandlers(ctx: MainContext) {
       const dir = res.filePaths[0];
       if (!dir) return { added: 0, failed: 0, skipped: 0, messages: ["已取消"] };
       ctx.userArchive.setDir(dir);
-      persistSettings({ archiveDir: dir });
+      await ctx.settings.update({ archiveDir: dir });
       return await ctx.userArchive.scanDir();
     },
     "archive.rescan": async () => await ctx.userArchive.scanDir(),
@@ -303,7 +282,7 @@ export function createHandlers(ctx: MainContext) {
     "device.workspaces": () =>
       // 看板选择器只列已配置传感器的工作区（默认区没有设备，不在列表里）
       ctx
-        .getSettings()
+        .settings.get()
         .mcpServers.filter((s) => s.kind === "device" && s.id === "sensor" && s.enabled)
         .map((s) => s.workspaceId)
         .filter((id): id is string => Boolean(id))
@@ -311,37 +290,15 @@ export function createHandlers(ctx: MainContext) {
     "device.save": async (p) => {
       if (!ctx.sessionStore.workspaceExists(p.workspaceId)) throw new Error("工作区不存在");
       if (p.transport === "http" && !p.url?.trim()) throw new Error("请填写设备端点 URL");
-      const server: McpServerSetting = {
-        id: p.role,
-        name: deviceName(p.role),
-        kind: "device",
-        workspaceId: p.workspaceId,
-        transport: p.transport,
-        command: p.transport === "stdio" ? p.command?.trim() || undefined : undefined,
-        args: p.args,
-        env: p.env,
-        url: p.transport === "http" ? p.url?.trim() : undefined,
-        headers: p.headers,
-        timeoutMs: p.timeoutMs,
-        exposure: "direct",
-        enabled: p.enabled,
-      };
-      const servers = [...ctx.getSettings().mcpServers.filter((s) => !(s.kind === "device" && s.workspaceId === p.workspaceId && s.id === p.role)), server];
-      const next = persistSettings({ mcpServers: servers });
-      ctx.mcp.syncDevices(next.mcpServers);
-      // 保存/重连都重置该角色连接（含失败态），再立刻试连一次把结果反馈给 UI（不写进提示词）
-      ctx.mcp.resetDevice(p.workspaceId, p.role);
-      if (server.enabled) await ctx.mcp.ensureWorkspaceDevices(p.workspaceId);
-      // 工具在会话启动时注册：重开该工作区已打开的会话，让新设备进工具面与系统提示词
-      await ctx.agentHost.refreshWorkspaceSessions(p.workspaceId);
+      const server = deviceServerSetting(p);
+      const servers = [...ctx.settings.get().mcpServers.filter((s) => !(s.kind === "device" && s.workspaceId === p.workspaceId && s.id === p.role)), server];
+      const next = await ctx.settings.update({ mcpServers: servers });
       return { ok: true, devices: ctx.mcp.workspaceDevices(p.workspaceId), settings: next };
     },
     "device.delete": async (p) => {
-      const next = persistSettings({
-        mcpServers: ctx.getSettings().mcpServers.filter((s) => !(s.kind === "device" && s.workspaceId === p.workspaceId && s.id === p.role)),
+      const next = await ctx.settings.update({
+        mcpServers: ctx.settings.get().mcpServers.filter((s) => !(s.kind === "device" && s.workspaceId === p.workspaceId && s.id === p.role)),
       });
-      ctx.mcp.syncDevices(next.mcpServers);
-      await ctx.agentHost.refreshWorkspaceSessions(p.workspaceId);
       return { settings: next };
     },
     "session.devices": (p) => ctx.mcp.workspaceDevices(ctx.sessionStore.workspaceIdOf(p.sessionId)),
@@ -387,17 +344,14 @@ export function createHandlers(ctx: MainContext) {
     // ------------------------------------------------------------------
     // 第三方 MCP 服务器（票 06/24）
     // ------------------------------------------------------------------
-    "mcp.save": (p) => {
-      const servers = ctx.getSettings().mcpServers.filter((s) => s.id !== p.server.id);
+    "mcp.save": async (p) => {
+      const servers = ctx.settings.get().mcpServers.filter((s) => s.id !== p.server.id);
       servers.push(p.server);
-      const next = persistSettings({ mcpServers: servers });
-      if (p.server.enabled) ctx.mcp.upsertGeneric(p.server);
-      else ctx.mcp.remove(p.server.id);
+      const next = await ctx.settings.update({ mcpServers: servers });
       return { settings: next };
     },
-    "mcp.delete": (p) => {
-      const next = persistSettings({ mcpServers: ctx.getSettings().mcpServers.filter((s) => s.id !== p.id) });
-      ctx.mcp.remove(p.id);
+    "mcp.delete": async (p) => {
+      const next = await ctx.settings.update({ mcpServers: ctx.settings.get().mcpServers.filter((s) => s.id !== p.id) });
       return { settings: next };
     },
     "mcp.test": async (p) => {

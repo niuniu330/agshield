@@ -7,20 +7,16 @@ import { CopyAction, FeedbackDislike, FeedbackLike, RetryAction } from "../icons
 import { assetUrl } from "../../lib/assets";
 import { MarkdownView } from "./Markdown";
 import {
-  AskUserView,
-  DegradeView,
   DiagnosisCardView,
   FlowGlyph,
   fmtSec,
   ImageEvidenceView,
   LiveTimer,
   MemoryCardView,
-  NoticeView,
   PreventionPlanView,
   ReasoningView,
   RollText,
   SensorSnapshotView,
-  SourcesView,
   ToolLineView,
 } from "./FlowComponents";
 import { formatAnswerRow, turnCitations, isToolHiddenWhenDone, toolResultCard, type Citation, type ConversationRow } from "@agri/domain";
@@ -167,7 +163,6 @@ export interface TurnViewProps {
   modelId: string;
   /** 本轮结束时刻（会话 streaming→idle 时记录；历史回合缺省用末行 createdAt 估算）。 */
   endedAt?: number;
-  onAskReply: (text: string) => void;
   onContinue: () => void;
   onRegenerate: (turnId: string) => void;
   onLightbox: (src: string, caption?: string) => void;
@@ -184,7 +179,6 @@ function TurnContent({
   sessionStreaming,
   modelId,
   endedAt,
-  onAskReply,
   onContinue,
   onRegenerate,
   onLightbox,
@@ -207,14 +201,6 @@ function TurnContent({
       }
     }
     return out;
-  }, [turn.rows]);
-
-  const evidenceAssetIds = useMemo(() => {
-    const set = new Set<string>();
-    for (const r of turn.rows) {
-      if (r.kind === "imageEvidence") set.add(r.assetId);
-    }
-    return set;
   }, [turn.rows]);
 
   const citations = useMemo(() => turnCitations(turn.rows), [turn.rows]);
@@ -240,11 +226,6 @@ function TurnContent({
       r.kind === "assistantText" ||
       r.kind === "diagnosis" ||
       r.kind === "preventionPlan" ||
-      r.kind === "degrade" ||
-      r.kind === "askUser" ||
-      r.kind === "notice" ||
-      r.kind === "sources" ||
-      r.kind === "imageEvidence" ||
       r.kind === "sensorSnapshot",
   );
   const canAct = !streaming && hasOutput;
@@ -316,26 +297,8 @@ function TurnContent({
               return <DiagnosisCardView key={row.rowId} card={row.card} onCite={onCite} onCiteHide={onCiteHide} />;
             case "sensorSnapshot":
               return <SensorSnapshotView key={row.rowId} row={row} />;
-            case "imageEvidence": {
-              const meta = metas[row.assetId];
-              const source = meta?.source === "camera" ? "摄像头" : "用户上传";
-              const time = new Date(row.createdAt).toLocaleTimeString("zh-CN", { hour12: false });
-              return (
-                <ImageEvidenceView
-                  key={row.rowId}
-                  assetId={row.assetId}
-                  title={row.title}
-                  description={row.description}
-                  notes={row.notes}
-                  boxes={row.boxes}
-                  sourceLabel={source}
-                  meta={time}
-                />
-              );
-            }
             case "imageAsset": {
               if (row.source === "upload") return null;
-              if (evidenceAssetIds.has(row.assetId)) return null;
               const meta = metas[row.assetId];
               const time = new Date(meta?.createdAt ?? row.createdAt).toLocaleTimeString("zh-CN", { hour12: false });
               return (
@@ -360,22 +323,6 @@ function TurnContent({
                   onCiteHide={onCiteHide}
                 />
               );
-            case "askUser":
-              return (
-                <AskUserView
-                  key={row.rowId}
-                  question={row.question}
-                  options={row.options}
-                  interactive={isLast && !streaming}
-                  onReply={onAskReply}
-                />
-              );
-            case "degrade":
-              return <DegradeView key={row.rowId} title={row.title} candidates={row.candidates} lacks={row.lacks} />;
-            case "notice":
-              return <NoticeView key={row.rowId} tone={row.tone} text={row.text} />;
-            case "sources":
-              return <SourcesView key={row.rowId} items={row.items} />;
             default:
               return null;
           }

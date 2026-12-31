@@ -45,17 +45,17 @@ pnpm lint           # oxlint
 | 位置 | 内容 |
 |---|---|
 | `packages/harness` | 自写 agent 底座：事件循环、OpenAI 流式适配、MCP 客户端、skill 解析、假 provider（`PROVENANCE.md` 记 pi 语义参照） |
-| `packages/domain` | 跨进程契约：协议 zod schema、**7 种会话行** + 行投影、工具契约、系统提示词装配 |
+| `packages/domain` | 跨进程契约：协议 zod schema、**8 种会话行** + 行投影、工具契约、系统提示词装配 |
 | `apps/desktop/src/main` | sqlite（七表+FTS）、内容寻址资产、MCP 宿主、AgentHost（崩溃退避）、命令处理器 |
 | `apps/desktop/src/agent` | agent 子进程入口：会话运行时、桥方法、投影 |
-| `apps/desktop/src/renderer` | 三栏 UI（会话/对话/工作台）、7 种行渲染、设置、工作区、记忆管理 |
+| `apps/desktop/src/renderer` | 三栏 UI（会话/对话/工作台）、8 种行渲染、设置、工作区、记忆管理 |
 | `assets/` | 官方知识库种子（**水稻 35 / 小麦 19 / 玉米 20 实体卡 + L0 入口词表 + L1 非病害排除层 + 分作物标准**；红线：禁限用名录 80 条 + 法律禁止性条款；权威源目录；机理分组）、水稻技能包、虚拟 MCP、静态市场清单 |
 
 ### 工具面与会话行
 
-- **五个只读领域工具**：`archive_search`（知识库检索）、`web_search`（联网检索）、`get_sensor_data`、`get_camera_snapshot`、`recall_memory`。其中 `get_sensor_data` / `get_camera_snapshot` 是**按会话所属工作区配置注册**的：该工作区配了设备且连接成功才出现在工具面与系统提示词；默认区与未配置工作区不注册（设备 MCP 属于田，不属于应用）。
-- **两个零副作用的结构化回报工具**：`report_diagnosis`（诊断卡，卡与防治决策分块）、`propose_memory`（记忆提案，宿主确认后才落库）。
-- **7 种会话行**：userInput / assistantText / reasoning / toolCall / diagnosis / imageAsset / sensorSnapshot（已移除会诊行）。
+- **六个只读领域工具**：`archive_search`（知识库检索）、`web_search`（联网检索）、`get_sensor_data`、`get_camera_snapshot`、`recall_memory`、`check_redline`（红线核对）。其中 `get_sensor_data` / `get_camera_snapshot` 是**按会话所属工作区配置注册**的：该工作区配了设备且连接成功才出现在工具面与系统提示词；默认区与未配置工作区不注册（设备 MCP 属于田，不属于应用）。
+- **三个零副作用的结构化回报工具**：`report_diagnosis`（诊断卡）、`report_prevention`（防治方案块，按需单独调用）、`propose_memory`（记忆提案，宿主确认后才落库）。
+- **8 种会话行**：userInput / assistantText / reasoning / toolCall / diagnosis / preventionPlan / imageAsset / sensorSnapshot。
 
 ### 官方知识库（新框架）
 

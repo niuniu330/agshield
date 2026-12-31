@@ -9,6 +9,7 @@ export * from "./ui-prefs.js";
 export * from "./crop.js";
 export * from "./date.js";
 export * from "./tools.js";
+export * from "./report.js";
 export * from "./tool-presentation.js";
 export * from "./prompt.js";
 export * from "./projection.js";
