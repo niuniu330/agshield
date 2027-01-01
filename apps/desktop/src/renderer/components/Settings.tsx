@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { usePopover } from "../lib/popover";
 import { useStore, uiPrefs } from "../store";
 import { cropLabel, deviceClientKey, emptyMcpFormDraft, mcpFormToSetting, settingToMcpForm, type InstalledPack, type McpFormDraft, type McpServerSetting, type ModelEntry, type ProviderConfig, type Workspace, type MemoryItem, type MemoryBody } from "@agri/domain";
-import { Search, ModelLayers, CropPack, McpServer, Sliders, ThemeSun, Keyboard, MemoryCase, CameraIcon, Lock, Info, Plus, Star, Bolt, Edit, Trash } from "./icons";
+import { Search, ModelLayers, CropPack, McpServer, Sliders, ThemeSun, Keyboard, MemoryCase, CameraIcon, Lock, Info, Plus, Star, Bolt, Edit, Trash, X } from "./icons";
 
 type PageId = "appearance" | "general" | "model" | "packs" | "memory" | "search" | "devices" | "device-mcp" | "privacy" | "shortcuts" | "about";
 
@@ -62,7 +62,7 @@ export function Settings(): React.ReactNode {
     >
       <div className="s-frame" role="dialog" aria-modal="true" aria-label="设置">
         <button className="icon-btn settings-close" aria-label="关闭设置" title="关闭设置（Esc）" onClick={close}>
-          ×
+          <X size={14} />
         </button>
         <aside className="s-nav">
           <div className="s-nav-top">

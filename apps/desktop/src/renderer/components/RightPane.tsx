@@ -7,7 +7,7 @@ import { useStore, uiPrefs } from "../store";
 import { CROP_LABELS, SENSOR_FIELD_LABELS, UI_PREF_LIMITS, activeWorkspaceIdOf, type DiagnosisRecentItem, type KbEntity } from "@agri/domain";
 import { assetUrl } from "../lib/assets";
 import { Chart, Book, CameraIcon, X, Plus, PaneToggle, Search } from "./icons";
-import { KbCropSwitcher, KbEntityList, filterKbEntities } from "./KbCropSwitch";
+import { KbCropSelect, KbEntityList, filterKbEntities } from "./KbCropSwitch";
 
 type TabId = "dash" | "kb" | "cam";
 
@@ -290,9 +290,9 @@ function Dashboard(): React.ReactNode {
           <span>查看田块</span>
           <span className="chip" title="切换查看哪块田的传感器（只列已配置传感器的工作区）">
             <select
+              className="chip-select"
               value={dashWorkspaceId ?? "__follow__"}
               onChange={(e) => setDashWorkspace(e.target.value === "__follow__" ? null : e.target.value)}
-              style={{ background: "transparent", border: "none", color: "var(--fg)", fontSize: 11.5, outline: "none", cursor: "pointer" }}
             >
               <option value="__follow__">跟随当前会话{activeWsId && viewWs ? `（${viewWs.name}）` : activeWsId ? "" : "（默认区无设备）"}</option>
               {wsOptions.map((w) => (
@@ -389,7 +389,7 @@ function Dashboard(): React.ReactNode {
               {x.refused ? (
                 <span className="badge mute">降级</span>
               ) : x.severity ? (
-                <span className={`badge ${x.severity.includes("轻") ? "mute" : "warn"}`}>{x.severity}</span>
+                <span className={`badge ${x.severity.includes("轻") ? "mute" : "warn"}`} title={x.severity}>{x.severity}</span>
               ) : (
                 <span className="badge mute">置信 {x.confidence}</span>
               )}
@@ -422,7 +422,7 @@ function KnowledgePane(): React.ReactNode {
 
   return (
     <div className="pane-body scroll">
-      <KbCropSwitcher />
+      <KbCropSelect />
       <div className="s-search" style={{ marginBottom: 10 }}>
         <Search size={15} />
         <input placeholder="搜索病虫害或别名" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -443,7 +443,7 @@ function KnowledgePane(): React.ReactNode {
       <div className="pane-h">
         <b>知识来源</b>
         <button className="bs" style={{ padding: "2px 10px" }} onClick={() => setView("kb")}>
-          详细设置
+          打开知识库
         </button>
       </div>
       <div className="kbver">
