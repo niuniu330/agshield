@@ -20,7 +20,7 @@ Agshield 是一个面向农业植保场景的 **Windows 桌面应用**：用户�
 ### 核心特性
 
 - **多模态诊断会话**：文字、叶片照片、传感器数据、摄像头帧可混合输入；8 种结构化会话行（`userInput` / `assistantText` / `reasoning` / `toolCall` / `diagnosis` / `preventionPlan` / `imageAsset` / `sensorSnapshot`）由 agent 侧投影为 UI 消费的唯一数据单位。
-- **自写 agent 运行时（`packages/harness`）**：不依赖第三方 agent 框架，自实现事件循环、OpenAI Chat Completions 流式适配（零 SDK 依赖）、MCP 客户端（stdio + streamable-HTTP）、Agent Skills 解析与脚本化假 provider；语义对齐 pi，实现为本仓自有代码（见 `packages/harness/PROVENANCE.md`）。
+- **自写 agent 运行时（`packages/harness`）**：不依赖第三方 agent 框架，自实现事件循环、OpenAI Chat Completions 流式适配（零 SDK 依赖）、MCP 客户端（stdio + streamable-HTTP）、Agent Skills 解析与脚本化假 provider；语义对齐 pi，实现为本仓自有代码。
 - **三进程架构**：渲染进程（React）— MessagePort — 主进程（sqlite · MCP 宿主 · 资产 · 设置）— NDJSON stdio — agent 子进程（叶子进程，无 DB 无文件，只做推理与工具调用）。
 - **只读工具面 + 结构化回报**：六个只读领域工具（`archive_search`、`web_search`、`get_sensor_data`、`get_camera_snapshot`、`recall_memory`、`check_redline`）加三个零副作用回报工具（`report_diagnosis`、`report_prevention`、`propose_memory`）；`get_sensor_data` / `get_camera_snapshot` 仅在工作区配了设备且连接成功时注册。
 - **官方知识库**：水稻 35 / 小麦 19 / 玉米 20 个病虫害实体卡（识别 / 发生规律 / 鉴别判据 / 出处）、L0 土话入口词表、L1 非病害排除层、L2 成对鉴别、分作物明确标准（MRL / 防治指标 / 抗性停用轮换 / 登记范围），红线含禁限用名录 80 条与法律法规禁止性条款。
@@ -89,7 +89,7 @@ pnpm lint           # oxlint
 
 | 位置 | 内容 |
 |---|---|
-| `packages/harness` | 自写 agent 底座：事件循环、OpenAI 流式适配、MCP 客户端、skill 解析、假 provider（`PROVENANCE.md` 记 pi 语义参照） |
+| `packages/harness` | 自写 agent 底座：事件循环、OpenAI 流式适配、MCP 客户端、skill 解析、假 provider（语义参照 pi） |
 | `packages/domain` | 跨进程契约：协议 zod schema、**8 种会话行** + 行投影、工具契约、系统提示词装配、作物模块 |
 | `apps/desktop/src/main` | sqlite（七表 + FTS）、内容寻址资产、MCP 宿主、AgentHost（崩溃退避）、会话 / 设置 / 工作区生命周期、命令处理器 |
 | `apps/desktop/src/agent` | agent 子进程入口：会话运行时、桥方法、投影、最短展示暂缓队列 |
@@ -117,7 +117,6 @@ packages/domain/         跨进程领域契约（协议、行投影、工具、�
 assets/                  官方知识库种子、技能包、虚拟 MCP、图标、静态市场清单
 test-cases/              用户交互测试样例（scenarios/）与跑测脚本（runs/）
 scripts/                 知识库构建与校验脚本
-GLOSSARY.md              领域术语表
 ```
 
 ## 测试样例
@@ -127,7 +126,6 @@ GLOSSARY.md              领域术语表
 ## 决策与文档
 
 - **ADR**：归档于独立的研究仓（未随本仓发布）；本仓不保留 ADR 原文，定案 0022–0027 原文见本仓 git 历史
-- **术语**：`GLOSSARY.md`
 - **已知缺口**：见研究仓交付缺口登记（未随本仓发布）
 
 ## 数据出口（隐私承诺，逐项可核对）
@@ -143,6 +141,6 @@ GLOSSARY.md              领域术语表
 ## 许可
 
 - 本仓代码：开源毕设交付，MIT
-- 语义参照：pi（MIT, © 2025 Mario Zechner）——见 `packages/harness/PROVENANCE.md`
+- 语义参照：pi（MIT, © 2025 Mario Zechner）
 - 知识内容：依据官方公开文本**自行整理**（数值表可分发，标准原文不入仓——ADR-0019）
 - v1 不含本地 YOLO 检测器（2026-12-22 起降为 v2 可选扩展，由用户自行导入匹配的 ONNX 模型，无官方推荐、无映射表）

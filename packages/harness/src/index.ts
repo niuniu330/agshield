@@ -1,6 +1,6 @@
 /**
  * @agri/harness —— 自写 agent 底座（票 13）。
- * 底座自写、pi 只作源码参照（新仓 map Notes）；逐文件溯源见 PROVENANCE.md。
+ * 底座自写、pi 只作源码参照（新仓 map Notes）。
  */
 export * from "./types.js";
 export { PushStream } from "./push-stream.js";

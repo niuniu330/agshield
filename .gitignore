@@ -15,3 +15,7 @@ kb-reference/
 reference/
 # 本地知识库测试样例（不入仓）
 kb-samples/
+# 仅本地保留的协作文档（不入仓）
+/AGENTS.md
+/GLOSSARY.md
+/packages/harness/PROVENANCE.md

@@ -1,5 +1,5 @@
 /**
- * 自写 agent 底座的核心类型（票 13「底座定稿」；参照 pi 的形状重写，见 PROVENANCE.md）。
+ * 自写 agent 底座的核心类型（票 13「底座定稿」；参照 pi 的形状重写）。
  *
  * 与 pi 的对应关系：
  * - AgentMessage / AssistantMessage / ToolResultMessage ← pi-ai 的消息模型（裁剪为单 adapter 所需）

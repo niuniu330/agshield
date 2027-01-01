@@ -1,5 +1,5 @@
 /**
- * 假 provider（脚本化模型，GLOSSARY）：与真 provider 相同接口、返回预置 token 流与工具调用。
+ * 假 provider（脚本化模型）：与真 provider 相同接口、返回预置 token 流与工具调用。
  * 单元/集成测试与冒烟不调云端 LLM 的唯一手段；插在 StreamFn 缝上（ADR-0018）。
  */
 import type { AssistantMessage, StreamEvent, StreamFn, ToolCallBlock } from "./types.js";
