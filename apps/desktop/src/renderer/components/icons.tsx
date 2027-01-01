@@ -200,22 +200,6 @@ export function X({ size = 11, strokeWidth = 2.4 }: { size?: number; strokeWidth
   );
 }
 
-export function Star({ size = 14, filled }: { size?: number; filled: boolean }): React.ReactNode {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth={1.8} strokeLinejoin="round">
-      <path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z" />
-    </svg>
-  );
-}
-
-export function Bolt({ size = 13, strokeWidth = 1.8 }: { size?: number; strokeWidth?: number }): React.ReactNode {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z" />
-    </svg>
-  );
-}
-
 export function Edit({ size = 13, strokeWidth = 1.8 }: { size?: number; strokeWidth?: number }): React.ReactNode {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">

@@ -26,6 +26,7 @@ import type { OfficialKb } from "./kb/official.js";
 import type { UserArchive } from "./kb/user.js";
 import type { PackStore } from "./packs.js";
 import { exportSession } from "./exporter.js";
+import { detectModelMeta } from "./model-meta.js";
 import type { SettingsModule } from "./settings-module.js";
 
 export interface MainContext {
@@ -193,25 +194,7 @@ export function createHandlers(ctx: MainContext) {
     // ------------------------------------------------------------------
     "settings.get": () => ctx.settings.get(),
     "settings.set": async (p) => await ctx.settings.update(p.patch),
-    "model.test": async (p) => {
-      const started = Date.now();
-      try {
-        const res = await fetch(`${p.baseUrl.replace(/\/+$/, "")}/chat/completions`, {
-          method: "POST",
-          headers: { "content-type": "application/json", ...(p.apiKey ? { authorization: `Bearer ${p.apiKey}` } : {}) },
-          body: JSON.stringify({ model: p.model, messages: [{ role: "user", content: "ping" }], max_tokens: 1, stream: false }),
-          signal: AbortSignal.timeout(20_000),
-        });
-        const latency = Date.now() - started;
-        if (!res.ok) {
-          const text = await res.text();
-          return { ok: false, latencyMs: latency, message: `HTTP ${res.status}：${text.slice(0, 200)}` };
-        }
-        return { ok: true, latencyMs: latency, message: "连接成功" };
-      } catch (err) {
-        return { ok: false, latencyMs: Date.now() - started, message: describeFetchError(err) };
-      }
-    },
+    "model.detect": async (p) => await detectModelMeta(p),
 
     // ------------------------------------------------------------------
     // 技能包与市场
@@ -370,18 +353,3 @@ function newSessionTurnId(): string {
   return `t_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
 }
 
-/** fetch 失败原因可读化：undici 只抛 "fetch failed"，真正的 ECONNREFUSED / ENOTFOUND / 超时在 cause 里。 */
-function describeFetchError(err: unknown): string {
-  if (!(err instanceof Error)) return String(err);
-  if (err.name === "TimeoutError" || err.name === "AbortError") return "请求超时（20 秒内无响应）";
-  const cause: unknown = "cause" in err ? err.cause : undefined;
-  const code = cause && typeof cause === "object" && "code" in cause && typeof cause.code === "string" ? cause.code : undefined;
-  const causeMsg = cause instanceof Error ? cause.message : typeof cause === "string" ? cause : "";
-  if (code === "ECONNREFUSED") return `连接被拒绝（${code}）：目标地址没有服务在监听`;
-  if (code === "ENOTFOUND" || code === "EAI_AGAIN") return `域名解析失败（${code}）：请检查 Base URL`;
-  if (code === "ECONNRESET") return `连接被重置（${code}）`;
-  if (code === "ETIMEDOUT" || code === "UND_ERR_CONNECT_TIMEOUT") return `连接超时（${code}）`;
-  if (code === "CERT_HAS_EXPIRED" || code === "DEPTH_ZERO_SELF_SIGNED_CERT" || /certificate/i.test(causeMsg)) return `TLS 证书校验失败${code ? `（${code}）` : ""}`;
-  const detail = [code, causeMsg].filter(Boolean).join("：");
-  return detail ? `${err.message}（${detail}）` : err.message;
-}

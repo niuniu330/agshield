@@ -112,6 +112,16 @@ describe("settings / pack（票 08/21）", () => {
     expect(cfg?.think).toBe("high");
     expect(cfg?.temperature).toBe(0.7);
   });
+  it("ModelEntry 可选显示名 name 经 resolveModelConfig 透传", () => {
+    const s = settingsSchema.parse({
+      model: {
+        providers: [{ id: "p1", name: "P", baseUrl: "https://x/v1", apiKey: "k", models: [{ id: "vendor/glm-5.3-flash", name: "GLM 5.3 Flash", contextWindow: 200000, maxOutputTokens: 16384 }] }],
+        activeProviderId: "p1",
+        activeModelId: "vendor/glm-5.3-flash",
+      },
+    });
+    expect(resolveModelConfig(s)?.name).toBe("GLM 5.3 Flash");
+  });
   it("redline.check 桥命令与结果形状（四态 + 名录元数据）", () => {
     const cmd = a2mBridgeCommands["redline.check"].parse({ sessionId: "s1", substances: ["甲胺磷", "三环唑"], crop: "水稻" });
     expect(cmd.substances).toEqual(["甲胺磷", "三环唑"]);

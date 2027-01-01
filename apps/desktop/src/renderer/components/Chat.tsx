@@ -716,7 +716,7 @@ export function Chat(): React.ReactNode {
                     setModelSub(false);
                   }}
                 >
-                  <span style={{ fontSize: 13.5 }}>{activeModelEntry?.model || "未配置模型"}</span>
+                  <span style={{ fontSize: 13.5 }}>{activeModelEntry?.name || activeModelEntry?.model || "未配置模型"}</span>
                 </button>
                 <div className={`mpop ${modelPop.open ? "open" : ""}`}>
                   {modelPop.open && modelSub ? (
@@ -838,7 +838,6 @@ function ModelPicker({ provider, onBack }: { provider: ProviderConfig | undefine
   const THINK = ["低", "中", "高"] as const;
   const thinkIdx = ms.think === "low" ? 0 : ms.think === "high" ? 2 : 1;
   const kLabel = (n: number): string => `${Math.round(n / 1000)}K`;
-  const stDot = provider.status === "ok" ? "var(--accent)" : provider.status === "fail" ? "var(--danger)" : "var(--border-strong)";
   return (
     <>
       <button
@@ -851,23 +850,23 @@ function ModelPicker({ provider, onBack }: { provider: ProviderConfig | undefine
         <Back size={11} />
         返回
       </button>
-      <div className="pgrp">
-        <i style={{ background: stDot }} />
-        {provider.name}
-      </div>
+      <div className="pgrp">{provider.name}</div>
       {provider.models.map((m) => {
         const on = ms.activeProviderId === provider.id && ms.activeModelId === m.id;
+        const label = m.name?.trim() || m.id;
         return (
           <button
             key={m.id}
             className={`mitem ${on ? "on" : ""}`}
+            title={m.name?.trim() ? `${m.name.trim()}（${m.id}）` : m.id}
             onClick={(e) => {
               e.stopPropagation();
               void saveSettings({ model: { activeProviderId: provider.id, activeModelId: m.id } });
             }}
           >
             <span className="mn">
-              <b>{m.id}</b>
+              <b>{label}</b>
+              {m.name?.trim() ? <small>{m.id}</small> : null}
             </span>
             <span className="wbadge">{kLabel(m.contextWindow)}</span>
             <span className="ck">

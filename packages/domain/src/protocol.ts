@@ -131,6 +131,8 @@ export const modelConfigSchema = z.object({
   baseUrl: z.string().default(""),
   apiKey: z.string().default(""),
   model: z.string().default(""),
+  /** 聊天中显示的名称（可选；为空时回退到 model id）。 */
+  name: z.string().optional(),
   contextWindow: z.number().int().positive().default(131072),
   maxOutputTokens: z.number().int().positive().default(8192),
   temperature: z.number().min(0).max(2).optional(),
@@ -147,6 +149,8 @@ export type ModelConfig = z.infer<typeof modelConfigSchema>;
 
 export const modelEntrySchema = z.object({
   id: z.string().min(1),
+  /** 聊天与列表中的显示名称（可选；留空时显示 id）。 */
+  name: z.string().max(60).optional(),
   contextWindow: z.number().int().positive().default(131072),
   maxOutputTokens: z.number().int().positive().default(8192),
 });
@@ -189,6 +193,7 @@ export function resolveModelConfig(s: { model: ModelSettings }): ModelConfig | n
     baseUrl: provider.baseUrl,
     apiKey: provider.apiKey,
     model: entry.id,
+    ...(entry.name?.trim() ? { name: entry.name.trim() } : {}),
     contextWindow: entry.contextWindow,
     maxOutputTokens: entry.maxOutputTokens,
     temperature: THINK_TEMPERATURE[ms.think],
@@ -515,7 +520,7 @@ export const r2mCommands = {
   "memory.dismiss": z.object({ sessionId: z.string(), rowId: z.number().int() }).strict(),
   "settings.get": z.object({}).strict(),
   "settings.set": z.object({ patch: settingsPatchSchema }).strict(),
-  "model.test": z.object({ baseUrl: z.string().url(), apiKey: z.string(), model: z.string() }).strict(),
+  "model.detect": z.object({ baseUrl: z.string(), apiKey: z.string(), model: z.string().min(1) }).strict(),
   "pack.list": z.object({}).strict(),
   "pack.installFromDir": z.object({}).strict(),
   /** 渲染层把 WebP/BMP 转码成 JPEG 后回传入库（nativeImage 不解码这两种格式）。 */
@@ -880,7 +885,14 @@ export const r2mResults = {
   "memory.dismiss": z.object({}),
   "settings.get": settingsSchema,
   "settings.set": settingsSchema,
-  "model.test": z.object({ ok: z.boolean(), latencyMs: z.number(), message: z.string() }),
+  "model.detect": z.object({
+    found: z.boolean(),
+    source: z.enum(["endpoint", "builtin"]).optional(),
+    name: z.string().optional(),
+    contextWindow: z.number().int().positive().optional(),
+    maxOutputTokens: z.number().int().positive().optional(),
+    message: z.string().optional(),
+  }),
   "pack.list": z.array(installedPackSchema),
   "pack.installFromDir": z.object({ ok: z.boolean(), message: z.string(), pack: installedPackSchema.optional() }),
   "asset.ingestImage": ingestedAssetSchema,

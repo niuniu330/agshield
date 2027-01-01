@@ -197,7 +197,14 @@ interface Store {
   createWorkspace(p: { name: string; province: string; address?: string }): Promise<Workspace>;
   searchSessions(query: string): Promise<SessionMatch[]>;
   previewWorkspaceDelete(id: string): Promise<{ sessions: number; memories: number }>;
-  testModel(p: { baseUrl: string; apiKey: string; model: string }): Promise<{ ok: boolean; latencyMs: number; message: string }>;
+  detectModel(p: { baseUrl: string; apiKey: string; model: string }): Promise<{
+    found: boolean;
+    source?: "endpoint" | "builtin";
+    name?: string;
+    contextWindow?: number;
+    maxOutputTokens?: number;
+    message?: string;
+  }>;
   testMcpServer(server: McpServerSetting): Promise<{ ok: boolean; message: string }>;
   installPackFromDir(): Promise<{ ok: boolean; message: string; pack?: InstalledPack }>;
   installPackFromGit(url: string): Promise<{ ok: boolean; message: string; pack?: InstalledPack }>;
@@ -581,8 +588,8 @@ export const useStore = create<Store>((set, get) => ({
   async previewWorkspaceDelete(id) {
     return await request("workspace.deletePreview", { id });
   },
-  async testModel(p) {
-    return await request("model.test", p);
+  async detectModel(p) {
+    return await request("model.detect", p);
   },
   async testMcpServer(server) {
     return await request("mcp.test", { server });
