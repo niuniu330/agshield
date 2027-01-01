@@ -18,6 +18,7 @@
     "smoke": "pnpm --filter @agri/desktop smoke"
   },
   "devDependencies": {
+    "fast-check": "4.6.0",
     "oxlint": "1.57.0",
     "typescript": "6.0.2"
   }

@@ -20,6 +20,7 @@ import {
   type KbSearchResult,
   type RedlineCheckResult,
 } from "./protocol.js";
+import { cropLabel } from "./crop.js";
 import { localDate } from "./date.js";
 import { searchWeb } from "./web-search.js";
 import {
@@ -244,18 +245,7 @@ export function makeArchiveSearchTool(deps: ToolDeps): AgentTool {
           isError: true,
         };
       }
-      const request: KbSearchParams = {
-        library: p.library,
-        query: p.query,
-        ...(p.limit !== undefined ? { limit: p.limit } : {}),
-        ...(p.crop ? { crop: p.crop } : {}),
-        ...(p.layer ? { layer: p.layer } : {}),
-        ...(p.entityId ? { entityId: p.entityId } : {}),
-        ...(p.activeIngredient ? { activeIngredient: p.activeIngredient } : {}),
-        ...(p.registrationNumber ? { registrationNumber: p.registrationNumber } : {}),
-        ...(p.foodCategory ? { foodCategory: p.foodCategory } : {}),
-      };
-      const results = await deps.bridge.kbSearch(request);
+      const results = await deps.bridge.kbSearch(p);
       for (const r of results) {
         ledger.recordCitation({ citeId: r.id, library: r.library, ref: r.ref, title: r.title });
       }
@@ -496,7 +486,7 @@ export function makeCheckRedlineTool(deps: ToolDeps): AgentTool | null {
       }
       const crop = typeof raw.crop === "string" && raw.crop.trim() ? raw.crop.trim() : deps.cropLabel;
       const res = await deps.bridge.redlineCheck!({ substances, crop });
-      ledger.recordRedline(res);
+      if (cropLabel(res.crop) === cropLabel(deps.cropLabel)) ledger.recordRedline(res);
       const lines = res.judgements.map((j) => {
         const scope = j.matched ? `；命中条目：${j.matched.substance}（${j.matched.kind === "banned" ? "禁用" : "限用"}·${j.matched.prohibitedScope}，生效 ${j.matched.effectiveFrom}）` : "";
         return `- ${j.substance} → ${j.verdict}（标准名 ${j.normalized}）：${j.reason}${scope}`;

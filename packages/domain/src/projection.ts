@@ -2,7 +2,7 @@
  * 行投影（ADR-0010）：事件 → 行数组的纯函数封装。
  * UI 只装配行，不做语义推断；新增一种行 = 投影 + 渲染两端同时改。
  */
-import type { AgentEvent, AssistantMessage } from "@agri/harness";
+import type { AgentEvent } from "@agri/harness";
 import type { ConversationRow, RowDelta } from "./rows.js";
 import { deriveToolRows } from "./report.js";
 import { toolLabel } from "./tool-presentation.js";
@@ -34,15 +34,12 @@ export interface Projection {
   drainDeltas(): RowDelta[];
 }
 
-interface AssistantRowRefs {
-  textRowId?: number;
-  reasoningRowId?: number;
-}
+type Row<K extends ConversationRow["kind"]> = Extract<ConversationRow, { kind: K }>;
 
 /** 流式工具参数可能还没闭合：能解析成对象就采用，否则保留已解析的部分参数。 */
 function tryParseArgs(text: string): Record<string, unknown> | null {
   const t = text.trim();
-  if (!t.startsWith("{")) return null;
+  if (!t.startsWith("{") || !t.endsWith("}")) return null;
   try {
     const v = JSON.parse(t) as unknown;
     return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
@@ -53,43 +50,56 @@ function tryParseArgs(text: string): Record<string, unknown> | null {
 
 export function createProjection(seed: ConversationRow[] = [], firstRowId = 1): Projection {
   const rows: ConversationRow[] = [...seed];
-  const byId = new Map<number, ConversationRow>();
-  let nextRowId = firstRowId;
-  for (const row of rows) {
-    byId.set(row.rowId, row);
-    if (row.rowId >= nextRowId) nextRowId = row.rowId + 1;
-  }
-  let deltas: RowDelta[] = [];
+  let nextRowId = seed.reduce((next, row) => Math.max(next, row.rowId + 1), firstRowId);
   let currentTurnId = "";
-  let assistantRefs: AssistantRowRefs = {};
-  /** 并行工具批里按 toolCallId 关联 start/end（不能按 toolName 找最后一个 running）。 */
-  const toolRowByCallId = new Map<string, number>();
-  /** 流式生成工具参数期间：toolCallId → 行 id（不等 tool_execution_start 才出现行）。 */
-  const streamingToolRow = new Map<string, number>();
-  /** 流式参数原文累积（argsPartial 可能是 JSON 片段，需拼接后再解析）。 */
-  const streamingArgsText = new Map<string, string>();
+  let text: Row<"assistantText"> | undefined;
+  let reasoning: Row<"reasoning"> | undefined;
+  const calls = new Map<string, Row<"toolCall">>();
+  const argsText = new Map<string, string>();
+  const deltas: RowDelta[] = [];
+  const updated = new Set<ConversationRow>();
 
-  const push = (row: ConversationRow): void => {
+  function push<T extends ConversationRow>(row: T): T {
     rows.push(row);
-    byId.set(row.rowId, row);
     deltas.push({ op: "appended", row });
-  };
+    return row;
+  }
 
-  const upsert = (row: ConversationRow): void => {
-    byId.set(row.rowId, row);
+  // 同一批增量内同一行的可见值只有最后一版，保留首次出现的相对位置和操作类型。
+  function upsert(row: ConversationRow): void {
+    if (updated.has(row)) return;
+    updated.add(row);
     deltas.push({ op: "upserted", row });
-  };
+  }
 
-  const allocId = (): number => nextRowId++;
+  function finishReasoning(): void {
+    if (reasoning?.status !== "streaming") return;
+    reasoning.status = "done";
+    reasoning.durationMs = Math.max(0, Date.now() - reasoning.createdAt);
+    upsert(reasoning);
+  }
+
+  function startTool(id: string, name: string, args: Record<string, unknown>): void {
+    const row = push<Row<"toolCall">>({
+      kind: "toolCall", rowId: nextRowId++, turnId: currentTurnId, createdAt: Date.now(),
+      toolName: name, label: toolLabel(name), args, status: "running",
+    });
+    calls.set(id, row);
+  }
+
+  const startText = (value: string) => push<Row<"assistantText">>({
+    kind: "assistantText", rowId: nextRowId++, turnId: currentTurnId, createdAt: Date.now(), text: value, status: "streaming",
+  });
 
   return {
     beginPrompt(p) {
       currentTurnId = p.turnId;
-      assistantRefs = {};
-      toolRowByCallId.clear();
+      text = reasoning = undefined;
+      calls.clear();
+      argsText.clear();
       const row: ConversationRow = {
         kind: "userInput",
-        rowId: allocId(),
+        rowId: nextRowId++,
         turnId: p.turnId,
         createdAt: p.at,
         text: p.text,
@@ -99,7 +109,7 @@ export function createProjection(seed: ConversationRow[] = [], firstRowId = 1): 
       for (const meta of p.assetMeta) {
         const assetRow: ConversationRow = {
           kind: "imageAsset",
-          rowId: allocId(),
+          rowId: nextRowId++,
           turnId: p.turnId,
           createdAt: p.at,
           assetId: meta.assetId,
@@ -124,7 +134,7 @@ export function createProjection(seed: ConversationRow[] = [], firstRowId = 1): 
               .join("");
             push({
               kind: "userInput",
-              rowId: allocId(),
+              rowId: nextRowId++,
               turnId: currentTurnId,
               createdAt: m.timestamp,
               text,
@@ -138,160 +148,81 @@ export function createProjection(seed: ConversationRow[] = [], firstRowId = 1): 
         case "message_update": {
           const delta = ev.delta;
           if (delta.kind === "thinking") {
-            let rowId = assistantRefs.reasoningRowId;
-            let row = rowId !== undefined ? (byId.get(rowId) as ConversationRow | undefined) : undefined;
-            if (!row || row.kind !== "reasoning") {
-              row = { kind: "reasoning", rowId: allocId(), turnId: currentTurnId, createdAt: Date.now(), text: "", status: "streaming" };
-              assistantRefs.reasoningRowId = row.rowId;
-              push(row);
-            }
-            if (row.kind === "reasoning") {
-              row.text += delta.thinking;
+            reasoning ??= push<Row<"reasoning">>({
+              kind: "reasoning", rowId: nextRowId++, turnId: currentTurnId, createdAt: Date.now(), text: "", status: "streaming",
+            });
+            reasoning.text += delta.thinking;
+            upsert(reasoning);
+          } else if (delta.kind === "text" && delta.text.length) {
+            finishReasoning();
+            text ??= startText("");
+            text.text += delta.text;
+            upsert(text);
+          } else if (delta.kind === "toolCallStart") {
+            startTool(delta.id, delta.name, {});
+          } else if (delta.kind === "toolCallDelta") {
+            const row = calls.get(delta.id);
+            if (!row) return;
+            const raw = (argsText.get(delta.id) ?? "") + delta.argsPartial;
+            argsText.set(delta.id, raw);
+            const parsed = tryParseArgs(raw);
+            if (parsed) {
+              row.args = parsed;
               upsert(row);
             }
-            return;
-          }
-          if (delta.kind === "toolCallStart") {
-            const row: ConversationRow = {
-              kind: "toolCall",
-              rowId: allocId(),
-              turnId: currentTurnId,
-              createdAt: Date.now(),
-              toolName: delta.name,
-              label: toolLabel(delta.name),
-              args: {},
-              status: "running",
-            };
-            push(row);
-            streamingToolRow.set(delta.id, row.rowId);
-            streamingArgsText.set(delta.id, "");
-            return;
-          }
-          if (delta.kind === "toolCallDelta") {
-            const rowId = streamingToolRow.get(delta.id);
-            const row = rowId !== undefined ? byId.get(rowId) : undefined;
-            const text = (streamingArgsText.get(delta.id) ?? "") + delta.argsPartial;
-            streamingArgsText.set(delta.id, text);
-            if (row && row.kind === "toolCall") {
-              const parsed = tryParseArgs(text);
-              if (parsed) row.args = parsed;
-              upsert(row);
-            }
-            return;
-          }
-          if (delta.kind === "toolCallEnd") {
-            const rowId = streamingToolRow.get(delta.id);
-            const row = rowId !== undefined ? byId.get(rowId) : undefined;
-            const text = streamingArgsText.get(delta.id) ?? "";
-            if (row && row.kind === "toolCall") {
-              const parsed = tryParseArgs(text);
-              if (parsed) row.args = parsed;
-              upsert(row);
-            }
-            return;
-          }
-          if (delta.kind === "text") {
-            if (delta.text.length === 0) return;
-            // 正文开始 ⇒ 思考段即时收口（不等 message_end：UI 折叠思考并开始流式正文）
-            const rId = assistantRefs.reasoningRowId;
-            const rRow = rId !== undefined ? (byId.get(rId) as ConversationRow | undefined) : undefined;
-            if (rRow && rRow.kind === "reasoning" && rRow.status === "streaming") {
-              rRow.status = "done";
-              if (rRow.durationMs === undefined) rRow.durationMs = Math.max(0, Date.now() - rRow.createdAt);
-              upsert(rRow);
-            }
-            let rowId = assistantRefs.textRowId;
-            let row = rowId !== undefined ? (byId.get(rowId) as ConversationRow | undefined) : undefined;
-            if (!row || row.kind !== "assistantText") {
-              row = { kind: "assistantText", rowId: allocId(), turnId: currentTurnId, createdAt: Date.now(), text: "", status: "streaming" };
-              assistantRefs.textRowId = row.rowId;
-              push(row);
-            }
-            if (row.kind === "assistantText") {
-              row.text += delta.text;
-              upsert(row);
-            }
+          } else if (delta.kind === "toolCallEnd") {
+            argsText.delete(delta.id);
           }
           return;
         }
         case "message_end": {
-          const m = ev.message as AssistantMessage;
+          const m = ev.message;
           if (m.role !== "assistant") return;
-          const finalText = m.content.map((c) => (c.type === "text" ? c.text : "")).join("");
-          const statusOnly = m.stopReason === "aborted" || m.stopReason === "error" || m.stopReason === "length";
-          let rowId = assistantRefs.textRowId;
-          let row = rowId !== undefined ? (byId.get(rowId) as ConversationRow | undefined) : undefined;
-          if (!row || row.kind !== "assistantText") {
-            // 纯工具轮不产生空正文行；错误/中断/截断仍需一行承载状态
-            if (finalText.length > 0 || statusOnly) {
-              row = { kind: "assistantText", rowId: allocId(), turnId: currentTurnId, createdAt: Date.now(), text: finalText, status: "streaming" };
-              assistantRefs.textRowId = row.rowId;
-              push(row);
-            } else {
-              row = undefined;
+          const aborted = m.stopReason === "aborted";
+          const failed = m.stopReason === "error" || m.stopReason === "length";
+          if (!text) {
+            const final = m.content.map((c) => c.type === "text" ? c.text : "").join("");
+            // 纯工具轮不产生空正文行；错误、中断、截断保留状态行。
+            if (final || aborted || failed) text = startText(final);
+          }
+          if (text) {
+            text.status = aborted ? "interrupted" : failed ? "error" : "done";
+            if (failed) text.errorMessage = m.stopReason === "length" ? "响应触达输出上限" : m.errorMessage;
+            text.durationMs = Math.max(0, Date.now() - text.createdAt);
+            upsert(text);
+          }
+          finishReasoning();
+          text = reasoning = undefined;
+          // 中断或失败时循环不会再给已开始流式生成参数的工具发送执行事件。
+          if (aborted || m.stopReason === "error") {
+            for (const row of calls.values()) {
+              row.status = aborted ? "interrupted" : "error";
+              upsert(row);
             }
-          } else if (row.kind === "assistantText" && row.text.length === 0 && finalText.length > 0) {
-            row.text = finalText;
+            calls.clear();
+            argsText.clear();
           }
-          if (row && row.kind === "assistantText") {
-            if (m.stopReason === "aborted") {
-              row.status = "interrupted";
-            } else if (m.stopReason === "error") {
-              row.status = "error";
-              row.errorMessage = m.errorMessage;
-            } else if (m.stopReason === "length") {
-              row.status = "error";
-              row.errorMessage = "响应触达输出上限";
-            } else {
-              row.status = "done";
-            }
-            if (row.durationMs === undefined) row.durationMs = Math.max(0, Date.now() - row.createdAt);
-            upsert(row);
-          }
-          // reasoning 行收口
-          const rId = assistantRefs.reasoningRowId;
-          const rRow = rId !== undefined ? (byId.get(rId) as ConversationRow | undefined) : undefined;
-          if (rRow && rRow.kind === "reasoning" && rRow.status === "streaming") {
-            rRow.status = "done";
-            if (rRow.durationMs === undefined) rRow.durationMs = Math.max(0, Date.now() - rRow.createdAt);
-            upsert(rRow);
-          }
-          assistantRefs = {};
           return;
         }
         case "tool_execution_start": {
-          const existingId = streamingToolRow.get(ev.toolCallId);
-          const existing = existingId !== undefined ? byId.get(existingId) : undefined;
-          if (existing && existing.kind === "toolCall") {
-            existing.args = (ev.args as Record<string, unknown>) ?? existing.args;
-            existing.status = "running";
-            upsert(existing);
-            toolRowByCallId.set(ev.toolCallId, existing.rowId);
-            return;
-          }
-          const row: ConversationRow = {
-            kind: "toolCall",
-            rowId: allocId(),
-            turnId: currentTurnId,
-            createdAt: Date.now(),
-            toolName: ev.toolName,
-            label: toolLabel(ev.toolName),
-            args: (ev.args as Record<string, unknown>) ?? {},
-            status: "running",
-          };
-          push(row);
-          toolRowByCallId.set(ev.toolCallId, row.rowId);
+          const row = calls.get(ev.toolCallId);
+          const args = ev.args as Record<string, unknown> | undefined;
+          if (row) {
+            row.args = args ?? row.args;
+            upsert(row);
+          } else startTool(ev.toolCallId, ev.toolName, args ?? {});
           return;
         }
         case "tool_execution_update": {
           return;
         }
         case "tool_execution_end": {
-          const rowId = toolRowByCallId.get(ev.toolCallId);
-          toolRowByCallId.delete(ev.toolCallId);
-          const row = rowId !== undefined ? byId.get(rowId) : undefined;
-          if (row && row.kind === "toolCall") {
-            const aborted = (ev.result as { content?: Array<{ type: string; text?: string }> })?.content?.[0]?.text === "操作已取消";
+          const row = calls.get(ev.toolCallId);
+          calls.delete(ev.toolCallId);
+          argsText.delete(ev.toolCallId);
+          if (row) {
+            const first = ev.result.content?.[0];
+            const aborted = first?.type === "text" && first.text === "操作已取消";
             row.status = aborted ? "interrupted" : ev.isError ? "error" : "done";
             row.output = (ev.result.content ?? [])
               .map((c) => (c.type === "text" ? c.text : "[图像]"))
@@ -306,7 +237,7 @@ export function createProjection(seed: ConversationRow[] = [], firstRowId = 1): 
           for (const derived of deriveToolRows(ev.toolName, ev.result.structuredContent)) {
             push({
               ...derived,
-              rowId: allocId(),
+              rowId: nextRowId++,
               turnId: currentTurnId,
               createdAt: Date.now(),
             } as ConversationRow);
@@ -323,8 +254,10 @@ export function createProjection(seed: ConversationRow[] = [], firstRowId = 1): 
     },
 
     drainDeltas() {
-      const out = deltas;
-      deltas = [];
+      // 下一批继续修改内部行，已交付的批次必须保持当时的文本与状态。
+      const out = deltas.map(({ op, row }) => ({ op, row: { ...row } }));
+      deltas.length = 0;
+      updated.clear();
       return out;
     },
   };

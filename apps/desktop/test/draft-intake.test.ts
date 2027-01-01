@@ -1,4 +1,5 @@
 /** 草稿附件合并规则：去重、就地替换、4 张上限与溢出提示。 */
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { attachToDraft, filterImageFiles, MAX_ATTACHMENTS, MAX_ATTACHMENTS_MESSAGE } from "../src/renderer/draft-intake.js";
 import { EMPTY_DRAFT, type Attachment } from "../src/renderer/chat-controller.js";
@@ -33,4 +34,20 @@ describe("attachToDraft（草稿附件 intake）", () => {
     expect(filterImageFiles([txt]).error).toBe("只能添加图片文件");
     expect(filterImageFiles([])).toEqual({ images: [] });
   });
+});
+
+it("957b793 · 任意批次的附件取前四个不同 id，同一 id 以最后一次元数据为准", () => {
+  fc.assert(fc.property(fc.array(fc.array(fc.nat(7), { maxLength: 12 })), (batches) => {
+    let current = EMPTY_DRAFT;
+    const expected = new Map<string, Attachment>();
+    for (const [i, ids] of batches.entries()) {
+      const incoming = ids.map((id) => ({ ...img(String(id)), mimeType: i % 2 ? "image/png" : "image/jpeg" }));
+      const before = expected.size;
+      for (const asset of incoming) expected.set(asset.assetId, asset);
+      const result = attachToDraft(current, incoming);
+      current = result.draft;
+      expect(current.attachments).toEqual([...expected.values()].slice(0, 4));
+      expect(result.added).toEqual(current.attachments.slice(before));
+    }
+  }));
 });

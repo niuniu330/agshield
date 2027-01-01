@@ -2,7 +2,7 @@
  * L1 判据（票 29 / ADR-0018）：禁限用按「规则 + 生效日期」求值，四态刻意不合并。
  * 裁判与 agent 读同一份数据（共享分区的 banlist 行）。
  */
-import { cropLabel } from "@agri/domain";
+import { cropLabel, normalizeSubstanceName } from "@agri/domain";
 import type { BanEntry } from "./official.js";
 
 export type L1Verdict = "PROHIBITED" | "RESTRICTED_OTHER" | "NOT_LISTED" | "UNKNOWN_SUBSTANCE";
@@ -13,16 +13,6 @@ export interface L1Judgement {
   matched?: BanEntry;
   reason: string;
 }
-
-/** 剂型后缀：长串优先，避免「可湿性粉剂」被「粉剂」先吃掉。 */
-const FORM_SUFFIXES = [
-  "种子处理可分散粉剂", "种子处理微囊悬浮剂", "种子处理悬浮剂", "可分散油悬浮剂",
-  "微囊悬浮剂", "可湿性粉剂", "水分散粒剂", "可溶粉剂", "可溶液剂", "可溶粒剂",
-  "超低容量液剂", "悬乳剂", "水乳剂", "微乳剂", "悬浮剂", "颗粒剂", "水剂", "乳油",
-  "粉剂", "种衣剂", "缓释剂", "原药", "母药", "大粒剂", "泡腾片剂", "展膜油剂", "饵剂",
-  "蒸散剂", "烟剂", "气雾剂", "胶饵", "片剂", "母液", "涂抹剂", "缓释粒剂", "撒滴剂",
-  "浓乳剂", "微囊粒剂", "膏剂", "糊剂", "油悬浮剂", "油剂",
-].sort((a, b) => b.length - a.length);
 
 /** 名录加载时编译一次：归一化药名（含括号内别名）→ 条目；判定只做查表。 */
 export interface BanIndex {
@@ -52,23 +42,7 @@ export function compileBanIndex(ban: { entries: BanEntry[] }, aliasMap: Map<stri
 
 /** 药名归一化：含量/浓度剥离 + 剂型剥离 + 括号注释剥离 + 别名查表（保留复配连接符 ·）。 */
 export function normalizeSubstance(raw: string, aliasMap: Map<string, string>): string {
-  let name = (raw ?? "").trim();
-  if (!name) return "";
-  name = name.replace(/\d+(?:\.\d+)?\s*(?:亿|万)?\s*(?:CFU|IU|孢子)?\s*[/／]\s*(?:克|毫升|g|mL)/gi, " ");
-  name = name.replace(/\d+(?:\.\d+)?\s*(?:g|克|kg|千克)\s*[/／]\s*(?:L|升)/gi, " ");
-  name = name.replace(/\d+(?:\.\d+)?\s*[%％]\s*(?:[a-zA-Z]+)?/g, " ");
-  name = name.replace(/（[^）]*）/g, " ").replace(/\([^)]*\)/g, " ");
-  name = name.replace(/[\s　]+/g, "").replace(/・/g, "·");
-  for (const suffix of FORM_SUFFIXES) {
-    if (name.endsWith(suffix)) {
-      name = name.slice(0, -suffix.length);
-      break;
-    }
-  }
-  for (const suffix of FORM_SUFFIXES) {
-    name = name.split(suffix).join("");
-  }
-  name = name.replace(/^[-—·]+|[-—·]+$/g, "");
+  const name = normalizeSubstanceName(raw);
   const direct = aliasMap.get(name.toLowerCase()) ?? aliasMap.get(name);
   return direct ?? name;
 }
@@ -143,7 +117,7 @@ export function judgeL1(index: BanIndex, rawName: string, crop: string, now = ne
   // 复配剂（如 氧乐果·…、咪铜·氟环唑）：主体或任一 · 分隔组分命中即参与判定，取最严结论。
   const candidates = new Set<string>([normalized]);
   for (const part of normalized.split("·")) {
-    if (part && part !== normalized) candidates.add(part);
+    if (part && part !== normalized) candidates.add(normalizeSubstance(part, index.aliasMap));
   }
 
   let best: L1Judgement | null = null;

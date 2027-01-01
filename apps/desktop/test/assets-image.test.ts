@@ -2,8 +2,9 @@
  * 资产图像识别与解码错误（P0 #1）：MIME 按文件头识别（不信任扩展名）；
  * nativeImage 无法解码的格式（WebP/BMP）返回可读错误而不是静默丢图。
  */
+import fc from "fast-check";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,6 +37,7 @@ assets.initAssets(dirs, db);
 
 afterAll(() => {
   db.close();
+  rmSync(tmp, { recursive: true, force: true });
 });
 
 const PNG = Buffer.from(
@@ -97,4 +99,14 @@ describe("storeAsset + llmImage", () => {
     const r = assets.llmImage("0".repeat(64));
     expect(r && "error" in r ? r.error : "").toContain("不存在");
   });
+});
+
+it("c96a5a8 · f87fd49 · 任意内容分片按需创建，重复上传幂等，文件头优先于外部 MIME", () => {
+  fc.assert(fc.property(fc.uint8Array({ maxLength: 128 }), fc.constantFrom(PNG, BMP, WEBP), (tail, header) => {
+    const bytes = Buffer.concat([header, tail]);
+    const first = assets.storeAsset(bytes, "image/jpeg", "upload");
+    expect(first.mimeType).toBe(assets.sniffImageMime(header));
+    expect(assets.storeAsset(bytes, "other", "upload").id).toBe(first.id);
+    expect(readFileSync(path.join(dirs.assets, first.id.slice(0, 2), first.id))).toEqual(bytes);
+  }));
 });

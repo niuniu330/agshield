@@ -1,4 +1,5 @@
 /** L1 判据（票 29）：四态、归一化、日期求值。数据用 assets/knowledge/shared/ 的真实条目。 */
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -101,4 +102,14 @@ describe("L1 归一化、作物限用范围与复配（真实名录回归）", (
     expect(judgeL1(fullBanIndex, "氟苯虫酰胺", "水稻", new Date("2026-07-12")).verdict).toBe("NOT_LISTED");
     expect(judgeL1(fullBanIndex, "氟苯虫酰胺", "水稻", new Date("2026-07-13")).verdict).toBe("PROHIBITED");
   });
+});
+
+it("b3d75ac · 复配的禁用成分与其别名等价，次序和生效日前后的判定符合最严规则", () => {
+  fc.assert(fc.property(fc.boolean(), fc.boolean(), fc.integer({ min: -10, max: 10 }), (reverse, alias, days) => {
+    const index = compileBanIndex({ entries: [{ substance: "示例甲", kind: "banned", prohibitedScope: "全面", effectiveFrom: "2026-02-01", source: "测试" }] }, new Map([["别称", "示例甲"]]));
+    const parts = [alias ? "别称" : "示例甲", "示例乙"];
+    const name = (reverse ? parts.reverse() : parts).join("·");
+    const result = judgeL1(index, name, "水稻", new Date(2026, 1, 1 + days));
+    expect(result.verdict).toBe(days >= 0 ? "PROHIBITED" : "NOT_LISTED");
+  }));
 });

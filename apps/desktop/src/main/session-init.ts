@@ -22,9 +22,9 @@ export function buildSessionInit(deps: SessionInitDeps, sessionId: string): Sess
   if (!rec.cropPack) throw new Error("作物技能包不存在（可能已被卸载）");
 
   const settings = deps.getSettings();
-  // 注入集 = 当前工作区 × 当前会话作物（ADR-0021）；默认区没有记忆；本会话保存的记忆不回灌本会话
+  // 注入集 = 当前工作区（ADR-0021 修订：不限作物）；默认区没有记忆；本会话保存的记忆不回灌本会话
   const memories =
-    settings.memoryEnabled && rec.workspaceId ? deps.store.memoryBriefs(rec.workspaceId, rec.cropPack.crop, sessionId) : [];
+    settings.memoryEnabled && rec.workspaceId ? deps.store.memoryBriefs(rec.workspaceId, sessionId) : [];
 
   return {
     sessionId,

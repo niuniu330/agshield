@@ -111,12 +111,10 @@ export async function rowsToMessages(rows: ConversationRow[], readAsset: AssetRe
         break;
       }
       case "diagnosis":
+      case "preventionPlan":
       case "sensorSnapshot":
       case "imageAsset":
         // 派生展示行：由对应 toolCall 行承载上下文，且不打断同批工具分组
-        break;
-      default:
-        flushBatch();
         break;
     }
   }
@@ -170,25 +168,17 @@ function estimateMessageTokens(m: AgentMessage): number {
 export function trimContextMessages(messages: AgentMessage[], limits: ContextLimits): { messages: AgentMessage[]; dropped: number } {
   const ratio = limits.ratio ?? 0.8;
   const budget = Math.max(1024, Math.floor(limits.contextWindow * ratio) - (limits.maxOutputTokens ?? 0));
-  const total = messages.reduce((sum, m) => sum + estimateMessageTokens(m), 0);
-  if (total <= budget) return { messages, dropped: 0 };
-
-  const boundaries: number[] = [];
-  for (let i = 0; i < messages.length; i++) {
-    if (messages[i]?.role === "user") boundaries.push(i);
-  }
+  // 从最新一轮反向累计。超预算时，只能保留已经完整覆盖的轮次（至少最后一轮）。
+  let remaining = budget;
   let start = 0;
-  let dropped = 0;
-  let remaining = total;
-  for (const idx of boundaries) {
-    if (idx === 0 || remaining <= budget) continue;
-    // 丢弃 [start, idx) 这一整段（开头的前导段或上一轮的完整轮次）
-    const removed = messages.slice(start, idx);
-    remaining -= removed.reduce((sum, m) => sum + estimateMessageTokens(m), 0);
-    dropped += removed.length;
-    start = idx;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const message = messages[i]!;
+    remaining -= estimateMessageTokens(message);
+    if (remaining < 0 && start > 0) break;
+    if (message.role === "user") start = i;
   }
-  if (start === 0) return { messages, dropped: 0 };
+  if (remaining >= 0 || !start) return { messages, dropped: 0 };
+  const dropped = start;
   const notice: SystemMessage = {
     role: "system",
     content: `（系统提示：为控制上下文长度，已省略更早的 ${dropped} 条对话消息；对话历史仍完整保存在本地，用户可回看，需要时请向用户确认细节。）`,

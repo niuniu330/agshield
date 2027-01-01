@@ -22,41 +22,31 @@ export interface UiPreferences {
   sideWidth: number;
 }
 
-const DEFAULTS: UiPreferences = {
-  startup: "home",
-  defaultPack: "",
-  uiSize: 14,
-  showReasoning: true,
-  sensorPrecision: 1,
-  timeFormat: "relative",
-  paneWidth: 300,
-  sideWidth: 274,
-};
-
-const STARTUP_SCHEMA = z.enum(STARTUP);
-const TIME_FORMAT_SCHEMA = z.enum(TIME_FORMAT);
-const SENSOR_PRECISION_SCHEMA = z.enum(SENSOR_PRECISION);
-
 export const UI_PREF_LIMITS = {
   uiSize: { min: 12, max: 18, fallback: 14 },
   paneWidth: { min: 260, max: 640, fallback: 300 },
   sideWidth: { min: 240, max: 480, fallback: 274 },
 } as const;
 
-function clamp(v: number, min: number, max: number, fallback: number): number {
-  return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
+function clamp(key: keyof typeof UI_PREF_LIMITS, raw: unknown): number {
+  const { min, max, fallback } = UI_PREF_LIMITS[key];
+  const value = raw == null ? NaN : Number(raw);
+  return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
 }
 
-/** 存储键（含旧键名，兼容已写入 localStorage 的用户数据）。 */
-const STORAGE_KEYS: Record<keyof UiPreferences, string> = {
-  startup: "agri.ui.startup",
-  defaultPack: "agri.ui.defaultPack",
-  uiSize: "agri.ui.uiSize",
-  showReasoning: "agri.ui.showReasoning",
-  sensorPrecision: "agri.ui.sensorPrecision",
-  timeFormat: "agri.ui.timeFormat",
-  paneWidth: "agri.ui.paneWidth",
-  sideWidth: "agri.ui.sideWidth",
+// 旧版存储键均为 agri.ui.<偏好名>。解析器同时约束默认值、合法值和返回类型。
+const startup = z.enum(STARTUP).catch("home");
+const timeFormat = z.enum(TIME_FORMAT).catch("relative");
+const precision = z.enum(SENSOR_PRECISION).catch("1");
+const parse: { [K in keyof UiPreferences]: (raw: string | null) => UiPreferences[K] } = {
+  startup: (raw) => startup.parse(raw),
+  defaultPack: (raw) => raw ?? "",
+  uiSize: (raw) => clamp("uiSize", raw),
+  showReasoning: (raw) => raw !== "off",
+  sensorPrecision: (raw) => Number(precision.parse(raw)) as UiPreferences["sensorPrecision"],
+  timeFormat: (raw) => timeFormat.parse(raw),
+  paneWidth: (raw) => clamp("paneWidth", raw),
+  sideWidth: (raw) => clamp("sideWidth", raw),
 };
 
 type StorageLike = Pick<Storage, "getItem" | "setItem">;
@@ -72,79 +62,26 @@ function defaultStorage(): StorageLike {
   }
 }
 
-/** 读取 + 解析 + 夹取一条偏好：authoritative 的唯一实现（getter 与测试同一条路径）。 */
-function readPref<K extends keyof UiPreferences>(storage: StorageLike, key: K): UiPreferences[K] {
-  let raw: string | null;
-  try {
-    raw = storage.getItem(STORAGE_KEYS[key]);
-  } catch {
-    raw = null;
-  }
-  switch (key) {
-    case "startup": {
-      const parsed = STARTUP_SCHEMA.safeParse(raw);
-      return (parsed.success ? parsed.data : DEFAULTS.startup) as UiPreferences[K];
-    }
-    case "defaultPack":
-      return (raw ?? DEFAULTS.defaultPack) as UiPreferences[K];
-    case "uiSize": {
-      const v = raw === null ? NaN : Number(raw);
-      return clamp(v, UI_PREF_LIMITS.uiSize.min, UI_PREF_LIMITS.uiSize.max, DEFAULTS.uiSize) as UiPreferences[K];
-    }
-    case "showReasoning":
-      return (raw === "on" ? true : raw === "off" ? false : DEFAULTS.showReasoning) as UiPreferences[K];
-    case "sensorPrecision": {
-      const parsed = SENSOR_PRECISION_SCHEMA.safeParse(raw);
-      return (parsed.success ? Number(parsed.data) : DEFAULTS.sensorPrecision) as UiPreferences[K];
-    }
-    case "timeFormat": {
-      const parsed = TIME_FORMAT_SCHEMA.safeParse(raw);
-      return (parsed.success ? parsed.data : DEFAULTS.timeFormat) as UiPreferences[K];
-    }
-    case "paneWidth": {
-      const v = raw === null ? NaN : Number(raw);
-      return clamp(v, UI_PREF_LIMITS.paneWidth.min, UI_PREF_LIMITS.paneWidth.max, DEFAULTS.paneWidth) as UiPreferences[K];
-    }
-    case "sideWidth": {
-      const v = raw === null ? NaN : Number(raw);
-      return clamp(v, UI_PREF_LIMITS.sideWidth.min, UI_PREF_LIMITS.sideWidth.max, DEFAULTS.sideWidth) as UiPreferences[K];
-    }
-    default:
-      return DEFAULTS[key];
-  }
-}
-
-function writePref<K extends keyof UiPreferences>(storage: StorageLike, key: K, value: UiPreferences[K]): void {
-  let raw: string;
-  switch (key) {
-    case "uiSize":
-      raw = String(clamp(Number(value), UI_PREF_LIMITS.uiSize.min, UI_PREF_LIMITS.uiSize.max, DEFAULTS.uiSize));
-      break;
-    case "paneWidth":
-      raw = String(clamp(Number(value), UI_PREF_LIMITS.paneWidth.min, UI_PREF_LIMITS.paneWidth.max, DEFAULTS.paneWidth));
-      break;
-    case "sideWidth":
-      raw = String(clamp(Number(value), UI_PREF_LIMITS.sideWidth.min, UI_PREF_LIMITS.sideWidth.max, DEFAULTS.sideWidth));
-      break;
-    case "showReasoning":
-      raw = value ? "on" : "off";
-      break;
-    default:
-      raw = String(value);
-  }
-  try {
-    storage.setItem(STORAGE_KEYS[key], raw);
-  } catch {
-    /* 忽略持久化失败 */
-  }
-}
-
-export function createUiPrefs(storage: StorageLike = defaultStorage()): {
-  get<K extends keyof UiPreferences>(key: K): UiPreferences[K];
-  set<K extends keyof UiPreferences>(key: K, value: UiPreferences[K]): void;
-} {
+export function createUiPrefs(storage: StorageLike = defaultStorage()) {
   return {
-    get: (key) => readPref(storage, key),
-    set: (key, value) => writePref(storage, key, value),
+    get<K extends keyof UiPreferences>(key: K): UiPreferences[K] {
+      let raw: string | null = null;
+      try {
+        raw = storage.getItem(`agri.ui.${key}`);
+      } catch {
+        // 受限环境使用默认值
+      }
+      return parse[key](raw);
+    },
+    set<K extends keyof UiPreferences>(key: K, value: UiPreferences[K]): void {
+      let raw = String(value);
+      if (key === "showReasoning") raw = value ? "on" : "off";
+      if (key === "uiSize" || key === "sideWidth" || key === "paneWidth") raw = String(clamp(key, value));
+      try {
+        storage.setItem(`agri.ui.${key}`, raw);
+      } catch {
+        // 受限环境忽略持久化失败
+      }
+    },
   };
 }

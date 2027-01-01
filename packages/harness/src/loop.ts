@@ -8,7 +8,6 @@ import type {
   AfterToolCallResult,
   AgentContext,
   AgentEvent,
-  AgentEventSink,
   AgentLoopConfig,
   AgentMessage,
   AgentTool,
@@ -22,6 +21,9 @@ import type {
 import { PushStream } from "./push-stream.js";
 
 const DEFAULT_MAX_TURNS = 32;
+
+// 内部唯一消费者是同步 push 的事件队列。
+type Emit = (event: AgentEvent) => void;
 
 export interface LoopResult {
   newMessages: AgentMessage[];
@@ -58,7 +60,7 @@ async function runLoop(
   config: AgentLoopConfig,
   signal: AbortSignal | undefined,
   streamFn: StreamFn,
-  emit: AgentEventSink,
+  emit: Emit,
 ): Promise<LoopResult> {
   const messages = [...context.messages, ...prompts];
   const ctx: AgentContext = { ...context, messages };
@@ -66,7 +68,7 @@ async function runLoop(
   const maxTurns = config.maxTurns ?? DEFAULT_MAX_TURNS;
   let stopReason: LoopResult["stopReason"] = "end";
 
-  await emit({ type: "agent_start" });
+  emit({ type: "agent_start" });
 
   // 等待期间输入的 steering 消息先进队列
   let pending: AgentMessage[] = [...((await config.getSteeringMessages?.()) ?? [])];
@@ -81,20 +83,20 @@ async function runLoop(
       for (const m of pending) {
         ctx.messages.push(m);
         newMessages.push(m);
-        await emit({ type: "message_start", message: m });
-        await emit({ type: "message_end", message: m });
+        emit({ type: "message_start", message: m });
+        emit({ type: "message_end", message: m });
       }
       pending = [];
 
       turnCount += 1;
-      await emit({ type: "turn_start" });
+      emit({ type: "turn_start" });
 
       const final = await streamAssistant(ctx, config, signal, emit, streamFn);
       newMessages.push(final);
 
       if (final.stopReason === "error" || final.stopReason === "aborted") {
         stopReason = final.stopReason === "aborted" ? "aborted" : "error";
-        await emit({ type: "turn_end", message: final, toolResults: [] });
+        emit({ type: "turn_end", message: final, toolResults: [] });
         break outer;
       }
 
@@ -105,20 +107,20 @@ async function runLoop(
       if (toolCalls.length > 0 && turnCount > maxTurns) {
         // maxTurns 封顶：不执行，逐个回错误结果（模型能看到原因），run 结束。
         for (const tc of toolCalls) {
-          const msg = await failToolCall(tc, emit, `已达单轮工具调用轮次上限（${maxTurns} 轮），停止执行。请直接给出结论。`);
+          const msg = failToolCall(tc, emit, `已达单轮工具调用轮次上限（${maxTurns} 轮），停止执行。请直接给出结论。`);
           toolResults.push(msg);
           newMessages.push(msg);
           ctx.messages.push(msg);
         }
         stopReason = "maxTurns";
-        await emit({ type: "turn_end", message: final, toolResults });
+        emit({ type: "turn_end", message: final, toolResults });
         break outer;
       }
 
       if (toolCalls.length > 0) {
         const batch =
           final.stopReason === "length"
-            ? await failTruncatedToolCalls(toolCalls, emit)
+            ? failTruncatedToolCalls(toolCalls, emit)
             : await executeToolBatch(ctx, final, toolCalls, config, signal, emit);
         batchTerminate = batch.terminate;
         for (const r of batch.messages) {
@@ -128,7 +130,7 @@ async function runLoop(
         }
       }
 
-      await emit({ type: "turn_end", message: final, toolResults });
+      emit({ type: "turn_end", message: final, toolResults });
 
       hasToolCalls = toolCalls.length > 0 && !batchTerminate;
       // 准备下一轮前取 steering（用户在工具执行期间输入的话）
@@ -146,7 +148,7 @@ async function runLoop(
     break outer;
   }
 
-  await emit({ type: "agent_end", messages: newMessages });
+  emit({ type: "agent_end", messages: newMessages });
   return { newMessages, stopReason };
 }
 
@@ -155,7 +157,7 @@ async function streamAssistant(
   ctx: AgentContext,
   config: AgentLoopConfig,
   signal: AbortSignal | undefined,
-  emit: AgentEventSink,
+  emit: Emit,
   streamFn: StreamFn,
 ): Promise<AssistantMessage> {
   let messages = ctx.messages;
@@ -175,7 +177,7 @@ async function streamAssistant(
     timestamp: Date.now(),
   });
   let partial: AssistantMessage | null = null;
-  let added = false;
+  const toolBlocks = new Map<string, ToolCallBlock>();
 
   try {
     const events = await streamFn(config.model, { systemPrompt: ctx.systemPrompt, messages: converted, tools: ctx.tools }, { signal });
@@ -185,51 +187,57 @@ async function streamAssistant(
           if (!partial) {
             partial = assistantStart();
             ctx.messages.push(partial);
-            added = true;
-            await emit({ type: "message_start", message: cloneMessage(partial) });
+            emit({ type: "message_start", message: cloneMessage(partial) });
           }
           break;
         case "text_delta":
           if (partial) {
-            partial.content.push({ type: "text", text: ev.text });
-            await emit({ type: "message_update", message: cloneMessage(partial), delta: { kind: "text", text: ev.text } });
+            // 与 provider 的块语义一致。delta 保留片段边界，快照只复制当前内容块。
+            const last = partial.content.at(-1);
+            if (last?.type === "text") last.text += ev.text;
+            else partial.content.push({ type: "text", text: ev.text });
+            emit({ type: "message_update", message: cloneMessage(partial), delta: { kind: "text", text: ev.text } });
           }
           break;
         case "thinking_delta":
           if (partial) {
-            partial.content.push({ type: "thinking", thinking: ev.thinking });
-            await emit({ type: "message_update", message: cloneMessage(partial), delta: { kind: "thinking", thinking: ev.thinking } });
+            const last = partial.content.at(-1);
+            if (last?.type === "thinking") last.thinking += ev.thinking;
+            else partial.content.push({ type: "thinking", thinking: ev.thinking });
+            emit({ type: "message_update", message: cloneMessage(partial), delta: { kind: "thinking", thinking: ev.thinking } });
           }
           break;
         case "toolcall_start":
           if (partial) {
-            partial.content.push({ type: "toolCall", id: ev.id, name: ev.name, arguments: {} });
-            await emit({ type: "message_update", message: cloneMessage(partial), delta: { kind: "toolCallStart", id: ev.id, name: ev.name } });
+            const block: ToolCallBlock = { type: "toolCall", id: ev.id, name: ev.name, arguments: {} };
+            partial.content.push(block);
+            toolBlocks.set(ev.id, block);
+            emit({ type: "message_update", message: cloneMessage(partial), delta: { kind: "toolCallStart", id: ev.id, name: ev.name } });
           }
           break;
         case "toolcall_delta":
           if (partial) {
-            const tc = lastToolCall(partial);
+            const tc = toolBlocks.get(ev.id);
             if (tc) {
               tc.arguments = appendArgs(tc.arguments, ev.argsPartial);
-              await emit({ type: "message_update", message: cloneMessage(partial), delta: { kind: "toolCallDelta", id: ev.id, argsPartial: ev.argsPartial } });
+              emit({ type: "message_update", message: cloneMessage(partial), delta: { kind: "toolCallDelta", id: ev.id, argsPartial: ev.argsPartial } });
             }
           }
           break;
         case "toolcall_end":
           if (partial) {
-            await emit({ type: "message_update", message: cloneMessage(partial), delta: { kind: "toolCallEnd", id: ev.id } });
+            emit({ type: "message_update", message: cloneMessage(partial), delta: { kind: "toolCallEnd", id: ev.id } });
           }
           break;
         case "done":
-          return await finishAssistant(ctx, ev.message, added, emit);
+          return finishAssistant(ctx, ev.message, !!partial, emit);
       }
     }
     // 流异常收束（无 done）
-    return await finishAssistant(
+    return finishAssistant(
       ctx,
       { ...assistantStart(), stopReason: "error", errorMessage: "模型响应流意外中断" },
-      added,
+      !!partial,
       emit,
     );
   } catch (err) {
@@ -239,38 +247,31 @@ async function streamAssistant(
       stopReason: aborted ? "aborted" : "error",
       errorMessage: err instanceof Error ? err.message : String(err),
     };
-    return await finishAssistant(ctx, message, added, emit);
+    return finishAssistant(ctx, message, !!partial, emit);
   }
 }
 
-async function finishAssistant(
+function finishAssistant(
   ctx: AgentContext,
   message: AssistantMessage,
   added: boolean,
-  emit: AgentEventSink,
-): Promise<AssistantMessage> {
+  emit: Emit,
+): AssistantMessage {
   if (added) {
     ctx.messages[ctx.messages.length - 1] = message;
   } else {
     ctx.messages.push(message);
-    await emit({ type: "message_start", message: cloneMessage(message) });
+    emit({ type: "message_start", message: cloneMessage(message) });
   }
-  await emit({ type: "message_end", message: cloneMessage(message) });
+  emit({ type: "message_end", message: cloneMessage(message) });
   return message;
 }
 
-function lastToolCall(m: AssistantMessage): ToolCallBlock | undefined {
-  for (let i = m.content.length - 1; i >= 0; i--) {
-    const c = m.content[i];
-    if (c && c.type === "toolCall") return c;
-  }
-  return undefined;
-}
-
-/** args 以 JSON 字符串增量到达，逐段累计、结束时一次解析。 */
+/** 仅在片段可能闭合 JSON 对象时尝试解析。 */
 function appendArgs(current: Record<string, unknown>, chunk: string): Record<string, unknown> {
   const acc = (current as { __raw?: string }).__raw ?? "";
   const raw = acc + chunk;
+  if (!raw.trimEnd().endsWith("}")) return { __raw: raw };
   try {
     return { ...(JSON.parse(raw) as Record<string, unknown>), __raw: raw };
   } catch {
@@ -296,10 +297,10 @@ interface ToolBatch {
   terminate: boolean;
 }
 
-async function failTruncatedToolCalls(toolCalls: ToolCallBlock[], emit: AgentEventSink): Promise<ToolBatch> {
+function failTruncatedToolCalls(toolCalls: ToolCallBlock[], emit: Emit): ToolBatch {
   const messages: ToolResultMessage[] = [];
   for (const tc of toolCalls) {
-    const msg = await failToolCall(
+    const msg = failToolCall(
       tc,
       emit,
       `工具调用 "${tc.name}" 未执行：响应触达输出 token 上限，参数可能被截断。请补全参数后重新调用。`,
@@ -309,10 +310,10 @@ async function failTruncatedToolCalls(toolCalls: ToolCallBlock[], emit: AgentEve
   return { messages, terminate: false };
 }
 
-async function failToolCall(tc: ToolCallBlock, emit: AgentEventSink, reason: string): Promise<ToolResultMessage> {
-  await emit({ type: "tool_execution_start", toolCallId: tc.id, toolName: tc.name, args: stripRawArgs(tc.arguments) });
+function failToolCall(tc: ToolCallBlock, emit: Emit, reason: string): ToolResultMessage {
+  emit({ type: "tool_execution_start", toolCallId: tc.id, toolName: tc.name, args: stripRawArgs(tc.arguments) });
   const result = errorResult(reason);
-  await emit({ type: "tool_execution_end", toolCallId: tc.id, toolName: tc.name, result, isError: true });
+  emit({ type: "tool_execution_end", toolCallId: tc.id, toolName: tc.name, result, isError: true });
   return toolResultMessage(tc, result, true);
 }
 
@@ -337,7 +338,7 @@ async function executeToolBatch(
   toolCalls: ToolCallBlock[],
   config: AgentLoopConfig,
   signal: AbortSignal | undefined,
-  emit: AgentEventSink,
+  emit: Emit,
 ): Promise<ToolBatch> {
   if (config.toolExecution === "sequential") {
     const finalized = [];
@@ -351,7 +352,7 @@ async function executeToolBatch(
   // 并行：按发起顺序发 start，再并发执行；结果按发起顺序回灌
   const started: Array<Promise<{ tc: ToolCallBlock; result: AgentToolResult; isError: boolean }>> = [];
   for (const tc of toolCalls) {
-    await emit({ type: "tool_execution_start", toolCallId: tc.id, toolName: tc.name, args: stripRawArgs(tc.arguments) });
+    emit({ type: "tool_execution_start", toolCallId: tc.id, toolName: tc.name, args: stripRawArgs(tc.arguments) });
     started.push(runOneToolCall(ctx, assistantMessage, tc, config, signal, emit, { skipStart: true }));
   }
   const finalized = await Promise.all(started);
@@ -373,24 +374,24 @@ async function runOneToolCall(
   tc: ToolCallBlock,
   config: AgentLoopConfig,
   signal: AbortSignal | undefined,
-  emit: AgentEventSink,
+  emit: Emit,
   opts: { skipStart?: boolean } = {},
 ): Promise<{ tc: ToolCallBlock; result: AgentToolResult; isError: boolean }> {
   const args = stripRawArgs(tc.arguments);
   if (!opts.skipStart) {
-    await emit({ type: "tool_execution_start", toolCallId: tc.id, toolName: tc.name, args });
+    emit({ type: "tool_execution_start", toolCallId: tc.id, toolName: tc.name, args });
   }
 
   if (signal?.aborted) {
     const result = errorResult("操作已取消");
-    await emit({ type: "tool_execution_end", toolCallId: tc.id, toolName: tc.name, result, isError: true });
+    emit({ type: "tool_execution_end", toolCallId: tc.id, toolName: tc.name, result, isError: true });
     return { tc, result, isError: true };
   }
 
   const tool: AgentTool | undefined = ctx.tools.find((t) => t.name === tc.name);
   if (!tool) {
     const result = errorResult(`工具 ${tc.name} 不存在`);
-    await emit({ type: "tool_execution_end", toolCallId: tc.id, toolName: tc.name, result, isError: true });
+    emit({ type: "tool_execution_end", toolCallId: tc.id, toolName: tc.name, result, isError: true });
     return { tc, result, isError: true };
   }
 
@@ -400,13 +401,13 @@ async function runOneToolCall(
     if (signal?.aborted) throw new DOMException("aborted", "AbortError");
     if (before?.block) {
       const result = errorResult(before.reason ?? "工具执行被阻止");
-      await emit({ type: "tool_execution_end", toolCallId: tc.id, toolName: tc.name, result, isError: true });
+      emit({ type: "tool_execution_end", toolCallId: tc.id, toolName: tc.name, result, isError: true });
       return { tc, result, isError: true };
     }
   } catch (err) {
     const aborted = (err as Error)?.name === "AbortError" || signal?.aborted === true;
     const result = errorResult(aborted ? "操作已取消" : err instanceof Error ? err.message : String(err));
-    await emit({ type: "tool_execution_end", toolCallId: tc.id, toolName: tc.name, result, isError: true });
+    emit({ type: "tool_execution_end", toolCallId: tc.id, toolName: tc.name, result, isError: true });
     return { tc, result, isError: true };
   }
 
@@ -442,6 +443,6 @@ async function runOneToolCall(
     // 钩子失败不改结果
   }
 
-  await emit({ type: "tool_execution_end", toolCallId: tc.id, toolName: tc.name, result, isError, durationMs });
+  emit({ type: "tool_execution_end", toolCallId: tc.id, toolName: tc.name, result, isError, durationMs });
   return { tc, result, isError };
 }

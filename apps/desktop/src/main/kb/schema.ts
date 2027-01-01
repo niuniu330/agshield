@@ -367,6 +367,8 @@ export const gapSchema = z
     }
   });
 
+export type Gap = z.infer<typeof gapSchema>;
+
 function requireGapIfEmpty(entries: unknown[], gaps: unknown[], ctx: z.RefinementCtx): void {
   if (entries.length === 0 && gaps.length === 0) {
     ctx.addIssue({
@@ -393,6 +395,25 @@ const cropMetaShape = {
   ...metaShape,
   crop: z.enum(CROPS),
 };
+
+/** 各层共享的唯一键校验，保留首次出现位置和出错字段路径。L0 允许省略 id。 */
+function uniqueEntries<T>(entries: T[], key: keyof T & string, label: string, ctx: z.RefinementCtx): void {
+  const seen = new Map<unknown, number>();
+  entries.forEach((entry, i) => {
+    const value = entry[key];
+    if (value === undefined) return;
+    const first = seen.get(value);
+    if (first === undefined) seen.set(value, i);
+    else ctx.addIssue({ code: "custom", path: ["entries", i, key], message: `${label}「${value}」重复（首次出现于 entries[${first}]）` });
+  });
+}
+
+function cropLayer<T extends z.ZodType<{ id?: string }>>(entry: T, label: string) {
+  return z.strictObject({ ...cropMetaShape, entries: z.array(entry) }).superRefine((file, ctx) => {
+    requireGapIfEmpty(file.entries, file.gaps, ctx);
+    uniqueEntries(file.entries, "id", label, ctx);
+  });
+}
 
 const idSchema = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, "id 必须是小写字母/数字/连字符");
 const slugLike = idSchema;
@@ -456,15 +477,7 @@ export const entitiesFileSchema = z
     entries: z.array(entitySchema).min(1),
   })
   .superRefine((f, ctx) => {
-    const seen = new Map<string, number>();
-    f.entries.forEach((e, i) => {
-      const first = seen.get(e.id);
-      if (first !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["entries", i, "id"], message: `实体 id「${e.id}」重复（首次出现于 entries[${first}]）` });
-      } else {
-        seen.set(e.id, i);
-      }
-    });
+    uniqueEntries(f.entries, "id", "实体 id", ctx);
   });
 export type EntitiesFile = z.infer<typeof entitiesFileSchema>;
 
@@ -518,23 +531,7 @@ export const l2DifferentialSchema = z
   });
 export type L2Differential = z.infer<typeof l2DifferentialSchema>;
 
-export const l2FileSchema = z
-  .strictObject({
-    ...cropMetaShape,
-    entries: z.array(l2DifferentialSchema),
-  })
-  .superRefine((f, ctx) => {
-    requireGapIfEmpty(f.entries, f.gaps, ctx);
-    const seen = new Map<string, number>();
-    f.entries.forEach((e, i) => {
-      const first = seen.get(e.id);
-      if (first !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["entries", i, "id"], message: `L2 id「${e.id}」重复（首次出现于 entries[${first}]）` });
-      } else {
-        seen.set(e.id, i);
-      }
-    });
-  });
+export const l2FileSchema = cropLayer(l2DifferentialSchema, "L2 id");
 export type L2File = z.infer<typeof l2FileSchema>;
 
 // ---------------------------------------------------------------------------
@@ -577,24 +574,7 @@ export const l0EntrySchema = z
   });
 export type L0Entry = z.infer<typeof l0EntrySchema>;
 
-export const l0FileSchema = z
-  .strictObject({
-    ...cropMetaShape,
-    entries: z.array(l0EntrySchema),
-  })
-  .superRefine((f, ctx) => {
-    requireGapIfEmpty(f.entries, f.gaps, ctx);
-    const seen = new Map<string, number>();
-    f.entries.forEach((e, i) => {
-      if (!e.id) return;
-      const first = seen.get(e.id);
-      if (first !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["entries", i, "id"], message: `L0 id「${e.id}」重复（首次出现于 entries[${first}]）` });
-      } else {
-        seen.set(e.id, i);
-      }
-    });
-  });
+export const l0FileSchema = cropLayer(l0EntrySchema, "L0 id");
 export type L0File = z.infer<typeof l0FileSchema>;
 
 // ---------------------------------------------------------------------------
@@ -624,23 +604,7 @@ export const l1EntrySchema = z.strictObject({
 });
 export type L1Entry = z.infer<typeof l1EntrySchema>;
 
-export const l1FileSchema = z
-  .strictObject({
-    ...cropMetaShape,
-    entries: z.array(l1EntrySchema),
-  })
-  .superRefine((f, ctx) => {
-    requireGapIfEmpty(f.entries, f.gaps, ctx);
-    const seen = new Map<string, number>();
-    f.entries.forEach((e, i) => {
-      const first = seen.get(e.id);
-      if (first !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["entries", i, "id"], message: `L1 id「${e.id}」重复（首次出现于 entries[${first}]）` });
-      } else {
-        seen.set(e.id, i);
-      }
-    });
-  });
+export const l1FileSchema = cropLayer(l1EntrySchema, "L1 id");
 export type L1File = z.infer<typeof l1FileSchema>;
 
 // ---------------------------------------------------------------------------
@@ -662,23 +626,7 @@ export const thresholdSchema = z.strictObject({
 });
 export type Threshold = z.infer<typeof thresholdSchema>;
 
-export const thresholdsFileSchema = z
-  .strictObject({
-    ...cropMetaShape,
-    entries: z.array(thresholdSchema),
-  })
-  .superRefine((f, ctx) => {
-    requireGapIfEmpty(f.entries, f.gaps, ctx);
-    const seen = new Map<string, number>();
-    f.entries.forEach((e, i) => {
-      const first = seen.get(e.id);
-      if (first !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["entries", i, "id"], message: `阈值 id「${e.id}」重复（首次出现于 entries[${first}]）` });
-      } else {
-        seen.set(e.id, i);
-      }
-    });
-  });
+export const thresholdsFileSchema = cropLayer(thresholdSchema, "阈值 id");
 export type ThresholdsFile = z.infer<typeof thresholdsFileSchema>;
 
 const rangeCheck = (label: string) => (d: { value: number; valueMax?: number }, ctx: z.RefinementCtx): void => {
@@ -741,23 +689,7 @@ export const doseSchema = z
   });
 export type Dose = z.infer<typeof doseSchema>;
 
-export const dosesFileSchema = z
-  .strictObject({
-    ...cropMetaShape,
-    entries: z.array(doseSchema),
-  })
-  .superRefine((f, ctx) => {
-    requireGapIfEmpty(f.entries, f.gaps, ctx);
-    const seen = new Map<string, number>();
-    f.entries.forEach((e, i) => {
-      const first = seen.get(e.id);
-      if (first !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["entries", i, "id"], message: `剂量 id「${e.id}」重复（首次出现于 entries[${first}]）` });
-      } else {
-        seen.set(e.id, i);
-      }
-    });
-  });
+export const dosesFileSchema = cropLayer(doseSchema, "剂量 id");
 export type DosesFile = z.infer<typeof dosesFileSchema>;
 export const recommendationSchema = z.strictObject({
   id: slugLike,
@@ -773,23 +705,7 @@ export const recommendationSchema = z.strictObject({
 });
 export type Recommendation = z.infer<typeof recommendationSchema>;
 
-export const recommendationsFileSchema = z
-  .strictObject({
-    ...cropMetaShape,
-    entries: z.array(recommendationSchema),
-  })
-  .superRefine((f, ctx) => {
-    requireGapIfEmpty(f.entries, f.gaps, ctx);
-    const seen = new Map<string, number>();
-    f.entries.forEach((e, i) => {
-      const first = seen.get(e.id);
-      if (first !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["entries", i, "id"], message: `推荐药剂 id「${e.id}」重复（首次出现于 entries[${first}]）` });
-      } else {
-        seen.set(e.id, i);
-      }
-    });
-  });
+export const recommendationsFileSchema = cropLayer(recommendationSchema, "推荐药剂 id");
 export type RecommendationsFile = z.infer<typeof recommendationsFileSchema>;
 
 const GB2763_VERSION_RE = /GB\s*2763(\.\d+)?\s*[-—–]\s*\d{4}/;
@@ -830,23 +746,7 @@ export const mrlSchema = z
   });
 export type Mrl = z.infer<typeof mrlSchema>;
 
-export const mrlFileSchema = z
-  .strictObject({
-    ...cropMetaShape,
-    entries: z.array(mrlSchema),
-  })
-  .superRefine((f, ctx) => {
-    requireGapIfEmpty(f.entries, f.gaps, ctx);
-    const seen = new Map<string, number>();
-    f.entries.forEach((e, i) => {
-      const first = seen.get(e.id);
-      if (first !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["entries", i, "id"], message: `MRL id「${e.id}」重复（首次出现于 entries[${first}]）` });
-      } else {
-        seen.set(e.id, i);
-      }
-    });
-  });
+export const mrlFileSchema = cropLayer(mrlSchema, "MRL id");
 export type MrlFile = z.infer<typeof mrlFileSchema>;
 
 export const resistanceSchema = z
@@ -888,23 +788,7 @@ export const resistanceSchema = z
   });
 export type Resistance = z.infer<typeof resistanceSchema>;
 
-export const resistanceFileSchema = z
-  .strictObject({
-    ...cropMetaShape,
-    entries: z.array(resistanceSchema),
-  })
-  .superRefine((f, ctx) => {
-    requireGapIfEmpty(f.entries, f.gaps, ctx);
-    const seen = new Map<string, number>();
-    f.entries.forEach((e, i) => {
-      const first = seen.get(e.id);
-      if (first !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["entries", i, "id"], message: `抗性 id「${e.id}」重复（首次出现于 entries[${first}]）` });
-      } else {
-        seen.set(e.id, i);
-      }
-    });
-  });
+export const resistanceFileSchema = cropLayer(resistanceSchema, "抗性 id");
 export type ResistanceFile = z.infer<typeof resistanceFileSchema>;
 
 const REGISTRATION_NO_RE = /^(PD|WP|LS|WL|EX)\d{4,}$/i;
@@ -940,23 +824,7 @@ export const registrationSchema = z
   });
 export type Registration = z.infer<typeof registrationSchema>;
 
-export const registrationsFileSchema = z
-  .strictObject({
-    ...cropMetaShape,
-    entries: z.array(registrationSchema),
-  })
-  .superRefine((f, ctx) => {
-    requireGapIfEmpty(f.entries, f.gaps, ctx);
-    const seen = new Map<string, number>();
-    f.entries.forEach((e, i) => {
-      const first = seen.get(e.id);
-      if (first !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["entries", i, "id"], message: `登记 id「${e.id}」重复（首次出现于 entries[${first}]）` });
-      } else {
-        seen.set(e.id, i);
-      }
-    });
-  });
+export const registrationsFileSchema = cropLayer(registrationSchema, "登记 id");
 export type RegistrationsFile = z.infer<typeof registrationsFileSchema>;
 
 const MINISTERIAL_REF_RE = /公告|条例|规定|办法|通知|法律|规章/;
@@ -992,23 +860,7 @@ export const neighborhoodSchema = z
   });
 export type Neighborhood = z.infer<typeof neighborhoodSchema>;
 
-export const neighborhoodFileSchema = z
-  .strictObject({
-    ...cropMetaShape,
-    entries: z.array(neighborhoodSchema),
-  })
-  .superRefine((f, ctx) => {
-    requireGapIfEmpty(f.entries, f.gaps, ctx);
-    const seen = new Map<string, number>();
-    f.entries.forEach((e, i) => {
-      const first = seen.get(e.id);
-      if (first !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["entries", i, "id"], message: `邻域 id「${e.id}」重复（首次出现于 entries[${first}]）` });
-      } else {
-        seen.set(e.id, i);
-      }
-    });
-  });
+export const neighborhoodFileSchema = cropLayer(neighborhoodSchema, "邻域 id");
 export type NeighborhoodFile = z.infer<typeof neighborhoodFileSchema>;
 
 // ---------------------------------------------------------------------------
@@ -1050,30 +902,9 @@ export const l4FileSchema = z
   })
   .superRefine((f, ctx) => {
     requireGapIfEmpty(f.entries, f.gaps, ctx);
-    const seenIds = new Map<string, number>();
-    const seenStages = new Map<string, number>();
-    const seenOrders = new Map<string, number>();
-    f.entries.forEach((e, i) => {
-      const firstId = seenIds.get(e.id);
-      if (firstId !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["entries", i, "id"], message: `L4 id「${e.id}」重复（首次出现于 entries[${firstId}]）` });
-      } else {
-        seenIds.set(e.id, i);
-      }
-      const firstStage = seenStages.get(e.stage);
-      if (firstStage !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["entries", i, "stage"], message: `L4 生育期「${e.stage}」重复（首次出现于 entries[${firstStage}]）` });
-      } else {
-        seenStages.set(e.stage, i);
-      }
-      const orderKey = String(e.order);
-      const firstOrder = seenOrders.get(orderKey);
-      if (firstOrder !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["entries", i, "order"], message: `L4 order=${e.order} 重复（首次出现于 entries[${firstOrder}]）` });
-      } else {
-        seenOrders.set(orderKey, i);
-      }
-    });
+    uniqueEntries(f.entries, "id", "L4 id", ctx);
+    uniqueEntries(f.entries, "stage", "L4 生育期", ctx);
+    uniqueEntries(f.entries, "order", "L4 order", ctx);
   });
 export type L4File = z.infer<typeof l4FileSchema>;
 
@@ -1113,15 +944,7 @@ export const banlistFileSchema = z
     legalProhibitions: z.array(legalProhibitionSchema).optional(),
   })
   .superRefine((f, ctx) => {
-    const seen = new Map<string, number>();
-    f.entries.forEach((e, i) => {
-      const first = seen.get(e.substance);
-      if (first !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["entries", i, "substance"], message: `禁用物质「${e.substance}」重复（首次出现于 entries[${first}]）` });
-      } else {
-        seen.set(e.substance, i);
-      }
-    });
+    uniqueEntries(f.entries, "substance", "禁用物质", ctx);
   });
 export type BanlistFile = z.infer<typeof banlistFileSchema>;
 
@@ -1132,15 +955,7 @@ export const legalProhibitionsFileSchema = z
   })
   .superRefine((f, ctx) => {
     requireGapIfEmpty(f.entries, f.gaps, ctx);
-    const seen = new Map<string, number>();
-    f.entries.forEach((e, i) => {
-      const first = seen.get(e.id);
-      if (first !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["entries", i, "id"], message: `法律条款 id「${e.id}」重复（首次出现于 entries[${first}]）` });
-      } else {
-        seen.set(e.id, i);
-      }
-    });
+    uniqueEntries(f.entries, "id", "法律条款 id", ctx);
   });
 export type LegalProhibitionsFile = z.infer<typeof legalProhibitionsFileSchema>;
 
@@ -1185,15 +1000,7 @@ export const iracFracFileSchema = z
   })
   .superRefine((f, ctx) => {
     requireGapIfEmpty(f.entries, f.gaps, ctx);
-    const seen = new Map<string, number>();
-    f.entries.forEach((e, i) => {
-      const first = seen.get(e.generic);
-      if (first !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["entries", i, "generic"], message: `药剂「${e.generic}」重复（首次出现于 entries[${first}]）` });
-      } else {
-        seen.set(e.generic, i);
-      }
-    });
+    uniqueEntries(f.entries, "generic", "药剂", ctx);
   });
 export type IracFracFile = z.infer<typeof iracFracFileSchema>;
 
@@ -1307,7 +1114,7 @@ export type SharedFilePath = (typeof SHARED_FILE_SPECS)[number]["path"];
 export const OPTIONAL_SHARED_FILE_SPECS = [{ path: "legal-prohibitions.json", layer: "shared" }] as const;
 export type OptionalSharedFilePath = (typeof OPTIONAL_SHARED_FILE_SPECS)[number]["path"];
 
-const PACK_SCHEMAS: Record<string, z.ZodType> = {
+const PACK_SCHEMAS = {
   "entities.json": entitiesFileSchema,
   "l0-lexicon.json": l0FileSchema,
   "l1-non-disease.json": l1FileSchema,
@@ -1320,15 +1127,15 @@ const PACK_SCHEMAS: Record<string, z.ZodType> = {
   "l3-registrations.json": registrationsFileSchema,
   "l3-neighborhood.json": neighborhoodFileSchema,
   "l4-phenology.json": l4FileSchema,
-};
+} satisfies Record<PackFilePath | OptionalPackFilePath, z.ZodType>;
 
-const SHARED_SCHEMAS: Record<string, z.ZodType> = {
+const SHARED_SCHEMAS = {
   "banlist.json": banlistFileSchema,
   "legal-prohibitions.json": legalProhibitionsFileSchema,
   "pesticide-aliases.json": pesticideAliasesFileSchema,
   "irac-frac.json": iracFracFileSchema,
   "authority-sources.json": authoritySourcesFileSchema,
-};
+} satisfies Record<SharedFilePath | OptionalSharedFilePath, z.ZodType>;
 
 /** 每个文件的记录数口径（manifest.files[].records 必须与之一致）。 */
 export function recordCountFor(pathName: string, data: unknown): number | undefined {
@@ -1459,152 +1266,113 @@ function requireEntity(
   }
 }
 
-export function validateCropPack(crop: Crop, files: Record<string, unknown>): ValidationResult {
-  const errors: ValidationError[] = [];
-  const label = (name: string) => `${crop}/${name}`;
+const CROP_FILES = [...PACK_FILE_SPECS, ...OPTIONAL_PACK_FILE_SPECS];
+const SHARED_FILES = [...SHARED_FILE_SPECS, ...OPTIONAL_SHARED_FILE_SPECS];
+type Partition = Crop | "shared";
+type RawFiles = Record<string, unknown>;
+type ParsedFiles<S extends Record<string, z.ZodType>, K extends keyof S> = { [P in K]: z.infer<S[P]> };
+type CropFiles = ParsedFiles<typeof PACK_SCHEMAS, PackFilePath> & Partial<ParsedFiles<typeof PACK_SCHEMAS, OptionalPackFilePath>>;
+type SharedFiles = ParsedFiles<typeof SHARED_SCHEMAS, SharedFilePath> & Partial<ParsedFiles<typeof SHARED_SCHEMAS, OptionalSharedFilePath>>;
+
+/** 目录加载与独立校验走同一套规则。校验值取原始 JSON，供检索的记录取含默认值的解析结果。 */
+function parsePartition(partition: Partition, files: RawFiles, errors: ValidationError[]) {
+  const shared = partition === "shared";
+  const label = (name: string) => `${partition}/${name}`;
+  const specs = shared ? SHARED_FILES : CROP_FILES;
+  const required = shared ? SHARED_FILE_SPECS : PACK_FILE_SPECS;
+  const schemas: Record<string, z.ZodType> = shared ? SHARED_SCHEMAS : PACK_SCHEMAS;
   const parsed = new Map<string, unknown>();
-  const requiredPaths = new Set<string>(PACK_FILE_SPECS.map((s) => s.path));
-  const allSpecs = [...PACK_FILE_SPECS, ...OPTIONAL_PACK_FILE_SPECS];
-  const knownPaths = new Set<string>(allSpecs.map((s) => s.path));
-
-  for (const name of Object.keys(files)) {
-    if (name === "manifest.json") continue;
-    if (!knownPaths.has(name)) {
-      errors.push(issue(label(name), "$", `未知的作物层文件「${name}」；契约文件见 PACK_FILE_SPECS / OPTIONAL_PACK_FILE_SPECS`, "unknown-file"));
-    }
-  }
-
-  let manifest: CropManifest | undefined;
-  const manifestRaw = files["manifest.json"];
-  if (manifestRaw === undefined) {
-    errors.push(issue(label("manifest.json"), "$", "缺少 manifest.json", "missing-file"));
+  const manifestFile = label("manifest.json");
+  const rawManifest = files["manifest.json"];
+  let manifest: CropManifest | SharedManifest | undefined;
+  if (rawManifest === undefined) {
+    errors.push(issue(manifestFile, "$", "缺少 manifest.json", "missing-file"));
   } else {
-    manifest = parseFile(label("manifest.json"), cropManifestSchema, manifestRaw, errors);
-    if (manifest && manifest.crop !== crop) {
-      errors.push(issue(label("manifest.json"), "crop", `manifest.crop=${manifest.crop} 与目录作物 ${crop} 不一致`, "crop-mismatch"));
+    manifest = shared
+      ? parseFile(manifestFile, sharedManifestSchema, rawManifest, errors)
+      : parseFile(manifestFile, cropManifestSchema, rawManifest, errors);
+    if (manifest?.partition === "pack" && manifest.crop !== partition) {
+      errors.push(issue(manifestFile, "crop", `manifest.crop=${manifest.crop} 与目录作物 ${partition} 不一致`, "crop-mismatch"));
     }
   }
-
-  for (const spec of allSpecs) {
-    const raw = files[spec.path];
-    if (raw === undefined) {
-      if (requiredPaths.has(spec.path)) {
-        errors.push(issue(label(spec.path), "$", `缺少必需层文件 ${spec.path}`, "missing-file"));
-      }
+  for (const name of Object.keys(files)) {
+    if (name !== "manifest.json" && !Object.hasOwn(schemas, name)) {
+      errors.push(issue(label(name), "$", `未知的分区文件「${name}」`, "unknown-file"));
+    }
+  }
+  const listed = new Set(manifest?.files.map((f) => f.path));
+  for (const spec of specs) {
+    const name = spec.path;
+    const isRequired = required.some((r) => r.path === name);
+    if (manifest && !listed.has(name)) {
+      if (isRequired) errors.push(issue(manifestFile, "files", `manifest.files 缺少必需文件 ${name}`, "missing-file"));
+      else if (files[name] !== undefined) errors.push(issue(manifestFile, "files", `文件 ${name} 存在但未列入 manifest.files`, "manifest-mismatch"));
+    }
+    if (files[name] === undefined) {
+      if (isRequired || listed.has(name)) errors.push(issue(label(name), "$", `缺少文件 ${name}`, "missing-file"));
       continue;
     }
-    const schema = PACK_SCHEMAS[spec.path];
-    if (!schema) continue;
-    const data = parseFile(label(spec.path), schema, raw, errors);
-    if (data !== undefined) parsed.set(spec.path, data);
+    const data = parseFile(label(name), schemas[name]!, files[name], errors);
+    if (data === undefined) continue;
+    parsed.set(name, data);
+    if (!manifest) continue;
+    const meta = data as { version: string; versionDate: string; crop?: string };
+    for (const key of ["version", "versionDate"] as const) {
+      if (meta[key] !== manifest[key]) {
+        errors.push(issue(label(name), key, `文件 ${key}=${meta[key]} 与 manifest.${key}=${manifest[key]} 不一致`, "version-mismatch"));
+      }
+    }
+    if (meta.crop !== undefined && meta.crop !== partition) {
+      errors.push(issue(label(name), "crop", `文件 crop=${meta.crop} 与目录作物 ${partition} 不一致`, "crop-mismatch"));
+    }
   }
-
   if (manifest) {
-    const seen = new Set<string>();
     manifest.files.forEach((mf, i) => {
-      const p = `files[${i}]`;
-      if (seen.has(mf.path)) {
-        errors.push(issue(label("manifest.json"), `${p}.path`, `manifest.files 重复列出 ${mf.path}`, "duplicate-file"));
-      }
-      seen.add(mf.path);
-      const spec = allSpecs.find((s) => s.path === mf.path);
+      const spec = specs.find((s) => s.path === mf.path);
       if (!spec) {
-        errors.push(issue(label("manifest.json"), `${p}.path`, `manifest 列出的文件 ${mf.path} 不是合法的作物层文件`, "unknown-file"));
-      } else {
-        if (mf.layer !== spec.layer) {
-          errors.push(issue(label("manifest.json"), `${p}.layer`, `layer 应为 ${spec.layer}（${mf.path}）`, "manifest-mismatch"));
-        }
-        const expectedTable = "table" in spec ? spec.table : undefined;
-        if (expectedTable === undefined) {
-          if (mf.table !== undefined) {
-            errors.push(issue(label("manifest.json"), `${p}.table`, `${mf.path} 不属于 L3 分表，不应有 table`, "manifest-mismatch"));
-          }
-        } else if (mf.table !== expectedTable) {
-          errors.push(issue(label("manifest.json"), `${p}.table`, `table 应为 ${expectedTable}（${mf.path}）`, "manifest-mismatch"));
-        }
+        errors.push(issue(manifestFile, `files[${i}].path`, `manifest 列出未知文件 ${mf.path}`, "unknown-file"));
+        return;
       }
-      const raw = files[mf.path];
-      if (raw !== undefined) {
-        const count = recordCountFor(mf.path, raw);
-        if (count !== undefined && count !== mf.records) {
-          errors.push(
-            issue(
-              label("manifest.json"),
-              `${p}.records`,
-              `manifest 记录数 ${mf.records} 与实际记录数 ${count} 不一致（${mf.path}）`,
-              "manifest-mismatch",
-            ),
-          );
-        }
+      const table = "table" in spec ? spec.table : undefined;
+      if (mf.layer !== spec.layer) errors.push(issue(manifestFile, `files[${i}].layer`, `${mf.path} 的 layer 应为 ${spec.layer}`, "manifest-mismatch"));
+      if (mf.table !== table) errors.push(issue(manifestFile, `files[${i}].table`, `${mf.path} 的 table 应为 ${table ?? "空"}`, "manifest-mismatch"));
+      const count = recordCountFor(mf.path, files[mf.path]);
+      if (count !== undefined && count !== mf.records) {
+        errors.push(issue(manifestFile, `files[${i}].records`, `manifest 记录数 ${mf.records} 与实际记录数 ${count} 不一致（${mf.path}）`, "manifest-mismatch"));
       }
     });
-    for (const p of requiredPaths) {
-      if (!seen.has(p)) {
-        errors.push(issue(label("manifest.json"), "files", `manifest.files 缺少必需层文件 ${p}`, "missing-file"));
-      }
-    }
-    for (const name of Object.keys(files)) {
-      if (name === "manifest.json") continue;
-      if (knownPaths.has(name) && !seen.has(name)) {
-        errors.push(issue(label("manifest.json"), "files", `文件 ${name} 存在但未列入 manifest.files`, "manifest-mismatch"));
-      }
-    }
-
-    for (const spec of allSpecs) {
-      const data = parsed.get(spec.path);
-      if (!data) continue;
-      const meta = data as { version?: string; versionDate?: string; crop?: string };
-      if (meta.version !== undefined && meta.version !== manifest.version) {
-        errors.push(
-          issue(label(spec.path), "version", `文件 version=${meta.version} 与 manifest.version=${manifest.version} 不一致`, "version-mismatch"),
-        );
-      }
-      if (meta.versionDate !== undefined && meta.versionDate !== manifest.versionDate) {
-        errors.push(
-          issue(
-            label(spec.path),
-            "versionDate",
-            `文件 versionDate=${meta.versionDate} 与 manifest.versionDate=${manifest.versionDate} 不一致`,
-            "version-mismatch",
-          ),
-        );
-      }
-      if (meta.crop !== undefined && meta.crop !== crop) {
-        errors.push(issue(label(spec.path), "crop", `文件 crop=${meta.crop} 与目录作物 ${crop} 不一致`, "crop-mismatch"));
-      }
-    }
-
-    const listed: Record<string, unknown> = {};
-    let allPresent = true;
-    for (const mf of manifest.files) {
-      const raw = files[mf.path];
-      if (raw === undefined) {
-        allPresent = false;
-        continue;
-      }
-      listed[mf.path] = raw;
-    }
-    if (allPresent) {
-      const actual = computeFilesChecksum(listed);
+    if (manifest.files.every(({ path }) => files[path] !== undefined)) {
+      const actual = computeFilesChecksum(Object.fromEntries(manifest.files.map(({ path }) => [path, files[path]])));
       if (actual !== manifest.build.checksum) {
-        errors.push(
-          issue(
-            label("manifest.json"),
-            "build.checksum",
-            `构建校验值不匹配：manifest=${manifest.build.checksum} 实际=${actual}`,
-            "checksum-mismatch",
-          ),
-        );
+        errors.push(issue(manifestFile, "build.checksum", `构建校验值不匹配：manifest=${manifest.build.checksum} 实际=${actual}`, "checksum-mismatch"));
       }
     }
   }
+  if (shared) {
+    const ban = parsed.get("banlist.json") as BanlistFile | undefined;
+    const legal = parsed.get("legal-prohibitions.json") as LegalProhibitionsFile | undefined;
+    if (ban && !ban.legalProhibitions?.length && !legal?.entries.length) {
+      errors.push(issue(label("banlist.json"), "legalProhibitions", "共享分区必须提供至少一条法律禁止性条款（banlist.legalProhibitions 或 legal-prohibitions.json）", "missing-legal-prohibitions"));
+    }
+  } else {
+    crossCheckCrop(parsed, errors, label);
+  }
+  return { manifest, layers: Object.fromEntries(parsed) };
+}
 
-  crossCheckCrop(crop, parsed, errors, label);
-  return { ok: errors.length === 0, errors };
+export function validateCropPack(crop: Crop, files: RawFiles): ValidationResult {
+  const errors: ValidationError[] = [];
+  parsePartition(crop, files, errors);
+  return { ok: !errors.length, errors };
+}
+
+export function validateSharedPartition(files: RawFiles): ValidationResult {
+  const errors: ValidationError[] = [];
+  parsePartition("shared", files, errors);
+  return { ok: !errors.length, errors };
 }
 
 function crossCheckCrop(
-  _crop: Crop,
   parsed: Map<string, unknown>,
   errors: ValidationError[],
   label: (file: string) => string,
@@ -1699,157 +1467,6 @@ function crossCheckCrop(
 }
 
 // ---------------------------------------------------------------------------
-// 跨文件校验：共享分区
-// ---------------------------------------------------------------------------
-
-export function validateSharedPartition(files: Record<string, unknown>): ValidationResult {
-  const errors: ValidationError[] = [];
-  const label = (name: string) => `shared/${name}`;
-  const requiredPaths = new Set<string>(SHARED_FILE_SPECS.map((s) => s.path));
-  const optionalPaths = new Set<string>(OPTIONAL_SHARED_FILE_SPECS.map((s) => s.path));
-  const knownPaths = new Set<string>([...requiredPaths, ...optionalPaths]);
-
-  for (const name of Object.keys(files)) {
-    if (name === "manifest.json") continue;
-    if (!knownPaths.has(name)) {
-      errors.push(issue(label(name), "$", `未知的共享文件「${name}」；契约文件见 SHARED_FILE_SPECS`, "unknown-file"));
-    }
-  }
-
-  let manifest: SharedManifest | undefined;
-  const manifestRaw = files["manifest.json"];
-  if (manifestRaw === undefined) {
-    errors.push(issue(label("manifest.json"), "$", "缺少 manifest.json", "missing-file"));
-  } else {
-    manifest = parseFile(label("manifest.json"), sharedManifestSchema, manifestRaw, errors);
-  }
-
-  const parsed = new Map<string, unknown>();
-  for (const spec of [...SHARED_FILE_SPECS, ...OPTIONAL_SHARED_FILE_SPECS]) {
-    const raw = files[spec.path];
-    if (raw === undefined) {
-      if (requiredPaths.has(spec.path)) {
-        errors.push(issue(label(spec.path), "$", `缺少必需共享文件 ${spec.path}`, "missing-file"));
-      }
-      continue;
-    }
-    const schema = SHARED_SCHEMAS[spec.path];
-    if (!schema) continue;
-    const data = parseFile(label(spec.path), schema, raw, errors);
-    if (data !== undefined) parsed.set(spec.path, data);
-  }
-
-  if (manifest) {
-    const seen = new Set<string>();
-    manifest.files.forEach((mf, i) => {
-      const p = `files[${i}]`;
-      if (seen.has(mf.path)) {
-        errors.push(issue(label("manifest.json"), `${p}.path`, `manifest.files 重复列出 ${mf.path}`, "duplicate-file"));
-      }
-      seen.add(mf.path);
-      if (!knownPaths.has(mf.path)) {
-        errors.push(issue(label("manifest.json"), `${p}.path`, `manifest 列出的文件 ${mf.path} 不是合法的共享文件`, "unknown-file"));
-      }
-      if (mf.layer !== "shared") {
-        errors.push(issue(label("manifest.json"), `${p}.layer`, `共享文件 layer 应为 shared（${mf.path}）`, "manifest-mismatch"));
-      }
-      if (mf.table !== undefined) {
-        errors.push(issue(label("manifest.json"), `${p}.table`, `共享文件不应有 table（${mf.path}）`, "manifest-mismatch"));
-      }
-      const raw = files[mf.path];
-      if (raw !== undefined) {
-        const count = recordCountFor(mf.path, raw);
-        if (count !== undefined && count !== mf.records) {
-          errors.push(
-            issue(
-              label("manifest.json"),
-              `${p}.records`,
-              `manifest 记录数 ${mf.records} 与实际记录数 ${count} 不一致（${mf.path}）`,
-              "manifest-mismatch",
-            ),
-          );
-        }
-      }
-    });
-    for (const p of requiredPaths) {
-      if (!seen.has(p)) {
-        errors.push(issue(label("manifest.json"), "files", `manifest.files 缺少必需共享文件 ${p}`, "missing-file"));
-      }
-    }
-    for (const name of Object.keys(files)) {
-      if (name === "manifest.json") continue;
-      if (knownPaths.has(name) && !seen.has(name)) {
-        errors.push(issue(label("manifest.json"), "files", `文件 ${name} 存在但未列入 manifest.files`, "manifest-mismatch"));
-      }
-    }
-
-    for (const spec of [...SHARED_FILE_SPECS, ...OPTIONAL_SHARED_FILE_SPECS]) {
-      const data = parsed.get(spec.path);
-      if (!data) continue;
-      const meta = data as { version?: string; versionDate?: string };
-      if (meta.version !== undefined && meta.version !== manifest.version) {
-        errors.push(
-          issue(label(spec.path), "version", `文件 version=${meta.version} 与 manifest.version=${manifest.version} 不一致`, "version-mismatch"),
-        );
-      }
-      if (meta.versionDate !== undefined && meta.versionDate !== manifest.versionDate) {
-        errors.push(
-          issue(
-            label(spec.path),
-            "versionDate",
-            `文件 versionDate=${meta.versionDate} 与 manifest.versionDate=${manifest.versionDate} 不一致`,
-            "version-mismatch",
-          ),
-        );
-      }
-    }
-
-    const listed: Record<string, unknown> = {};
-    let allPresent = true;
-    for (const mf of manifest.files) {
-      const raw = files[mf.path];
-      if (raw === undefined) {
-        allPresent = false;
-        continue;
-      }
-      listed[mf.path] = raw;
-    }
-    if (allPresent) {
-      const actual = computeFilesChecksum(listed);
-      if (actual !== manifest.build.checksum) {
-        errors.push(
-          issue(
-            label("manifest.json"),
-            "build.checksum",
-            `构建校验值不匹配：manifest=${manifest.build.checksum} 实际=${actual}`,
-            "checksum-mismatch",
-          ),
-        );
-      }
-    }
-  }
-
-  const banlist = parsed.get("banlist.json") as BanlistFile | undefined;
-  const legalFile = parsed.get("legal-prohibitions.json") as LegalProhibitionsFile | undefined;
-  if (banlist && legalFile) {
-    const total = (banlist.legalProhibitions?.length ?? 0) + legalFile.entries.length;
-    if (total === 0) {
-      errors.push(
-        issue(label("banlist.json"), "legalProhibitions", "共享分区必须提供至少一条法律禁止性条款（banlist.legalProhibitions 或 legal-prohibitions.json）", "missing-legal-prohibitions"),
-      );
-    }
-  } else if (banlist) {
-    if ((banlist.legalProhibitions?.length ?? 0) === 0) {
-      errors.push(
-        issue(label("banlist.json"), "legalProhibitions", "共享分区必须提供至少一条法律禁止性条款（banlist.legalProhibitions 或独立 legal-prohibitions.json）", "missing-legal-prohibitions"),
-      );
-    }
-  }
-
-  return { ok: errors.length === 0, errors };
-}
-
-// ---------------------------------------------------------------------------
 // 整库校验入口（加载器 / 构建脚本 / 测试共用）
 // ---------------------------------------------------------------------------
 
@@ -1876,35 +1493,45 @@ export function validateKnowledgeBundle(bundle: KnowledgeBundle): ValidationResu
   return { ok: errors.length === 0, errors };
 }
 
-/** 从磁盘目录（assets/knowledge）读取 shared + 三作物并校验；JSON 解析失败也定位到文件。 */
-export function validateKnowledgeDir(rootDir: string): ValidationResult {
+/** 一次读取和解析；只在全库通过校验后暴露类型化记录。 */
+export function readKnowledgeDir(rootDir: string) {
   const errors: ValidationError[] = [];
-  const readFiles = (dir: string, names: readonly string[], prefix: string): Record<string, unknown> => {
-    const out: Record<string, unknown> = {};
-    for (const name of names) {
-      const p = path.join(dir, name);
-      if (!existsSync(p)) continue;
+  const raw: Record<string, RawFiles> = {};
+  function read(partition: Partition) {
+    const files: RawFiles = {};
+    const specs = partition === "shared" ? SHARED_FILES : CROP_FILES;
+    for (const name of ["manifest.json", ...specs.map((s) => s.path)]) {
+      const file = path.join(rootDir, partition, name);
+      if (!existsSync(file)) continue;
       try {
-        out[name] = JSON.parse(readFileSync(p, "utf8")) as unknown;
+        const data: unknown = JSON.parse(readFileSync(file, "utf8"));
+        if (data === null || typeof data !== "object" || Array.isArray(data)) {
+          errors.push(issue(partition + "/" + name, "$", "顶层必须是 JSON 对象", "invalid-json"));
+        } else files[name] = data;
       } catch (err) {
-        errors.push(issue(`${prefix}/${name}`, "$", `JSON 解析失败：${(err as Error).message}`, "invalid-json"));
+        errors.push(issue(partition + "/" + name, "$", `JSON 解析失败：${(err as Error).message}`, "invalid-json"));
       }
     }
-    return out;
-  };
-
-  const sharedNames = ["manifest.json", ...SHARED_FILE_SPECS.map((s) => s.path), ...OPTIONAL_SHARED_FILE_SPECS.map((s) => s.path)];
-  const bundle: KnowledgeBundle = {
-    shared: readFiles(path.join(rootDir, "shared"), sharedNames, "shared"),
-    packs: {},
-  };
-  const packs: Partial<Record<Crop, Record<string, unknown>>> = {};
-  for (const crop of CROPS) {
-    const names = ["manifest.json", ...PACK_FILE_SPECS.map((s) => s.path), ...OPTIONAL_PACK_FILE_SPECS.map((s) => s.path)];
-    packs[crop] = readFiles(path.join(rootDir, crop), names, crop);
+    raw[partition] = files;
+    return parsePartition(partition, files, errors);
   }
-  bundle.packs = packs;
+  const shared = read("shared");
+  const packs = Object.fromEntries(CROPS.map((crop) => [crop, read(crop).layers]));
+  if (errors.length) throw new KnowledgeSchemaError(errors);
+  return {
+    raw,
+    manifest: shared.manifest as SharedManifest,
+    shared: shared.layers as SharedFiles,
+    packs: packs as Record<Crop, CropFiles>,
+  };
+}
 
-  const result = validateKnowledgeBundle(bundle);
-  return { ok: errors.length === 0 && result.ok, errors: [...errors, ...result.errors] };
+export function validateKnowledgeDir(rootDir: string): ValidationResult {
+  try {
+    readKnowledgeDir(rootDir);
+    return { ok: true, errors: [] };
+  } catch (err) {
+    if (err instanceof KnowledgeSchemaError) return { ok: false, errors: err.errors };
+    throw err;
+  }
 }

@@ -17,7 +17,7 @@ export interface AgentCommandDeps {
 
 const paramsSchemas = m2aCommands;
 
-/** 投影保留每个事件，仅在跨进程传输前合并一帧内的同一行，保持追加顺序。 */
+/** 投影可能同时返回同一行的追加和更新，跨进程传输前合并成单次操作，保持追加顺序。 */
 function batchRows(deltas: RowDelta[]): RowDelta[] {
   if (deltas.length < 2) return deltas;
   const batch = new Map<number, RowDelta>();
@@ -34,52 +34,36 @@ export function createAgentCommandHandler(deps: AgentCommandDeps): {
   resolveBridge(id: number, payload: unknown): void;
   hasSession(sessionId: string): boolean;
 } {
-  let bridge: Bridge | null = null;
+  let ready = false;
   const pendingBridge = new Map<number, (v: unknown) => void>();
   let bridgeReqId = 1;
   const sessions = new Map<string, SessionRuntime>();
 
-  const bridgeCall = <T>(cmd: string, params: Record<string, unknown>): Promise<T> => {
+  async function call<T>(cmd: string, params: Record<string, unknown>): Promise<T> {
+    if (!ready) throw new Error("桥未就绪");
     const id = bridgeReqId++;
-    deps.sendBridgeRequest(id, cmd, params);
-    return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
-        pendingBridge.delete(id);
-        reject(new Error(`桥请求超时（${cmd}）`));
-      }, 60_000);
-      pendingBridge.set(id, (v) => {
-        clearTimeout(timer);
-        const res = v as { ok: boolean; result?: unknown; error?: { message: string } };
-        if (res?.ok) resolve(res.result as T);
-        else reject(new Error(res?.error?.message ?? "桥请求失败"));
-      });
+    const { promise, resolve, reject } = Promise.withResolvers<T>();
+    const timer = setTimeout(() => reject(new Error(`桥请求超时（${cmd}）`)), 60_000);
+    pendingBridge.set(id, (v) => {
+      const res = v as { ok: boolean; result?: unknown; error?: { message: string } };
+      if (res?.ok) resolve(res.result as T);
+      else reject(new Error(res?.error?.message ?? "桥请求失败"));
     });
-  };
+    try {
+      deps.sendBridgeRequest(id, cmd, params);
+      return await promise;
+    } finally {
+      clearTimeout(timer);
+      pendingBridge.delete(id);
+    }
+  }
 
-  /** 唯一的 Bridge 构造处：wire 命令名与返回类型集中在这里，调用方只看见 Bridge。 */
-  const createBridge = (call: typeof bridgeCall): Bridge => ({
-    kbSearch: (p) => call<KbSearchResult[]>("kb.search", { ...p }),
-    redlineCheck: (p) => call<RedlineCheckResult>("redline.check", { ...p }),
+  const bridge: Bridge = {
+    kbSearch: (p) => call<KbSearchResult[]>("kb.search", p),
+    redlineCheck: (p) => call<RedlineCheckResult>("redline.check", p),
     memoryRecall: (sessionId, memoryId) => call<MemoryRecallResult | null>("memory.recall", { sessionId, memoryId }),
     mcpCall: (sessionId, serverId, tool, args) => call<McpCallResult>("mcp.call", { sessionId, serverId, tool, args }),
     assetRead: (sessionId, assetId) => call<AssetReadResult | null>("asset.read", { sessionId, assetId }),
-  });
-
-  // hello 先于 session.open；bridge 未注入前调用直接抛错，避免每个会话复制一份闭包
-  const requireBridge = (): Bridge => {
-    if (!bridge) throw new Error("桥未就绪");
-    return bridge;
-  };
-  const lazyBridge: Bridge = {
-    kbSearch: (p) => requireBridge().kbSearch(p),
-    redlineCheck: (p) => {
-      const bridge = requireBridge();
-      if (!bridge.redlineCheck) throw new Error("红线核对桥未就绪");
-      return bridge.redlineCheck(p);
-    },
-    memoryRecall: (sessionId, memoryId) => requireBridge().memoryRecall(sessionId, memoryId),
-    mcpCall: (sessionId, serverId, tool, args) => requireBridge().mcpCall(sessionId, serverId, tool, args),
-    assetRead: (sessionId, assetId) => requireBridge().assetRead(sessionId, assetId),
   };
 
   async function openSession(init: SessionInit): Promise<void> {
@@ -87,7 +71,7 @@ export function createAgentCommandHandler(deps: AgentCommandDeps): {
     const streamFn = process.env.AGRI_FAUX_STREAM === "1" ? createFauxStreamFn(smokeFauxScript()) : undefined;
     const runtime = new SessionRuntime(
       init,
-      lazyBridge,
+      bridge,
       {
         sendRows: (sessionId, deltas) => deps.sendEvent({ type: "rows", sessionId, transport: { mode: "deltas", deltas: batchRows(deltas) } }),
         sendStatus: (sessionId, status, errorMessage) =>
@@ -107,7 +91,7 @@ export function createAgentCommandHandler(deps: AgentCommandDeps): {
     switch (cmd) {
       case "hello": {
         paramsSchemas.hello.parse(params);
-        bridge = createBridge(bridgeCall);
+        ready = true;
         return {};
       }
       case "session.open": {
@@ -169,11 +153,7 @@ export function createAgentCommandHandler(deps: AgentCommandDeps): {
   return {
     execute,
     resolveBridge(id, payload) {
-      const waiter = pendingBridge.get(id);
-      if (waiter) {
-        pendingBridge.delete(id);
-        waiter(payload);
-      }
+      pendingBridge.get(id)?.(payload);
     },
     hasSession(sessionId) {
       return sessions.has(sessionId);

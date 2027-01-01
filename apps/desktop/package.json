@@ -9,6 +9,7 @@
     "build": "tsup && vite build && node scripts/assert-node-sqlite.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
+    "test:ui": "node scripts/ui-properties.mjs",
     "dev": "node scripts/dev.mjs",
     "start": "electron .",
     "smoke": "node scripts/smoke.mjs"

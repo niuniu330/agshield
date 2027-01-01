@@ -55,14 +55,14 @@ export async function request<K extends R2mCommand>(cmd: K, params?: R2mParams<K
   const p = port as MessagePort;
   const { promise, resolve, reject } = Promise.withResolvers<R2mResult<K>>();
   waiters.set(id, { resolve: resolve as (v: unknown) => void, reject });
-  p.postMessage({ t: "req", id, cmd, params });
-  setTimeout(() => {
-    if (waiters.has(id)) {
-      waiters.delete(id);
-      reject(new Error(`请求超时：${cmd}`));
-    }
-  }, 60_000);
-  return await promise;
+  const timer = setTimeout(() => reject(new Error(`请求超时：${cmd}`)), 60_000);
+  try {
+    p.postMessage({ t: "req", id, cmd, params });
+    return await promise;
+  } finally {
+    clearTimeout(timer);
+    waiters.delete(id);
+  }
 }
 
 export function isConnected(): boolean {

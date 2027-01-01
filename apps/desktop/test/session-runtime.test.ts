@@ -1,4 +1,5 @@
 /** 会话运行时（agent 子进程）：回合流、rowId 续接与消息上下文（ADR-0010/0022）。 */
+import fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 import { createFauxStreamFn, type AgentMessage, type StreamFn } from "@agri/harness";
 import { sessionInitSchema, type ConversationRow, type KbSearchResult, type RowDelta, type SessionInit } from "@agri/domain";
@@ -257,58 +258,31 @@ describe("SessionRuntime（回合流）", () => {
     expect(runtime.rowsSnapshot().map((r) => r.rowId)).toEqual([5, 6, 7, 8, 9, 10]);
   });
 
-  it("设备工具按会话所属工作区的设备配置注册（票 43）：默认区没有 get_sensor_data / get_camera_snapshot", async () => {
-    const captureNames: string[][] = [];
-    const capture: StreamFn = (_model, context) => {
-      captureNames.push(context.tools.map((t) => t.name));
-      return (async function* () {
-        yield { type: "start" as const };
-        yield { type: "text_delta" as const, text: "ok" };
-        yield {
-          type: "done" as const,
-          message: { role: "assistant" as const, content: [{ type: "text" as const, text: "ok" }], stopReason: "stop" as const, timestamp: Date.now() },
-        };
-      })();
-    };
-    const noDevices = new SessionRuntime(baseInit(), bridge, collectEvents().events, { streamFn: capture });
-    await noDevices.prompt({ turnId: "t1", text: "你好", assetIds: [], assetMeta: [] });
-    expect(captureNames[0]).not.toContain("get_sensor_data");
-    expect(captureNames[0]).not.toContain("get_camera_snapshot");
-
-    const sensorOnly = new SessionRuntime({ ...baseInit(), devices: { sensor: true, camera: false } }, bridge, collectEvents().events, { streamFn: capture });
-    await sensorOnly.prompt({ turnId: "t2", text: "环境如何", assetIds: [], assetMeta: [] });
-    expect(captureNames[1]).toContain("get_sensor_data");
-    expect(captureNames[1]).not.toContain("get_camera_snapshot");
-  });
-
-  it("默认区（无工作区）不向模型暴露 propose_memory；有工作区且开启记忆时暴露", async () => {
-    const { streamFn } = recordingStream();
-    const { events } = collectEvents();
-    const defaultRt = new SessionRuntime(baseInit(), bridge, events, { streamFn });
-    await defaultRt.prompt({ turnId: "t1", text: "你好", assetIds: [], assetMeta: [] });
-    expect(defaultRt.rowsSnapshot().some((r) => r.kind === "toolCall")).toBe(false);
-
-    // 直接看 toolset 的工具名：默认区 / 关闭记忆不含 propose_memory
-    const seenToolSets: string[][] = [];
-    const capture: StreamFn = (_model, context) => {
-      seenToolSets.push(context.tools.map((t) => t.name));
-      return (async function* () {
-        yield { type: "start" as const };
-        yield { type: "text_delta" as const, text: "ok" };
-        yield {
-          type: "done" as const,
-          message: { role: "assistant" as const, content: [{ type: "text" as const, text: "ok" }], stopReason: "stop" as const, timestamp: Date.now() },
-        };
-      })();
-    };
-    const rtDefault = new SessionRuntime(baseInit(), bridge, collectEvents().events, { streamFn: capture });
-    await rtDefault.prompt({ turnId: "t2", text: "hi", assetIds: [], assetMeta: [] });
-    expect(seenToolSets[0]).not.toContain("propose_memory");
-
-    const withWs = { ...baseInit(), workspace: { id: "w1", name: "东田", province: "湖南省" } };
-    const rtWs = new SessionRuntime(withWs, bridge, collectEvents().events, { streamFn: capture });
-    await rtWs.prompt({ turnId: "t3", text: "hi", assetIds: [], assetMeta: [] });
-    expect(seenToolSets[1]).toContain("propose_memory");
+  it("1250c84 · e0db058 · 4ff04f7 · 工具注册取决于会话的设备与记忆权限，后续回合采用最新模型", async () => {
+    const config = fc.record({ sensor: fc.boolean(), camera: fc.boolean(), workspace: fc.boolean(), memory: fc.boolean() });
+    await fc.assert(fc.asyncProperty(config, fc.array(fc.uuid(), { minLength: 1, maxLength: 4 }), async (flags, models) => {
+      const init = baseInit();
+      init.workspace = flags.workspace ? { id: "w1", name: "东田", province: "湖南省" } : null;
+      init.settings.memoryEnabled = flags.memory;
+      init.devices = { sensor: flags.sensor, camera: flags.camera };
+      const seen: string[] = [];
+      const { streamFn } = recordingStream();
+      const runtime = new SessionRuntime(init, bridge, collectEvents().events, {
+        streamFn(model, context, opts) {
+          seen.push(model.id);
+          const names = new Set(context.tools.map((t) => t.name));
+          expect(names.has("get_sensor_data")).toBe(flags.sensor);
+          expect(names.has("get_camera_snapshot")).toBe(flags.camera);
+          expect(names.has("propose_memory")).toBe(flags.workspace && flags.memory);
+          return streamFn(model, context, opts);
+        },
+      });
+      for (const model of models) {
+        await runtime.prompt({ turnId: model, model: { ...init.model, model }, text: "hi", assetIds: [], assetMeta: [] });
+      }
+      expect(seen).toEqual(models);
+      expect(runtime.rowsSnapshot().every((r) => r.kind !== "toolCall" && (r.kind !== "assistantText" || r.status === "done"))).toBe(true);
+    }), { numRuns: 45 });
   });
 
   it("第二回合的 LLM 上下文包含第一回合的回答；open 时从历史重建", async () => {
@@ -392,7 +366,10 @@ describe("SessionRuntime（回合流）", () => {
     await entered;
     await expect(runtime.prompt({ turnId: "t2", text: "第二问", assetIds: [], assetMeta: [] })).rejects.toThrow("正在生成");
     expect(runtime.isRunning()).toBe(true);
+    const closing = runtime.close();
     await runtime.close();
+    expect(runtime.isRunning()).toBe(false);
+    await closing;
     await p1;
     expect(runtime.isRunning()).toBe(false);
     expect(calls).toBe(1);
@@ -402,4 +379,31 @@ describe("SessionRuntime（回合流）", () => {
     expect(assistantRows[0]).toMatchObject({ kind: "assistantText", status: "interrupted", text: "半句" });
     expect(rows.some((d) => d.op === "upserted" && d.row.kind === "assistantText" && d.row.status === "interrupted")).toBe(true);
   });
+});
+
+it("68462d2 · 报告暂缓期间任意时刻取消都会立即按序清空，idle 后没有迟到的增量", async () => {
+  vi.useFakeTimers();
+  try {
+    await fc.assert(fc.asyncProperty(fc.integer({ min: 1, max: 1999 }), async (elapsed) => {
+      const streamFn = createFauxStreamFn([
+        { toolCall: { id: "r1", name: "report_diagnosis", arguments: { entity: "A", crop: "水稻", confidence: 0.8 } } },
+        { text: "结论" },
+      ]);
+      const { events, rows, statuses } = collectEvents();
+      const runtime = new SessionRuntime(baseInit(), bridge, events, { streamFn });
+      const run = runtime.prompt({ turnId: "t", text: "hi", assetIds: [], assetMeta: [] });
+      await vi.advanceTimersByTimeAsync(elapsed);
+      expect(runtime.isRunning()).toBe(true);
+      runtime.abortRun();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(runtime.isRunning()).toBe(false);
+      await run;
+      const kinds = rows.filter((d) => d.op === "appended").map((d) => d.row.kind);
+      expect(kinds).toEqual(["userInput", "toolCall", "diagnosis", "assistantText"]);
+      expect(statuses.map((s) => s.status)).toEqual(["streaming", "idle"]);
+      expect(vi.getTimerCount()).toBe(0);
+    }), { numRuns: 16 });
+  } finally {
+    vi.useRealTimers();
+  }
 });

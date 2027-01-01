@@ -1,4 +1,5 @@
 /** ui-prefs：有类型界面偏好（默认值、夹取、旧键兼容、空存储安全）。 */
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { createUiPrefs, UI_PREF_LIMITS } from "../src/ui-prefs.js";
 
@@ -77,4 +78,21 @@ describe("createUiPrefs", () => {
     expect(prefs.get("uiSize")).toBe(14);
     expect(() => prefs.set("uiSize", 16)).not.toThrow();
   });
+});
+
+it("d36fc6a · 33d4fb0 · 任意旧存储读取和写入都夹在允许区间，重复读写幂等", () => {
+  fc.assert(fc.property(fc.constantFrom("paneWidth", "sideWidth", "uiSize"), fc.double(), fc.string(), fc.boolean(), (key, n, raw, flag) => {
+    const storage = memStorage({ ["agri.ui." + key]: raw });
+    const prefs = createUiPrefs(storage);
+    const { min, max, fallback } = UI_PREF_LIMITS[key];
+    const expected = (x: number) => Number.isFinite(x) ? Math.max(min, Math.min(max, x)) : fallback;
+    expect(prefs.get(key)).toBe(expected(Number(raw)));
+    prefs.set(key, n);
+    expect(prefs.get(key)).toBe(expected(n));
+    prefs.set(key, prefs.get(key));
+    expect(prefs.get(key)).toBe(expected(n));
+    prefs.set("showReasoning", flag);
+    expect(storage.data.get("agri.ui.showReasoning")).toBe(flag ? "on" : "off");
+    expect(prefs.get("showReasoning")).toBe(flag);
+  }));
 });

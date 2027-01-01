@@ -11,44 +11,21 @@
  * 2026-12-25 迁移完成：只加载新布局（shared/ + {rice,wheat,maize}/ + manifest.json），
  * 校验失败直接抛 KnowledgeSchemaError；根目录旧 rice-*.json 已删除，legacy adapter 已移除。
  */
-import { readFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
-import path from "node:path";
-import { z, type ZodType } from "zod";
 import { CROP_LABELS, KB_CROPS as CROPS, type OfficialKbSearchRequest } from "@agri/domain";
 import type { Db, KbSearchResultLike, RedlineCheckResult } from "./types.js";
-import { getKv, setKv } from "../db.js";
+import { getKv, inTx, setKv } from "../db.js";
 import {
-  KnowledgeSchemaError,
+  readKnowledgeDir,
   OPTIONAL_PACK_FILE_SPECS,
   OPTIONAL_SHARED_FILE_SPECS,
   PACK_FILE_SPECS,
   SHARED_FILE_SPECS,
-  authoritySourcesFileSchema,
-  banlistFileSchema,
   canonicalStringify,
-  dosesFileSchema,
-  entitiesFileSchema,
-  gapSchema,
-  iracFracFileSchema,
-  l0FileSchema,
-  l1FileSchema,
-  l2FileSchema,
-  l4FileSchema,
-  legalProhibitionsFileSchema,
-  mrlFileSchema,
-  neighborhoodFileSchema,
-  pesticideAliasesFileSchema,
-  recommendationsFileSchema,
-  registrationsFileSchema,
-  resistanceFileSchema,
-  sharedManifestSchema,
-  thresholdsFileSchema,
-  validateKnowledgeBundle,
   type BanlistFile,
   type Crop,
   type Layer,
-  type ValidationError,
+  type Gap,
 } from "./schema.js";
 import { buildAliasMap, compileBanIndex, judgeL1, normalizeSubstance, type BanIndex } from "./judge.js";
 
@@ -109,9 +86,8 @@ interface BanlistSummary {
 }
 
 interface Snapshot {
-  source: "v2";
   entities: KbEntity[];
-  ban: BanlistSummary & { versionDate?: string };
+  ban: BanlistSummary;
   version: string;
   rows: FtsRow[];
   /** 药名别名 → 标准名；activeIngredient 检索时归一化用（drug alias normalization）。 */
@@ -157,9 +133,6 @@ const FTS_COLUMNS = [
   ["registrationNumber", "registration_number"],
   ["foodCategory", "food_category"],
 ] as const satisfies ReadonlyArray<readonly [keyof FtsRow, string]>;
-
-const SELECT_COLS =
-  "id, title, text, ref, library, partition, version_date, entity, crop, layer, entity_id, active_ingredient, registration_number, food_category";
 
 /** 迁移期兼容：旧调用不传 crop 时按 rice 解析。 */
 function compatCrop(crop: Crop | undefined): Crop {
@@ -217,87 +190,7 @@ function firstCitationRef(entry: { citations: Array<{ ref: string }> }): string 
 // 新布局（v2）：manifest 驱动 + 严格校验
 // ---------------------------------------------------------------------------
 
-type Json = Record<string, unknown>;
-
-interface V2Partitions {
-  shared: Record<string, unknown>;
-  packs: Record<Crop, Record<string, unknown>>;
-}
-
-/** 文件级元数据（校验已保证存在）：仅用于把顶层 gaps 索引为可检索的缺口声明行。 */
-const fileGapMetaSchema = z.object({
-  version: z.string(),
-  versionDate: z.string(),
-  gaps: z.array(gapSchema),
-});
-
-function hasNewLayout(knowledgeDir: string): boolean {
-  if (existsSync(path.join(knowledgeDir, "shared", "manifest.json"))) return true;
-  return CROPS.some((crop) => existsSync(path.join(knowledgeDir, crop, "manifest.json")));
-}
-
-function readJsonFile(absPath: string, fileLabel: string, errors: ValidationError[]): Json | undefined {
-  if (!existsSync(absPath)) return undefined;
-  try {
-    const parsed = JSON.parse(readFileSync(absPath, "utf8")) as unknown;
-    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
-      errors.push({ file: fileLabel, path: "$", message: "顶层必须是 JSON 对象", code: "invalid-json" });
-      return undefined;
-    }
-    return parsed as Json;
-  } catch (err) {
-    errors.push({ file: fileLabel, path: "$", message: `JSON 解析失败：${(err as Error).message}`, code: "invalid-json" });
-    return undefined;
-  }
-}
-
-function readPartition(
-  knowledgeDir: string,
-  partition: string,
-  names: readonly string[],
-  errors: ValidationError[],
-): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const name of names) {
-    const data = readJsonFile(path.join(knowledgeDir, partition, name), `${partition}/${name}`, errors);
-    if (data !== undefined) out[name] = data;
-  }
-  return out;
-}
-
-/** 读取整个 v2 布局：先批量读 JSON（解析错误也定位到文件），再整库校验；任何错误都抛出带文件+记录路径的异常。 */
-function readV2Partitions(knowledgeDir: string): V2Partitions {
-  const errors: ValidationError[] = [];
-  const shared = readPartition(
-    knowledgeDir,
-    "shared",
-    ["manifest.json", ...SHARED_FILE_SPECS.map((s) => s.path), ...OPTIONAL_SHARED_FILE_SPECS.map((s) => s.path)],
-    errors,
-  );
-  const packs = {} as Record<Crop, Record<string, unknown>>;
-  for (const crop of CROPS) {
-    packs[crop] = readPartition(
-      knowledgeDir,
-      crop,
-      ["manifest.json", ...PACK_FILE_SPECS.map((s) => s.path), ...OPTIONAL_PACK_FILE_SPECS.map((s) => s.path)],
-      errors,
-    );
-  }
-  const result = validateKnowledgeBundle({ shared, packs });
-  const all = [...errors, ...result.errors];
-  if (all.length > 0) throw new KnowledgeSchemaError(all);
-  return { shared, packs };
-}
-
-/** 校验已通过后的类型化读取（复用 schema.ts 的 zod schema，不另起形状）。 */
-function typedFile<T>(partitions: V2Partitions, partition: string, name: string, schema: ZodType<T>): T {
-  const files = partition === "shared" ? partitions.shared : partitions.packs[partition as Crop];
-  const raw = files[name];
-  if (raw === undefined) {
-    throw new KnowledgeSchemaError([{ file: `${partition}/${name}`, path: "$", message: "校验通过但文件缺失", code: "missing-file" }]);
-  }
-  return schema.parse(raw);
-}
+type V2Partitions = ReturnType<typeof readKnowledgeDir>;
 
 /** 名录生效日：取条目 effectiveFrom 的众数，缺省回退文件 versionDate。 */
 function banEffectiveFrom(ban: BanlistFile): string {
@@ -314,8 +207,8 @@ function banEffectiveFrom(ban: BanlistFile): string {
   return best;
 }
 
-function loadV2(knowledgeDir: string): Snapshot {
-  const partitions = readV2Partitions(knowledgeDir);
+function loadSnapshot(knowledgeDir: string): Snapshot {
+  const partitions = readKnowledgeDir(knowledgeDir);
   const entities: KbEntity[] = [];
   const rows: FtsRow[] = [];
 
@@ -333,8 +226,8 @@ function loadV2(knowledgeDir: string): Snapshot {
   };
 
   // ---- 共享分区 ----
-  const sharedManifest = typedFile(partitions, "shared", "manifest.json", sharedManifestSchema);
-  const ban = typedFile(partitions, "shared", "banlist.json", banlistFileSchema);
+  const sharedManifest = partitions.manifest;
+  const ban = partitions.shared["banlist.json"];
   const banSummary: BanlistSummary = {
     entries: ban.entries.map((e) => ({
       substance: e.substance,
@@ -386,28 +279,14 @@ function loadV2(knowledgeDir: string): Snapshot {
       versionDate: banSummary.effectiveFrom,
     });
   }
-  const legalEntries = [
-    ...(ban.legalProhibitions?.map((lp) => ({
-      id: lp.id,
-      title: `${lp.law} ${lp.article}`,
-      provision: lp.provision,
-      effectiveFrom: lp.effectiveFrom ?? banSummary.effectiveFrom,
-      ref: firstCitationRef(lp),
-    })) ?? []),
-  ];
-  if (partitions.shared["legal-prohibitions.json"] !== undefined) {
-    const legalFile = typedFile(partitions, "shared", "legal-prohibitions.json", legalProhibitionsFileSchema);
-    for (const lp of legalFile.entries) {
-      legalEntries.push({
-        id: lp.id,
-        title: `${lp.law} ${lp.article}`,
-        provision: lp.provision,
-        effectiveFrom: lp.effectiveFrom ?? banSummary.effectiveFrom,
-        ref: firstCitationRef(lp),
-      });
-    }
-  }
-  for (const lp of legalEntries) {
+  const legalFile = partitions.shared["legal-prohibitions.json"];
+  for (const entry of [...(ban.legalProhibitions ?? []), ...(legalFile?.entries ?? [])]) {
+    const lp = {
+      ...entry,
+      title: `${entry.law} ${entry.article}`,
+      effectiveFrom: entry.effectiveFrom ?? banSummary.effectiveFrom,
+      ref: firstCitationRef(entry),
+    };
     pushRow({
       id: `legal:${lp.id}`,
       title: `红线·法律禁止：${lp.title}`,
@@ -419,8 +298,7 @@ function loadV2(knowledgeDir: string): Snapshot {
       versionDate: lp.effectiveFrom,
     });
   }
-  const aliases = typedFile(partitions, "shared", "pesticide-aliases.json", pesticideAliasesFileSchema);
-  const aliasMap: Record<string, string> = { ...aliases.aliases };
+  const aliases = partitions.shared["pesticide-aliases.json"];
   const aliasPairs = Object.entries(aliases.aliases);
   for (const [i, [alias, target]] of aliasPairs.entries()) {
     pushRow({
@@ -435,7 +313,7 @@ function loadV2(knowledgeDir: string): Snapshot {
       activeIngredient: target,
     });
   }
-  const irac = typedFile(partitions, "shared", "irac-frac.json", iracFracFileSchema);
+  const irac = partitions.shared["irac-frac.json"];
   for (const [i, e] of irac.entries.entries()) {
     pushRow({
       id: `irac:${i}`,
@@ -449,7 +327,7 @@ function loadV2(knowledgeDir: string): Snapshot {
       activeIngredient: e.generic,
     });
   }
-  const authority = typedFile(partitions, "shared", "authority-sources.json", authoritySourcesFileSchema);
+  const authority = partitions.shared["authority-sources.json"];
   for (const [gi, g] of authority.groups.entries()) {
     for (const [si, s] of g.sources.entries()) {
       pushRow({
@@ -485,12 +363,11 @@ function loadV2(knowledgeDir: string): Snapshot {
 
   const aliasMapObj = buildAliasMap({ aliases: aliases.aliases });
   return {
-    source: "v2",
     entities,
     ban: banSummary,
     version: computeV2Version(partitions),
     rows,
-    aliasMap,
+    aliasMap: aliases.aliases,
     aliasMapObj,
     lexicon,
     banIndex: compileBanIndex(banSummary, aliasMapObj),
@@ -505,14 +382,13 @@ function pushGapRows(
   pushRow: (p: Partial<FtsRow> & Pick<FtsRow, "id" | "title" | "text" | "ref" | "library" | "partition" | "layer">) => void,
   crop: Crop | undefined,
   library: "shared" | "pack",
-  files: Record<string, unknown>,
+  files: Record<string, { version: string; versionDate: string; gaps: Gap[] }>,
   specs: ReadonlyArray<{ readonly path: string; readonly layer: Layer }>,
 ): void {
   const partition = crop ?? "shared";
   for (const spec of specs) {
-    const raw = files[spec.path];
-    if (raw === undefined) continue;
-    const meta = fileGapMetaSchema.parse(raw);
+    const meta = files[spec.path];
+    if (!meta) continue;
     for (const [gi, g] of meta.gaps.entries()) {
       pushRow({
         id: `gap:${partition}:${spec.path}:${gi}`,
@@ -536,14 +412,14 @@ function pushCropRows(
   pushRow: (p: Partial<FtsRow> & Pick<FtsRow, "id" | "title" | "text" | "ref" | "library" | "partition" | "layer">) => void,
 ): KbLexiconEntry[] {
   const lexicon: KbLexiconEntry[] = [];
-  const read = <T,>(name: string, schema: ZodType<T>): T => typedFile(partitions, crop, name, schema);
+  const files = partitions.packs[crop];
   const packRow = (p: Partial<FtsRow> & Pick<FtsRow, "id" | "title" | "text" | "ref" | "partition" | "layer">) =>
     pushRow({ ...p, library: "pack", crop });
 
   // 先读剂量与登记，按真实命中记录实算 doseAvailable。
-  const doses = read("l3-doses.json", dosesFileSchema);
-  const registrations = read("l3-registrations.json", registrationsFileSchema);
-  const entitiesFile = read("entities.json", entitiesFileSchema);
+  const doses = files["l3-doses.json"];
+  const registrations = files["l3-registrations.json"];
+  const entitiesFile = files["entities.json"];
   const textHitsEntity = (targetText: string, entity: { name: string; aliases: string[] }): boolean => {
     const terms = [entity.name, ...entity.aliases].filter((t) => t.trim().length >= 2);
     return terms.some((t) => targetText.includes(t) || (targetText.length >= 2 && t.includes(targetText)));
@@ -619,7 +495,7 @@ function pushCropRows(
 
   // L0 入口词表
   const entityNamesForRefs = new Map(entitiesFile.entries.map((e) => [e.id, e.name]));
-  const l0 = read("l0-lexicon.json", l0FileSchema);
+  const l0 = files["l0-lexicon.json"];
   for (const [i, entry] of l0.entries.entries()) {
     const ids = entry.mapsToEntityIds ?? [];
     if (entry.kind === "别名" || entry.kind === "土话" || entry.kind === "错误说法") {
@@ -642,7 +518,7 @@ function pushCropRows(
   }
 
   // L1 非病害排除层
-  const l1 = read("l1-non-disease.json", l1FileSchema);
+  const l1 = files["l1-non-disease.json"];
   for (const entry of l1.entries) {
     packRow({
       id: `l1:${crop}:${entry.id}`,
@@ -657,7 +533,7 @@ function pushCropRows(
   }
 
   // L2 成对/成组鉴别
-  const l2 = read("l2-differentials.json", l2FileSchema);
+  const l2 = files["l2-differentials.json"];
   const entityOf = new Map(entitiesFile.entries.map((e) => [e.id, e]));
   for (const entry of l2.entries) {
     const entityNames = entry.entityIds.map((id) => entityOf.get(id)?.name ?? id);
@@ -682,7 +558,7 @@ function pushCropRows(
   }
 
   // L3 八张表（逐条：文本取记录全字段，结构化列按表提取）
-  const thresholds = read("l3-thresholds.json", thresholdsFileSchema);
+  const thresholds = files["l3-thresholds.json"];
   for (const entry of thresholds.entries) {
     packRow({
       id: `l3:${crop}:thresholds:${entry.id}`,
@@ -709,7 +585,7 @@ function pushCropRows(
       versionDate: doses.versionDate,
     });
   }
-  const mrl = read("l3-mrl.json", mrlFileSchema);
+  const mrl = files["l3-mrl.json"];
   for (const entry of mrl.entries) {
     packRow({
       id: `l3:${crop}:mrl:${entry.id}`,
@@ -723,7 +599,7 @@ function pushCropRows(
       versionDate: mrl.versionDate,
     });
   }
-  const resistance = read("l3-resistance.json", resistanceFileSchema);
+  const resistance = files["l3-resistance.json"];
   for (const entry of resistance.entries) {
     packRow({
       id: `l3:${crop}:resistance:${entry.id}`,
@@ -754,7 +630,7 @@ function pushCropRows(
       versionDate: registrations.versionDate,
     });
   }
-  const neighborhood = read("l3-neighborhood.json", neighborhoodFileSchema);
+  const neighborhood = files["l3-neighborhood.json"];
   for (const entry of neighborhood.entries) {
     packRow({
       id: `l3:${crop}:neighborhood:${entry.id}`,
@@ -767,9 +643,8 @@ function pushCropRows(
     });
   }
   // L4 生育期与窗口
-  const recRaw = partitions.packs[crop]["l3-recommendations.json"];
-  if (recRaw !== undefined) {
-    const recs = recommendationsFileSchema.parse(recRaw);
+  const recs = files["l3-recommendations.json"];
+  if (recs) {
     for (const entry of recs.entries) {
       for (const ai of entry.activeIngredients) {
         packRow({
@@ -787,7 +662,7 @@ function pushCropRows(
     }
   }
 
-  const l4 = read("l4-phenology.json", l4FileSchema);
+  const l4 = files["l4-phenology.json"];
   for (const entry of l4.entries) {
     const windows = entry.controlWindows
       .map((w) => {
@@ -814,7 +689,7 @@ function pushCropRows(
 function computeV2Version(partitions: V2Partitions): string {
   return createHash("sha256")
     .update("v2:")
-    .update(canonicalStringify({ shared: partitions.shared, ...partitions.packs }), "utf8")
+    .update(canonicalStringify(partitions.raw), "utf8")
     .digest("hex")
     .slice(0, 16);
 }
@@ -822,20 +697,6 @@ function computeV2Version(partitions: V2Partitions): string {
 // ---------------------------------------------------------------------------
 // 入口
 // ---------------------------------------------------------------------------
-
-function loadSnapshot(knowledgeDir: string): Snapshot {
-  if (!hasNewLayout(knowledgeDir)) {
-    throw new KnowledgeSchemaError([
-      {
-        file: "manifest.json",
-        path: "$",
-        message: "官方知识库缺少新布局 manifest（shared/ 或作物分区未启用）；不再支持根目录旧 rice-*.json。",
-        code: "missing-file",
-      },
-    ]);
-  }
-  return loadV2(knowledgeDir);
-}
 
 /** 实体查询：两参 (crop, id) 为新契约；单参 (id) 仅迁移期兼容，按 rice 解析。 */
 function makeEntityLookup(snapshot: Snapshot): OfficialKb["entityById"] {
@@ -851,11 +712,12 @@ function makeEntityLookup(snapshot: Snapshot): OfficialKb["entityById"] {
 
 export function initOfficialKb(knowledgeDir: string, database: Db): OfficialKb {
   const snapshot = loadSnapshot(knowledgeDir);
+  const index = buildSearchIndex(snapshot.rows);
 
   const api: OfficialKb = {
     entities: (crop) => snapshot.entities.filter((e) => e.crop === compatCrop(crop)),
     entityById: makeEntityLookup(snapshot),
-    search: (p) => searchInternal(database, snapshot, p),
+    search: (p) => searchInternal(index, snapshot, p),
     banlist: () => ({
       entries: snapshot.ban.entries,
       effectiveFrom: snapshot.ban.effectiveFrom,
@@ -896,51 +758,81 @@ export function initOfficialKb(knowledgeDir: string, database: Db): OfficialKb {
   return api;
 }
 
-/** 重建 FTS：seedVersion 未变且表非空时跳过（表被清空但 kv 保留时仍重建，避免静默无结果）。 */
+/** 独立 FTS 缓存与版本号一起提交。旧版本中途退出留下的半张表也需重建。 */
 function rebuildFts(database: Db, snapshot: Snapshot): void {
-  const seed = `${snapshot.source}:${snapshot.version}`;
+  const seed = "v2:" + snapshot.version;
   if (getKv(database, "kb_official_seed_version") === seed) {
-    const n = (database.raw.prepare("SELECT COUNT(*) AS n FROM kb_official_fts").get() as { n: number }).n;
-    if (n > 0) return;
+    const count = database.raw.prepare("SELECT COUNT(*) AS n FROM kb_official_fts").get();
+    if (count?.n === snapshot.rows.length) return;
   }
-  database.raw.prepare("DELETE FROM kb_official_fts").run();
-  const insert = database.raw.prepare(
-    `INSERT INTO kb_official_fts (${FTS_COLUMNS.map(([, col]) => col).join(", ")}) VALUES (${FTS_COLUMNS.map(() => "?").join(", ")})`,
-  );
-  for (const r of snapshot.rows) {
-    insert.run(...FTS_COLUMNS.map(([key]) => r[key]));
-  }
-  setKv(database, "kb_official_seed_version", seed);
+  inTx(database, () => {
+    database.raw.exec("DELETE FROM kb_official_fts");
+    const columns = FTS_COLUMNS.map(([, col]) => col).join(", ");
+    const values = FTS_COLUMNS.map(() => "?").join(", ");
+    const insert = database.raw.prepare(`INSERT INTO kb_official_fts (${columns}) VALUES (${values})`);
+    for (const row of snapshot.rows) insert.run(...FTS_COLUMNS.map(([key]) => row[key]));
+    setKv(database, "kb_official_seed_version", seed);
+  });
 }
 
-// ---------------------------------------------------------------------------
-// 检索：FTS5 trigram 多词 OR 起步；短词/无命中回退 LIKE（长词优先）；结构化键直接按列精确过滤
-// ---------------------------------------------------------------------------
+// 与 SQLite LIKE / NOCASE 一致，只折叠 ASCII；打分仍使用原始大小写。
+const fold = (s: string) => s.replace(/[A-Z]+/g, (part) => part.toLowerCase());
+const parentCategory = new Map([["小麦", "麦类"], ["稻谷", "稻类"], ["玉米", "旱粮类"], ["鲜食玉米", "旱粮类"]]);
 
-type SearchRow = {
-  id: string;
+interface IndexedRow {
+  row: FtsRow;
   title: string;
   text: string;
-  ref: string;
-  library: string;
-  partition: string;
-  version_date: string;
-  entity: string;
-  crop: string;
-  layer: string;
-  entity_id: string;
-  active_ingredient: string;
-  registration_number: string;
-  food_category: string;
-  score?: number;
-};
+  entities: string;
+  ingredients: string;
+}
 
-/**
- * 知识库检索词构造（官方库）：
- * - trigram FTS 只索引 ≥3 字，2 字植保词（缺钾/赤枯/飞虱/叶瘟/条锈…）会被全部丢弃；
- *   这里改为在 SQL 侧对 title/text 做 LIKE 打分检索：全部词 AND 优先，命中不足再 OR 兜底按匹配度排序。
- * - 「鉴别/症状/防治/剂量」这类泛词只用于排序加权，不作为限定词（否则会召回所有同类行）。
- */
+/** 二字倒排仅作候选集，长词仍逐字比对。按原行序加入，同一行多次出现只记一次。 */
+function indexPairs(rows: IndexedRow[]) {
+  const pairs = new Map<string, IndexedRow[]>();
+  for (const row of rows) {
+    for (const field of [row.title, row.text]) {
+      for (let i = 1; i < field.length; i++) {
+        const pair = field.slice(i - 1, i + 1);
+        const list = pairs.get(pair);
+        if (!list) pairs.set(pair, [row]);
+        else if (list.at(-1) !== row) list.push(row);
+      }
+    }
+  }
+  return pairs;
+}
+
+/** 按会话可见分区和层预分组，保持原始写入次序。专行优先在同一作物的 MRL 表内求值。 */
+function buildSearchIndex(rows: FtsRow[]) {
+  const partitions = Map.groupBy(rows, (r) => r.crop || "shared");
+  return new Map(Array.from(partitions, ([key, entries]) => {
+    const specific = new Set(entries.filter((r) => r.foodCategory).map((r) => r.foodCategory + ":" + r.activeIngredient));
+    const all = entries.map((row) => ({
+      row,
+      title: fold(row.title),
+      text: fold(row.text),
+      entities: fold("," + row.entityId + ","),
+      ingredients: fold("," + row.activeIngredient + ","),
+    }));
+    return [key, {
+      all, specific, pairs: indexPairs(all),
+      layers: Map.groupBy(all, (r) => r.row.layer),
+      doses: all.filter(({ row }) => row.partition === "l3-doses:" + key || row.partition === "l3-registrations:" + key),
+      gap: entries.find((r) => r.partition === "gap:" + key + ":l3-doses.json"),
+    }];
+  }));
+}
+
+type SearchIndex = ReturnType<typeof buildSearchIndex>;
+type Partition = NonNullable<ReturnType<SearchIndex["get"]>>;
+type SearchRow = FtsRow & { score?: number };
+
+function byId(a: FtsRow, b: FtsRow): number {
+  return a.id < b.id ? -1 : Number(a.id > b.id);
+}
+
+/** trigram 无法索引的 1–2 字词也要参与匹配。 */
 function splitQueryTerms(query: string): string[] {
   return query
     .replace(/["'`]/g, " ")
@@ -950,7 +842,7 @@ function splitQueryTerms(query: string): string[] {
 }
 
 /** 领域泛词：查询里出现时只降权，不参与“必须命中”的限定（仍有其它实义词时）。 */
-const GENERIC_TERM_LIST = [
+const GENERIC_TERMS = new Set([
   "鉴别",
   "鉴别要点",
   "区分",
@@ -1001,51 +893,33 @@ const GENERIC_TERM_LIST = [
   "喷雾",
   "点喷",
   "处置",
-] as const;
-const GENERIC_TERMS: Record<string, true> = Object.fromEntries(GENERIC_TERM_LIST.map((t) => [t, true]));
+]);
 
-/**
- * 把查询词分成「实义词」与「泛词」：实义词优先 AND，泛词只加权；
- * 全是泛词时退回原词表（仍能按泛词检索条目）。
- */
-function selectSearchTerms(terms: string[]): { distinctive: string[]; weighted: string[] } {
-  const distinctive = terms.filter((t) => GENERIC_TERMS[t] !== true);
-  return { distinctive: distinctive.length > 0 ? distinctive : [...terms], weighted: terms };
-}
-
-/**
- * 词项检索（替代 trigram MATCH 主路径）：中文植保词多为 2 字，trigram 索引不到；
- * 这里用 LIKE 对 title/text 匹配 + 句内词项打分，实义词全命中优先、再按密度排序。
- * 结构化过滤（library/crop/layer/entityId/activeIngredient…）仍由调用方拼好的 filter 承担。
- */
-function searchByTerms(database: Db, filter: string, args: Array<string | number>, terms: string[], limit: number): SearchRow[] {
-  const { distinctive, weighted } = selectSearchTerms(terms);
-  const esc = (t: string): string => t.replace(/[\\%_]/g, "\\$&");
-  const unique = [...new Set(distinctive)];
-  const matchTerms = (list: string[], join: "AND" | "OR", cap: number): SearchRow[] => {
-    const clauses: string[] = [];
-    const params: Array<string | number> = [...args];
-    for (const term of list) {
-      const like = `%${esc(term)}%`;
-      clauses.push(`(title LIKE ? ESCAPE '\\' OR text LIKE ? ESCAPE '\\')`);
-      params.push(like, like);
+/** 复用已校验的只读快照。实义词 AND 优先，无命中才退到 OR，再退到本层缺口。 */
+function searchByTerms(partition: Partition, rows: IndexedRow[], terms: string[], limit: number): SearchRow[] {
+  if (!terms.length) return rows.map((r) => r.row).sort(byId).slice(0, limit);
+  const distinctive = terms.filter((t) => !GENERIC_TERMS.has(t));
+  const unique = [...new Set(distinctive.length ? distinctive : terms)];
+  const needles = unique.map(fold);
+  const all: FtsRow[] = [];
+  const any: FtsRow[] = [];
+  const first = needles[0];
+  const pool = rows === partition.all && needles.length === 1 && first && first.length >= 2
+    ? partition.pairs.get(first.slice(0, 2)) ?? []
+    : rows;
+  for (const { row, title, text } of pool) {
+    let hits = 0;
+    for (const term of needles) {
+      if (title.includes(term) || text.includes(term)) hits++;
     }
-    const sql = `SELECT ${SELECT_COLS} FROM kb_official_fts WHERE ${filter} AND (${clauses.join(` ${join} `)}) LIMIT ?`;
-    return database.raw.prepare(sql).all(...params, cap) as SearchRow[];
-  };
-
-  // 实义词全命中优先 → 实义词任一命中；实义词一个都不中说明该层确实没有对应条目，
-  // 返回空集（不拿「鉴别/防治/剂量」等泛词去凑无关结果）。
-  let candidates = unique.length > 1 ? matchTerms(unique, "AND", 400) : [];
-  if (candidates.length === 0) candidates = matchTerms(unique, "OR", 400);
-  if (candidates.length === 0) {
-    // 该层没有对应条目时回退到本层的数据缺口声明（让模型知道「官方无此条」而不是静默 0 命中）
-    // FTS5 的 LIKE 对 UNINDEXED 列会静默返回 0 行，用 substr 规避优化器下推。
-    return (database.raw
-      .prepare(`SELECT ${SELECT_COLS} FROM kb_official_fts WHERE ${filter} AND substr(id, 1, 4) = 'gap:' ORDER BY id LIMIT ?`)
-      .all(...args, limit) as SearchRow[]);
+    if (hits === needles.length) all.push(row);
+    else if (hits && !all.length && any.length < 400) any.push(row);
+    if (all.length === 400) break;
   }
-
+  const candidates = all.length ? all : any;
+  if (!candidates.length) {
+    return rows.map((r) => r.row).filter((r) => r.id.startsWith("gap:")).sort(byId).slice(0, limit);
+  }
   const scored = candidates.map((r) => {
     const title = r.title;
     const text = r.text;
@@ -1060,7 +934,7 @@ function searchByTerms(database: Db, filter: string, args: Array<string | number
     }
     const coverage = matched / unique.length;
     score *= 0.35 + coverage;
-    for (const t of weighted) {
+    for (const t of terms) {
       if (unique.includes(t)) continue;
       if (title.includes(t)) score += 1.2;
       else if (text.includes(t)) score += 0.5;
@@ -1076,86 +950,55 @@ function searchByTerms(database: Db, filter: string, args: Array<string | number
   return scored.slice(0, limit).map((s) => ({ ...s.row, score: s.score }));
 }
 
-function searchInternal(database: Db, snapshot: Snapshot, p: OfficialKbSearchRequest): KbSearchResultLike[] {
+function searchInternal(index: SearchIndex, snapshot: Snapshot, p: OfficialKbSearchRequest): KbSearchResultLike[] {
   const limit = Math.min(Math.max(p.limit ?? 5, 1), 20);
-
-  const where: string[] = ["library = ?"];
-  const args: Array<string | number> = [p.library];
-  if (p.library === "pack") {
-    // pack 查询强制限定作物分区：防止 rice 会话读到 wheat/maize 证据（v2 每行都有 crop）。
-    where.push("crop = ?");
-    args.push(compatCrop(p.crop));
+  const partition = index.get(p.library === "pack" ? compatCrop(p.crop) : "shared");
+  if (!partition) return [];
+  let matches = p.layer ? partition.layers.get(p.layer) ?? [] : partition.all;
+  const entity = p.entityId?.trim();
+  if (entity) {
+    const member = fold("," + entity + ",");
+    matches = matches.filter((r) => r.entities.includes(member));
   }
-  if (p.layer) {
-    where.push("layer = ?");
-    args.push(p.layer);
-  }
-  if (p.entityId?.trim()) {
-    // entity_id 列可存多值（逗号分隔）；以 `,id,` 子串匹配任意成员。
-    where.push("(',' || entity_id || ',') LIKE ? ESCAPE '\\'");
-    args.push(`%,${p.entityId.trim().replace(/[\\%_]/g, "\\$&")},%`);
-  }
-  let aiNames: string[] = [];
-  if (p.activeIngredient?.trim()) {
-    // 药名归一化：剥离含量/剂型 + 别名映射标准名，原始名、标准名与已知别名一并精确匹配。
-    const raw = p.activeIngredient.trim();
-    const norm = normalizeSubstance(raw, snapshot.aliasMapObj);
-    const names = new Set<string>([raw]);
-    if (norm) names.add(norm);
-    const directAlias = snapshot.aliasMap[raw] ?? snapshot.aliasMap[norm];
-    if (directAlias) names.add(directAlias);
+  const ingredient = p.activeIngredient?.trim();
+  let hasDose = false;
+  if (ingredient) {
+    const norm = normalizeSubstance(ingredient, snapshot.aliasMapObj);
+    const names = new Set([ingredient, norm]);
     for (const [alias, target] of Object.entries(snapshot.aliasMap)) {
-      if (target === norm || target === raw) names.add(alias);
+      if (target === norm || target === ingredient) names.add(alias);
+      if (alias === ingredient || alias === norm) names.add(target);
     }
-    aiNames = [...names];
-    // active_ingredient 可能是逗号分隔的多名（名录条目含括号别名）；用首尾定界做成员匹配。
-    where.push(`(${aiNames.map(() => "(',' || active_ingredient || ',') LIKE ? ESCAPE '\\'").join(" OR ")})`);
-    for (const n of aiNames) args.push(`%,${n.replace(/[\\%_]/g, "\\$&")},%`);
+    const members = [...names].filter(Boolean).map((name) => fold("," + name + ","));
+    const contains = (r: IndexedRow) => members.some((name) => r.ingredients.includes(name));
+    matches = matches.filter(contains);
+    hasDose = partition.doses.some(contains);
   }
-  if (p.registrationNumber?.trim()) {
-    where.push("registration_number = ? COLLATE NOCASE");
-    args.push(p.registrationNumber.trim());
+  const registration = p.registrationNumber?.trim();
+  if (registration) {
+    const code = fold(registration);
+    matches = matches.filter(({ row }) => fold(row.registrationNumber) === code);
   }
-  if (p.foodCategory?.trim()) {
-    // GB 2763 §1 + 附录A：食品类别继承（麦类含小麦、稻类含稻谷、旱粮类含玉米/鲜食玉米），
-    // 但同农药有该食品专行时专行优先（"有特别规定的除外"）；排除行（如 麦类(小麦除外)）不入库。
-    const fc = p.foodCategory.trim();
-    const inherited: Record<string, string> = { 小麦: "麦类", 稻谷: "稻类", 玉米: "旱粮类", 鲜食玉米: "旱粮类" };
-    const parent = inherited[fc];
-    if (parent) {
-      where.push(
-        "(food_category = ? COLLATE NOCASE OR (food_category = ? COLLATE NOCASE AND NOT EXISTS (SELECT 1 FROM kb_official_fts f2 WHERE f2.library = kb_official_fts.library AND f2.crop = kb_official_fts.crop AND f2.partition = kb_official_fts.partition AND f2.active_ingredient = kb_official_fts.active_ingredient AND f2.food_category = ? COLLATE NOCASE)))",
-      );
-      args.push(fc, parent, fc);
-    } else {
-      where.push("food_category = ? COLLATE NOCASE");
-      args.push(fc);
-    }
+  const food = p.foodCategory?.trim();
+  if (food) {
+    const category = fold(food);
+    const parent = parentCategory.get(food);
+    matches = matches.filter(({ row }) => fold(row.foodCategory) === category ||
+      (row.foodCategory === parent && !partition.specific.has(food + ":" + row.activeIngredient)));
   }
-  const filter = where.join(" AND ");
-
-  const terms = p.query ? splitQueryTerms(p.query) : [];
-  let rows: SearchRow[] = [];
-  if (terms.length > 0) {
-    rows = searchByTerms(database, filter, args, terms, limit);
-  } else {
-    // 纯结构化查询（无 query，或仅空 query + 结构化键）
-    rows = database.raw
-      .prepare(`SELECT ${SELECT_COLS} FROM kb_official_fts WHERE ${filter} ORDER BY id LIMIT ?`)
-      .all(...args, limit) as SearchRow[];
-  }
+  const rows = searchByTerms(partition, matches, splitQueryTerms(p.query ?? ""), limit);
   const inheritedLabels: Record<string, string> = { 麦类: "小麦", 稻类: "稻谷", 旱粮类: "玉米/鲜食玉米" };
   const mapped = rows.map((r) => ({
     id: r.id,
     title: r.title,
     snippet:
-      r.partition.startsWith("l3-mrl:") && inheritedLabels[r.food_category]
-        ? `【类别继承行：食品类别「${r.food_category}」适用于${inheritedLabels[r.food_category]}（该农药无对应食品专行时适用，GB 2763 §1）】${r.text.slice(0, 660)}`
+      r.partition.startsWith("l3-mrl:") && inheritedLabels[r.foodCategory]
+        ? `【类别继承行：食品类别「${r.foodCategory}」适用于${inheritedLabels[r.foodCategory]}（该农药无对应食品专行时适用，GB 2763 §1）】${r.text.slice(0, 660)}`
         : r.text.slice(0, 700),
     library: r.library as KbSearchResultLike["library"],
     ref: r.ref,
     score: r.score,
-    versionDate: r.version_date || undefined,
+    versionDate: r.versionDate || undefined,
     crop: (r.crop || undefined) as KbSearchResultLike["crop"],
     layer: (r.layer || undefined) as KbSearchResultLike["layer"],
   }));
@@ -1164,12 +1007,12 @@ function searchInternal(database: Db, snapshot: Snapshot, p: OfficialKbSearchReq
 
   // 红线优先：按 activeIngredient 查询时，无论四态中的哪一种都前置红线判定卡（四态均给出结论，不再静默漏掉 NOT_LISTED）。
   // layer 枚举里没有 "shared"（共享分区由 library:"shared" 表达），所以共享库查询等价于旧语义的 layer==="shared"。
-  if (p.activeIngredient?.trim() && (!p.layer || p.layer === "L3" || (p.library === "shared" && !p.layer))) {
+  if (ingredient && (!p.layer || p.layer === "L3")) {
     const cropLabel = p.library === "pack" ? CROP_LABELS[compatCrop(p.crop)] : (p.cropContext ?? "水稻");
-    const j = judgeL1(snapshot.banIndex, p.activeIngredient.trim(), cropLabel);
+    const j = judgeL1(snapshot.banIndex, ingredient, cropLabel);
     extra.unshift({
-      id: `redline:l1:${p.activeIngredient.trim()}`,
-      title: `红线判定（L1）：${p.activeIngredient.trim()} → ${j.verdict}`,
+      id: `redline:l1:${ingredient}`,
+      title: `红线判定（L1）：${ingredient} → ${j.verdict}`,
       snippet: `L1 禁限用判定结论：${j.verdict}。${j.reason}。判定四态说明：PROHIBITED=禁用/限用范围命中；RESTRICTED_OTHER=在限用名录但范围不含该作物（仍需核对标签）；NOT_LISTED=不在现行名录（不等于允许：仍须核对登记标签）；UNKNOWN_SUBSTANCE=药名无法归一，必须显式降级。名录生效 ${snapshot.ban.effectiveFrom}，来源 ${snapshot.ban.source}。`,
       library: p.library === "pack" ? ("pack" as KbSearchResultLike["library"]) : ("shared" as KbSearchResultLike["library"]),
       ref: j.matched?.source ?? `禁限用农药名录 生效 ${snapshot.ban.effectiveFrom}`,
@@ -1181,53 +1024,24 @@ function searchInternal(database: Db, snapshot: Snapshot, p: OfficialKbSearchReq
 
   // 空剂量降级联动：pack 查剂量或按有效成分检索时，若该作物剂量/登记表确实无对应记录，
   // 在结果中附带 l3-doses / l3-registrations 的缺口卡，避免模型只拿到 MRL 就把残留限量当用药剂量。
-  const asksDose = Boolean(p.activeIngredient?.trim()) || Boolean(p.query && /剂量|用量|打药|配药|施药量/.test(p.query));
-  if (p.library === "pack" && asksDose && (!p.layer || p.layer === "L3")) {
-    const cropCode = compatCrop(p.crop);
-    let dbDoseCount = 0;
-    if (aiNames.length > 0) {
-      dbDoseCount = (
-        database.raw
-          .prepare(
-            `SELECT COUNT(*) AS n FROM kb_official_fts WHERE library='pack' AND crop=? AND (partition=? OR partition=?) AND (${aiNames.map(() => "(',' || active_ingredient || ',') LIKE ? ESCAPE '\\'").join(" OR ")})`,
-          )
-          .get(cropCode, `l3-doses:${cropCode}`, `l3-registrations:${cropCode}`, ...aiNames.map((n) => `%,${n.replace(/[\\%_]/g, "\\$&")},%`)) as { n: number }
-      ).n;
-    }
-    if (aiNames.length === 0 || dbDoseCount === 0) {
-      // FTS5 的 LIKE 对 UNINDEXED 列（id）静默返回 0 行：改用 substr 前缀判断，取该作物剂量缺口声明。
-      const gapPrefix = `gap:${cropCode}:l3-doses.json:`;
-      const gaps = database.raw
-        .prepare(`SELECT ${SELECT_COLS} FROM kb_official_fts WHERE substr(id, 1, ?) = ? ORDER BY id LIMIT 1`)
-        .all(gapPrefix.length, gapPrefix) as SearchRow[];
-      const g = gaps[0];
-      const hasMrlHit = mapped.some((m) => m.id.startsWith(`l3:${cropCode}:mrl:`));
-      const mrlWarn = hasMrlHit
-        ? "【重要】本次返回结果中的 MRL 仅为食品最大残留限量（mg/kg），绝不能当作用药剂量或稀释倍数；方案推荐通用名清单也不含剂量。"
-        : "";
-      if (g) {
-        extra.push({
-          id: `gap-notice:${cropCode}:dose-missing`,
-          title: `剂量缺口提示（${cropCode}）：该药无 l3-doses / l3-registrations 命中`,
-          snippet: `${mrlWarn}${g.text.slice(0, 560)}`,
-          library: "pack",
-          ref: g.ref,
-          versionDate: g.version_date || undefined,
-          crop: cropCode,
-          layer: "L3",
-        });
-      } else {
-        extra.push({
-          id: `gap-notice:${cropCode}:dose-missing`,
-          title: `剂量缺口提示（${cropCode}）：该药无 l3-doses / l3-registrations 命中`,
-          snippet: `${mrlWarn}未检索到该有效成分在 l3-doses（标准剂量）或 l3-registrations（登记标签剂量）中的对应记录；请核对农药登记标签或补充标准来源，不得用 MRL 或推荐通用名清单代替剂量。`,
-          library: "pack",
-          ref: `${cropCode}/l3-doses.json（缺口提示）`,
-          crop: cropCode,
-          layer: "L3",
-        });
-      }
-    }
+  const asksDose = ingredient || /剂量|用量|打药|配药|施药量/.test(p.query ?? "");
+  if (p.library === "pack" && asksDose && !hasDose && (!p.layer || p.layer === "L3")) {
+    const crop = compatCrop(p.crop);
+    const gap = partition.gap;
+    const warning = mapped.some((m) => m.id.startsWith(`l3:${crop}:mrl:`))
+      ? "【重要】本次返回结果中的 MRL 仅为食品最大残留限量（mg/kg），绝不能当作用药剂量或稀释倍数；方案推荐通用名清单也不含剂量。"
+      : "";
+    const fallback = "未检索到该有效成分在 l3-doses（标准剂量）或 l3-registrations（登记标签剂量）中的对应记录；请核对农药登记标签或补充标准来源，不得用 MRL 或推荐通用名清单代替剂量。";
+    extra.push({
+      id: `gap-notice:${crop}:dose-missing`,
+      title: `剂量缺口提示（${crop}）：该药无 l3-doses / l3-registrations 命中`,
+      snippet: warning + (gap?.text.slice(0, 560) ?? fallback),
+      library: "pack",
+      ref: gap?.ref ?? `${crop}/l3-doses.json（缺口提示）`,
+      ...(gap && { versionDate: gap.versionDate || undefined }),
+      crop,
+      layer: "L3",
+    });
   }
 
   if (extra.length > 0) {

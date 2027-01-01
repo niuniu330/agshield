@@ -717,13 +717,7 @@ function hasKbSearchCriteria(p: {
   registrationNumber?: string;
   foodCategory?: string;
 }): boolean {
-  return (
-    (p.query?.trim().length ?? 0) > 0 ||
-    p.entityId !== undefined ||
-    p.activeIngredient !== undefined ||
-    p.registrationNumber !== undefined ||
-    p.foodCategory !== undefined
-  );
+  return [p.query, p.entityId, p.activeIngredient, p.registrationNumber, p.foodCategory].some((s) => Boolean(s?.trim()));
 }
 
 const KB_SEARCH_CRITERIA_MESSAGE = "至少提供 query 或一个结构化检索键（entityId/activeIngredient/registrationNumber/foodCategory）";

@@ -197,12 +197,7 @@ export function openDb(dirs: AppDirs): Db {
     }
     db.prepare("INSERT INTO schema_migration (version, checksum, applied_at) VALUES (?, ?, ?)").run(m.version, m.checksum, Date.now());
   }
-  return {
-    raw: db,
-    close() {
-      db.close();
-    },
-  };
+  return { raw: db, close: () => db.close() };
 }
 
 /** 官方知识库 v1 本地替身独立库（official-kb.db，票 44）：派生缓存，可整文件删除重建。 */
@@ -210,12 +205,7 @@ export function openOfficialDb(dirs: AppDirs): Db {
   const db = new DatabaseSync(dirs.officialKbDb);
   db.exec("PRAGMA journal_mode = WAL;");
   db.exec(`CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT);${KB_OFFICIAL_FTS_SQL}`);
-  return {
-    raw: db,
-    close() {
-      db.close();
-    },
-  };
+  return { raw: db, close: () => db.close() };
 }
 
 /** 本地知识库（用户资料库）独立库（user-archive.db，票 44）。 */
@@ -223,12 +213,7 @@ export function openUserArchiveDb(dirs: AppDirs): Db {
   const db = new DatabaseSync(dirs.userArchiveDb);
   db.exec("PRAGMA journal_mode = WAL;");
   db.exec(USER_ARCHIVE_SCHEMA);
-  return {
-    raw: db,
-    close() {
-      db.close();
-    },
-  };
+  return { raw: db, close: () => db.close() };
 }
 
 // ---------------------------------------------------------------------------
@@ -246,6 +231,18 @@ export function isSafeId(id: string): boolean {
 // ---------------------------------------------------------------------------
 // 常用查询封装
 // ---------------------------------------------------------------------------
+
+export function inTx<T>(db: Db, fn: () => T): T {
+  db.raw.exec("BEGIN");
+  try {
+    const out = fn();
+    db.raw.exec("COMMIT");
+    return out;
+  } catch (err) {
+    db.raw.exec("ROLLBACK");
+    throw err;
+  }
+}
 
 export function getKv(db: Db, key: string): string | undefined {
   const row = db.raw.prepare("SELECT value FROM kv WHERE key = ?").get(key) as { value: string } | undefined;

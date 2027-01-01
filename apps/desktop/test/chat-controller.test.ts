@@ -1,8 +1,9 @@
 /** 聊天发送 / 排队控制器：注入内存 transport 与手动时钟，覆盖排队、失败重试、首条建会话回滚与草稿恢复。 */
+import fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
-import { createChatController, type ChatContext, type ChatTransport, type Draft } from "../src/renderer/chat-controller.js";
+import { createChatController, type ChatContext, type ChatTransport, type Draft, type PickedAssets } from "../src/renderer/chat-controller.js";
 
-function harness(over: { ctx?: Partial<ChatContext>; transport?: Partial<ChatTransport> } = {}) {
+function harness(over: { ctx?: Partial<ChatContext>; transport?: Partial<ChatTransport>; pickImages?(): Promise<PickedAssets>; ingestFiles?(): Promise<PickedAssets> } = {}) {
   const timers = new Map<number, { fn: () => void; ms: number }>();
   let seq = 1;
   const calls: string[] = [];
@@ -41,11 +42,12 @@ function harness(over: { ctx?: Partial<ChatContext>; transport?: Partial<ChatTra
     clearTimeout: (handle) => {
       timers.delete(handle as number);
     },
-    pickImages: vi.fn(async () => ({ assets: [], errors: [] })),
-    ingestFiles: vi.fn(async () => ({ assets: [], errors: [] })),
+    pickImages: over.pickImages ?? vi.fn(async () => ({ assets: [], errors: [] })),
+    ingestFiles: over.ingestFiles ?? vi.fn(async () => ({ assets: [], errors: [] })),
   });
   const setStatus = (status: "idle" | "streaming" | "error", sessionId = "s1") => {
-    ctx = { ...ctx, statusOf: (id) => (id === sessionId ? status : ctx.statusOf(id)) };
+    const previous = ctx.statusOf;
+    ctx = { ...ctx, statusOf: (id) => (id === sessionId ? status : previous(id)) };
     controller.onStatus(sessionId, status);
   };
   const runTimers = async (ms?: number) => {
@@ -57,7 +59,7 @@ function harness(over: { ctx?: Partial<ChatContext>; transport?: Partial<ChatTra
     await Promise.resolve();
     await Promise.resolve();
   };
-  return { controller, transport, calls, setStatus, runTimers, timers, getCtx: () => ctx };
+  return { controller, transport, calls, setStatus, runTimers, timers, active: (id: string) => { ctx = { ...ctx, activeSessionId: id }; } };
 }
 
 const draft = (text: string, attachments: Draft["attachments"] = []): Draft => ({ text, attachments });
@@ -121,4 +123,58 @@ describe("chat controller", () => {
     expect(h.controller.snapshot().drafts.s1?.text).toBe("保留");
     expect(h.transport.sendMessage).not.toHaveBeenCalled();
   });
+});
+
+it("e4633e5 · 9f20198 · 并发选图和拖放合并到最新草稿，遗忘会话后迟到结果失效", async () => {
+  await fc.assert(fc.asyncProperty(fc.boolean(), fc.boolean(), fc.string(), async (reverse, forget, text) => {
+    const picks = [Promise.withResolvers<PickedAssets>(), Promise.withResolvers<PickedAssets>()] as const;
+    const { controller } = harness({ pickImages: () => picks[0].promise, ingestFiles: () => picks[1].promise });
+    const file = new File([""], "p.png", { type: "image/png" });
+    const tasks = [controller.attachPickedImages("s1"), controller.attachFiles("s1", [file])];
+    const complete = async (i: 0 | 1) => {
+      picks[i].resolve({ assets: [{ assetId: String(i), mimeType: file.type }], errors: [] });
+      await tasks[i];
+    };
+    await complete(reverse ? 1 : 0);
+    controller.updateDraft("s1", { text });
+    if (forget) controller.forgetSession("s1");
+    await complete(reverse ? 0 : 1);
+    const result = controller.snapshot().drafts.s1;
+    if (forget) expect(result).toBeUndefined();
+    else {
+      expect(result?.text).toBe(text);
+      expect(result?.attachments.map((a) => a.assetId)).toEqual(reverse ? ["1", "0"] : ["0", "1"]);
+    }
+  }));
+});
+
+it("e4633e5 · 多会话自动出队互相独立，失败只暂停本队列，重试保留 FIFO", async () => {
+  await fc.assert(fc.asyncProperty(fc.array(fc.uuid(), { minLength: 1, maxLength: 6 }), fc.boolean(), async (texts, forget) => {
+    const failed = Promise.withResolvers<{ turnId: string }>();
+    const sendMessage = vi.fn<ChatTransport["sendMessage"]>().mockResolvedValue({ turnId: "t" }).mockReturnValueOnce(failed.promise);
+    const h = harness({ ctx: { statusOf: () => "streaming" }, transport: { sendMessage } });
+    for (const text of texts) await h.controller.submit(text, []);
+    h.active("s2");
+    await h.controller.submit("other", []);
+    h.setStatus("idle", "s1");
+    h.setStatus("idle", "s2");
+    await h.runTimers(500);
+    expect(sendMessage.mock.calls.map(([p]) => p.sessionId)).toEqual(["s1", "s2"]);
+    if (forget) h.controller.forgetSession("s1");
+    failed.reject(new Error("failed"));
+    await h.runTimers(500);
+    if (forget) {
+      expect(h.controller.snapshot().queues.s1).toBeUndefined();
+      return;
+    }
+    expect(h.controller.snapshot().queues.s1?.[0]?.failed).toBe(true);
+    h.controller.retryQueued("s1");
+    for (const _ of texts) {
+      await h.runTimers(500);
+      h.setStatus("streaming");
+      h.setStatus("idle");
+    }
+    expect(sendMessage.mock.calls.map(([p]) => p.text)).toEqual([texts[0], "other", ...texts]);
+    expect(h.controller.snapshot().queues.s1).toEqual([]);
+  }), { numRuns: 35 });
 });

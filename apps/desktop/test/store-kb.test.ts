@@ -1,4 +1,5 @@
 /** renderer store：知识库按作物分区加载、独立缓存、不覆盖他人状态；作物分区解析与第三方包收窄。 */
+import fc from "fast-check";
 import { describe, expect, it, beforeEach, vi } from "vitest";
 import { CROP_LABELS, resolvePackCrop, type InstalledPack, type KbCrop, type KbEntity, type KbMeta } from "@agri/domain";
 
@@ -131,4 +132,39 @@ describe("store 知识库作物分区（按 crop 加载 / 独立缓存 / 不覆�
     await useStore.getState().selectKbCrop("rice");
     expect(useStore.getState().kbByCrop.rice?.entities[0]?.crop).toBe("rice");
   });
+});
+
+it("e4633e5 · 957b793 · 延迟打开、设备响应和删除交错时保留最新选择与快照", async () => {
+  await fc.assert(fc.asyncProperty(fc.uuid(), fc.constantFrom("other", "same", "delete", "new", "market"), async (id, action) => {
+    useStore.setState({ bySession: {}, activeSessionId: id, sessionDevices: { sensor: false, camera: false }, view: "chat" });
+    const store = useStore.getState();
+    const old = Promise.withResolvers<unknown>();
+    const device = Promise.withResolvers<unknown>();
+    responses["session.list"] = [];
+    responses["session.devices"] = device.promise;
+    responses["session.open"] = old.promise;
+    const prior = store.openSession(id, "old");
+    const poll = store.refreshSessionDevices();
+    const current = action === "other" ? id + "-b" : id;
+    if (action === "delete") await store.deleteSession(id);
+    else if (action === "new") store.startNewSession();
+    else if (action === "market") store.setView("market");
+    else {
+      responses["session.open"] = { rows: [], status: "streaming", devices: { sensor: true, camera: false } };
+      await store.openSession(current, "new");
+    }
+    device.resolve({ sensor: false, camera: true });
+    old.resolve({ rows: [], status: "idle" });
+    await Promise.all([poll, prior]);
+    const s = useStore.getState();
+    if (action === "delete" || action === "new") expect(s.activeSessionId).toBeNull();
+    if (action === "delete") expect(s.bySession[id]).toBeUndefined();
+    if (action === "market") expect(s.view).toBe("market");
+    if (action === "other" || action === "same") {
+      expect(s.activeSessionId).toBe(current);
+      expect(s.focusTurn?.id).toBe("new");
+      expect(s.bySession[current]?.status).toBe("streaming");
+      expect(s.sessionDevices).toEqual({ sensor: true, camera: false });
+    }
+  }));
 });

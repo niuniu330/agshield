@@ -30,10 +30,13 @@ export default function App(): React.ReactNode {
   const handleEvent = useStore((s) => s.handleEvent);
 
   useEffect(() => {
+    let cancelled = false;
+    const unsubscribe = onEvent(handleEvent);
     void (async () => {
       await connect();
-      onEvent((evt) => handleEvent(evt));
+      if (cancelled) return;
       await useStore.getState().boot();
+      if (cancelled) return;
       const st = useStore.getState();
       const startup = uiPrefs.get("startup");
       if (startup === "new") {
@@ -43,6 +46,10 @@ export default function App(): React.ReactNode {
         if (last) await st.openSession(last.id);
       }
     })();
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
   }, [handleEvent]);
 
   // 主题：与设置 schema 同步在首帧前应用（未配置时按系统，避免 light 默认闪屏/图标错位）；此后随设置变化更新

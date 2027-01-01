@@ -159,8 +159,8 @@ export class SessionRuntime {
       // 不在此处悄悄塞 steering：会丢图像且绕过主进程 turnId/行边界；由 UI 排队或显式 steer
       throw new Error("当前回合正在生成中，请稍候再发送");
     }
+    if (this.closed) throw new Error("会话已关闭");
     this.running = true;
-    this.closed = false;
     const { promise: done, resolve: markDone } = Promise.withResolvers<void>();
     this.runDone = done;
     const controller = new AbortController();
@@ -264,11 +264,8 @@ export class SessionRuntime {
 
   /** 关闭运行时：中止在飞回合并等其收尾落盘（close 返回后不再产生任何事件/行增量）。 */
   async close(): Promise<void> {
-    if (this.closed) return;
     this.closed = true;
     this.abortRun();
-    // 关闭时不再等待最短展示时长，已到达的事件按原顺序立即落完
-    this.held.release();
     if (this.runDone) await this.runDone;
     if (this.flushTimer) {
       clearTimeout(this.flushTimer);
@@ -279,6 +276,7 @@ export class SessionRuntime {
   /** 报告类工具完成态：还需等待多少毫秒才达到最短展示时长；0 表示可立即放行。消费该工具的计时。 */
   private holdRemainingMs(ev: AgentEvent): number {
     if (ev.type !== "tool_execution_end") return 0;
+    if (this.abort?.signal.aborted) return 0;
     const minRunMs = toolMinRunMs(ev.toolName);
     if (minRunMs <= 0) return 0;
     const startedAt = this.reportStartedAt.get(ev.toolCallId);
@@ -306,12 +304,14 @@ export class SessionRuntime {
   }
 
   steer(text: string): void {
+    if (this.closed) return;
     if (this.running) this.steerQueue.push(text);
     else void this.prompt({ turnId: `t_${Date.now()}`, text, assetIds: [], assetMeta: [] });
   }
 
   abortRun(): void {
     this.abort?.abort(new Error("用户取消"));
+    this.held.release();
   }
 
   /** 当前完整行（open 时 seed 的持久化历史 + 本次打开后的增量）。 */

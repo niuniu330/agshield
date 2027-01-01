@@ -163,9 +163,9 @@ async function* streamOpenAiCompletions(
 
     while (true) {
       const { done, value } = await reader.read();
-      if (done) break;
-      resetIdle();
-      buf += decoder.decode(value, { stream: true });
+      if (!done) resetIdle();
+      // 有些兼容端点在最后一个 data 帧后直接关流，仍要消费缓冲区。
+      buf += done ? decoder.decode() + "\n" : decoder.decode(value, { stream: true });
       let idx: number;
       while ((idx = buf.indexOf("\n")) >= 0) {
         const line = buf.slice(0, idx).trim();
@@ -241,6 +241,7 @@ async function* streamOpenAiCompletions(
         const fr = choice.finish_reason as string | null | undefined;
         if (typeof fr === "string" && fr.length > 0) finishReason = fr;
       }
+      if (done) break;
     }
 
     // 关闭残留的工具调用块

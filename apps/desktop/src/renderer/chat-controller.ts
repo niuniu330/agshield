@@ -115,10 +115,10 @@ export function createChatController(deps: ChatControllerDeps): ChatController {
   let queues: Record<string, QueuedMessage[]> = {};
   let snapshot: ChatSnapshot = { drafts, queues };
   const listeners = new Set<() => void>();
-  const awaiting = new Map<string, boolean>();
   const awaitingTimers = new Map<string, unknown>();
   const autoTimers = new Map<string, unknown>();
-  let sending = false;
+  const sending = new Map<string, symbol>();
+  const imports = new Set<{ key: string }>();
   let queueSeq = 0;
 
   const notify = (): void => {
@@ -135,20 +135,15 @@ export function createChatController(deps: ChatControllerDeps): ChatController {
   };
 
   const clearAwaiting = (sessionId: string): void => {
+    if (!awaitingTimers.has(sessionId)) return;
     clearTimer(awaitingTimers, sessionId);
-    if (awaiting.get(sessionId)) {
-      awaiting.delete(sessionId);
-      notify();
-    }
+    notify();
   };
 
   const markAwaiting = (sessionId: string): void => {
     clearTimer(awaitingTimers, sessionId);
-    awaiting.set(sessionId, true);
     const handle = deps.setTimeout(() => {
       awaitingTimers.delete(sessionId);
-      if (!awaiting.get(sessionId)) return;
-      awaiting.delete(sessionId);
       notify();
       scheduleAuto(sessionId);
     }, AWAITING_FALLBACK_MS);
@@ -175,58 +170,71 @@ export function createChatController(deps: ChatControllerDeps): ChatController {
     queues = { ...queues, [sessionId]: [...(queues[sessionId] ?? []), item] };
   };
 
-  const sendToSession = async (sessionId: string, text: string, assetIds: string[]): Promise<{ turnId: string }> =>
-    await deps.transport.sendMessage({ sessionId, text, assetIds });
+  function ready(sessionId: string) {
+    const first = queues[sessionId]?.[0];
+    const ctx = deps.getContext();
+    return first && !first.failed && !sending.has(sessionId) && !awaitingTimers.has(sessionId) && ctx.modelConfigured && ctx.statusOf(sessionId) === "idle"
+      ? first : undefined;
+  }
 
   function scheduleAuto(sessionId: string): void {
-    if (autoTimers.has(sessionId)) return;
-    const ctx = deps.getContext();
-    const first = queues[sessionId]?.[0];
-    if (
-      ctx.statusOf(sessionId) !== "idle" ||
-      !first ||
-      first.failed ||
-      !ctx.modelConfigured ||
-      awaiting.get(sessionId) === true ||
-      sending
-    ) {
-      return;
-    }
+    if (autoTimers.has(sessionId) || !ready(sessionId)) return;
     const handle = deps.setTimeout(() => {
       autoTimers.delete(sessionId);
-      const current = deps.getContext();
-      const next = queues[sessionId]?.[0];
-      if (
-        !next ||
-        next.failed ||
-        awaiting.get(sessionId) === true ||
-        sending ||
-        current.statusOf(sessionId) !== "idle" ||
-        !current.modelConfigured
-      ) {
-        return;
-      }
-      queues = { ...queues, [sessionId]: (queues[sessionId] ?? []).slice(1) };
-      notify();
-      markAwaiting(sessionId);
-      sending = true;
-      void sendToSession(sessionId, next.text, next.assetIds)
-        .then(() => {
-          deps.refreshSessions();
-        })
-        .catch((err: unknown) => {
-          // 发送失败：消息回到队首并标记失败，暂停自动发送等用户重试
-          queues = { ...queues, [sessionId]: [{ ...next, failed: true }, ...(queues[sessionId] ?? [])] };
-          clearAwaiting(sessionId);
-          sending = false;
-          deps.showToast(err instanceof Error ? err.message : String(err));
-          notify();
-        })
-        .finally(() => {
-          sending = false;
-        });
+      const next = ready(sessionId);
+      if (next) void sendQueued(sessionId, next);
     }, AUTO_DEQUEUE_MS);
     autoTimers.set(sessionId, handle);
+  }
+
+  async function sendQueued(sessionId: string, next: QueuedMessage): Promise<void> {
+    const token = Symbol();
+    sending.set(sessionId, token);
+    markAwaiting(sessionId);
+    queues = { ...queues, [sessionId]: (queues[sessionId] ?? []).slice(1) };
+    notify();
+    try {
+      await deps.transport.sendMessage({ sessionId, text: next.text, assetIds: next.assetIds });
+      deps.refreshSessions();
+    } catch (err) {
+      if (sending.get(sessionId) !== token) return;
+      queues = { ...queues, [sessionId]: [{ ...next, failed: true }, ...(queues[sessionId] ?? [])] };
+      clearTimer(awaitingTimers, sessionId);
+      deps.showToast(err instanceof Error ? err.message : String(err));
+      notify();
+    } finally {
+      finishSend(sessionId, token);
+    }
+  }
+
+  function finishSend(key: string, token: symbol): void {
+    if (sending.get(key) !== token) return;
+    sending.delete(key);
+    scheduleAuto(key);
+  }
+
+  // 系统选图和文件解码可能并发完成，只向完成时的最新草稿合并。
+  async function mergeAssets(key: string, result: Promise<PickedAssets>, overflow = false): Promise<AttachFilesResult> {
+    const pending = { key };
+    imports.add(pending);
+    let picked: PickedAssets;
+    try {
+      picked = await result;
+      if (!imports.has(pending)) return { added: [] };
+    } finally {
+      imports.delete(pending);
+    }
+    const { assets, errors } = picked;
+    const outcome = attachToDraft(drafts[key] ?? EMPTY_DRAFT, imageAttachments(assets));
+    const messages = new Set(errors);
+    if (outcome.error || overflow) messages.add(MAX_ATTACHMENTS_MESSAGE);
+    const error = [...messages].join("；");
+    if (error) deps.showToast(error);
+    if (assets.length) {
+      drafts = { ...drafts, [key]: outcome.draft };
+      notify();
+    }
+    return { added: outcome.added, ...(error ? { error } : {}) };
   }
 
   const controller: ChatController = {
@@ -246,13 +254,13 @@ export function createChatController(deps: ChatControllerDeps): ChatController {
       if (!msgText && assetIds.length === 0) return { status: "noop" };
       const ctx = deps.getContext();
       const activeId = ctx.activeSessionId;
-      if (activeId && (ctx.statusOf(activeId) === "streaming" || awaiting.get(activeId) === true)) {
+      if (activeId && (ctx.statusOf(activeId) === "streaming" || awaitingTimers.has(activeId) || sending.has(activeId))) {
         enqueueInternal(activeId, msgText, assetIds);
         if (fromComposer && draftKey !== undefined) clearDraftInternal(draftKey);
         notify();
         return { status: "queued" };
       }
-      if (sending) return { status: "noop" };
+      if (!activeId && sending.has("")) return { status: "noop" };
       if (!ctx.modelConfigured) {
         deps.openSettings("model");
         return { status: "blocked" };
@@ -260,7 +268,8 @@ export function createChatController(deps: ChatControllerDeps): ChatController {
 
       const prevAttachments = fromComposer && draftKey !== undefined ? drafts[draftKey]?.attachments ?? [] : [];
       if (fromComposer && draftKey !== undefined) clearDraftInternal(draftKey);
-      sending = true;
+      const token = Symbol();
+      sending.set(activeId ?? "", token);
       let createdId: string | null = null;
       let sessionId = activeId;
       try {
@@ -268,17 +277,22 @@ export function createChatController(deps: ChatControllerDeps): ChatController {
           if (!ctx.draftPackId) throw new Error("请先安装作物技能包");
           const created = await deps.transport.createSession({ workspaceId: ctx.draftWorkspaceId, cropPackId: ctx.draftPackId });
           createdId = created.id;
-          await deps.openSession(created.id);
           sessionId = created.id;
+          sending.delete("");
+          sending.set(sessionId, token);
+          await deps.openSession(sessionId);
+          if (sending.get(sessionId) !== token) return { status: "noop" };
         }
         markAwaiting(sessionId);
-        const res = await sendToSession(sessionId, msgText, assetIds);
+        const res = await deps.transport.sendMessage({ sessionId, text: msgText, assetIds });
         deps.refreshSessions();
         return { status: "sent", turnId: res.turnId };
       } catch (err) {
+        if (sending.get(sessionId ?? "") !== token) return { status: "noop" };
         if (sessionId) clearAwaiting(sessionId);
         if (createdId) {
           await deps.transport.deleteSession(createdId).catch(() => undefined);
+          controller.forgetSession(createdId);
           deps.onSessionRollback(createdId);
         }
         if (fromComposer && draftKey !== undefined) {
@@ -286,7 +300,7 @@ export function createChatController(deps: ChatControllerDeps): ChatController {
         }
         return { status: "error", error: err instanceof Error ? err.message : String(err) };
       } finally {
-        sending = false;
+        finishSend(sessionId ?? "", token);
         notify();
       }
     },
@@ -311,16 +325,7 @@ export function createChatController(deps: ChatControllerDeps): ChatController {
         deps.showToast(MAX_ATTACHMENTS_MESSAGE);
         return { added: [], error: MAX_ATTACHMENTS_MESSAGE };
       }
-      const picked = await deps.pickImages();
-      const outcome = attachToDraft(cur, imageAttachments(picked.assets));
-      const messages = [...picked.errors, ...(outcome.error ? [outcome.error] : [])];
-      const error = messages.length > 0 ? messages.join("；") : undefined;
-      if (error) deps.showToast(error);
-      if (outcome.added.length > 0 || outcome.draft !== cur) {
-        drafts = { ...drafts, [key]: outcome.draft };
-        notify();
-      }
-      return { added: outcome.added, ...(error ? { error } : {}) };
+      return mergeAssets(key, deps.pickImages());
     },
     async attachFiles(key, files) {
       const filtered = filterImageFiles(files);
@@ -333,16 +338,7 @@ export function createChatController(deps: ChatControllerDeps): ChatController {
       const available = Math.max(0, MAX_ATTACHMENTS - cur.attachments.length);
       const accepted = filtered.images.slice(0, available);
       const overflow = filtered.images.length > available;
-      const ingested = await deps.ingestFiles(accepted);
-      const outcome = attachToDraft(cur, imageAttachments(ingested.assets));
-      const messages = [...ingested.errors, ...(outcome.error ? [outcome.error] : []), ...(overflow ? [MAX_ATTACHMENTS_MESSAGE] : [])];
-      const error = messages.length > 0 ? [...new Set(messages)].join("；") : undefined;
-      if (error) deps.showToast(error);
-      if (outcome.added.length > 0) {
-        drafts = { ...drafts, [key]: outcome.draft };
-        notify();
-      }
-      return { added: outcome.added, ...(error ? { error } : {}) };
+      return mergeAssets(key, deps.ingestFiles(accepted), overflow);
     },
     removeDraftAttachment(key, assetId) {
       const cur = drafts[key];
@@ -369,34 +365,22 @@ export function createChatController(deps: ChatControllerDeps): ChatController {
       scheduleAuto(sessionId);
     },
     onStatus(sessionId, status) {
-      if (status === "streaming" || status === "error") {
-        clearAwaiting(sessionId);
-        clearTimer(autoTimers, sessionId);
-      }
+      if (status !== "idle") clearAwaiting(sessionId);
       if (status === "idle") scheduleAuto(sessionId);
       else clearTimer(autoTimers, sessionId);
     },
     forgetSession(sessionId) {
-      clearTimer(awaitingTimers, sessionId);
-      clearTimer(autoTimers, sessionId);
-      awaiting.delete(sessionId);
-      if (!(sessionId in drafts) && !(sessionId in queues)) return;
-      const nextDrafts = { ...drafts };
-      delete nextDrafts[sessionId];
-      const nextQueues = { ...queues };
-      delete nextQueues[sessionId];
-      drafts = nextDrafts;
-      queues = nextQueues;
-      notify();
+      controller.forgetSessions([sessionId]);
     },
     forgetSessions(sessionIds) {
       let changed = false;
       const nextDrafts = { ...drafts };
       const nextQueues = { ...queues };
       for (const id of sessionIds) {
+        sending.delete(id);
+        for (const pending of imports) if (pending.key === id) imports.delete(pending);
         clearTimer(awaitingTimers, id);
         clearTimer(autoTimers, id);
-        awaiting.delete(id);
         if (id in nextDrafts) {
           delete nextDrafts[id];
           changed = true;

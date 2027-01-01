@@ -58,7 +58,7 @@ export interface EvidenceLedger {
   /** 新一轮开始：清掉上一轮的出卡标记（凭证与红线判定跨轮保留）。 */
   beginTurn(): void;
   resolveCitations(citations: CitationInput[]): { resolved: CompleteCitation[]; unknown: string[] };
-  /** 在账本里找一个药剂的红线判定：精确名 → 归一化主干 → 名称包含（最长优先）。 */
+  /** 在账本里找一个药剂的红线判定：精确名或完整的归一化主干。 */
   redlineFor(names: string[]): RedlineRecord[];
   redlineMeta(): RedlineMeta | undefined;
   hasCard(kind: "diagnosis" | "prevention"): boolean;
@@ -66,68 +66,39 @@ export interface EvidenceLedger {
 }
 
 /** 兼容部分 OpenAI 兼容网关把嵌套参数序列化为字符串的行为；schema 仍是最终裁判。 */
+function parseNested(value: unknown): unknown {
+  if (typeof value !== "string") return value;
+  const raw = value.trim();
+  if (!raw.startsWith("{") && !raw.startsWith("[")) return value;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return value;
+  }
+}
+
 function normalizeDiagnosisParams(input: unknown): unknown {
-  if (!input || typeof input !== "object" || Array.isArray(input)) return input;
-  const src = input as Record<string, unknown>;
-  const parseJsonString = (v: unknown): unknown => {
-    if (typeof v !== "string") return v;
-    const t = v.trim();
-    if (!t.startsWith("{") && !t.startsWith("[")) return v;
-    try {
-      return JSON.parse(t) as unknown;
-    } catch {
-      return v;
-    }
-  };
-  const out: Record<string, unknown> = { ...src };
-  for (const key of ["evidence", "differentials", "citations", "caveats"]) {
-    out[key] = parseJsonString(out[key]);
-  }
-  if (typeof out.confidence === "string") {
-    const n = Number(out.confidence);
-    if (!Number.isNaN(n)) out.confidence = n;
-  }
-  if (typeof out.refused === "string") {
-    if (out.refused === "true") out.refused = true;
-    else if (out.refused === "false") out.refused = false;
-  }
+  const src = recordOf(input);
+  if (!src) return input;
+  const out = { ...src };
+  for (const key of ["evidence", "differentials", "citations", "caveats"]) out[key] = parseNested(src[key]);
+  if (typeof src.confidence === "string" && src.confidence.trim()) out.confidence = Number(src.confidence);
+  if (src.refused === "true" || src.refused === "false") out.refused = src.refused === "true";
   return out;
 }
 
-/** 兼容网关把 plans 序列化为字符串、citationIds 序列化为字符串的情况。 */
 function normalizePreventionParams(input: unknown): unknown {
-  if (!input || typeof input !== "object" || Array.isArray(input)) return input;
-  const out: Record<string, unknown> = { ...(input as Record<string, unknown>) };
-  for (const key of ["plans", "citations"]) {
-    const v = out[key];
-    if (typeof v !== "string") continue;
-    const t = v.trim();
-    if (!t.startsWith("{") && !t.startsWith("[")) continue;
-    try {
-      out[key] = JSON.parse(t) as unknown;
-    } catch {
-      /* 保留原值，由 zod 校验报错 */
-    }
-  }
-  if (Array.isArray(out.plans)) {
-    out.plans = out.plans.map((plan) => {
+  const src = recordOf(input);
+  if (!src) return input;
+  const plans = parseNested(src.plans);
+  return {
+    ...src,
+    citations: parseNested(src.citations),
+    plans: Array.isArray(plans) ? plans.map((plan) => {
       const p = recordOf(plan);
-      if (!p) return plan;
-      let citationIds: unknown = p.citationIds;
-      if (typeof citationIds === "string") {
-        const t = citationIds.trim();
-        if (t.startsWith("[")) {
-          try {
-            citationIds = JSON.parse(t) as unknown;
-          } catch {
-            /* 保留原值，由 zod 校验报错 */
-          }
-        }
-      }
-      return { ...p, citationIds };
-    });
-  }
-  return out;
+      return p ? { ...p, citationIds: parseNested(p.citationIds) } : plan;
+    }) : plans,
+  };
 }
 
 function recordOf(v: unknown): Record<string, unknown> | null {
@@ -156,16 +127,36 @@ export type PreventionCard = z.infer<typeof preventionPayloadSchema>;
 // 药名归一与红线查找
 // ---------------------------------------------------------------------------
 
-/**
- * 去掉方案名里的括号补充、含量与剂型规格，得到可比对的通用名主干。
- * 「三环唑（保护性）」「30%悬浮剂 三环唑」「吡唑醚菌酯」→ 同一主干。
- */
+/** 剂型后缀：长串优先，避免「可湿性粉剂」被「粉剂」先吃掉。 */
+const FORM_SUFFIXES = [
+  "种子处理可分散粉剂", "种子处理微囊悬浮剂", "种子处理悬浮剂", "可分散油悬浮剂",
+  "微囊悬浮剂", "可湿性粉剂", "水分散粒剂", "可溶粉剂", "可溶液剂", "可溶粒剂",
+  "超低容量液剂", "悬乳剂", "水乳剂", "微乳剂", "悬浮剂", "颗粒剂", "水剂", "乳油",
+  "粉剂", "种衣剂", "缓释剂", "原药", "母药", "大粒剂", "泡腾片剂", "展膜油剂", "饵剂",
+  "蒸散剂", "烟剂", "气雾剂", "胶饵", "片剂", "母液", "涂抹剂", "缓释粒剂", "撒滴剂",
+  "浓乳剂", "微囊粒剂", "膏剂", "糊剂", "油悬浮剂", "油剂",
+].sort((a, b) => b.length - a.length);
+
+/** 药名归一化：剥离含量、剂型、括号注释，供名录和凭证共用（保留复配连接符 ·）。 */
 export function normalizeSubstanceName(raw: string): string {
-  return raw
-    .replace(/[（(][^）)]*[）)]/g, " ")
-    .replace(/[0-9０-９]+\s*%/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  let name = (raw ?? "").trim().replace(/[０-９]/g, (n) => String(n.charCodeAt(0) - 0xff10));
+  if (!name) return "";
+  name = name.replace(/\d+(?:\.\d+)?\s*(?:亿|万)?\s*(?:CFU|IU|孢子)?\s*[/／]\s*(?:克|毫升|g|mL)/gi, " ");
+  name = name.replace(/\d+(?:\.\d+)?\s*(?:g|克|kg|千克)\s*[/／]\s*(?:L|升)/gi, " ");
+  name = name.replace(/\d+(?:\.\d+)?\s*[%％]\s*(?:[a-zA-Z]+)?/g, " ");
+  name = name.replace(/（[^）]*）/g, " ").replace(/\([^)]*\)/g, " ");
+  name = name.replace(/[\s　]+/g, "").replace(/・/g, "·");
+  for (const suffix of FORM_SUFFIXES) {
+    if (name.endsWith(suffix)) {
+      name = name.slice(0, -suffix.length);
+      break;
+    }
+  }
+  for (const suffix of FORM_SUFFIXES) {
+    name = name.split(suffix).join("");
+  }
+  name = name.replace(/^[-—·]+|[-—·]+$/g, "");
+  return name;
 }
 
 /** 农药通用名常见末字：识别「模型没填 activeIngredient、但写的确实是药剂」的方案。 */
@@ -180,34 +171,12 @@ export function isPesticidePlan(plan: { name: string; dosage?: string | null; ph
 }
 
 function lookupRedline(records: Map<string, RedlineRecord>, names: string[]): RedlineRecord[] {
-  const out: RedlineRecord[] = [];
-  const seen = new Set<string>();
-  const push = (hit: RedlineRecord): void => {
-    if (seen.has(hit.substance)) return;
-    seen.add(hit.substance);
-    out.push(hit);
-  };
-  for (const raw of names) {
-    const name = raw.trim();
-    if (!name) continue;
-    const exact = records.get(name);
-    if (exact) {
-      push(exact);
-      continue;
-    }
-    const stem = normalizeSubstanceName(name);
-    const byStem = records.get(stem);
-    if (byStem) {
-      push(byStem);
-      continue;
-    }
-    // 名称包含账本里的成分（如「三环唑（保护性）」含「三环唑」）：取最长匹配，避免复配剂误配到单个成分
-    const contained = [...records.entries()]
-      .filter(([key]) => key.length > 1 && stem.includes(key))
-      .sort((a, b) => b[0].length - a[0].length);
-    if (contained[0]) push(contained[0][1]);
+  const hits = new Map<string, RedlineRecord>();
+  for (const name of names) {
+    const record = records.get(name.trim()) ?? records.get(normalizeSubstanceName(name));
+    if (record) hits.set(record.substance, record);
   }
-  return out;
+  return [...hits.values()];
 }
 
 export function createEvidenceLedger(): EvidenceLedger {
@@ -222,24 +191,15 @@ export function createEvidenceLedger(): EvidenceLedger {
     const unknown: string[] = [];
     const resolved: CompleteCitation[] = [];
     for (const c of inputs) {
-      if (c.citeId) {
-        const hit = citations.get(c.citeId);
-        if (hit) {
-          resolved.push({ ...c, library: hit.library, ref: hit.ref, title: hit.title, ...(hit.url ? { url: hit.url } : {}) });
-          continue;
-        }
-        // 凭证不存在：只有自带 library+ref+title 时才保留原样（标记未核验），否则剔除（不写没有出处的引用）
-        unknown.push(c.citeId);
-        if (c.library && c.ref && c.title) resolved.push({ ...c, library: c.library, ref: c.ref, title: c.title });
-        continue;
+      const hit = c.citeId ? citations.get(c.citeId) : [...citations.values()].find((e) => e.ref === c.ref || (e.url && e.url === c.url));
+      if (hit) {
+        // 凭证没有 URL 时也要清除模型自填的链接。
+        resolved.push({ id: c.id, ...hit });
+      } else {
+        unknown.push(c.citeId || c.ref || c.title || c.id);
+        // 兼容旧模型自述的完整引用，显式给出错误凭证时不得冒充检索结果。
+        if (!c.citeId && c.library && c.ref && c.title) resolved.push({ ...c, library: c.library });
       }
-      const byRef = [...citations.values()].find((e) => e.ref === c.ref || (e.url && e.url === c.url));
-      if (byRef) {
-        resolved.push({ ...c, library: byRef.library, ref: byRef.ref, title: byRef.title, ...(byRef.url ? { url: byRef.url } : {}) });
-        continue;
-      }
-      unknown.push(c.ref || c.title || c.id);
-      if (c.library && c.ref && c.title) resolved.push({ ...c, library: c.library, ref: c.ref, title: c.title });
     }
     return { resolved, unknown };
   };
@@ -329,21 +289,29 @@ export function acceptPreventionReport(params: unknown, ledger: EvidenceLedger):
   const citationIds = new Set(resolved.map((c) => c.id));
   const dangling: string[] = [];
   const dosageWithoutSource: string[] = [];
+  const phiWithoutSource: string[] = [];
   const unchecked: string[] = [];
   const prohibited: string[] = [];
   const plans = raw.plans.map((plan) => {
     for (const id of plan.citationIds) {
       if (!citationIds.has(id)) dangling.push(`${plan.name} → ${id}`);
     }
-    if (plan.dosage && plan.citationIds.length === 0) dosageWithoutSource.push(plan.name);
+    if (!plan.citationIds.length) {
+      if (plan.dosage) dosageWithoutSource.push(plan.name);
+      if (plan.phiDays != null) phiWithoutSource.push(plan.name);
+    }
     // 红线只认 check_redline 的判定。药剂方案即便模型没填 activeIngredient/剂量也要参与核对：
     // 否则「三环唑（保护性）」这类只写名称的药剂方案会绕开红线核对。
     if (!isPesticidePlan(plan)) {
       return { ...plan, redLineChecked: false };
     }
     const names = plan.activeIngredient ? [plan.activeIngredient, plan.name] : [plan.name];
-    const hit = ledger.redlineFor(names);
-    if (hit.length === 0) {
+    // 复配允许核对整剂，或逐项核对全部成分。不能用一个已查成分为另一个成分背书。
+    const ingredient = plan.activeIngredient?.trim() || plan.name;
+    const parts = normalizeSubstanceName(ingredient).split("·").filter(Boolean);
+    const hit = ledger.redlineFor([...names, ...parts]);
+    const checked = (value: string) => ledger.redlineFor([value]).length > 0;
+    if (!checked(ingredient) && !(parts.length > 1 && parts.every(checked))) {
       unchecked.push(plan.name);
       return { ...plan, redLineChecked: false };
     }
@@ -363,13 +331,14 @@ export function acceptPreventionReport(params: unknown, ledger: EvidenceLedger):
   const reasons: string[] = [];
   if (dangling.length > 0) reasons.push(`plans[].citationIds 引用了 citations 中不存在的 id：${dangling.join("、")}`);
   if (dosageWithoutSource.length > 0) reasons.push(`带剂量的方案未标注出处：${dosageWithoutSource.join("、")}（没有出处的药剂建议不得给具体剂量）`);
+  if (phiWithoutSource.length) reasons.push(`带安全间隔期的方案未标注出处：${phiWithoutSource.join("、")}`);
   if (prohibited.length > 0) reasons.push(`含禁用/限用命中该作物的成分，不得进入防治方案：${prohibited.join("；")}`);
   if (unchecked.length > 0) reasons.push(`以下方案未先用 check_redline 核对禁限用名录：${unchecked.join("、")}（请先调 check_redline 核对成分，再重新调用本工具）`);
   if (reasons.length > 0) {
     return {
       status: "rejected",
       text: `防治卡校验未通过：${reasons.join("；")}`,
-      details: { dangling, dosageWithoutSource, prohibited, unchecked },
+      details: { dangling, dosageWithoutSource, phiWithoutSource, prohibited, unchecked },
     };
   }
   // 红线总体结论由账本回填（不采信模型手写的 redLineSummary）
@@ -382,7 +351,7 @@ export function acceptPreventionReport(params: unknown, ledger: EvidenceLedger):
       : checked.length > 0
         ? `已用 check_redline 核对现行禁限用名录${meta ? `（生效 ${meta.effectiveFrom}，${meta.source}）` : ""}：${checked
             .map((p) => {
-              const hit = ledger.redlineFor(p.activeIngredient ? [p.activeIngredient, p.name] : [p.name]);
+              const hit = ledger.redlineFor([p.name, ...normalizeSubstanceName(p.activeIngredient || p.name).split("·"), p.activeIngredient || p.name]);
               return `${p.name}：${hit.map((h) => h.verdict).join("/") || "已核对"}`;
             })
             .join("；")}。NOT_LISTED 仅表示不在禁限用名录，不等于允许，仍须按登记标签使用。`
@@ -409,16 +378,19 @@ export type DerivedToolRow =
  */
 export function deriveToolRows(toolName: string, structured: unknown): DerivedToolRow[] {
   const out: DerivedToolRow[] = [];
-  const sensor = sensorStructuredSchema.safeParse(structured);
-  if (toolName === "get_sensor_data" && sensor.success) {
+  if (toolName === "get_sensor_data") {
+    const sensor = sensorStructuredSchema.safeParse(structured);
+    if (!sensor.success) return out;
     out.push({ kind: "sensorSnapshot", fields: sensor.data.fields, capturedAt: sensor.data.capturedAt ?? Date.now() });
   }
-  const camera = cameraStructuredSchema.safeParse(structured);
-  if (toolName === "get_camera_snapshot" && camera.success) {
+  if (toolName === "get_camera_snapshot") {
+    const camera = cameraStructuredSchema.safeParse(structured);
+    if (!camera.success) return out;
     out.push({ kind: "imageAsset", assetId: camera.data.assetId, mimeType: "image/jpeg", source: "camera" });
   }
-  const card = diagnosisCardSchema.safeParse(structured);
-  if (toolName === "report_diagnosis" && card.success) {
+  if (toolName === "report_diagnosis") {
+    const card = diagnosisCardSchema.safeParse(structured);
+    if (!card.success) return out;
     out.push({ kind: "diagnosis", card: card.data });
   }
   if (toolName === "report_prevention" && structured && typeof structured === "object") {

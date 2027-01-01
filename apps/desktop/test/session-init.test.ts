@@ -104,13 +104,13 @@ describe("buildSessionInit（会话装配）", () => {
     expect(init.model.model).toBe("m1");
     expect(init.mcpTools).toHaveLength(1);
     expect(init.devices).toEqual({ sensor: true, camera: false });
-    // 本会话保存的记忆不回灌本会话（m3 的 source_session_id = 当前会话）
-    expect(init.memories.map((m) => m.id)).toEqual(["m1"]);
+    // 注入按工作区、不限作物；本会话保存的记忆不回灌本会话（m3 的 source_session_id = 当前会话）
+    expect(init.memories.map((m) => m.id)).toEqual(["m2", "m1"]);
     expect(init.settings.today).toBe("2026年12月27日星期日");
     expect(init.history).toEqual([]);
-    // 同田同作物的其他会话仍能注入 m3
+    // 同田的其他会话能注入 m3（含跨作物记忆）
     const other = store.create({ workspaceId: "w1", cropPackId: "builtin-rice", modelSnapshot: null });
-    expect(buildSessionInit(deps(), other.id).memories.map((m) => m.id)).toEqual(["m3", "m1"]);
+    expect(buildSessionInit(deps(), other.id).memories.map((m) => m.id)).toEqual(["m3", "m2", "m1"]);
 
     // 默认区（无工作区）没有设备：模型看不到设备工具（票 43）
     const def = store.create({ workspaceId: null, cropPackId: "builtin-rice", modelSnapshot: null });

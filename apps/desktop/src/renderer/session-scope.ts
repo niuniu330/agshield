@@ -57,7 +57,7 @@ export function scopeOpen(
   };
   const memCards = { ...state.memCards };
   for (const key of Object.keys(memCards)) {
-    if (key.startsWith(`${sessionId}:`)) delete memCards[key];
+    if (key.slice(0, key.lastIndexOf(":")) === sessionId) delete memCards[key];
   }
   for (const [rowId, s] of Object.entries(payload.memoryCards ?? {})) {
     memCards[memCardKey(sessionId, Number(rowId))] = s;
@@ -100,7 +100,7 @@ export function scopeForget(
   for (const id of gone) delete bySession[id];
   const memCards = { ...state.memCards };
   for (const key of Object.keys(memCards)) {
-    if (gone.has(key.split(":")[0] ?? "")) delete memCards[key];
+    if (gone.has(key.slice(0, key.lastIndexOf(":")))) delete memCards[key];
   }
   const activeGone = activeSessionId !== null && gone.has(activeSessionId);
   return {

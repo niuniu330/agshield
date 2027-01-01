@@ -14,12 +14,10 @@ export interface FauxScriptStep {
 }
 
 /** 顺序回放脚本（每次调用从头开始；跨多次调用用 queue 实现）。 */
-export function createFauxStreamFn(steps: FauxScriptStep[], options: { repeatLast?: boolean } = {}): StreamFn {
+export function createFauxStreamFn(steps: FauxScriptStep[], _options: { repeatLast?: boolean } = {}): StreamFn {
   let callIndex = 0;
-  return async function* fauxStream(_model, _context, options2) {
-    const step = callIndex < steps.length ? (steps[callIndex] as FauxScriptStep) : (options.repeatLast ? (steps[steps.length - 1] as FauxScriptStep) : (steps[steps.length - 1] as FauxScriptStep));
-    callIndex += 1;
-    void options2;
+  return async function* fauxStream() {
+    const step = steps[Math.min(callIndex++, steps.length - 1)];
     yield { type: "start" };
     if (step?.thinking) {
       yield { type: "thinking_delta", thinking: step.thinking };

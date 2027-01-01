@@ -16,7 +16,7 @@ import {
   type Workspace,
 } from "@agri/domain";
 import type { Db } from "./db.js";
-import { isSafeId, newId } from "./db.js";
+import { inTx, isSafeId, newId } from "./db.js";
 import type { PackStore } from "./packs.js";
 
 export interface SessionContext {
@@ -42,8 +42,8 @@ export interface SessionStore {
   sessionRecord(id: string): { workspaceId: string | null; cropPack: InstalledPack | null } | null;
   /** 工作区行（不存在返回 null）。 */
   workspaceGet(id: string): { id: string; name: string; province: string; address?: string } | null;
-  /** 注入集事实：工作区 × 作物的记忆摘要（ADR-0021）；排除当前会话自己保存的记忆（本会话不回灌）。 */
-  memoryBriefs(workspaceId: string, crop: string, excludeSessionId?: string): Array<{ id: string; title: string; brief: string; createdAt: number }>;
+  /** 注入集事实：工作区内的记忆摘要（ADR-0021 修订：按工作区隔离，不限作物）；排除当前会话自己保存的记忆（本会话不回灌）。 */
+  memoryBriefs(workspaceId: string, excludeSessionId?: string): Array<{ id: string; title: string; brief: string; createdAt: number }>;
   /** 最近一次用量和实际上下文窗口，旧数据回退到创建时的快照。 */
   lastUsage(sessionId: string): { promptTokens: number; contextWindow: number | null } | null;
   /** 工作区（ADR-0020：不可变，只有创建与删除）。 */
@@ -89,6 +89,7 @@ type SessionRow = {
   created_at: number;
   updated_at: number;
   workspace_name: string | null;
+  province: string | null;
 };
 
 type MemoryRow = {
@@ -133,20 +134,14 @@ function toMemoryItem(r: MemoryRow): MemoryItem {
   };
 }
 
-function inTx<T>(db: Db, fn: () => T): T {
-  db.raw.exec("BEGIN");
-  try {
-    const out = fn();
-    db.raw.exec("COMMIT");
-    return out;
-  } catch (err) {
-    db.raw.exec("ROLLBACK");
-    throw err;
-  }
-}
-
 export function createSessionStore(deps: SessionStoreDeps): SessionStore {
   const { db, packs } = deps;
+  const insert = "INSERT INTO session_row (session_id, row_id, turn_id, kind, payload, created_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(session_id, row_id) ";
+  const writes = {
+    appended: db.raw.prepare(insert + "DO NOTHING"),
+    upserted: db.raw.prepare(insert + "DO UPDATE SET turn_id=excluded.turn_id, kind=excluded.kind, payload=excluded.payload, created_at=excluded.created_at"),
+  };
+  const touch = db.raw.prepare("UPDATE session SET updated_at = ? WHERE id = ?");
 
   const rows = (id: string): ConversationRow[] => {
     const result = db.raw.prepare("SELECT payload FROM session_row WHERE session_id = ? ORDER BY row_id ASC").all(id) as Array<{ payload: string }>;
@@ -198,7 +193,7 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
     db.raw.prepare("DELETE FROM memory_card WHERE session_id = ? AND row_id >= ?").run(sessionId, first.id);
     db.raw.prepare("DELETE FROM asset_ref WHERE session_id = ? AND row_id >= ?").run(sessionId, first.id);
     db.raw.prepare("DELETE FROM session_row WHERE session_id = ? AND row_id >= ?").run(sessionId, first.id);
-    db.raw.prepare("UPDATE session SET updated_at = ? WHERE id = ?").run(Date.now(), sessionId);
+    touch.run(Date.now(), sessionId);
   };
 
   const deleteSessionData = (id: string): void => {
@@ -210,15 +205,14 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
     db.raw.prepare("DELETE FROM session WHERE id = ?").run(id);
   };
 
+  const summarySql =
+    `SELECT s.id, s.title, s.workspace_id, s.crop_pack_id, s.created_at, s.updated_at, w.name AS workspace_name, w.province
+     FROM session s LEFT JOIN workspace w ON w.id = s.workspace_id`;
+  const summaries = () => db.raw.prepare(`${summarySql} ORDER BY s.updated_at DESC`).all() as SessionRow[];
+
   return {
     list() {
-      const result = db.raw
-        .prepare(
-          `SELECT s.id, s.title, s.workspace_id, s.crop_pack_id, s.created_at, s.updated_at, w.name AS workspace_name
-           FROM session s LEFT JOIN workspace w ON w.id = s.workspace_id ORDER BY s.updated_at DESC`,
-        )
-        .all() as SessionRow[];
-      return result.map(toSummary);
+      return summaries().map(toSummary);
     },
 
     search(query) {
@@ -245,9 +239,9 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
       const hitIds = new Set(bodyHits.map((h) => h.sessionId));
       const lower = term.toLowerCase();
       const metaHits: SessionMatch[] = [];
-      for (const s of this.list()) {
+      for (const s of summaries()) {
         if (hitIds.has(s.id)) continue;
-        const fields = [s.title, s.cropPackName, s.workspaceName, this.workspaceGet(s.workspaceId ?? "")?.province];
+        const fields = [s.title, packs.byId(s.crop_pack_id)?.name, s.workspace_name, s.province];
         const matched = fields.find((f) => f?.toLowerCase().includes(lower));
         if (!matched) continue;
         metaHits.push({ sessionId: s.id, snippet: matched });
@@ -268,12 +262,7 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
     },
 
     meta(id) {
-      const r = db.raw
-        .prepare(
-          `SELECT s.id, s.title, s.workspace_id, s.crop_pack_id, s.created_at, s.updated_at, w.name AS workspace_name
-           FROM session s LEFT JOIN workspace w ON w.id = s.workspace_id WHERE s.id = ?`,
-        )
-        .get(id) as SessionRow | undefined;
+      const r = db.raw.prepare(`${summarySql} WHERE s.id = ?`).get(id) as SessionRow | undefined;
       if (!r) throw new Error("会话不存在");
       return toSummary(r);
     },
@@ -295,16 +284,11 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
       return w ? { id: w.id, name: w.name, province: w.province, address: w.address ?? undefined } : null;
     },
 
-    memoryBriefs(workspaceId, crop, excludeSessionId) {
-      const rows = excludeSessionId
-        ? (db.raw
-            .prepare(
-              "SELECT id, title, brief, created_at FROM memory WHERE workspace_id = ? AND crop = ? AND (source_session_id IS NULL OR source_session_id != ?) ORDER BY created_at DESC",
-            )
-            .all(workspaceId, crop, excludeSessionId) as Array<{ id: string; title: string; brief: string; created_at: number }>)
-        : (db.raw
-            .prepare("SELECT id, title, brief, created_at FROM memory WHERE workspace_id = ? AND crop = ? ORDER BY created_at DESC")
-            .all(workspaceId, crop) as Array<{ id: string; title: string; brief: string; created_at: number }>);
+    memoryBriefs(workspaceId, excludeSessionId) {
+      const rows = db.raw.prepare(
+        `SELECT id, title, brief, created_at FROM memory WHERE workspace_id = ?
+         AND (? IS NULL OR source_session_id IS NOT ?) ORDER BY created_at DESC`,
+      ).all(workspaceId, excludeSessionId ?? null, excludeSessionId ?? null) as MemoryRow[];
       return rows.map((m) => ({ id: m.id, title: m.title, brief: m.brief, createdAt: m.created_at }));
     },
 
@@ -394,6 +378,12 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
 
     memoryCreate(p) {
       if (!p.workspaceId) throw new Error("默认区不保存长期记忆（记忆按工作区隔离）");
+      if (p.sourceSessionId) {
+        const source = sessionContext(p.sourceSessionId);
+        if (source?.workspaceId !== p.workspaceId) {
+          throw new Error("记忆的工作区与来源会话不一致");
+        }
+      }
       // 同一张确认卡只落库一次（双击/重试幂等）：已 saved 则返回原记忆
       if (p.sourceSessionId && p.rowId != null) {
         const card = db.raw
@@ -423,10 +413,9 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
     },
 
     memoryUpdate(p) {
-      const existing = db.raw.prepare("SELECT id FROM memory WHERE id = ?").get(p.id);
-      if (!existing) throw new Error("记忆不存在或已删除");
-      db.raw.prepare("UPDATE memory SET title = ?, brief = ?, body = ? WHERE id = ?").run(p.title, p.brief, JSON.stringify(p.body ?? {}), p.id);
-      const row = db.raw.prepare("SELECT * FROM memory WHERE id = ?").get(p.id) as MemoryRow;
+      const row = db.raw.prepare("UPDATE memory SET title = ?, brief = ?, body = ? WHERE id = ? RETURNING *")
+        .get(p.title, p.brief, JSON.stringify(p.body ?? {}), p.id) as MemoryRow | undefined;
+      if (!row) throw new Error("记忆不存在或已删除");
       return toMemoryItem(row);
     },
 
@@ -464,10 +453,8 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
 
     autoTitle(id, text) {
       // 首条用户消息截断 24 字；用户可经 session.rename 手改，改后不再覆盖
-      const cur = db.raw.prepare("SELECT title FROM session WHERE id = ?").get(id) as { title: string } | undefined;
-      if (cur && cur.title === "新会话" && text.trim()) {
-        db.raw.prepare("UPDATE session SET title = ? WHERE id = ?").run(text.trim().slice(0, 24), id);
-      }
+      const title = text.trim().slice(0, 24);
+      if (title) db.raw.prepare("UPDATE session SET title = ? WHERE id = ? AND title = '新会话'").run(title, id);
     },
 
     delete(id) {
@@ -486,7 +473,7 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
 
     deleteWorkspace(workspaceId) {
       inTx(db, () => {
-        const sessionIds = (db.raw.prepare("SELECT id FROM session WHERE workspace_id = ?").all(workspaceId) as Array<{ id: string }>).map((r) => r.id);
+        const sessionIds = this.workspaceSessionIds(workspaceId);
         // 记忆按工作区删除，同时清掉以该工作区会话为来源的残留记忆
         db.raw
           .prepare("DELETE FROM memory WHERE workspace_id = ? OR source_session_id IN (SELECT id FROM session WHERE workspace_id = ?)")
@@ -498,15 +485,12 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
 
     persistRows(sessionId, deltas, replaceFromTurn) {
       if (deltas.length === 0) return;
-      const upsert = db.raw.prepare(
-        "INSERT INTO session_row (session_id, row_id, turn_id, kind, payload, created_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(session_id, row_id) DO UPDATE SET payload=excluded.payload",
-      );
       inTx(db, () => {
         if (replaceFromTurn) truncate(sessionId, replaceFromTurn);
-        for (const { row } of deltas) {
-          upsert.run(sessionId, row.rowId, row.turnId, row.kind, JSON.stringify(row), row.createdAt);
+        for (const { op, row } of deltas) {
+          writes[op].run(sessionId, row.rowId, row.turnId, row.kind, JSON.stringify(row), row.createdAt);
         }
-        db.raw.prepare("UPDATE session SET updated_at = ? WHERE id = ?").run(Date.now(), sessionId);
+        touch.run(Date.now(), sessionId);
       });
     },
 
@@ -564,11 +548,13 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
     },
 
     recallMemory(sessionId, memoryId) {
-      const row = db.raw.prepare("SELECT workspace_id, title, brief, body, created_at FROM memory WHERE id = ?").get(memoryId) as MemoryRow | undefined;
-      if (!row) return null;
-      // 记忆按工作区隔离（ADR-0021）：默认区没有记忆，跨工作区不可取
       const ctx = sessionContext(sessionId);
-      if (!ctx?.workspaceId || row.workspace_id !== ctx.workspaceId) return null;
+      if (!ctx?.workspaceId) return null;
+      const row = db.raw.prepare(
+        `SELECT title, brief, body, created_at FROM memory WHERE id = ? AND workspace_id = ?
+         AND source_session_id IS NOT ?`,
+      ).get(memoryId, ctx.workspaceId, sessionId) as MemoryRow | undefined;
+      if (!row) return null;
       try {
         return { title: row.title, brief: row.brief, body: JSON.parse(row.body) as unknown, createdAt: row.created_at };
       } catch {

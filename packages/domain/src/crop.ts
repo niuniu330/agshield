@@ -6,19 +6,10 @@ import { KB_CROPS, type KbCrop } from "./protocol.js";
 
 export const CROP_LABELS: Record<KbCrop, string> = { rice: "水稻", wheat: "小麦", maize: "玉米" };
 
-const CROP_BY_NAME: Record<string, KbCrop> = {
-  rice: "rice",
-  "水稻": "rice",
-  wheat: "wheat",
-  "小麦": "wheat",
-  maize: "maize",
-  "玉米": "maize",
-};
-
 /** 作物代码 / 中文名（大小写不敏感）→ 作物分区代码；无法识别返回 null。 */
 export function cropFromName(raw: string): KbCrop | null {
-  const trimmed = raw.trim();
-  return CROP_BY_NAME[trimmed] ?? CROP_BY_NAME[trimmed.toLowerCase()] ?? null;
+  const name = raw.trim().toLowerCase();
+  return KB_CROPS.find((code) => code === name || CROP_LABELS[code] === name) ?? null;
 }
 
 /** knowledgePointer → 作物分区代码（只认合法分区值）。 */
@@ -39,5 +30,6 @@ export function packCropLabel(pack: { official?: boolean; crop: string; knowledg
 
 /** 展示名：已知作物给中文名，未知自由文案原样返回。 */
 export function cropLabel(crop: string): string {
-  return (CROP_LABELS as Record<string, string>)[crop] ?? crop;
+  const code = cropFromPointer(crop);
+  return code ? CROP_LABELS[code] : crop;
 }

@@ -249,6 +249,8 @@ interface Store {
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
 /** openSession 竞态序号：快速连点 A→B 时，晚到的 A 响应不能把 activeSessionId 抢回 A。 */
 let openSessionSeq = 0;
+let deviceSeq = 0;
+const opening = new Map<string, number>();
 /** 聊天控制器（模块级单例）：store 动作委托它，状态变化经 syncChatState 回写。 */
 let chatController: ChatController | null = null;
 const chat = (): ChatController => {
@@ -292,9 +294,9 @@ export const useStore = create<Store>((set, get) => ({
   confirmReq: null,
 
   async boot() {
-    const appInfo = await request("app.info");
-    const settings = await request("settings.get");
-    const [sessions, workspaces, packs, market] = await Promise.all([
+    const [appInfo, settings, sessions, workspaces, packs, market] = await Promise.all([
+      request("app.info"),
+      request("settings.get"),
       request("session.list"),
       request("workspace.list"),
       request("pack.list"),
@@ -310,9 +312,17 @@ export const useStore = create<Store>((set, get) => ({
   },
   async openSession(id: string, turnId?: string) {
     const seq = ++openSessionSeq;
-    const res = await request("session.open", { id });
+    opening.set(id, seq);
+    const res = await request("session.open", { id }).catch((error) => {
+      if (opening.get(id) === seq) opening.delete(id);
+      throw error;
+    });
+    // 同一会话再次打开或已删除时，旧快照也不能覆写缓存和队列状态。
+    if (opening.get(id) !== seq) return;
+    opening.delete(id);
     set((s) => {
       const latest = seq === openSessionSeq;
+      if (latest) ++deviceSeq;
       // 会话作用域状态（rows/status/usage/确认卡/焦点回合）统一由 session-scope module 写入
       const scope = scopeOpen(s, id, res, { latest, turnId });
       return {
@@ -328,6 +338,7 @@ export const useStore = create<Store>((set, get) => ({
     set((s) => ({ ...scopeClearFocus(s), view: "chat", flyout: null, activeSessionId: null, sessionDevices: { sensor: false, camera: false } }));
   },
   startNewSession() {
+    ++openSessionSeq;
     set((s) => ({
       ...scopeClearFocus(s),
       view: "chat",
@@ -402,6 +413,7 @@ export const useStore = create<Store>((set, get) => ({
   },
   async deleteSession(id: string) {
     await request("session.delete", { id });
+    opening.delete(id);
     chat().forgetSession(id);
     set((s) => {
       const { state, activeSessionId } = scopeForget(s, [id], s.activeSessionId);
@@ -411,9 +423,9 @@ export const useStore = create<Store>((set, get) => ({
   },
   async deleteWorkspace(id: string) {
     const gone = get().sessions.filter((x) => x.workspaceId === id).map((x) => x.id);
-    const goneSet = new Set(gone);
     await request("workspace.delete", { id });
-    chat().forgetSessions(goneSet);
+    for (const sessionId of gone) opening.delete(sessionId);
+    chat().forgetSessions(gone);
     set((s) => {
       const { state, activeSessionId } = scopeForget(s, gone, s.activeSessionId);
       return {
@@ -430,6 +442,7 @@ export const useStore = create<Store>((set, get) => ({
     await Promise.all([get().refreshWorkspaces(), get().refreshSessions(), get().refreshMemories(), get().refreshDeviceWorkspaces()]).catch(() => undefined);
   },
   setView(v) {
+    ++openSessionSeq;
     // 显隐全部由组件级条件渲染负责；此前这里还切 body 类，
     // 但 openSession 直接改 view 绕过本方法，残留 body.market-open 会把中栏藏成白屏
     set((s) => ({ ...scopeClearFocus(s), view: v, flyout: null }));
@@ -511,8 +524,10 @@ export const useStore = create<Store>((set, get) => ({
   async refreshSessionDevices() {
     const sessionId = get().activeSessionId;
     if (!sessionId) return;
+    const seq = ++deviceSeq;
     try {
-      set({ sessionDevices: await request("session.devices", { sessionId }) });
+      const sessionDevices = await request("session.devices", { sessionId });
+      if (get().activeSessionId === sessionId && seq === deviceSeq) set({ sessionDevices });
     } catch {
       /* 忽略 */
     }

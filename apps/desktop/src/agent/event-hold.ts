@@ -15,69 +15,43 @@ export interface EventHoldPolicy<E> {
 export class EventHold<E> {
   private items: E[] = [];
   private timer: ReturnType<typeof setTimeout> | null = null;
-  private waiters: Array<() => void> = [];
+  private head = 0;
+  private done?: PromiseWithResolvers<void>;
 
   constructor(private readonly policy: EventHoldPolicy<E>) {}
 
-  /** 暂缓期间新到的事件按序排队；队首未到时的报告完成态也排队等待。 */
   push(item: E): void {
-    if (this.items.length > 0 || this.timer !== null) {
-      this.items.push(item);
-      return;
-    }
-    const ms = this.policy.remainingMs(item);
-    if (ms > 0) {
-      this.policy.flush();
-      this.items.push(item);
-      this.timer = setTimeout(() => this.drain(), ms);
-      return;
-    }
-    this.policy.apply(item);
+    this.items.push(item);
+    if (this.items.length === 1) this.drain(false);
   }
 
-  /** 最短展示时间到：按原顺序应用暂缓事件；若队首仍未到时则继续等。 */
-  private drain(): void {
-    this.timer = null;
-    while (this.items.length > 0) {
-      const next = this.items[0];
-      if (next === undefined) break;
-      const ms = this.policy.remainingMs(next);
+  /** 游标始终指向首个尚未应用的事件。释放时跳过所有剩余等待。 */
+  private drain(release: boolean): void {
+    while (this.head < this.items.length) {
+      const next = this.items[this.head]!;
+      const ms = release ? 0 : this.policy.remainingMs(next);
       if (ms > 0) {
         this.policy.flush();
-        this.timer = setTimeout(() => this.drain(), ms);
+        this.timer = setTimeout(() => this.drain(false), ms);
         return;
       }
-      this.items.shift();
+      this.head++;
       this.policy.apply(next);
     }
-    this.resolveWaiters();
+    this.items.length = this.head = 0;
+    this.timer = null;
+    this.done?.resolve();
+    this.done = undefined;
   }
 
-  /** 立即按原顺序放行所有暂缓事件（取消 / 关闭 / 异常时用，不等最短展示时长）。 */
   release(): void {
-    if (this.timer !== null) {
-      clearTimeout(this.timer);
-      this.timer = null;
-    }
-    let next = this.items.shift();
-    while (next !== undefined) {
-      this.policy.apply(next);
-      next = this.items.shift();
-    }
-    this.resolveWaiters();
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.drain(true);
   }
 
-  /** 等待暂缓清空；没有暂缓事件时立即完成。 */
   wait(): Promise<void> {
-    if (this.items.length === 0 && this.timer === null) return Promise.resolve();
-    const { promise, resolve } = Promise.withResolvers<void>();
-    this.waiters.push(resolve);
-    return promise;
-  }
-
-  private resolveWaiters(): void {
-    const waiters = this.waiters;
-    this.waiters = [];
-    for (const resolve of waiters) resolve();
+    if (!this.items.length) return Promise.resolve();
+    this.done ??= Promise.withResolvers<void>();
+    return this.done.promise;
   }
 }

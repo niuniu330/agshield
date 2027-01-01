@@ -55,7 +55,7 @@ export function RightPane(): React.ReactNode {
     const startX = e.clientX;
     const startW = width;
     const limits = UI_PREF_LIMITS.paneWidth;
-    const sideW = uiPrefs.get("sideWidth");
+    const sideW = document.querySelector(".col-side")?.getBoundingClientRect().width ?? UI_PREF_LIMITS.sideWidth.fallback;
     const maxW = Math.max(limits.min, Math.min(limits.max, window.innerWidth - sideW - 360));
     let latest = startW;
     const onMove = (ev: PointerEvent): void => {

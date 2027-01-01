@@ -1,12 +1,13 @@
 /** kb 官方库替身 + 用户资料库的 FTS5 层测试（node:sqlite 在系统 Node 24 可用）。 */
+import fc from "fast-check";
 import { describe, expect, it, afterAll } from "vitest";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { crc32 } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { kbSearchParamsSchema } from "@agri/domain";
+import { KB_CROPS, kbSearchParamsSchema } from "@agri/domain";
 import { initOfficialKb, type OfficialKb } from "../src/main/kb/official.js";
 import { UserArchive } from "../src/main/kb/user.js";
 import { createKnowledgeRetrieval, type PackRef } from "../src/main/kb/search.js";
@@ -28,6 +29,22 @@ const archive: UserArchive = new UserArchive(archiveDb, undefined, () => kb.lexi
 afterAll(() => {
   db.close();
   archiveDb.close();
+  rmSync(tmp, { recursive: true, force: true });
+});
+
+it("8353406 · efd1291 · 任意现有实体加无关词可回退，分区隔离、限量、排序和分隔符等价", () => {
+  const entries = KB_CROPS.flatMap((crop) => kb.entities(crop));
+  const separator = fc.constantFrom(" ", "，", ",", "、", "；", "\n");
+  fc.assert(fc.property(fc.constantFrom(...entries), separator, fc.uuid(), fc.integer({ min: 1, max: 20 }), (entity, sep, extra, limit) => {
+    const { crop, name, id } = entity;
+    const p = { library: "pack" as const, crop, layer: "entities" as const };
+    const hits = kb.search({ ...p, query: name + sep + extra, limit: 20 });
+    expect(hits.some((h) => h.title.includes(name))).toBe(true);
+    expect(hits.every((h) => h.library === p.library && h.crop === crop && h.layer === p.layer)).toBe(true);
+    expect(kb.search({ ...p, query: name + " " + extra, limit })).toEqual(hits.slice(0, limit));
+    expect(kb.search({ ...p, query: name, entityId: id }).some((h) => h.title.includes(name))).toBe(true);
+    expect(kb.search({ library: "pack", crop, query: name, limit: 20 }).some((h) => h.title.includes(name))).toBe(true);
+  }));
 });
 
 describe("官方知识库替身（ADR-0006/0009：接口即缝）", () => {

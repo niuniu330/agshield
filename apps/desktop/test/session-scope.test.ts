@@ -1,4 +1,5 @@
 /** 会话作用域 module：打开 / 遗忘 / 回滚 / 状态与用量事件统一维护 bySession / memCards / focusTurn。 */
+import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { ConversationRow } from "@agri/domain";
 import {
@@ -75,4 +76,20 @@ describe("session-scope", () => {
     const withFocus = { ...state, focusTurn: { id: "t1" } };
     expect(scopeClearFocus(withFocus).focusTurn).toBeNull();
   });
+});
+
+it("957b793 · 重开和级联遗忘仅替换对应会话的行、焦点和确认卡，即使会话名共享前缀", () => {
+  fc.assert(fc.property(fc.uuid(), fc.nat(), fc.boolean(), (id, rowId, latest) => {
+    const sibling = id + ":other";
+    let state = scopeOpen(emptySessionScope(), sibling, { rows: [userRow(rowId, "old")] }, { latest: true, turnId: "old" });
+    state = scopeSetMemCard(state, sibling, rowId, "saved");
+    state = scopeOpen(state, id, { rows: [userRow(rowId, "new")], memoryCards: { [rowId]: "dismissed" } }, { latest, turnId: "new" });
+    expect(state.focusTurn?.id).toBe(latest ? "new" : "old");
+    expect(state.memCards[memCardKey(sibling, rowId)]).toBe("saved");
+    const out = scopeForget(state, [id, id], latest ? id : sibling);
+    expect(out.activeSessionId).toBe(latest ? null : sibling);
+    expect(out.state.memCards).toEqual({ [memCardKey(sibling, rowId)]: "saved" });
+    expect(out.state.bySession).toEqual({ [sibling]: state.bySession[sibling] });
+    expect(scopeForget(out.state, [sibling], sibling).state).toEqual(emptySessionScope());
+  }));
 });

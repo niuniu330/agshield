@@ -230,21 +230,16 @@ export const rowTransportSchema = z.discriminatedUnion("mode", [
  * - upserted 命中现有行则替换，否则按新行追加。
  */
 export function applyRowDeltas(current: ConversationRow[], deltas: RowDelta[]): ConversationRow[] {
-  const next = [...current];
-  const indexById = new Map<number, number>();
-  next.forEach((r, i) => indexById.set(r.rowId, i));
-  for (const d of deltas) {
-    const idx = indexById.get(d.row.rowId);
-    if (d.op === "appended") {
-      if (idx !== undefined) continue;
-      indexById.set(d.row.rowId, next.length);
-      next.push(d.row);
-    } else if (idx !== undefined) {
-      next[idx] = d.row;
-    } else {
-      indexById.set(d.row.rowId, next.length);
-      next.push(d.row);
-    }
+  // 常见的流式更新只涉及末尾一两行。大批量恢复时才构建整表索引。
+  const next = current.slice();
+  const index = deltas.length > 4 ? new Map<number, number>() : null;
+  if (index) current.forEach((row, i) => index.set(row.rowId, i));
+  for (const { op, row } of deltas) {
+    const i = index ? index.get(row.rowId) ?? -1 : next.findLastIndex((r) => r.rowId === row.rowId);
+    if (i < 0) {
+      index?.set(row.rowId, next.length);
+      next.push(row);
+    } else if (op === "upserted") next[i] = row;
   }
   return next;
 }
