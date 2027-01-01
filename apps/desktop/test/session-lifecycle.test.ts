@@ -66,7 +66,6 @@ class FakeTransport {
 function makeLifecycle() {
   const transport = new FakeTransport();
   const events: M2rEventMessage[] = [];
-  const forgotten: string[] = [];
   const lifecycle = new SessionLifecycle({
     transport,
     store,
@@ -75,15 +74,11 @@ function makeLifecycle() {
       toolDeclarations: () => [],
       ensureWorkspaceDevices: async () => ({ sensor: false, camera: false }),
     },
-    bridge: {
-      rememberSessionPack: () => undefined,
-      forgetSession: (id: string) => forgotten.push(id),
-    },
     getSettings: () => settings,
     now: () => new Date("2026-12-30T08:00:00"),
     sendToRenderer: (evt) => events.push(evt),
   });
-  return { lifecycle, transport, events, forgotten };
+  return { lifecycle, transport, events };
 }
 
 function freshSession(): string {
@@ -150,11 +145,10 @@ describe("SessionLifecycle（内存 transport）", () => {
       { op: "appended", row: { kind: "userInput", rowId: 1, turnId: "t1", createdAt: 1, text: "问", assetIds: [] } },
       { op: "appended", row: { kind: "assistantText", rowId: 2, turnId: "t1", createdAt: 2, text: "半截", status: "streaming" } },
     ]);
-    const { lifecycle, events, forgotten } = makeLifecycle();
+    const { lifecycle, events } = makeLifecycle();
     await lifecycle.openSession(id);
     store.setStatus(id, "streaming");
     lifecycle.onTransportExit();
-    expect(forgotten).toEqual([id]);
     expect(store.getStatus(id)).toBe("error");
     expect(store.rows(id)[1]).toMatchObject({ kind: "assistantText", status: "interrupted" });
     expect(events.some((e) => e.type === "session.status" && e.status === "error")).toBe(true);

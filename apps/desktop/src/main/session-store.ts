@@ -10,13 +10,14 @@ import {
   type DiagnosisRecentItem,
   type MemoryItem,
   type RowDelta,
+  type InstalledPack,
   type SessionMatch,
   type SessionSummary,
   type Workspace,
 } from "@agri/domain";
 import type { Db } from "./db.js";
 import { isSafeId, newId } from "./db.js";
-import type { PackStore, RuntimePack } from "./packs.js";
+import type { PackStore } from "./packs.js";
 
 export interface SessionContext {
   workspaceId: string | null;
@@ -38,7 +39,7 @@ export interface SessionStore {
   rows(id: string): ConversationRow[];
   sessionCount(): number;
   /** 存储事实：会话归属的工作区与作物技能包（会话不存在返回 null）。 */
-  sessionRecord(id: string): { workspaceId: string | null; cropPack: RuntimePack | null } | null;
+  sessionRecord(id: string): { workspaceId: string | null; cropPack: InstalledPack | null } | null;
   /** 工作区行（不存在返回 null）。 */
   workspaceGet(id: string): { id: string; name: string; province: string; address?: string } | null;
   /** 注入集事实：工作区 × 作物的记忆摘要（ADR-0021）；排除当前会话自己保存的记忆（本会话不回灌）。 */

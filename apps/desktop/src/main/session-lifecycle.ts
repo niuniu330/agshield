@@ -6,7 +6,6 @@ import { a2mEvents, resolveModelConfig, type ConversationRow, type M2rEventMessa
 import type { McpHost } from "./mcp-host.js";
 import type { SessionStore } from "./session-store.js";
 import { buildSessionInit } from "./session-init.js";
-import type { BridgeRouter } from "./bridge-router.js";
 import { appendAgentLog } from "./agent-log.js";
 
 export interface SessionTransport {
@@ -18,7 +17,6 @@ export interface SessionLifecycleDeps {
   transport: SessionTransport;
   store: SessionStore;
   mcp: Pick<McpHost, "workspaceDevices" | "toolDeclarations" | "ensureWorkspaceDevices">;
-  bridge: Pick<BridgeRouter, "rememberSessionPack" | "forgetSession">;
   getSettings(): SettingsDoc;
   now(): Date;
   sendToRenderer(evt: M2rEventMessage): void;
@@ -79,7 +77,6 @@ export class SessionLifecycle {
   /** transport 意外退出：清理在开会话、归一化中断行。 */
   onTransportExit(): void {
     for (const sessionId of this.openSessions) {
-      this.deps.bridge.forgetSession(sessionId);
       if (this.deps.store.getStatus(sessionId) !== "streaming") continue;
       this.markInterrupted(sessionId);
       this.deps.store.setStatus(sessionId, "error");
@@ -124,14 +121,8 @@ export class SessionLifecycle {
       this.deps.store.setStatus(sessionId, "idle");
     }
     const init = await this.buildInit(sessionId);
-    this.deps.bridge.rememberSessionPack(sessionId, init.cropPack);
-    try {
-      await this.deps.transport.send("session.open", { init }, { ack: true });
-      this.openSessions.add(sessionId);
-    } catch (err) {
-      this.deps.bridge.forgetSession(sessionId);
-      throw err;
-    }
+    await this.deps.transport.send("session.open", { init }, { ack: true });
+    this.openSessions.add(sessionId);
   }
 
   /**
@@ -177,7 +168,6 @@ export class SessionLifecycle {
     if (opening) await opening.catch(() => undefined);
     this.openSessions.delete(sessionId);
     this.pendingReopen.delete(sessionId);
-    this.deps.bridge.forgetSession(sessionId);
     if (!this.deps.transport.isReady()) return;
     await this.deps.transport.send("session.close", { sessionId }, { ack: true });
   }
@@ -204,7 +194,6 @@ export class SessionLifecycle {
         init.nextRowId = (init.history.at(-1)?.rowId ?? 0) + 1;
         init.history = init.history.slice(0, start);
         this.replacements.set(sessionId, { previous: replaceFromTurn, next: params.turnId });
-        this.deps.bridge.rememberSessionPack(sessionId, init.cropPack);
         await this.deps.transport.send("session.open", { init }, { ack: true });
         this.openSessions.add(sessionId);
       }

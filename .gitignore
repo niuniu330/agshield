@@ -1,5 +1,9 @@
 node_modules/
 dist/
+# 密钥与本地环境变量（不入仓）
+.env
+.env.*
+!.env.example
 *.tsbuildinfo
 .DS_Store
 # 用户数据与本地日志（不入仓）

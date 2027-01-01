@@ -6,12 +6,21 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { formatAnswerRow, type Citation, type ConversationRow } from "@agri/domain";
 import * as assets from "./assets.js";
-import type { MainContext } from "./handlers.js";
 
-export async function exportSession(ctx: MainContext, _sessionId: string, title: string, rows: ConversationRow[]): Promise<{ path: string; images: number; missing: number }> {
+export interface ExportSessionDeps {
+  /** 导出文件的默认落盘目录。 */
+  exportsDir: string;
+  /** 读取资产原图；不存在返回 null。 */
+  readOriginal(assetId: string): Promise<Buffer | null>;
+  /** 生成默认文件名用的日期戳，默认系统时钟。 */
+  now?: () => Date;
+}
+
+export async function exportSession(deps: ExportSessionDeps, title: string, rows: ConversationRow[]): Promise<{ path: string; images: number; missing: number }> {
+  const today = (deps.now ?? (() => new Date()))().toISOString().slice(0, 10);
   const res = await dialog.showSaveDialog({
     title: "导出会话",
-    defaultPath: path.join(ctx.dirs.exports, `${title.replace(/[\\/:*?"<>|]/g, "_") || "会话"}-${new Date().toISOString().slice(0, 10)}.md`),
+    defaultPath: path.join(deps.exportsDir, `${title.replace(/[\\/:*?"<>|]/g, "_") || "会话"}-${today}.md`),
     filters: [{ name: "Markdown", extensions: ["md"] }],
   });
   if (res.canceled || !res.filePath) return { path: "", images: 0, missing: 0 };
@@ -22,7 +31,7 @@ export async function exportSession(ctx: MainContext, _sessionId: string, title:
   const imageLink = async (assetId: string, label: string): Promise<string> => {
     const previous = images.get(assetId);
     if (previous) return `![${label}](${previous})`;
-    const bytes = await assets.readOriginal(assetId);
+    const bytes = await deps.readOriginal(assetId);
     if (!bytes) {
       missing.add(assetId);
       return "> " + label + "原件缺失，未导出";

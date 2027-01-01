@@ -3,6 +3,7 @@
  * view：chat / market / kb（市场与知识库为内容区整页，左栏保留——票 16 布局）。
  * 本 module 是 renderer 的数据 seam：组件只读快照、只调动作；所有 RPC 调用与写入后的状态刷新都在这里。
  */
+import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import {
   applyRowDeltas,
@@ -19,7 +20,6 @@ import {
   type ChatController,
   type ChatSnapshot,
   type Draft,
-  type QueuedMessage,
   type SubmitOptions,
   type SubmitResult,
 } from "./chat-controller";
@@ -76,7 +76,6 @@ export interface SessionState {
   status: "idle" | "streaming" | "error";
   /** 最近一轮用量（composer 上下文圆环，票 05）。 */
   usage?: { promptTokens: number; contextWindow: number };
-  queue: QueuedMessage[];
 }
 
 interface Store {
@@ -119,8 +118,6 @@ interface Store {
   /** 右栏打开的标签与当前标签（折叠右栏会卸载组件，状态放 store 以便恢复）。 */
   paneTabs: string[];
   paneActive: string;
-  /** 输入条草稿（含首页 "" 键）：切换会话各自恢复，发送成功后清空。 */
-  drafts: Record<string, Draft>;
   /** 搜索命中后要定位并高亮的回合（openSession(id, turnId) 设置）。 */
   focusTurn: { id: string } | null;
   /** Ctrl+K 信号（Sidebar 监听自增以打开会话搜索框）。 */
@@ -269,7 +266,6 @@ export const useStore = create<Store>((set, get) => ({
   toast: null,
   // 右栏看板默认收起：点标题栏的「展开右栏」键才拉出（ZCode 侧栏同理）
   paneCollapsed: true,
-  drafts: {},
   focusTurn: null,
   memCards: {},
   paneTabs: ["new"],
@@ -303,7 +299,6 @@ export const useStore = create<Store>((set, get) => ({
         rows: res.rows,
         status: res.status ?? prev?.status ?? "idle",
         usage: res.lastUsage ?? undefined,
-        queue: prev?.queue ?? [],
       };
       // 确认卡状态以主进程持久化记录为准（重启后恢复「已记住/不用」）
       const memCards = { ...s.memCards };
@@ -398,13 +393,11 @@ export const useStore = create<Store>((set, get) => ({
     set((s) => {
       const bySession = { ...s.bySession };
       delete bySession[id];
-      const drafts = { ...s.drafts };
-      delete drafts[id];
       const memCards = { ...s.memCards };
       for (const key of Object.keys(memCards)) {
         if (key.startsWith(`${id}:`)) delete memCards[key];
       }
-      return { bySession, drafts, memCards, activeSessionId: s.activeSessionId === id ? null : s.activeSessionId, focusTurn: s.focusTurn?.id && s.activeSessionId === id ? null : s.focusTurn };
+      return { bySession, memCards, activeSessionId: s.activeSessionId === id ? null : s.activeSessionId, focusTurn: s.focusTurn?.id && s.activeSessionId === id ? null : s.focusTurn };
     });
     get().refreshSessions().catch(() => undefined);
   },
@@ -415,8 +408,6 @@ export const useStore = create<Store>((set, get) => ({
     set((s) => {
       const bySession = { ...s.bySession };
       for (const sid of gone) delete bySession[sid];
-      const drafts = { ...s.drafts };
-      for (const sid of gone) delete drafts[sid];
       const memCards = { ...s.memCards };
       for (const key of Object.keys(memCards)) {
         if (gone.has(key.split(":")[0] ?? "")) delete memCards[key];
@@ -426,7 +417,6 @@ export const useStore = create<Store>((set, get) => ({
         workspaces: s.workspaces.filter((w) => w.id !== id),
         memories: s.memories.filter((m) => m.workspaceId !== id),
         bySession,
-        drafts,
         memCards,
         activeSessionId: s.activeSessionId && gone.has(s.activeSessionId) ? null : s.activeSessionId,
         // 看板所选田块被删 → 回到跟随当前会话（票 43）
@@ -658,7 +648,7 @@ export const useStore = create<Store>((set, get) => ({
       case "rows": {
         const { sessionId, transport } = evt;
         set((s) => {
-          const cur = s.bySession[sessionId] ?? { rows: [], status: "idle" as const, queue: [] };
+          const cur = s.bySession[sessionId] ?? { rows: [], status: "idle" as const };
           const rows = transport.mode === "snapshot" ? transport.rows : applyRowDeltas(cur.rows, transport.deltas);
           return { bySession: { ...s.bySession, [sessionId]: { ...cur, rows } } };
         });
@@ -666,7 +656,7 @@ export const useStore = create<Store>((set, get) => ({
       }
       case "session.status": {
         set((s) => {
-          const cur = s.bySession[evt.sessionId] ?? { rows: [], status: "idle" as const, queue: [] };
+          const cur = s.bySession[evt.sessionId] ?? { rows: [], status: "idle" as const };
           return { bySession: { ...s.bySession, [evt.sessionId]: { ...cur, status: evt.status } } };
         });
         chatController?.onStatus(evt.sessionId, evt.status);
@@ -675,7 +665,7 @@ export const useStore = create<Store>((set, get) => ({
       case "usage": {
         const { sessionId, usage, contextWindow } = evt;
         set((s) => {
-          const cur = s.bySession[sessionId] ?? { rows: [], status: "idle" as const, queue: [] };
+          const cur = s.bySession[sessionId] ?? { rows: [], status: "idle" as const };
           return {
             bySession: {
               ...s.bySession,
@@ -713,16 +703,12 @@ export const useStore = create<Store>((set, get) => ({
   },
 }));
 
-/** 把聊天控制器的草稿 / 队列镜像回 store（组件只读 store 快照）。 */
-function syncChatState(snap: ChatSnapshot): void {
-  useStore.setState((s) => {
-    const bySession = { ...s.bySession };
-    for (const id of Object.keys(bySession)) {
-      const queue = snap.queues[id] ?? [];
-      if (bySession[id]!.queue !== queue) bySession[id] = { ...bySession[id]!, queue };
-    }
-    return { drafts: snap.drafts, bySession };
-  });
+/** 组件订阅聊天控制器的唯一状态源（草稿 / 队列）；不再在 store 里留镜像。 */
+export function useChatSnapshot(): ChatSnapshot {
+  return useSyncExternalStore(
+    (listener) => chat().subscribe(listener),
+    () => chat().snapshot(),
+  );
 }
 
 chatController = createChatController({
@@ -759,9 +745,7 @@ chatController = createChatController({
   },
   openSettings: (page) => useStore.getState().openSettings(page),
   showToast: (msg) => useStore.getState().showToast(msg),
-  onChange: () => {
-    if (chatController) syncChatState(chatController.snapshot());
-  },
+  onChange: () => undefined,
   now: () => Date.now(),
   setTimeout: (fn, ms) => setTimeout(fn, ms),
   clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),

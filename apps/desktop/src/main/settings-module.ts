@@ -21,6 +21,16 @@ export interface SettingsModule {
   get(): SettingsDoc;
   /** 应用 patch：先落盘（失败则保持原文档），再同步 MCP 连接 / 设备 / 已打开会话。 */
   update(patch: SettingsPatch): Promise<SettingsDoc>;
+  /** 写入/替换某工作区某角色的设备配置行（同工作区同角色只保留一行）。 */
+  saveDeviceRow(server: McpServerSetting): Promise<SettingsDoc>;
+  /** 删除某工作区某角色的设备配置行。 */
+  removeDeviceRow(workspaceId: string, role: DeviceRole): Promise<SettingsDoc>;
+  /** 删除某工作区的全部设备配置行（工作区删除连带清理）。 */
+  removeWorkspaceDeviceRows(workspaceId: string): Promise<SettingsDoc>;
+  /** 写入/替换第三方通用 MCP 行（按 id 唯一）。 */
+  saveGenericRow(server: McpServerSetting): Promise<SettingsDoc>;
+  /** 删除第三方通用 MCP 行。 */
+  removeGenericRow(id: string): Promise<SettingsDoc>;
 }
 
 function serverKey(s: McpServerSetting): string {
@@ -93,6 +103,16 @@ export function createSettingsModule(deps: SettingsModuleDeps): SettingsModule {
     }
   };
 
+  const replaceRows = async (filter: (s: McpServerSetting) => boolean, rows: McpServerSetting[] = []): Promise<SettingsDoc> => {
+    const kept = current.mcpServers.filter((s) => !filter(s));
+    const prev = current;
+    const next = patchSettings(prev, { mcpServers: [...kept, ...rows] });
+    saveSettings(file, next);
+    current = next;
+    await reconcile(prev, next);
+    return next;
+  };
+
   return {
     get: () => current,
     async update(patch) {
@@ -102,6 +122,24 @@ export function createSettingsModule(deps: SettingsModuleDeps): SettingsModule {
       current = next;
       await reconcile(prev, next);
       return next;
+    },
+    saveDeviceRow(server) {
+      return replaceRows(
+        (s) => s.kind === "device" && s.workspaceId === server.workspaceId && s.id === server.id,
+        [server],
+      );
+    },
+    removeDeviceRow(workspaceId, role) {
+      return replaceRows((s) => s.kind === "device" && s.workspaceId === workspaceId && s.id === role);
+    },
+    removeWorkspaceDeviceRows(workspaceId) {
+      return replaceRows((s) => s.kind === "device" && s.workspaceId === workspaceId);
+    },
+    saveGenericRow(server) {
+      return replaceRows((s) => s.id === server.id, [server]);
+    },
+    removeGenericRow(id) {
+      return replaceRows((s) => s.id === id);
     },
   };
 }

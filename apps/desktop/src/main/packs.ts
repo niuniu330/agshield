@@ -10,22 +10,19 @@ import { parseSkillMarkdown } from "@agri/harness";
 import { KB_CROPS, type InstalledPack, type KbCrop, type PackInfo, type PackSkill } from "@agri/domain";
 import type { AppDirs } from "./paths.js";
 
-/**
- * 主进程内部包记录：domain protocol 的 InstalledPack 不增加字段，这里附带已校验的知识库指针。
- * 官方包指向对应作物分区；第三方包恒为 null（只允许检索 user-archive）。
- * 读取路径总会填充该字段；声明为可选以保持与仅实现 InstalledPack 的既有调用/替身结构兼容。
- */
-export interface RuntimePack extends InstalledPack {
-  knowledgePointer?: KbCrop | null;
+export interface PackStore {
+  list(): InstalledPack[];
+  builtins(): InstalledPack[];
+  byId(id: string): InstalledPack | null;
+  installFromDir(src: string): { ok: boolean; message: string; pack?: InstalledPack };
+  installFromGit(url: string): Promise<{ ok: boolean; message: string; pack?: InstalledPack }>;
+  uninstall(id: string): { ok: boolean; message: string };
 }
 
-export interface PackStore {
-  list(): RuntimePack[];
-  builtins(): RuntimePack[];
-  byId(id: string): RuntimePack | null;
-  installFromDir(src: string): { ok: boolean; message: string; pack?: RuntimePack };
-  installFromGit(url: string): Promise<{ ok: boolean; message: string; pack?: RuntimePack }>;
-  uninstall(id: string): { ok: boolean; message: string };
+interface CachedPack {
+  /** 目录与 pack.json 的 mtime 组合：变更为安装/卸载/替换时自动失效。 */
+  stamp: string;
+  pack: InstalledPack | null;
 }
 
 /**
@@ -42,7 +39,30 @@ function parseKnowledgePointer(raw: unknown, official: boolean): KbCrop | null |
   return official ? (raw as KbCrop) : null;
 }
 
-function readPackDir(packRoot: string, builtin: boolean): RuntimePack | null {
+function packStamp(packRoot: string): string | null {
+  const packJsonPath = path.join(packRoot, "pack.json");
+  if (!existsSync(packJsonPath)) return null;
+  try {
+    return `${statSync(packRoot).mtimeMs}:${statSync(packJsonPath).mtimeMs}`;
+  } catch {
+    return null;
+  }
+}
+
+function readPackDir(packRoot: string, builtin: boolean, cache: Map<string, CachedPack>): InstalledPack | null {
+  const stamp = packStamp(packRoot);
+  if (stamp === null) {
+    cache.delete(packRoot);
+    return null;
+  }
+  const hit = cache.get(packRoot);
+  if (hit && hit.stamp === stamp) return hit.pack;
+  const pack = readPackDirUncached(packRoot, builtin);
+  cache.set(packRoot, { stamp, pack });
+  return pack;
+}
+
+function readPackDirUncached(packRoot: string, builtin: boolean): InstalledPack | null {
   const packJsonPath = path.join(packRoot, "pack.json");
   if (!existsSync(packJsonPath)) return null;
   let meta: Record<string, unknown>;
@@ -76,7 +96,7 @@ function readPackDir(packRoot: string, builtin: boolean): RuntimePack | null {
     }
   }
   const scriptsIgnored = existsSync(path.join(packRoot, "scripts"));
-  const pack: RuntimePack = {
+  const pack: InstalledPack = {
     id: String(meta.id ?? path.basename(packRoot)),
     name: String(meta.name ?? ""),
     crop: String(meta.crop ?? ""),
@@ -131,11 +151,12 @@ function resolveBuiltinPackDirs(spec: string | readonly string[]): string[] {
 }
 
 export function createPackStore(dirs: AppDirs, builtinPackSpec: string | readonly string[]): PackStore {
-  const builtinPacks = (): RuntimePack[] => {
-    const out: RuntimePack[] = [];
+  const cache = new Map<string, CachedPack>();
+  const builtinPacks = (): InstalledPack[] => {
+    const out: InstalledPack[] = [];
     const seen = new Set<string>();
     for (const dir of resolveBuiltinPackDirs(builtinPackSpec)) {
-      const p = readPackDir(dir, true);
+      const p = readPackDir(dir, true, cache);
       if (!p || seen.has(p.id)) continue;
       seen.add(p.id);
       out.push(p);
@@ -159,17 +180,17 @@ export function createPackStore(dirs: AppDirs, builtinPackSpec: string | readonl
     return ids;
   };
 
-  const load = (id: string): RuntimePack | null => {
+  const load = (id: string): InstalledPack | null => {
     const builtinPack = builtinPacks().find((p) => p.id === id);
     if (builtinPack) return builtinPack;
     const root = path.join(dirs.packs, id);
     if (!existsSync(root)) return null;
-    return readPackDir(root, false);
+    return readPackDir(root, false, cache);
   };
 
   return {
     list() {
-      const out: RuntimePack[] = [];
+      const out: InstalledPack[] = [];
       const seen = new Set<string>();
       for (const p of builtinPacks()) {
         if (seen.has(p.id)) continue;
@@ -178,7 +199,7 @@ export function createPackStore(dirs: AppDirs, builtinPackSpec: string | readonl
       }
       if (existsSync(dirs.packs)) {
         for (const name of readdirSync(dirs.packs).sort()) {
-          const p = readPackDir(path.join(dirs.packs, name), false);
+          const p = readPackDir(path.join(dirs.packs, name), false, cache);
           if (!p || seen.has(p.id)) continue;
           seen.add(p.id);
           out.push(p);
@@ -209,7 +230,7 @@ export function createPackStore(dirs: AppDirs, builtinPackSpec: string | readonl
       try {
         mkdirSync(dest, { recursive: true });
         cpSync(src, dest, { recursive: true });
-        const pack = readPackDir(dest, false);
+        const pack = readPackDir(dest, false, cache);
         if (!pack) {
           rmSync(dest, { recursive: true, force: true });
           return { ok: false, message: "包结构无效" };
@@ -250,14 +271,13 @@ export function createPackStore(dirs: AppDirs, builtinPackSpec: string | readonl
 }
 
 export function toPackInfo(p: InstalledPack): PackInfo {
-  const pointer = (p as RuntimePack).knowledgePointer;
   return {
     id: p.id,
     name: p.name,
     crop: p.crop,
     // 已校验的知识库指针随 pack 信息透出（官方包指向作物分区；第三方包恒为 null）。
     // 仅当显式存在时输出，避免把外部构造的 InstalledPack 伪造成 "已校验"。
-    ...(pointer !== undefined ? { knowledgePointer: pointer } : {}),
+    ...(p.knowledgePointer !== undefined ? { knowledgePointer: p.knowledgePointer } : {}),
     version: p.version,
     official: p.official,
     license: p.license,

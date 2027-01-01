@@ -6,7 +6,7 @@
  */
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ClipboardList, MapPin, Moon, Settings2, ShieldCheck, Sun } from "lucide-react";
-import { useStore } from "../store";
+import { useStore, useChatSnapshot } from "../store";
 import { EMPTY_DRAFT, type QueuedMessage } from "../chat-controller";
 import { assetUrl, fileToBase64, resolvePickedImages } from "../lib/assets";
 import { activeWorkspaceIdOf, resolveModelConfig, type Citation, type ConversationRow, type ProviderConfig } from "@agri/domain";
@@ -38,7 +38,8 @@ export function Chat(): React.ReactNode {
   const regenerate = useStore((s) => s.regenerate);
   const removeQueued = useStore((s) => s.removeQueued);
   const retryQueued = useStore((s) => s.retryQueued);
-  const queue = useStore((s) => (activeId ? s.bySession[activeId]?.queue ?? EMPTY_QUEUE : EMPTY_QUEUE));
+  const chatSnapshot = useChatSnapshot();
+  const queue = activeId ? chatSnapshot.queues[activeId] ?? EMPTY_QUEUE : EMPTY_QUEUE;
   const renameSession = useStore((s) => s.renameSession);
   const settings = useStore((s) => s.settings);
   const focusTurn = useStore((s) => s.focusTurn);
@@ -55,7 +56,7 @@ export function Chat(): React.ReactNode {
 
   // 输入条草稿按会话保存（"" = 首页未创建会话）：切换会话各自恢复，发送成功后清空
   const draftKey = activeId ?? "";
-  const composerDraft = useStore((s) => s.drafts[draftKey] ?? EMPTY_DRAFT);
+  const composerDraft = chatSnapshot.drafts[draftKey] ?? EMPTY_DRAFT;
   const { text, attachments } = composerDraft;
   const updateDraft = useStore((s) => s.updateDraft);
   const addAttachment = useStore((s) => s.addDraftAttachment);

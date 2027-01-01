@@ -18,6 +18,7 @@ vi.mock("electron", () => ({
 import { openDb, type Db } from "../src/main/db.js";
 import { resolveDirs } from "../src/main/paths.js";
 import { createSessionStore } from "../src/main/session-store.js";
+import { createWorkspaceLifecycle } from "../src/main/workspace-lifecycle.js";
 import { createHandlers, type MainContext } from "../src/main/handlers.js";
 import { createSettingsModule } from "../src/main/settings-module.js";
 
@@ -91,6 +92,14 @@ const handlers = createHandlers({
     },
   } as never,
   settings: settingsModule,
+  workspaces: createWorkspaceLifecycle({
+    store,
+    settings: settingsModule,
+    closeSession: async () => {
+      closeCalls += 1;
+      throw new Error("agent 命令超时：session.close");
+    },
+  }),
   dirs: resolveDirs(tmp, path.join(root, "assets")),
   mcp: { removeWorkspace: () => undefined, workspaceDevices: () => ({ sensor: false, camera: false }), ensureWorkspaceDevices: async () => ({ sensor: false, camera: false }), syncDevices: () => undefined, sensorLive: async () => ({ error: "未配置" }), cameraFrame: async () => ({ error: "未配置" }) },
   officialKb: {},
@@ -156,6 +165,7 @@ describe("workspace.delete（连带删除 + 关闭失败不阻塞）", () => {
       sessionStore: store,
       agentHost: { closeSession: async () => undefined, refreshWorkspaceSessions: async () => undefined } as never,
       settings: settingsModule,
+      workspaces: createWorkspaceLifecycle({ store, settings: settingsModule, closeSession: async () => undefined }),
       dirs: resolveDirs(tmp, path.join(root, "assets")),
       mcp: { syncDevices: () => undefined, workspaceDevices: () => ({ sensor: false, camera: false }) },
       officialKb: {},

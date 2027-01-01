@@ -4,10 +4,9 @@ import path from "node:path";
 import { dialog } from "electron";
 import { expect, it, vi } from "vitest";
 import { conversationRowSchema, formatAnswerRow } from "@agri/domain";
-import { initAssets, storeAsset } from "../src/main/assets.js";
+import { initAssets, readOriginal, storeAsset } from "../src/main/assets.js";
 import { openDb } from "../src/main/db.js";
 import { exportSession } from "../src/main/exporter.js";
-import type { MainContext } from "../src/main/handlers.js";
 import { resolveDirs } from "../src/main/paths.js";
 
 vi.mock("electron", () => ({
@@ -39,7 +38,7 @@ it("导出保留图片、旧内联方案和独立方案的出处，不跨回合�
       { kind: "userInput", turnId: "next", text: "跟进", assetIds: [id] },
       { kind: "preventionPlan", turnId: "next", title: "后续方案", plans: [plan] },
     ].map((row, i) => conversationRowSchema.parse({ createdAt: 1, turnId: "start", rowId: i + 1, ...row }));
-    const result = await exportSession({ dirs } as MainContext, "s", "记录", rows);
+    const result = await exportSession({ exportsDir: dirs.exports, readOriginal }, "记录", rows);
     expect(result).toEqual({ path: target, images: 1, missing: 1 });
     const md = readFileSync(target, "utf8");
     expect(md).toContain("照片原件缺失");

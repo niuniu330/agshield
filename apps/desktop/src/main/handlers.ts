@@ -21,6 +21,7 @@ import type { AppDirs } from "./paths.js";
 import { settingToMcpConfig, type McpHost } from "./mcp-host.js";
 import type { AgentHost } from "./agent-host.js";
 import type { SessionStore } from "./session-store.js";
+import type { WorkspaceLifecycle } from "./workspace-lifecycle.js";
 import type { OfficialKb } from "./kb/official.js";
 import type { UserArchive } from "./kb/user.js";
 import type { PackStore } from "./packs.js";
@@ -31,6 +32,7 @@ export interface MainContext {
   dirs: AppDirs;
   db: Db;
   settings: SettingsModule;
+  workspaces: WorkspaceLifecycle;
   agentHost: AgentHost;
   sessionStore: SessionStore;
   mcp: McpHost;
@@ -153,7 +155,7 @@ export function createHandlers(ctx: MainContext) {
     "session.export": async (p) => {
       const rows = ctx.sessionStore.rows(p.id);
       const meta = ctx.sessionStore.meta(p.id);
-      return await exportSession(ctx, p.id, meta.title, rows);
+      return await exportSession({ exportsDir: ctx.dirs.exports, readOriginal: assets.readOriginal }, meta.title, rows);
     },
 
     // ------------------------------------------------------------------
@@ -163,16 +165,7 @@ export function createHandlers(ctx: MainContext) {
     "workspace.create": (p) => ctx.sessionStore.workspaceCreate(p),
     "workspace.deletePreview": (p) => ctx.sessionStore.workspaceDeletePreview(p.id),
     "workspace.delete": async (p) => {
-      if (!ctx.sessionStore.workspaceExists(p.id)) throw new Error("工作区不存在或已删除");
-      for (const sid of ctx.sessionStore.workspaceSessionIds(p.id)) {
-        // 关闭运行时失败（agent 未就绪/崩溃）不阻塞本地数据删除，与会话删除一致
-        await ctx.agentHost.closeSession(sid).catch(() => undefined);
-      }
-      // 票 43：删除工作区连带删设备配置；settings module 负责回收设备连接
-      await ctx.settings.update({
-        mcpServers: ctx.settings.get().mcpServers.filter((s) => !(s.kind === "device" && s.workspaceId === p.id)),
-      });
-      ctx.sessionStore.deleteWorkspace(p.id);
+      await ctx.workspaces.delete(p.id);
       return {};
     },
 
@@ -290,15 +283,11 @@ export function createHandlers(ctx: MainContext) {
     "device.save": async (p) => {
       if (!ctx.sessionStore.workspaceExists(p.workspaceId)) throw new Error("工作区不存在");
       if (p.transport === "http" && !p.url?.trim()) throw new Error("请填写设备端点 URL");
-      const server = deviceServerSetting(p);
-      const servers = [...ctx.settings.get().mcpServers.filter((s) => !(s.kind === "device" && s.workspaceId === p.workspaceId && s.id === p.role)), server];
-      const next = await ctx.settings.update({ mcpServers: servers });
+      const next = await ctx.settings.saveDeviceRow(deviceServerSetting(p));
       return { ok: true, devices: ctx.mcp.workspaceDevices(p.workspaceId), settings: next };
     },
     "device.delete": async (p) => {
-      const next = await ctx.settings.update({
-        mcpServers: ctx.settings.get().mcpServers.filter((s) => !(s.kind === "device" && s.workspaceId === p.workspaceId && s.id === p.role)),
-      });
+      const next = await ctx.settings.removeDeviceRow(p.workspaceId, p.role);
       return { settings: next };
     },
     "session.devices": (p) => ctx.mcp.workspaceDevices(ctx.sessionStore.workspaceIdOf(p.sessionId)),
@@ -345,13 +334,11 @@ export function createHandlers(ctx: MainContext) {
     // 第三方 MCP 服务器（票 06/24）
     // ------------------------------------------------------------------
     "mcp.save": async (p) => {
-      const servers = ctx.settings.get().mcpServers.filter((s) => s.id !== p.server.id);
-      servers.push(p.server);
-      const next = await ctx.settings.update({ mcpServers: servers });
+      const next = await ctx.settings.saveGenericRow(p.server);
       return { settings: next };
     },
     "mcp.delete": async (p) => {
-      const next = await ctx.settings.update({ mcpServers: ctx.settings.get().mcpServers.filter((s) => s.id !== p.id) });
+      const next = await ctx.settings.removeGenericRow(p.id);
       return { settings: next };
     },
     "mcp.test": async (p) => {

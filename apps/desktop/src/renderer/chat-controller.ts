@@ -72,7 +72,9 @@ export interface SubmitResult {
 }
 
 export interface ChatController {
+  /** 稳定快照引用（仅状态变化时更新），可直接传给 useSyncExternalStore。 */
   snapshot(): ChatSnapshot;
+  subscribe(listener: () => void): () => void;
   submit(text: string, assetIds: string[], opts?: SubmitOptions): Promise<SubmitResult>;
   updateDraft(key: string, patch: Partial<Draft>): void;
   addDraftAttachment(key: string, a: Attachment): void;
@@ -91,13 +93,19 @@ const AUTO_DEQUEUE_MS = 500;
 export function createChatController(deps: ChatControllerDeps): ChatController {
   let drafts: Record<string, Draft> = {};
   let queues: Record<string, QueuedMessage[]> = {};
+  let snapshot: ChatSnapshot = { drafts, queues };
+  const listeners = new Set<() => void>();
   const awaiting = new Map<string, boolean>();
   const awaitingTimers = new Map<string, unknown>();
   const autoTimers = new Map<string, unknown>();
   let sending = false;
   let queueSeq = 0;
 
-  const notify = (): void => deps.onChange();
+  const notify = (): void => {
+    snapshot = { drafts, queues };
+    deps.onChange();
+    for (const listener of listeners) listener();
+  };
 
   const clearTimer = (timers: Map<string, unknown>, key: string): void => {
     const handle = timers.get(key);
@@ -203,7 +211,13 @@ export function createChatController(deps: ChatControllerDeps): ChatController {
 
   const controller: ChatController = {
     snapshot() {
-      return { drafts, queues };
+      return snapshot;
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
     },
 
     async submit(text, assetIds, opts = {}) {

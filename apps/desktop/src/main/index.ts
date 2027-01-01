@@ -28,6 +28,7 @@ import { initOfficialKb } from "./kb/official.js";
 import { UserArchive } from "./kb/user.js";
 import { createPackStore, type PackStore } from "./packs.js";
 import { createSessionStore } from "./session-store.js";
+import { createWorkspaceLifecycle } from "./workspace-lifecycle.js";
 import { createHandlers, type MainContext } from "./handlers.js";
 
 let win: BrowserWindow | null = null;
@@ -292,10 +293,17 @@ app.whenReady().then(async () => {
   });
   agentHostRef = agentHost;
 
+  const workspaces = createWorkspaceLifecycle({
+    store: sessionStore,
+    settings: settingsModule,
+    closeSession: (sid) => agentHost.closeSession(sid),
+  });
+
   const ctx: MainContext = {
     dirs,
     db,
     settings: settingsModule,
+    workspaces,
     agentHost,
     sessionStore,
     mcp,

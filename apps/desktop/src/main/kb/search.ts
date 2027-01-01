@@ -6,9 +6,9 @@
  * - 官方知识库与本地知识库是两个 adapter（ADR-0006 的物理分离不变）。
  */
 import {
-  CROP_LABELS,
   a2mBridgeCommands,
   kbSearchResultSchema,
+  packCropLabel,
   resolvePackCrop,
   type KbCrop,
   type KbSearchParams,
@@ -33,11 +33,6 @@ export interface KnowledgeRetrieval {
   searchFromBridge(params: unknown): KbSearchResult[];
 }
 
-function sessionCropLabel(pack: PackRef): string {
-  const code = resolvePackCrop(pack);
-  return code ? CROP_LABELS[code] : pack.crop;
-}
-
 function buildOfficialRequest(p: KbSearchParams, pack: PackRef): OfficialKbSearchRequest {
   if (p.library === "user-archive") throw new Error("user-archive 不走官方知识库");
   if (!pack.official) throw new Error("第三方技能包只能检索本地知识库（user-archive）");
@@ -51,7 +46,7 @@ function buildOfficialRequest(p: KbSearchParams, pack: PackRef): OfficialKbSearc
     ...(p.registrationNumber ? { registrationNumber: p.registrationNumber } : {}),
     ...(p.foodCategory ? { foodCategory: p.foodCategory } : {}),
   };
-  if (p.library === "shared") return { ...base, cropContext: sessionCropLabel(pack) };
+  if (p.library === "shared") return { ...base, cropContext: packCropLabel(pack) };
   const crop = resolvePackCrop(pack);
   if (!crop) throw new Error(`当前会话技能包未绑定官方作物分区（crop=${pack.crop}）`);
   return { ...base, crop };

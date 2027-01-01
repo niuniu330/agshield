@@ -1,12 +1,12 @@
 /**
  * agent → main 桥路由（票 03 §3）：桥命令的解析、策略与响应信封的唯一归属。
  * 知识检索策略在 kb/search module；本文件只做桥命令分派与红线 / 记忆 / MCP / 资产路由。
+ * 会话 → 作物包直接读 SessionStore 的会话记录（唯一事实），不再维护影子缓存。
  */
 import {
   a2mBridgeCommands,
-  CROP_LABELS,
+  packCropLabel,
   redlineCheckResultSchema,
-  resolvePackCrop,
   type AssetReadResult,
   type RedlineCheckResult,
 } from "@agri/domain";
@@ -34,23 +34,13 @@ export type BridgeResponse =
 export interface BridgeRouter {
   /** 路由一条 agent → main 桥请求，返回响应信封（不抛错，错误转成 ok:false）。 */
   route(cmd: string, params: unknown): Promise<BridgeResponse>;
-  /** 当前 open 过的会话 → 其作物包（同一会话只解析一次，供 kb.search / redline.check 用）。 */
-  rememberSessionPack(sessionId: string, pack: PackRef): void;
-  forgetSession(sessionId: string): void;
-  packForSession(sessionId: string): PackRef | null;
 }
 
 export function createBridgeRouter(deps: BridgeRouterDeps): BridgeRouter {
-  const sessionPacks = new Map<string, PackRef>();
-
   const packForSession = (sessionId: string): PackRef | null => {
-    const cached = sessionPacks.get(sessionId);
-    if (cached) return cached;
     const rec = deps.store.sessionRecord(sessionId);
     if (!rec?.cropPack) return null;
-    const pack = toPackInfo(rec.cropPack);
-    sessionPacks.set(sessionId, pack);
-    return pack;
+    return toPackInfo(rec.cropPack);
   };
 
   const knowledge = createKnowledgeRetrieval({
@@ -62,27 +52,16 @@ export function createBridgeRouter(deps: BridgeRouterDeps): BridgeRouter {
   const routeRedlineCheck = (params: unknown): RedlineCheckResult => {
     const p = a2mBridgeCommands["redline.check"].parse(params);
     const pack = packForSession(p.sessionId);
-    if (!pack) throw new Error(`会话未打开或不存在：${p.sessionId}`);
+    if (!pack) throw new Error(`会话不存在或技能包已卸载：${p.sessionId}`);
     if (!pack.official) throw new Error("第三方技能包没有官方红线名录，不能核对禁限用名录");
     if (!deps.officialKb.checkRedline) throw new Error("红线核对不可用（知识库未加载名录判定）");
     // 作物名：显式传入优先；否则按当前会话作物包的 crop/knowledgePointer 推导
-    let cropLabel = p.crop?.trim() ?? "";
-    if (!cropLabel) {
-      const code = resolvePackCrop(pack);
-      cropLabel = code ? CROP_LABELS[code] : pack.crop;
-    }
+    const cropLabel = p.crop?.trim() || packCropLabel(pack);
     const result = deps.officialKb.checkRedline(p.substances, cropLabel, deps.now?.());
     return redlineCheckResultSchema.parse(result);
   };
 
   return {
-    packForSession,
-    rememberSessionPack(sessionId, pack) {
-      sessionPacks.set(sessionId, pack);
-    },
-    forgetSession(sessionId) {
-      sessionPacks.delete(sessionId);
-    },
     async route(cmd, params) {
       try {
         if (cmd === "kb.search") {

@@ -1,6 +1,6 @@
 /** 知识检索 module（createKnowledgeRetrieval）+ 桥路由：检索范围、作物限定、结果校验与桥接分发。 */
 import { describe, expect, it } from "vitest";
-import { kbSearchParamsSchema, resolvePackCrop, type KbSearchParams, type KbSearchResult, type OfficialKbSearchRequest, type PackInfo } from "@agri/domain";
+import { kbSearchParamsSchema, resolvePackCrop, type InstalledPack, type KbSearchParams, type KbSearchResult, type OfficialKbSearchRequest, type PackInfo } from "@agri/domain";
 import { createBridgeRouter } from "../src/main/bridge-router.js";
 import { createKnowledgeRetrieval, type PackRef } from "../src/main/kb/search.js";
 
@@ -207,9 +207,25 @@ describe("知识检索 module（createKnowledgeRetrieval）", () => {
 });
 
 describe("createBridgeRouter（桥接 router module 的真实路由）", () => {
-  const makeRouter = (over: { workspaceId?: string | null; mcpCall?: (s: string, t: string, a: Record<string, unknown>, o?: { workspaceId?: string | null }) => Promise<unknown> } = {}) => {
+  const packRow = (over: Partial<PackInfo> = {}): InstalledPack => ({
+    id: "builtin-wheat",
+    name: "小麦",
+    crop: "小麦",
+    knowledgePointer: "wheat",
+    version: "1.0.0",
+    official: true,
+    license: "",
+    description: "",
+    libraries: ["shared", "pack", "user-archive"],
+    skills: [],
+    builtin: true,
+    installedAt: 0,
+    scriptsIgnored: false,
+    ...over,
+  });
+  const makeRouter = (over: { workspaceId?: string | null; pack?: InstalledPack | null; mcpCall?: (s: string, t: string, a: Record<string, unknown>, o?: { workspaceId?: string | null }) => Promise<unknown> } = {}) => {
     const store = {
-      sessionRecord: () => ({ workspaceId: over.workspaceId ?? "w1", cropPack: null }),
+      sessionRecord: (id: string) => ({ workspaceId: over.workspaceId ?? "w1", cropPack: over.pack === undefined ? (id === "s2" ? packRow({ id: "third", name: "第三方包", crop: "谷子", official: false, knowledgePointer: null, libraries: ["user-archive"] }) : packRow()) : over.pack }),
       recallMemory: () => ({ title: "t", brief: "b", body: {}, createdAt: 1 }),
       workspaceIdOf: () => over.workspaceId ?? "w1",
     };
@@ -222,18 +238,15 @@ describe("createBridgeRouter（桥接 router module 的真实路由）", () => {
     return createBridgeRouter({ store: store as never, mcp: mcp as never, officialKb: officialKb as never, userArchive: userArchive as never, readAsset: () => ({ error: "缺图" }) });
   };
 
-  it("kb.search 用会话记住的 pack 限定作物；user-archive 不需要 pack", async () => {
+  it("kb.search 用会话记录里的 pack 限定作物；会话不存在时 pack 查询报错，user-archive 仍可用", async () => {
     const router = makeRouter();
-    router.rememberSessionPack("s1", { official: true, crop: "小麦", knowledgePointer: "wheat" });
     const packRes = await router.route("kb.search", { sessionId: "s1", library: "pack", query: "锈病", crop: "rice" });
     expect(packRes.ok).toBe(true);
     if (packRes.ok) {
       const hits = packRes.result as KbSearchResult[];
       expect(hits[0]?.crop).toBe("wheat");
     }
-    router.forgetSession("s1");
-    expect((await router.route("kb.search", { sessionId: "s1", library: "pack", query: "锈病" })).ok).toBe(false);
-    const archive = await router.route("kb.search", { sessionId: "s1", library: "user-archive", query: "本地" });
+    const archive = await router.route("kb.search", { sessionId: "missing", library: "user-archive", query: "本地" });
     expect(archive.ok).toBe(true);
     if (archive.ok) expect(Array.isArray(archive.result)).toBe(true);
   });
@@ -260,7 +273,16 @@ describe("createBridgeRouter（桥接 router module 的真实路由）", () => {
   it("redline.check 按会话作物核对；第三方包拒绝；现在时刻（情境日期）透传", async () => {
     const seen: Array<{ substances: string[]; crop: string; at: Date | undefined }> = [];
     const store = {
-      sessionRecord: () => ({ workspaceId: "w1", cropPack: null }),
+      sessionRecord: (id: string) =>
+        id === "nope"
+          ? null
+          : {
+              workspaceId: "w1",
+              cropPack:
+                id === "s2"
+                  ? packRow({ official: false, crop: "谷子", knowledgePointer: null, libraries: ["user-archive"] })
+                  : packRow({ crop: "玉米", knowledgePointer: "maize" }),
+            },
       recallMemory: () => null,
       workspaceIdOf: () => "w1",
     };
@@ -277,7 +299,6 @@ describe("createBridgeRouter（桥接 router module 的真实路由）", () => {
       },
     };
     const router = createBridgeRouter({ store: store as never, mcp: { call: async () => ({ content: [], isError: false }) } as never, officialKb: officialKb as never, userArchive: { search: () => [] } as never, readAsset: () => null, now: () => new Date("2026-08-06T12:00:00") });
-    router.rememberSessionPack("s1", { official: true, crop: "玉米", knowledgePointer: "maize" });
     const res = await router.route("redline.check", { sessionId: "s1", substances: ["甲胺磷", "三环唑"] });
     expect(res.ok).toBe(true);
     expect(seen).toHaveLength(1);
@@ -285,7 +306,6 @@ describe("createBridgeRouter（桥接 router module 的真实路由）", () => {
     expect(seen[0]?.at?.getMonth()).toBe(7);
     if (res.ok) expect((res.result as { judgements: Array<{ verdict: string }> }).judgements.map((j) => j.verdict)).toEqual(["PROHIBITED", "NOT_LISTED"]);
 
-    router.rememberSessionPack("s2", { official: false, crop: "谷子" });
     const denied = await router.route("redline.check", { sessionId: "s2", substances: ["甲胺磷"] });
     expect(denied.ok).toBe(false);
     const missing = await router.route("redline.check", { sessionId: "nope", substances: ["甲胺磷"] });

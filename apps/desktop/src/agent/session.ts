@@ -29,6 +29,7 @@ import {
   createEvidenceLedger,
   type EvidenceLedger,
 } from "@agri/domain";
+import { EventHold } from "./event-hold.js";
 
 export interface SessionEvents {
   sendRows(sessionId: string, deltas: RowDelta[]): void;
@@ -76,9 +77,7 @@ export class SessionRuntime {
   /** 报告类工具开始「生成中」的时间（toolCallId → 毫秒时间戳），用于保证最短展示 minRunMs。 */
   private reportStartedAt = new Map<string, number>();
   /** 最短展示时长未到前暂缓应用的事件：保持「生成中」停留，同时不改变卡片与后续文本的先后顺序。 */
-  private heldEvents: Array<{ ev: AgentEvent; turnId: string; model: Model }> = [];
-  private holdTimer: ReturnType<typeof setTimeout> | null = null;
-  private holdWaiters: Array<() => void> = [];
+  private held: EventHold<{ ev: AgentEvent; turnId: string; model: Model }>;
 
   constructor(
     public readonly init: SessionInit,
@@ -87,6 +86,11 @@ export class SessionRuntime {
     opts: { streamFn?: StreamFn } = {},
   ) {
     this.streamFn = opts.streamFn ?? createOpenAiCompletionsStreamFn();
+    this.held = new EventHold({
+      apply: (item) => this.applyEvent(item.ev, item.turnId, item.model),
+      flush: () => this.flushNow(),
+      remainingMs: (item) => this.holdRemainingMs(item.ev),
+    });
     const history = init.history;
     // 投影以持久化历史行 seed：rowId 从历史最大行续接（ADR-0022 单调、永不复用）
     this.projection = createProjection(history, init.nextRowId);
@@ -231,14 +235,14 @@ export class SessionRuntime {
       // 回合流追加：下一回合的 LLM 上下文包含本轮 prompt / 工具结果 / 回答
       this.messages.push(...run.newMessages);
       // 用户取消时不等待最短展示时间；否则报告工具若还在等待中，先落完卡片再置 idle
-      if (controller.signal.aborted) this.releaseHeld();
-      await this.waitForHeld();
+      if (controller.signal.aborted) this.held.release();
+      await this.held.wait();
       this.flushNow();
       // 错误已在行里（assistantText error / interrupted）；状态回 idle
       this.events.sendStatus(this.init.sessionId, "idle");
     } catch (err) {
       // 异常/取消时先按原顺序落掉已到达的事件（不丢已完成工具结果），再补状态行
-      this.releaseHeld();
+      this.held.release();
       // 图像读取和上下文重建也可能被取消。补齐状态行，并在下次发送时按投影恢复上下文。
       const aborted = controller.signal.aborted;
       const errorMessage = aborted ? undefined : err instanceof Error ? err.message : String(err);
@@ -264,7 +268,7 @@ export class SessionRuntime {
     this.closed = true;
     this.abortRun();
     // 关闭时不再等待最短展示时长，已到达的事件按原顺序立即落完
-    this.releaseHeld();
+    this.held.release();
     if (this.runDone) await this.runDone;
     if (this.flushTimer) {
       clearTimeout(this.flushTimer);
@@ -272,28 +276,20 @@ export class SessionRuntime {
     }
   }
 
+  /** 报告类工具完成态：还需等待多少毫秒才达到最短展示时长；0 表示可立即放行。消费该工具的计时。 */
+  private holdRemainingMs(ev: AgentEvent): number {
+    if (ev.type !== "tool_execution_end") return 0;
+    const minRunMs = toolMinRunMs(ev.toolName);
+    if (minRunMs <= 0) return 0;
+    const startedAt = this.reportStartedAt.get(ev.toolCallId);
+    this.reportStartedAt.delete(ev.toolCallId);
+    const elapsed = startedAt === undefined ? minRunMs : Date.now() - startedAt;
+    return elapsed < minRunMs ? minRunMs - elapsed : 0;
+  }
+
   private onLoopEvent(ev: AgentEvent, turnId: string, model: Model): void {
     // 暂缓队列里的事件保持到达顺序，等前一个报告的最短展示时间到齐再一起落
-    if (this.heldEvents.length > 0 || this.holdTimer !== null) {
-      this.heldEvents.push({ ev, turnId, model });
-      return;
-    }
-    if (ev.type === "tool_execution_end") {
-      const minRunMs = toolMinRunMs(ev.toolName);
-      if (minRunMs > 0) {
-        const startedAt = this.reportStartedAt.get(ev.toolCallId);
-        this.reportStartedAt.delete(ev.toolCallId);
-        const elapsed = startedAt === undefined ? minRunMs : Date.now() - startedAt;
-        if (elapsed < minRunMs) {
-          // 先把「生成中」行发出去；完成态与后续事件等够最短时长后按原顺序落卡
-          this.flushNow();
-          this.heldEvents.push({ ev, turnId, model });
-          this.holdTimer = setTimeout(() => this.drainHeld(), minRunMs - elapsed);
-          return;
-        }
-      }
-    }
-    this.applyEvent(ev, turnId, model);
+    this.held.push({ ev, turnId, model });
   }
 
   private applyEvent(ev: AgentEvent, turnId: string, model: Model): void {
@@ -301,62 +297,12 @@ export class SessionRuntime {
     if (ev.type === "message_update" && ev.delta.kind === "toolCallStart" && toolMinRunMs(ev.delta.name) > 0) {
       this.reportStartedAt.set(ev.delta.id, Date.now());
     }
+    if (ev.type === "tool_execution_end") this.reportStartedAt.delete(ev.toolCallId);
     this.projection.onEvent(ev);
     if (ev.type === "message_end" && ev.message.role === "assistant" && ev.message.usage) {
       this.events.sendUsage(this.init.sessionId, turnId, ev.message.usage, model.contextWindow, model.id);
     }
     this.flushSoon();
-  }
-
-  /** 最短展示时间到：按原顺序应用暂缓事件；若队首是另一个未到时的报告完成态则继续等。 */
-  private drainHeld(): void {
-    this.holdTimer = null;
-    while (this.heldEvents.length > 0) {
-      const next = this.heldEvents[0]!;
-      if (next.ev.type === "tool_execution_end") {
-        const minRunMs = toolMinRunMs(next.ev.toolName);
-        if (minRunMs > 0) {
-          const startedAt = this.reportStartedAt.get(next.ev.toolCallId);
-          const elapsed = startedAt === undefined ? minRunMs : Date.now() - startedAt;
-          if (elapsed < minRunMs) {
-            this.flushNow();
-            this.holdTimer = setTimeout(() => this.drainHeld(), minRunMs - elapsed);
-            return;
-          }
-          this.reportStartedAt.delete(next.ev.toolCallId);
-        }
-      }
-      this.heldEvents.shift();
-      this.applyEvent(next.ev, next.turnId, next.model);
-    }
-    this.resolveHoldWaiters();
-  }
-
-  /** 立即按原顺序应用所有暂缓事件（关闭/异常时用，不等最短展示时间）。 */
-  private releaseHeld(): void {
-    if (this.holdTimer !== null) {
-      clearTimeout(this.holdTimer);
-      this.holdTimer = null;
-    }
-    while (this.heldEvents.length > 0) {
-      const next = this.heldEvents.shift()!;
-      if (next.ev.type === "tool_execution_end") this.reportStartedAt.delete(next.ev.toolCallId);
-      this.applyEvent(next.ev, next.turnId, next.model);
-    }
-    this.resolveHoldWaiters();
-  }
-
-  private waitForHeld(): Promise<void> {
-    if (this.heldEvents.length === 0 && this.holdTimer === null) return Promise.resolve();
-    const { promise, resolve } = Promise.withResolvers<void>();
-    this.holdWaiters.push(resolve);
-    return promise;
-  }
-
-  private resolveHoldWaiters(): void {
-    const waiters = this.holdWaiters;
-    this.holdWaiters = [];
-    for (const resolve of waiters) resolve();
   }
 
   steer(text: string): void {

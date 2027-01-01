@@ -6,7 +6,7 @@
  */
 import type { KbCrop, PackInfo, SessionInit, SettingsDoc } from "./protocol.js";
 import type { Library } from "./tools.js";
-import { CROP_LABELS, cropFromName, resolvePackCrop } from "./crop.js";
+import { cropFromName, packCropLabel, resolvePackCrop } from "./crop.js";
 import { localDate } from "./date.js";
 
 export interface CropProfile {
@@ -19,7 +19,7 @@ export interface CropProfile {
 /** 按当前技能包解析作物画像：官方包优先 knowledgePointer，其次 crop 名称/代码；第三方包忽略指针、按 crop 展示。 */
 export function cropProfileForPack(pack: PackInfo): CropProfile {
   const code: KbCrop | null = pack.official ? resolvePackCrop(pack) : cropFromName(pack.crop);
-  const label = code ? CROP_LABELS[code] : pack.crop.trim() || pack.name.trim() || "作物";
+  const label = packCropLabel(pack).trim() || pack.name.trim() || "作物";
   switch (code) {
     case "rice":
       return { code, label, regionHint: "稻区（华南/长江中下游/西南/北方）", stageExamples: "破口前 3–5 天、分蘖期" };

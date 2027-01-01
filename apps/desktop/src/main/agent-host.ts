@@ -63,7 +63,6 @@ export class AgentHost {
       transport: this.transport,
       store,
       mcp,
-      bridge: this.bridge,
       getSettings,
       now,
       sendToRenderer: callbacks.sendToRenderer,

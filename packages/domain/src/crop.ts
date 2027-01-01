@@ -31,6 +31,12 @@ export function resolvePackCrop(pack: { crop: string; knowledgePointer?: unknown
   return cropFromPointer(pack.knowledgePointer) ?? cropFromName(pack.crop);
 }
 
+/** 技能包展示用作物的中文名：第三方包忽略指针，按 crop 文案/名称解析；无法识别时原样返回 crop。 */
+export function packCropLabel(pack: { official?: boolean; crop: string; knowledgePointer?: unknown }): string {
+  const code = pack.official === false ? cropFromName(pack.crop) : resolvePackCrop(pack);
+  return code ? CROP_LABELS[code] : pack.crop;
+}
+
 /** 展示名：已知作物给中文名，未知自由文案原样返回。 */
 export function cropLabel(crop: string): string {
   return (CROP_LABELS as Record<string, string>)[crop] ?? crop;

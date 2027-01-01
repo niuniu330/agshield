@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { packInfoSchema, type InstalledPack } from "@agri/domain";
 import { resolveDirs, type AppDirs } from "../src/main/paths.js";
-import { createPackStore, toPackInfo, type RuntimePack } from "../src/main/packs.js";
+import { createPackStore, toPackInfo } from "../src/main/packs.js";
 
 const tmp = mkdtempSync(path.join(tmpdir(), "agri-pack-store-test-"));
 afterAll(() => {
@@ -189,9 +189,10 @@ describe("第三方包检索面收窄与本地安装", () => {
     }
     const store = createPackStore(dirs, builtinRoot);
     for (const crop of ["rice", "wheat", "maize"] as const) {
-      const pack = store.byId(`builtin-${crop}`) as RuntimePack;
-      expect(pack.knowledgePointer).toBe(crop);
-      const info = toPackInfo(pack);
+      const pack = store.byId(`builtin-${crop}`);
+      expect(pack?.knowledgePointer).toBe(crop);
+      const info = pack ? toPackInfo(pack) : null;
+      if (!info) throw new Error("pack missing");
       expect(info.knowledgePointer).toBe(crop);
       expect(packInfoSchema.safeParse(info).success).toBe(true);
     }
@@ -205,7 +206,8 @@ describe("第三方包检索面收窄与本地安装", () => {
     writePack(src, thirdPartyPack("third-tolib", "wheat")); // 即使声明合法指针也不授予
     const res = store.installFromDir(src);
     expect(res.ok).toBe(true);
-    const info = toPackInfo(res.pack as RuntimePack);
+    if (!res.pack) throw new Error("pack missing");
+    const info = toPackInfo(res.pack);
     expect(info.knowledgePointer).toBeNull();
     expect(info.libraries).toEqual(["user-archive"]);
     expect(info.official).toBe(false);
