@@ -4,8 +4,7 @@
  */
 import React, { lazy, Suspense, useEffect } from "react";
 import { useStore, uiPrefs } from "./store";
-import { connect, onEvent, request } from "./rpc";
-import { resolvePickedImages } from "./lib/assets";
+import { connect, onEvent } from "./rpc";
 import { Sidebar } from "./components/Sidebar";
 import { Chat } from "./components/Chat";
 import { Flyouts } from "./components/Flyouts";
@@ -77,17 +76,7 @@ export default function App(): React.ReactNode {
         s.togglePane();
       } else if ((e.ctrlKey || e.metaKey) && key === "u") {
         e.preventDefault();
-        window.agri
-          .pickImage()
-          .then(async (picked) => {
-            const { assets, errors } = await resolvePickedImages(picked, (p) => request("asset.ingestImage", p));
-            const key = useStore.getState().activeSessionId ?? "";
-            for (const a of assets) {
-              s.addDraftAttachment(key, { assetId: a.assetId, mimeType: a.mimeType, kind: "image" });
-            }
-            if (errors.length > 0) s.showToast(errors.join("；"));
-          })
-          .catch(() => undefined);
+        void s.attachPickedImages().catch(() => undefined);
       } else if (e.key === "Escape") {
         if (s.settingsOpen) s.closeSettings();
         else if (s.flyout) s.setFlyout(null);

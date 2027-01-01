@@ -1,12 +1,10 @@
 /**
  * 本地知识库查询处理（票 44，独立于官方库 fts.ts）：
- * 口语停用词剥离、同义词/别名扩展（只读复用官方 L0 词表/实体别名/药名别名）、
+ * 口语停用词剥离、同义词/别名扩展（词表由官方知识库 seam 的 lexicon() 注入）、
  * 3 字滑窗、FTS AND→OR、LIKE 转义、snippet 截取。
+ * 本文件不读盘：同义词事实的唯一归属是 OfficialKb。
  */
-import { readFileSync } from "node:fs";
-import path from "node:path";
-
-const CROPS = ["rice", "wheat", "maize"] as const;
+import type { KbLexiconEntry } from "./official.js";
 
 /** 口语疑问/填充词（不含"防治""症状"等检索实义词）；长词优先替换。 */
 const STOP_WORDS = [
@@ -64,9 +62,25 @@ export function splitLocalQuery(query: string): string[] {
 
 export type SynonymMap = Map<string, string[]>;
 
-/** 从官方词表构建同义词表（只读，不落库）：实体别名双向；L0 土话/别名/错误说法 → 实体名单向；药名别名双向。 */
-export function loadSynonymMap(assetsDir: string | undefined): SynonymMap {
+/** 把官方词表（实体别名 / L0 土话词 / 药名别名）编译为双向同义词表：只读、不落库。 */
+export function buildSynonymMap(entries: ReadonlyArray<KbLexiconEntry>): SynonymMap {
   const map = new Map<string, Set<string>>();
+  const addBidirectional = (a: string, b: string): void => {
+    const from = a.trim();
+    const to = b.trim();
+    if (!from || !to || from === to || from.length > 20 || to.length > 20) return;
+    for (const [key, value] of [
+      [from, to],
+      [to, from],
+    ] as const) {
+      let set = map.get(key);
+      if (!set) {
+        set = new Set();
+        map.set(key, set);
+      }
+      set.add(value);
+    }
+  };
   const addDirected = (from: string, to: string): void => {
     const a = from.trim();
     const b = to.trim();
@@ -78,48 +92,14 @@ export function loadSynonymMap(assetsDir: string | undefined): SynonymMap {
     }
     set.add(b);
   };
-  const addBidirectional = (words: string[]): void => {
-    const cleaned = [...new Set(words.map((w) => w.trim()).filter((w) => w.length >= 1 && w.length <= 20))];
-    if (cleaned.length < 2) return;
-    for (const a of cleaned) for (const b of cleaned) if (a !== b) addDirected(a, b);
-  };
-  if (!assetsDir) return new Map();
-  const readJson = (p: string): unknown => {
-    try {
-      return JSON.parse(readFileSync(p, "utf8")) as unknown;
-    } catch {
-      return null;
+  for (const e of entries) {
+    const surface = e.surface.trim();
+    if (e.kind) {
+      if (surface.length > 12) continue;
+      addDirected(surface, e.target);
+    } else {
+      addBidirectional(surface, e.target);
     }
-  };
-  for (const crop of CROPS) {
-    const entities = readJson(path.join(assetsDir, "knowledge", crop, "entities.json")) as
-      | { entries?: Array<{ id?: string; name?: string; aliases?: string[] }> }
-      | null;
-    const entityName = new Map<string, string>();
-    for (const e of entities?.entries ?? []) {
-      if (typeof e.id === "string" && typeof e.name === "string") {
-        entityName.set(e.id, e.name);
-        addBidirectional([e.name, ...(Array.isArray(e.aliases) ? e.aliases : [])]);
-      }
-    }
-    const l0 = readJson(path.join(assetsDir, "knowledge", crop, "l0-lexicon.json")) as
-      | { entries?: Array<{ kind?: string; surface?: string; mapsToEntityIds?: string[] }> }
-      | null;
-    for (const e of l0?.entries ?? []) {
-      if (!e.kind || !["别名", "土话", "错误说法"].includes(e.kind)) continue;
-      const surface = typeof e.surface === "string" ? e.surface.trim() : "";
-      if (!surface || surface.length > 12) continue;
-      for (const id of Array.isArray(e.mapsToEntityIds) ? e.mapsToEntityIds : []) {
-        const name = entityName.get(id);
-        if (name) addDirected(surface, name);
-      }
-    }
-  }
-  const aliases = readJson(path.join(assetsDir, "knowledge", "shared", "pesticide-aliases.json")) as
-    | { aliases?: Record<string, string> }
-    | null;
-  for (const [alias, standard] of Object.entries(aliases?.aliases ?? {})) {
-    if (typeof alias === "string" && typeof standard === "string") addBidirectional([alias, standard]);
   }
   const out: SynonymMap = new Map();
   for (const [k, v] of map) if (v.size > 0) out.set(k, [...v]);

@@ -12,12 +12,13 @@ import { getDocument, type PDFDocumentProxy } from "pdfjs-dist/legacy/build/pdf.
 import type { Db } from "./types.js";
 import { getKv, newId, setKv } from "../db.js";
 import { chunkDocument, MAX_CHUNKS } from "./user-chunk.js";
+import type { KbLexiconEntry } from "./official.js";
 import {
   buildConcepts,
+  buildSynonymMap,
   ftsAndExpr,
   ftsOrExpr,
   likePattern,
-  loadSynonymMap,
   makeSnippet,
   type QueryConcept,
   type SynonymMap,
@@ -279,26 +280,17 @@ export interface UserArchiveStatus {
   invalidDocs: Array<{ docId: string; path: string; reason: string; status?: "missing" | "failed" }>;
 }
 
-function defaultAssetsDir(): string | undefined {
-  const env = process.env.AGRI_ASSETS_DIR;
-  if (env) return env;
-  for (const rel of ["../../../../../assets", "../../../../assets"]) {
-    const p = path.resolve(import.meta.dirname, rel);
-    if (existsSync(p)) return p;
-  }
-  return undefined;
-}
-
 export class UserArchive {
   private synonyms: SynonymMap | null = null;
-  private readonly assetsDir: string | undefined;
+  /** 检索词扩展用的官方词表（由 OfficialKb.lexicon() 注入；不读盘、不另建副本）。 */
+  private readonly lexicon: () => ReadonlyArray<KbLexiconEntry>;
 
   constructor(
     private db: Db,
     private dir: string | undefined,
-    assetsDir?: string,
+    lexicon: () => ReadonlyArray<KbLexiconEntry>,
   ) {
-    this.assetsDir = assetsDir ?? defaultAssetsDir();
+    this.lexicon = lexicon;
   }
 
   setDir(dir: string | undefined): void {
@@ -306,7 +298,7 @@ export class UserArchive {
   }
 
   private synonymMap(): SynonymMap {
-    if (!this.synonyms) this.synonyms = loadSynonymMap(this.assetsDir);
+    if (!this.synonyms) this.synonyms = buildSynonymMap(this.lexicon());
     return this.synonyms;
   }
 

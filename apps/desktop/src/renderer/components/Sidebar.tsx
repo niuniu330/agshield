@@ -58,7 +58,7 @@ export function Sidebar(): React.ReactNode {
     setFilterOpen(false);
   };
 
-  // 正文/作物/田块全文搜索（session.search 返回每会话最近命中与片段）；无命中字段时按标题兜底
+  // 会话搜索语义全部在 SessionStore（正文 + 标题 + 作物包 + 工作区/省份）；这里只按命中集合过滤分组
   useEffect(() => {
     setHits(new Map());
     setSearching(Boolean(query));
@@ -177,7 +177,7 @@ export function Sidebar(): React.ReactNode {
     for (const session of sessions) {
       const group = byWs.get(session.workspaceId);
       if (!group) continue;
-      if (query && !hits.has(session.id) && ![session.title, session.cropPackName, group.name, group.prov].some((v) => v?.toLowerCase().includes(query))) continue;
+      if (query && !hits.has(session.id)) continue;
       group.sessions.push(session);
     }
     return [...byWs.values()].filter((g) => g.sessions.length > 0 || (!query && (g.workspaceId !== null || workspaces.length === 0)));

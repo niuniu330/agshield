@@ -5,86 +5,14 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useStore } from "../store";
 import { CROP_LABELS, type KbEntity } from "@agri/domain";
-import { KbCropSelect, filterKbEntities } from "./KbCropSwitch";
+import { KbCropSelect } from "./KbCropSwitch";
+import { EntityCard, entityKindLabel, filterKbEntities } from "../kb/entity-card";
 import { Search, X } from "./icons";
 
 const EMPTY_KB_ENTITIES: KbEntity[] = [];
 
 type KbSourceTab = "official" | "local";
 type KbKindFilter = "all" | "disease" | "insect" | "other";
-
-const KIND_LABELS: Record<Exclude<KbKindFilter, "all">, string> = { disease: "病害", insect: "虫害", other: "其他" };
-
-/** 鉴别要点：把「原子特征」与「负例」拆成两段，长文本更好扫读。 */
-function Differentials({ text }: { text: string }): React.ReactNode {
-  if (!text) return <p>资料暂缺</p>;
-  const idx = text.indexOf("。负例：");
-  if (idx < 0) return <p>{text}</p>;
-  return (
-    <>
-      <p>{text.slice(0, idx + 1)}</p>
-      <p>
-        <b className="kb-lead">负例：</b>
-        {text.slice(idx + 4)}
-      </p>
-    </>
-  );
-}
-
-/** 实体详情（图鉴右侧）：症状 / 发生条件 / 鉴别要点 / 已知缺口 / 出处。 */
-function KbEntityArticle({ entity, cropLabel }: { entity: KbEntity; cropLabel: string }): React.ReactNode {
-  const eyebrow = entity.type === "other" ? `${cropLabel} · 其他` : `${cropLabel}${KIND_LABELS[entity.type]}`;
-  return (
-    <article className="kb-article">
-      <div className="kb-eyebrow">{eyebrow}</div>
-      <h2 className="kb-title">{entity.name}</h2>
-      <div className="kb-alias">{entity.aliases.length > 0 ? `也叫 ${entity.aliases.join("、")}` : "暂无别名记录"}</div>
-
-      <section className="kb-sec">
-        <h3>看起来什么样</h3>
-        <p>{entity.symptoms || "资料暂缺"}</p>
-      </section>
-      <section className="kb-sec">
-        <h3>什么情况下容易发生</h3>
-        <p>{entity.conditions || "资料暂缺"}</p>
-      </section>
-      <section className="kb-sec">
-        <h3>怎么和相似的区分</h3>
-        <Differentials text={entity.differentials} />
-      </section>
-
-      {entity.gaps.length > 0 ? (
-        <section className="kb-gap">
-          <h3>资料还缺什么</h3>
-          <ul>
-            {entity.gaps.map((g) => (
-              <li key={g}>{g}</li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      <section className="kb-sec kb-cites">
-        <h3>出处</h3>
-        {entity.citations.length > 0 ? (
-          <ol>
-            {entity.citations.map((c) => (
-              <li key={`${c.title}:${c.ref}`}>
-                <div className="kb-cite-title">
-                  <span>{c.title}</span>
-                  {c.authority ? <span className="badge mute">{c.authority}</span> : null}
-                </div>
-                <div className="kb-cite-ref">{c.ref}</div>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p className="kb-muted">暂无出处记录</p>
-        )}
-      </section>
-    </article>
-  );
-}
 
 export function KbView(): React.ReactNode {
   const view = useStore((s) => s.view);
@@ -122,10 +50,10 @@ export function KbView(): React.ReactNode {
   const kindFilters = useMemo(() => {
     const opts: Array<{ id: KbKindFilter; label: string }> = [
       { id: "all", label: "全部" },
-      { id: "disease", label: "病害" },
-      { id: "insect", label: "虫害" },
+      { id: "disease", label: entityKindLabel("disease") },
+      { id: "insect", label: entityKindLabel("insect") },
     ];
-    if (entities.some((e) => e.type === "other")) opts.push({ id: "other", label: "其他" });
+    if (entities.some((e) => e.type === "other")) opts.push({ id: "other", label: entityKindLabel("other") });
     return opts;
   }, [entities]);
 
@@ -267,7 +195,7 @@ export function KbView(): React.ReactNode {
 
           <main className="kb-detail scroll">
             {selected ? (
-              <KbEntityArticle entity={selected} cropLabel={cropLabel} />
+              <EntityCard entity={selected} density="full" cropLabel={cropLabel} />
             ) : !kbLoaded ? (
               <div className="kb-empty">
                 <b>正在加载…</b>

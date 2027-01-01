@@ -75,6 +75,16 @@ export interface BanEntry {
   source: string;
 }
 
+/** 检索词扩展用的官方词表事实（实体别名 / L0 土话词 / 药名别名）；本地资料库检索只消费本词表。 */
+export interface KbLexiconEntry {
+  /** 口语/土话/别名表面词。 */
+  surface: string;
+  /** L0 词条类型；实体别名不带 kind。 */
+  kind?: "别名" | "土话" | "错误说法";
+  /** 该表面词指向的实体（标准名）。 */
+  target: string;
+}
+
 export interface OfficialKb {
   /** 指定作物的实体；省略 crop 时返回 rice（迁移期兼容旧调用）。 */
   entities(crop?: Crop): KbEntity[];
@@ -85,6 +95,8 @@ export interface OfficialKb {
   banlist(): { entries: BanEntry[]; effectiveFrom: string; source: string; sourceUrl: string };
   /** 批量红线核对：返回每个成分的四态判定 + 名录生效日/出处（check_redline 工具的数据源）。 */
   checkRedline(substances: string[], cropLabel: string, at?: Date): RedlineCheckResult;
+  /** 检索词扩展词表：实体别名 + L0 土话/别名/错误说法 + 药名别名（校验后的同一份事实，不再另读盘）。 */
+  lexicon(): KbLexiconEntry[];
   seedVersion(): string;
 }
 
@@ -105,6 +117,8 @@ interface Snapshot {
   /** 药名别名 → 标准名；activeIngredient 检索时归一化用（drug alias normalization）。 */
   aliasMap: Record<string, string>;
   aliasMapObj: Map<string, string>;
+  /** 词表：实体别名 + L0 土话/别名/错误说法 + 药名别名（加载时从同一份校验数据构建）。 */
+  lexicon: KbLexiconEntry[];
   /** 名录判定索引：加载时编译一次，judge 与检索红线卡共用。 */
   banIndex: BanIndex;
 }
@@ -453,8 +467,12 @@ function loadV2(knowledgeDir: string): Snapshot {
   // (共享分区文件已各自写入 versionDate；manifest 版本日期可在 banSummary.effectiveFrom 中体现)
 
   // ---- 作物包 ----
+  const lexicon: KbLexiconEntry[] = [];
+  for (const [alias, standard] of Object.entries(aliases.aliases)) {
+    if (typeof alias === "string" && typeof standard === "string") lexicon.push({ surface: alias, target: standard });
+  }
   for (const crop of CROPS) {
-    pushCropRows(partitions, crop, entities, pushRow);
+    lexicon.push(...pushCropRows(partitions, crop, entities, pushRow));
     pushGapRows(pushRow, crop, "pack", partitions.packs[crop], [...PACK_FILE_SPECS, ...OPTIONAL_PACK_FILE_SPECS]);
   }
   pushGapRows(
@@ -474,6 +492,7 @@ function loadV2(knowledgeDir: string): Snapshot {
     rows,
     aliasMap,
     aliasMapObj,
+    lexicon,
     banIndex: compileBanIndex(banSummary, aliasMapObj),
   };
 }
@@ -515,7 +534,8 @@ function pushCropRows(
   crop: Crop,
   entities: KbEntity[],
   pushRow: (p: Partial<FtsRow> & Pick<FtsRow, "id" | "title" | "text" | "ref" | "library" | "partition" | "layer">) => void,
-): void {
+): KbLexiconEntry[] {
+  const lexicon: KbLexiconEntry[] = [];
   const read = <T,>(name: string, schema: ZodType<T>): T => typedFile(partitions, crop, name, schema);
   const packRow = (p: Partial<FtsRow> & Pick<FtsRow, "id" | "title" | "text" | "ref" | "partition" | "layer">) =>
     pushRow({ ...p, library: "pack", crop });
@@ -570,6 +590,7 @@ function pushCropRows(
       gaps: e.gaps.slice(),
       doseAvailable,
     });
+    for (const alias of e.aliases) lexicon.push({ surface: alias, target: e.name });
     packRow({
       id: `entity:${crop}:${e.id}`,
       title: `${e.name}${e.aliases.length > 0 ? `（${e.aliases.join("、")}）` : ""}`,
@@ -601,6 +622,12 @@ function pushCropRows(
   const l0 = read("l0-lexicon.json", l0FileSchema);
   for (const [i, entry] of l0.entries.entries()) {
     const ids = entry.mapsToEntityIds ?? [];
+    if (entry.kind === "别名" || entry.kind === "土话" || entry.kind === "错误说法") {
+      for (const id of ids) {
+        const target = entityNamesForRefs.get(id);
+        if (target) lexicon.push({ surface: entry.surface, kind: entry.kind, target });
+      }
+    }
     const maps = ids.map((id) => `${entityNamesForRefs.get(id) ?? id}（${id}）`).join("、") || (entry.mapsToStage ?? "");
     packRow({
       id: `l0:${crop}:${entry.id ?? i}`,
@@ -780,6 +807,7 @@ function pushCropRows(
       versionDate: l4.versionDate,
     });
   }
+  return lexicon;
 }
 
 /** seedVersion（v2）：shared + 三作物全部已读文件（含各 manifest）canonical JSON 的 sha256。 */
@@ -834,6 +862,7 @@ export function initOfficialKb(knowledgeDir: string, database: Db): OfficialKb {
       source: snapshot.ban.source,
       sourceUrl: snapshot.ban.sourceUrl,
     }),
+    lexicon: () => snapshot.lexicon,
     checkRedline: (substances, cropLabel, at) => ({
       crop: cropLabel,
       effectiveFrom: snapshot.ban.effectiveFrom,

@@ -55,6 +55,35 @@ const row = (rowId: number, kind: "userInput" | "assistantText", text: string): 
     : { kind, rowId, turnId: "t1", createdAt: rowId, text, status: "streaming" };
 
 describe("SessionStore（会话生命周期）", () => {
+  it("搜索同时覆盖正文与标题/作物/田块/省份：正文命中带 turnId，元数据命中不带", () => {
+    resetDb();
+    addWorkspace("w1", "东田");
+    const { id: a } = create("w1");
+    store.rename(a, "稻瘟病会话");
+    store.persistRows(a, [{ op: "appended", row: row(1, "userInput", "发现卷叶") }]);
+    const { id: b } = create(null);
+    store.rename(b, "东田复查");
+    expect(store.search("卷叶")).toEqual([{ sessionId: a, turnId: "t1", snippet: "发现卷叶" }]);
+    // 默认区（b）没有田块：正文之外命中标题里的「东田」
+    expect(store.search("东田")).toContainEqual({ sessionId: b, snippet: "东田复查" });
+    addWorkspace("w2", "东田");
+    const { id: c } = create("w2");
+    store.rename(c, "复查");
+    expect(store.search("东田")).toHaveLength(3);
+    expect(store.search("东田")).toContainEqual({ sessionId: a, snippet: "东田" });
+    expect(store.search("东田")).toContainEqual({ sessionId: b, snippet: "东田复查" });
+    expect(store.search("东田")).toContainEqual({ sessionId: c, snippet: "东田" });
+    expect(store.search("水稻")).toHaveLength(3);
+    expect(store.search("水稻")).toContainEqual({ sessionId: b, snippet: "水稻" });
+    expect(store.search("水稻")).toContainEqual({ sessionId: c, snippet: "水稻" });
+    expect(store.search("湖南")).toHaveLength(2);
+    expect(store.search("湖南")).toContainEqual({ sessionId: a, snippet: "湖南省" });
+    expect(store.search("湖南")).toContainEqual({ sessionId: c, snippet: "湖南省" });
+    // 正文命中优先：a 的标题也含「卷叶」时仍只返回正文命中（带 turnId）
+    store.rename(a, "卷叶观察");
+    expect(store.search("卷叶").find((h) => h.sessionId === a)?.turnId).toBe("t1");
+  });
+
   it("正文搜索按会话定位最近命中，忽略坏行和思考，按字面处理通配符", () => {
     resetDb();
     const { id } = create(null);

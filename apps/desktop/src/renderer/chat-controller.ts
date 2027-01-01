@@ -1,7 +1,9 @@
 /**
- * 聊天发送 / 排队控制器（renderer，纯 TS）：发送、排队、自动出队、失败重试、首条建会话回滚与 awaitingStream 的唯一归属。
- * 注入 transport / 时钟 / 宿主回调，可在无 React 环境下直接测；Chat.tsx 只订阅状态与触发动作。
+ * 聊天发送 / 排队控制器（renderer，纯 TS）：发送、排队、自动出队、失败重试、首条建会话回滚与 awaitingStream 的唯一归属，
+ * 以及草稿附件 intake（选图 / 粘贴·拖拽图片文件 → 上限与错误提示的唯一动作）。
+ * 注入 transport / 时钟 / 宿主回调，可在无 React 环境下直接测；Chat.tsx 与快捷键只订阅状态与触发动作。
  */
+import { attachToDraft, filterImageFiles, imageAttachments, MAX_ATTACHMENTS, MAX_ATTACHMENTS_MESSAGE } from "./draft-intake";
 export interface Attachment {
   assetId: string;
   mimeType: string;
@@ -45,6 +47,16 @@ export interface ChatTransport {
   deleteSession(id: string): Promise<void>;
 }
 
+export interface PickedAssets {
+  assets: Array<{ assetId: string; mimeType: string }>;
+  errors: string[];
+}
+
+export interface AttachFilesResult {
+  added: Attachment[];
+  error?: string;
+}
+
 export interface ChatControllerDeps {
   transport: ChatTransport;
   getContext(): ChatContext;
@@ -58,6 +70,10 @@ export interface ChatControllerDeps {
   now(): number;
   setTimeout(fn: () => void, ms: number): unknown;
   clearTimeout(handle: unknown): void;
+  /** 选图并入库（生产：系统选图对话框 + transcode + ingest）；返回逐文件结果与错误。 */
+  pickImages(): Promise<PickedAssets>;
+  /** 把浏览器文件入库（生产：读字节 + ingest）；返回成功项与错误。 */
+  ingestFiles(files: File[]): Promise<PickedAssets>;
 }
 
 export interface SubmitOptions {
@@ -80,6 +96,10 @@ export interface ChatController {
   addDraftAttachment(key: string, a: Attachment): void;
   removeDraftAttachment(key: string, assetId: string): void;
   clearDraft(key: string): void;
+  /** 选图并挂到草稿：上限、入库错误提示与去重都在这一动作内。 */
+  attachPickedImages(key: string): Promise<AttachFilesResult>;
+  /** 粘贴 / 拖入的图片文件挂到草稿：只收图片，超限按剩余额度截断并提示。 */
+  attachFiles(key: string, files: File[]): Promise<AttachFilesResult>;
   removeQueued(sessionId: string, id: string): void;
   retryQueued(sessionId: string): void;
   onStatus(sessionId: string, status: SessionStatus): void;
@@ -277,11 +297,52 @@ export function createChatController(deps: ChatControllerDeps): ChatController {
     },
     addDraftAttachment(key, a) {
       const cur = drafts[key] ?? EMPTY_DRAFT;
-      drafts = {
-        ...drafts,
-        [key]: { ...cur, attachments: [...cur.attachments.filter((x) => x.assetId !== a.assetId), a].slice(0, 4) },
-      };
+      const outcome = attachToDraft(cur, [a]);
+      if (outcome.error) {
+        deps.showToast(outcome.error);
+        return;
+      }
+      drafts = { ...drafts, [key]: outcome.draft };
       notify();
+    },
+    async attachPickedImages(key) {
+      const cur = drafts[key] ?? EMPTY_DRAFT;
+      if (cur.attachments.length >= MAX_ATTACHMENTS) {
+        deps.showToast(MAX_ATTACHMENTS_MESSAGE);
+        return { added: [], error: MAX_ATTACHMENTS_MESSAGE };
+      }
+      const picked = await deps.pickImages();
+      const outcome = attachToDraft(cur, imageAttachments(picked.assets));
+      const messages = [...picked.errors, ...(outcome.error ? [outcome.error] : [])];
+      const error = messages.length > 0 ? messages.join("；") : undefined;
+      if (error) deps.showToast(error);
+      if (outcome.added.length > 0 || outcome.draft !== cur) {
+        drafts = { ...drafts, [key]: outcome.draft };
+        notify();
+      }
+      return { added: outcome.added, ...(error ? { error } : {}) };
+    },
+    async attachFiles(key, files) {
+      const filtered = filterImageFiles(files);
+      if (filtered.error) {
+        deps.showToast(filtered.error);
+        return { added: [], error: filtered.error };
+      }
+      if (filtered.images.length === 0) return { added: [] };
+      const cur = drafts[key] ?? EMPTY_DRAFT;
+      const available = Math.max(0, MAX_ATTACHMENTS - cur.attachments.length);
+      const accepted = filtered.images.slice(0, available);
+      const overflow = filtered.images.length > available;
+      const ingested = await deps.ingestFiles(accepted);
+      const outcome = attachToDraft(cur, imageAttachments(ingested.assets));
+      const messages = [...ingested.errors, ...(outcome.error ? [outcome.error] : []), ...(overflow ? [MAX_ATTACHMENTS_MESSAGE] : [])];
+      const error = messages.length > 0 ? [...new Set(messages)].join("；") : undefined;
+      if (error) deps.showToast(error);
+      if (outcome.added.length > 0) {
+        drafts = { ...drafts, [key]: outcome.draft };
+        notify();
+      }
+      return { added: outcome.added, ...(error ? { error } : {}) };
     },
     removeDraftAttachment(key, assetId) {
       const cur = drafts[key];

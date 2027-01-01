@@ -7,7 +7,8 @@ import { useStore, uiPrefs } from "../store";
 import { CROP_LABELS, SENSOR_FIELD_LABELS, UI_PREF_LIMITS, activeWorkspaceIdOf, type DiagnosisRecentItem, type KbEntity } from "@agri/domain";
 import { assetUrl } from "../lib/assets";
 import { Chart, Book, CameraIcon, X, Plus, PaneToggle, Search } from "./icons";
-import { KbCropSelect, KbEntityList, filterKbEntities } from "./KbCropSwitch";
+import { KbCropSelect, KbEntityList } from "./KbCropSwitch";
+import { filterKbEntities } from "../kb/entity-card";
 
 type TabId = "dash" | "kb" | "cam";
 

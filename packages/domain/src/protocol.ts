@@ -118,7 +118,12 @@ export const sessionSummarySchema = z.object({
 });
 export type SessionSummary = z.infer<typeof sessionSummarySchema>;
 
-const sessionMatchSchema = z.object({ sessionId: z.string(), turnId: z.string(), snippet: z.string() });
+const sessionMatchSchema = z.object({
+  sessionId: z.string(),
+  /** 正文命中的回合；只有标题/作物/田块命中时缺省。 */
+  turnId: z.string().optional(),
+  snippet: z.string(),
+});
 export type SessionMatch = z.infer<typeof sessionMatchSchema>;
 
 /** 当前会话所属工作区 id（默认区为 null）；renderer 各处不再各自 sessions.find。 */
@@ -172,6 +177,8 @@ export type ProviderConfig = z.infer<typeof providerConfigSchema>;
 /** 思考档位 → temperature 映射：低 0.2 / 中 0.4 / 高 0.7。 */
 export const THINK_TEMPERATURE = { low: 0.2, mid: 0.4, high: 0.7 } as const;
 export type ThinkLevel = keyof typeof THINK_TEMPERATURE;
+/** 思考档位顺序（UI 分段控件与提示共用）。 */
+export const THINK_LEVELS = ["low", "mid", "high"] as const satisfies ReadonlyArray<ThinkLevel>;
 
 export const modelSettingsSchema = z.object({
   providers: z.array(providerConfigSchema).default([]),
@@ -180,6 +187,40 @@ export const modelSettingsSchema = z.object({
   think: z.enum(["low", "mid", "high"]).default("mid"),
 });
 export type ModelSettings = z.infer<typeof modelSettingsSchema>;
+
+/** 模型条目保存前校验（表单与存储共用同一条规则）。返回错误文案；合法返回 null。 */
+export function validateModelEntry(entry: { id: string; contextWindow: number; maxOutputTokens: number }, existing: ReadonlyArray<{ id: string }>, editIndex: number | null): string | null {
+  const id = entry.id.trim();
+  if (!id) return "模型 ID 不能为空";
+  if (existing.some((m, i) => m.id === id && (editIndex !== null ? i !== editIndex : true))) return "该供应商已存在同名模型 ID";
+  if (!Number.isSafeInteger(entry.contextWindow) || entry.contextWindow < 1 || !Number.isSafeInteger(entry.maxOutputTokens) || entry.maxOutputTokens < 1) {
+    return "上下文窗口和最大输出需要填写正整数";
+  }
+  if (entry.maxOutputTokens >= entry.contextWindow) return "最大输出需要小于上下文窗口";
+  return null;
+}
+
+/** 模型条目表单清洗：id/name 去空白，name 留空时不写字段。 */
+export function cleanModelEntry(entry: ModelEntry): ModelEntry {
+  const name = entry.name?.trim();
+  return {
+    id: entry.id.trim(),
+    ...(name ? { name } : {}),
+    contextWindow: entry.contextWindow,
+    maxOutputTokens: entry.maxOutputTokens,
+  };
+}
+
+/** 供应商在列表中的展示名：空名回退「未命名」。 */
+export function providerDisplayName(p: { name: string }): string {
+  return p.name.trim() || "未命名";
+}
+
+/** 模型列表更新：编辑或追加（editIndex 为 null 时追加）。 */
+export function upsertModelEntry(models: ReadonlyArray<ModelEntry>, entry: ModelEntry, editIndex: number | null): ModelEntry[] {
+  if (editIndex !== null) return models.map((m, i) => (i === editIndex ? entry : m));
+  return [...models, entry];
+}
 
 /** 解析当前生效模型；未配置返回 null。 */
 export function resolveModelConfig(s: { model: ModelSettings }): ModelConfig | null {

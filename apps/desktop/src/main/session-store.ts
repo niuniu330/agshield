@@ -223,9 +223,11 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
 
     search(query) {
       // 只返回每个会话最近的可见命中。不把整段会话、思考过程或工具参数传给侧栏。
+      // 匹配范围 = 正文（userInput / assistantText / diagnosis.entity）+ 标题 + 作物包名 + 工作区名/省份；
+      // 正文命中优先（带 turnId 供高亮定位），只有标题/作物/田块命中时 turnId 缺省。
       const term = query.trim();
       if (!term) return [];
-      return db.raw.prepare(
+      const bodyHits = db.raw.prepare(
         `WITH visible AS (
            SELECT session_id, turn_id, row_id,
              CASE WHEN json_valid(payload) THEN json_extract(payload,
@@ -240,6 +242,17 @@ export function createSessionStore(deps: SessionStoreDeps): SessionStore {
            CASE WHEN pos > 9 THEN '…' ELSE '' END || substr(body, max(pos - 8, 1), 96) AS snippet
          FROM matches WHERE rank = 1`,
       ).all(term, term) as SessionMatch[];
+      const hitIds = new Set(bodyHits.map((h) => h.sessionId));
+      const lower = term.toLowerCase();
+      const metaHits: SessionMatch[] = [];
+      for (const s of this.list()) {
+        if (hitIds.has(s.id)) continue;
+        const fields = [s.title, s.cropPackName, s.workspaceName, this.workspaceGet(s.workspaceId ?? "")?.province];
+        const matched = fields.find((f) => f?.toLowerCase().includes(lower));
+        if (!matched) continue;
+        metaHits.push({ sessionId: s.id, snippet: matched });
+      }
+      return [...bodyHits, ...metaHits];
     },
 
     create(p) {

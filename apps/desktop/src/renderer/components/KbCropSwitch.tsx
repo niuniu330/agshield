@@ -5,6 +5,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { CROP_LABELS, KB_CROPS, type KbEntity } from "@agri/domain";
 import { useStore } from "../store";
+import { EntityCard, entityKindLabel, filterKbEntities } from "../kb/entity-card";
 import { Check, ChevD, CropIcon } from "./icons";
 
 /**
@@ -93,45 +94,6 @@ export function KbCropSelect(): React.ReactNode {
   );
 }
 
-/** 实体卡详情：症状 / 发生条件 / 鉴别要点 / 已知缺口 / 出处（不显示防治要点）。 */
-export function KbEntityDetail({ entity }: { entity: KbEntity }): React.ReactNode {
-  return (
-    <div className="kbdetail">
-      <dl>
-        <dt>症状</dt>
-        <dd>{entity.symptoms || "—"}</dd>
-        <dt>发生条件</dt>
-        <dd>{entity.conditions || "—"}</dd>
-        <dt>鉴别要点</dt>
-        <dd>{entity.differentials || "—"}</dd>
-        {entity.gaps.length > 0 ? (
-          <>
-            <dt>已知缺口</dt>
-            <dd>{entity.gaps.join("；")}</dd>
-          </>
-        ) : null}
-        <dt>出处</dt>
-        <dd>
-          {entity.citations.length > 0
-            ? entity.citations.map((c, i) => (
-                <div key={i} className="kbsrc">
-                  {c.title}（{c.ref}）
-                </div>
-              ))
-            : "—"}
-        </dd>
-      </dl>
-    </div>
-  );
-}
-
-/** 按名称/别名过滤实体（纯函数，供各视图共用）。 */
-export function filterKbEntities(entities: KbEntity[], query: string): KbEntity[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return entities;
-  return entities.filter((e) => (e.name + e.aliases.join()).toLowerCase().includes(q));
-}
-
 /** 实体清单 + 点开详情：空态区分「未启用分区」与「无匹配」。 */
 export function KbEntityList({ entities, query, emptyText }: { entities: KbEntity[]; query: string; emptyText: string }): React.ReactNode {
   const [selected, setSelected] = useState<string | null>(null);
@@ -147,9 +109,7 @@ export function KbEntityList({ entities, query, emptyText }: { entities: KbEntit
           <React.Fragment key={e.id}>
             <div className={`kbrow${open ? " on" : ""}`} onClick={() => setSelected(open ? null : e.id)}>
               <span className="nm">{e.name}</span>
-              <span className={`tag ${e.type === "insect" ? "tw" : ""}`}>
-                {e.type === "insect" ? "虫害" : e.type === "disease" ? "病害" : "其他"}
-              </span>
+              <span className={`tag ${e.type === "insect" ? "tw" : ""}`}>{entityKindLabel(e.type)}</span>
               <span className="als">
                 {e.aliases.slice(0, 4).map((a) => (
                   <span key={a} className="ali">
@@ -158,7 +118,7 @@ export function KbEntityList({ entities, query, emptyText }: { entities: KbEntit
                 ))}
               </span>
             </div>
-            {open ? <KbEntityDetail entity={e} /> : null}
+            {open ? <EntityCard entity={e} density="compact" /> : null}
           </React.Fragment>
         );
       })}

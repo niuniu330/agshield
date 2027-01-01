@@ -1,5 +1,7 @@
 /** 协议 schema（票 04）与行 schema 的往返校验。 */
 import { describe, expect, it } from "vitest";
+import { cleanModelEntry, providerDisplayName, THINK_LEVELS, upsertModelEntry, validateModelEntry } from "../src/protocol.js";
+import { formatTokenCount } from "../src/format.js";
 import {
   a2mBridgeCommands,
   envelopeSchema,
@@ -56,6 +58,35 @@ describe("sessionInit（main → agent）", () => {
     expect(sessionInitSchema.safeParse({ ...base, history: [{ nope: 1 }] }).success).toBe(false);
     const row = { kind: "userInput", rowId: 1, turnId: "t", createdAt: 1, text: "hi", assetIds: [] };
     expect(sessionInitSchema.safeParse({ ...base, history: [row] }).success).toBe(true);
+  });
+});
+
+describe("模型条目表单规则（校验 / 清洗 / 列表更新 / 展示）", () => {
+  it("校验：空 ID、同名、非正整数与最大输出 >= 上下文窗口都拒绝", () => {
+    const existing = [{ id: "m1" }];
+    expect(validateModelEntry({ id: "  ", contextWindow: 128000, maxOutputTokens: 8192 }, existing, null)).toBe("模型 ID 不能为空");
+    expect(validateModelEntry({ id: "m1", contextWindow: 128000, maxOutputTokens: 8192 }, existing, null)).toBe("该供应商已存在同名模型 ID");
+    expect(validateModelEntry({ id: "m1", contextWindow: 128000, maxOutputTokens: 8192 }, existing, 0)).toBeNull();
+    expect(validateModelEntry({ id: "m2", contextWindow: 0, maxOutputTokens: 8192 }, existing, null)).toBe("上下文窗口和最大输出需要填写正整数");
+    expect(validateModelEntry({ id: "m2", contextWindow: 8192, maxOutputTokens: 8192 }, existing, null)).toBe("最大输出需要小于上下文窗口");
+  });
+
+  it("清洗去空白、空显示名不写字段；列表更新编辑/追加", () => {
+    const clean = cleanModelEntry({ id: " m2 ", name: "   ", contextWindow: 131072, maxOutputTokens: 8192 });
+    expect(clean).toEqual({ id: "m2", contextWindow: 131072, maxOutputTokens: 8192 });
+    const models = [{ id: "m1", contextWindow: 1000, maxOutputTokens: 100 }];
+    expect(upsertModelEntry(models, clean, null)).toEqual([...models, clean]);
+    expect(upsertModelEntry(models, clean, 0)).toEqual([clean]);
+  });
+
+  it("展示名回退「未命名」；思考档位列与 token 格式化", () => {
+    expect(providerDisplayName({ name: "  " })).toBe("未命名");
+    expect(providerDisplayName({ name: " DeepSeek " })).toBe("DeepSeek");
+    expect([...THINK_LEVELS]).toEqual(["low", "mid", "high"]);
+    expect(formatTokenCount(512)).toBe("512");
+    expect(formatTokenCount(128000)).toBe("128K");
+    expect(formatTokenCount(1_000_000)).toBe("1M");
+    expect(formatTokenCount(1_500_000)).toBe("1.5M");
   });
 });
 

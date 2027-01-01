@@ -23,7 +23,7 @@ const archiveDb: Db = openUserArchiveDb(dirs);
 db.raw.exec("DELETE FROM kb_official_fts; DELETE FROM kv;");
 archiveDb.raw.exec("DELETE FROM kb_user_fts; DELETE FROM user_doc; DELETE FROM kv;");
 const kb: OfficialKb = initOfficialKb(join(root, "assets/knowledge"), db);
-const archive: UserArchive = new UserArchive(archiveDb, undefined, join(root, "assets"));
+const archive: UserArchive = new UserArchive(archiveDb, undefined, () => kb.lexicon());
 
 afterAll(() => {
   db.close();

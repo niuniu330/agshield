@@ -574,8 +574,8 @@ export function MemoryCardView({ row }: { row: ConversationRow & { kind: "toolCa
   const packs = useStore((s) => s.packs);
   const workspaces = useStore((s) => s.workspaces);
   const activeId = useStore((s) => s.activeSessionId);
-  const cardKey = `${activeId ?? ""}:${row.rowId}`;
-  const state = memCards[cardKey];
+  const cardKey = activeId ? `${activeId}:${row.rowId}` : "";
+  const state = activeId ? memCards[cardKey] : undefined;
   if (state === "dismissed") return null;
 
   const parsed = memoryProposalStructuredSchema.safeParse(row.structured ?? {});
@@ -604,7 +604,7 @@ export function MemoryCardView({ row }: { row: ConversationRow & { kind: "toolCa
         sourceSessionId: session?.id,
         rowId: row.rowId,
       });
-      setMemCard(cardKey, "saved");
+      if (activeId) setMemCard(activeId, row.rowId, "saved");
       showToast(ws ? `记忆已存入「${ws.name}」` : "记忆已保存");
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err));
@@ -614,7 +614,7 @@ export function MemoryCardView({ row }: { row: ConversationRow & { kind: "toolCa
   const dismiss = async (): Promise<void> => {
     try {
       if (activeId) await useStore.getState().dismissMemory(activeId, row.rowId);
-      setMemCard(cardKey, "dismissed");
+      if (activeId) setMemCard(activeId, row.rowId, "dismissed");
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err));
     }

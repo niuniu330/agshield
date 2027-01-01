@@ -253,7 +253,8 @@ app.whenReady().then(async () => {
 
   const knowledgeDir = path.join(appAssetsDir(), "knowledge");
   const officialKb = initOfficialKb(knowledgeDir, officialDb);
-  const userArchive = new UserArchive(archiveDb, initialSettings.archiveDir, appAssetsDir());
+  // 本地资料库的同义词扩展复用官方词库 seam（lexicon），不另读盘
+  const userArchive = new UserArchive(archiveDb, initialSettings.archiveDir, () => officialKb.lexicon());
   // 票 44：旧主库本地索引不迁移；新库为空且保留了 archiveDir 时后台重扫一次
   if (initialSettings.archiveDir && !getKv(archiveDb, "archive_last_scan")) {
     void userArchive.scanDir().catch((err) => mainLog(`archive rescan failed: ${err instanceof Error ? err.message : String(err)}`));

@@ -8,9 +8,10 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { ArrowDown, ClipboardList, MapPin, Moon, Settings2, ShieldCheck, Sun } from "lucide-react";
 import { useStore, useChatSnapshot } from "../store";
 import { EMPTY_DRAFT, type QueuedMessage } from "../chat-controller";
-import { assetUrl, fileToBase64, resolvePickedImages } from "../lib/assets";
-import { activeWorkspaceIdOf, resolveModelConfig, type Citation, type ConversationRow, type ProviderConfig } from "@agri/domain";
-import { ChevD, ChevR, CropIcon, FileIcon, PaneOpen, ImageIcon, SensorIcon, CameraIcon, Plus, X, Back, Check, Send, StopGenerate } from "./icons";
+import { assetUrl } from "../lib/assets";
+import { activeWorkspaceIdOf, resolveModelConfig, type Citation, type ConversationRow } from "@agri/domain";
+import { ChevD, ChevR, CropIcon, FileIcon, PaneOpen, ImageIcon, SensorIcon, CameraIcon, Plus, X, Check, Send, StopGenerate } from "./icons";
+import { ModelPicker } from "../model/ModelPicker";
 import { Lightbox } from "./chat/FlowComponents";
 import { groupTurns, TurnView, type FlySource } from "./chat/TurnView";
 import { usePopover } from "../lib/popover";
@@ -150,7 +151,7 @@ export function Chat(): React.ReactNode {
     if (!chat || !focusTurn) return;
     const target = Array.from(chat.querySelectorAll<HTMLElement>("[data-turn]")).find((el) => el.dataset.turn === focusTurn.id);
     if (!target) {
-      useStore.setState({ focusTurn: null });
+      useStore.getState().clearFocusTurn();
       return;
     }
     stickRef.current = false;
@@ -158,7 +159,7 @@ export function Chat(): React.ReactNode {
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       target.animate([{ backgroundColor: "var(--accent-soft)" }, { backgroundColor: "transparent" }], { duration: 1400 });
     }
-    useStore.setState({ focusTurn: null });
+    useStore.getState().clearFocusTurn();
   }, [focusTurn]);
 
   // 流式文本逐短语揭示会持续撑高内容：吸底时随高度增长跟随
@@ -222,50 +223,22 @@ export function Chat(): React.ReactNode {
     }
   };
 
+  // 草稿图片入口统一走 store 的 intake 动作（上限 / 转码入库 / 错误提示只在 chat-controller 一处）
   const pickImages = async (): Promise<void> => {
     try {
-      if (attachments.length >= 4) {
-        showToast("每次最多发送 4 张照片");
-        return;
-      }
-      const picked = await window.agri.pickImage();
-      const { assets, errors } = await resolvePickedImages(picked, (p) => useStore.getState().ingestImage(p));
-      for (const a of assets) {
-        addAttachment(draftKey, { assetId: a.assetId, mimeType: a.mimeType, kind: "image" });
-      }
-      if (errors.length > 0) showToast(errors.join("；"));
+      await useStore.getState().attachPickedImages(draftKey);
     } catch (err) {
       showToast(err instanceof Error ? err.message : String(err));
     }
   };
 
-  /** 粘贴 / 拖入的图片文件：渲染层读出字节后经 asset.ingestImage 入库并挂为附件。 */
+  /** 粘贴 / 拖入的图片文件：经同一 intake 动作入库并挂为附件。 */
   const ingestFiles = async (files: File[]): Promise<void> => {
-    const images = files.filter((f) => f.type.startsWith("image/"));
-    if (images.length === 0) {
-      if (files.length > 0) showToast("只能添加图片文件");
-      return;
+    try {
+      await useStore.getState().attachFiles(files, draftKey);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : String(err));
     }
-    const assets: Array<{ assetId: string; mimeType: string }> = [];
-    const errors: string[] = [];
-    const available = 4 - attachments.length;
-    if (images.length > available) errors.push("每次最多发送 4 张照片");
-    for (const f of images.slice(0, available)) {
-      try {
-        const dataBase64 = await fileToBase64(f);
-        assets.push(
-          await useStore.getState().ingestImage({
-            dataBase64,
-            mimeType: f.type || undefined,
-            name: f.name || undefined,
-          }),
-        );
-      } catch (err) {
-        errors.push(`${f.name || "图片"}：${err instanceof Error ? err.message : "无法读取"}`);
-      }
-    }
-    for (const a of assets) addAttachment(draftKey, { assetId: a.assetId, mimeType: a.mimeType, kind: "image" });
-    if (errors.length > 0) showToast(errors.join("；"));
   };
 
   const grabCamera = async (): Promise<void> => {
@@ -829,74 +802,4 @@ export function Chat(): React.ReactNode {
   );
 }
 
-/** 模型二级弹层：模型列表 + 思考强度（票 07 UI）。 */
-function ModelPicker({ provider, onBack }: { provider: ProviderConfig | undefined; onBack: () => void }): React.ReactNode {
-  const settings = useStore((s) => s.settings);
-  const saveSettings = useStore((s) => s.saveSettings);
-  if (!provider || !settings) return null;
-  const ms = settings.model;
-  const THINK = ["低", "中", "高"] as const;
-  const thinkIdx = ms.think === "low" ? 0 : ms.think === "high" ? 2 : 1;
-  const kLabel = (n: number): string => `${Math.round(n / 1000)}K`;
-  return (
-    <>
-      <button
-        className="backbtn"
-        onClick={(e) => {
-          e.stopPropagation();
-          onBack();
-        }}
-      >
-        <Back size={11} />
-        返回
-      </button>
-      <div className="pgrp">{provider.name}</div>
-      {provider.models.map((m) => {
-        const on = ms.activeProviderId === provider.id && ms.activeModelId === m.id;
-        const label = m.name?.trim() || m.id;
-        return (
-          <button
-            key={m.id}
-            className={`mitem ${on ? "on" : ""}`}
-            title={m.name?.trim() ? `${m.name.trim()}（${m.id}）` : m.id}
-            onClick={(e) => {
-              e.stopPropagation();
-              void saveSettings({ model: { activeProviderId: provider.id, activeModelId: m.id } });
-            }}
-          >
-            <span className="mn">
-              <b>{label}</b>
-              {m.name?.trim() ? <small>{m.id}</small> : null}
-            </span>
-            <span className="wbadge">{kLabel(m.contextWindow)}</span>
-            <span className="ck">
-              <Check size={17} />
-            </span>
-          </button>
-        );
-      })}
-      <div className="mdiv" />
-      <div className="mlab">思考强度</div>
-      <div className="seg">
-        {THINK.map((t, i) => {
-          const levels = ["low", "mid", "high"] as const;
-          const level: "low" | "mid" | "high" = levels[i] ?? "mid";
-          return (
-            <button
-              key={t}
-              className={thinkIdx === i ? "on" : ""}
-              onClick={(e) => {
-                e.stopPropagation();
-                void saveSettings({ model: { think: level } });
-              }}
-            >
-              {t}
-            </button>
-          );
-        })}
-      </div>
-      <div className="mnote">思考档位同时影响温度（低 0.2 / 中 0.4 / 高 0.7）并透传 reasoning_effort（低/中/高）；不支持的模型/端点会自动忽略 reasoning_effort。</div>
-    </>
-  );
-}
 

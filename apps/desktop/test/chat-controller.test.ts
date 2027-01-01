@@ -41,6 +41,8 @@ function harness(over: { ctx?: Partial<ChatContext>; transport?: Partial<ChatTra
     clearTimeout: (handle) => {
       timers.delete(handle as number);
     },
+    pickImages: vi.fn(async () => ({ assets: [], errors: [] })),
+    ingestFiles: vi.fn(async () => ({ assets: [], errors: [] })),
   });
   const setStatus = (status: "idle" | "streaming" | "error", sessionId = "s1") => {
     ctx = { ...ctx, statusOf: (id) => (id === sessionId ? status : ctx.statusOf(id)) };

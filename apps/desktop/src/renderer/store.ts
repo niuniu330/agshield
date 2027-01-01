@@ -6,7 +6,6 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import {
-  applyRowDeltas,
   createUiPrefs,
   deviceSaveParams,
   deviceSaveParamsFromSetting,
@@ -15,7 +14,19 @@ import {
 } from "@agri/domain";
 import { request } from "./rpc";
 import {
+  scopeClearFocus,
+  scopeForget,
+  scopeOpen,
+  scopeRows,
+  scopeSetMemCard,
+  scopeStatus,
+  scopeUsage,
+  type MemCardState,
+  type SessionView,
+} from "./session-scope";
+import {
   createChatController,
+  type AttachFilesResult,
   type Attachment,
   type ChatController,
   type ChatSnapshot,
@@ -23,12 +34,12 @@ import {
   type SubmitOptions,
   type SubmitResult,
 } from "./chat-controller";
+import { fileToBase64, resolvePickedImages } from "./lib/assets";
 import type {
   AppInfo,
   ArchiveScanResult,
   ArchiveStatus,
   CameraFrameResult,
-  ConversationRow,
   DeviceAvailability,
   DeviceRole,
   DiagnosisRecentItem,
@@ -71,12 +82,7 @@ export interface KbCropData {
   meta: KbMeta | null;
 }
 
-export interface SessionState {
-  rows: ConversationRow[];
-  status: "idle" | "streaming" | "error";
-  /** 最近一轮用量（composer 上下文圆环，票 05）。 */
-  usage?: { promptTokens: number; contextWindow: number };
-}
+export type SessionState = SessionView;
 
 interface Store {
   booted: boolean;
@@ -114,7 +120,7 @@ interface Store {
   /** 右栏工作台折叠（组件级卸载——窗控与折叠按钮随所有权迁移，参照 ZCode）。 */
   paneCollapsed: boolean;
   /** 记忆确认卡状态（`${sessionId}:${rowId}` → saved / dismissed；rowId 跨会话与重新生成后会复用，必须带会话前缀）。 */
-  memCards: Record<string, "saved" | "dismissed">;
+  memCards: Record<string, MemCardState>;
   /** 右栏打开的标签与当前标签（折叠右栏会卸载组件，状态放 store 以便恢复）。 */
   paneTabs: string[];
   paneActive: string;
@@ -148,6 +154,10 @@ interface Store {
   addDraftAttachment(key: string, a: Attachment): void;
   removeDraftAttachment(key: string, assetId: string): void;
   clearDraft(key: string): void;
+  /** 选图并挂到草稿（每个草稿最多 4 张；错误与上限提示由动作统一给出）。 */
+  attachPickedImages(key?: string): Promise<AttachFilesResult>;
+  /** 粘贴 / 拖拽图片文件挂到草稿（只收图片、超限截断并提示）。 */
+  attachFiles(files: File[], key?: string): Promise<AttachFilesResult>;
   /** 导出会话为 Markdown（toast 汇报成功/失败）。 */
   exportSession(id: string): Promise<void>;
   renameSession(id: string, title: string): Promise<void>;
@@ -159,7 +169,8 @@ interface Store {
   closeSettings(): void;
   togglePane(): void;
   setFlyout(f: Flyout): void;
-  setMemCard(key: string, state: "saved" | "dismissed"): void;
+  setMemCard(sessionId: string, rowId: number, state: MemCardState): void;
+  clearFocusTurn(): void;
   setPaneTabs(tabs: string[]): void;
   setPaneActive(a: string): void;
   pingSessionSearch(): void;
@@ -301,25 +312,12 @@ export const useStore = create<Store>((set, get) => ({
     const seq = ++openSessionSeq;
     const res = await request("session.open", { id });
     set((s) => {
-      const prev = s.bySession[id];
-      const next: SessionState = {
-        rows: res.rows,
-        status: res.status ?? prev?.status ?? "idle",
-        usage: res.lastUsage ?? undefined,
-      };
-      // 确认卡状态以主进程持久化记录为准（重启后恢复「已记住/不用」）
-      const memCards = { ...s.memCards };
-      for (const key of Object.keys(memCards)) {
-        if (key.startsWith(`${id}:`)) delete memCards[key];
-      }
-      for (const [rowId, state] of Object.entries(res.memoryCards ?? {})) {
-        memCards[`${id}:${rowId}`] = state;
-      }
+      const latest = seq === openSessionSeq;
+      // 会话作用域状态（rows/status/usage/确认卡/焦点回合）统一由 session-scope module 写入
+      const scope = scopeOpen(s, id, res, { latest, turnId });
       return {
-        ...(seq === openSessionSeq ? { activeSessionId: id, view: "chat" as const } : {}),
-        bySession: { ...s.bySession, [id]: next },
-        memCards,
-        ...(seq === openSessionSeq ? { sessionDevices: res.devices ?? { sensor: false, camera: false }, focusTurn: turnId ? { id: turnId } : null } : {}),
+        ...scope,
+        ...(latest ? { activeSessionId: id, view: "chat" as const, sessionDevices: res.devices ?? { sensor: false, camera: false } } : {}),
       };
     });
     chatController?.onStatus(id, res.status ?? "idle");
@@ -327,14 +325,14 @@ export const useStore = create<Store>((set, get) => ({
   },
   goHome() {
     ++openSessionSeq;
-    set({ view: "chat", flyout: null, activeSessionId: null, focusTurn: null, sessionDevices: { sensor: false, camera: false } });
+    set((s) => ({ ...scopeClearFocus(s), view: "chat", flyout: null, activeSessionId: null, sessionDevices: { sensor: false, camera: false } }));
   },
   startNewSession() {
     set((s) => ({
+      ...scopeClearFocus(s),
       view: "chat",
       flyout: null,
       activeSessionId: null,
-      focusTurn: null,
       sessionDevices: { sensor: false, camera: false },
       draftWorkspaceId: null,
       draftPackId: preferredPackId(s.packs) || s.draftPackId,
@@ -372,6 +370,14 @@ export const useStore = create<Store>((set, get) => ({
   addDraftAttachment(key, a) {
     chat().addDraftAttachment(key, a);
   },
+  async attachPickedImages(key) {
+    const draftKey = key ?? get().activeSessionId ?? "";
+    return await chat().attachPickedImages(draftKey);
+  },
+  async attachFiles(files, key) {
+    const draftKey = key ?? get().activeSessionId ?? "";
+    return await chat().attachFiles(draftKey, files);
+  },
   removeDraftAttachment(key, assetId) {
     chat().removeDraftAttachment(key, assetId);
   },
@@ -398,34 +404,24 @@ export const useStore = create<Store>((set, get) => ({
     await request("session.delete", { id });
     chat().forgetSession(id);
     set((s) => {
-      const bySession = { ...s.bySession };
-      delete bySession[id];
-      const memCards = { ...s.memCards };
-      for (const key of Object.keys(memCards)) {
-        if (key.startsWith(`${id}:`)) delete memCards[key];
-      }
-      return { bySession, memCards, activeSessionId: s.activeSessionId === id ? null : s.activeSessionId, focusTurn: s.focusTurn?.id && s.activeSessionId === id ? null : s.focusTurn };
+      const { state, activeSessionId } = scopeForget(s, [id], s.activeSessionId);
+      return { ...state, activeSessionId };
     });
     get().refreshSessions().catch(() => undefined);
   },
   async deleteWorkspace(id: string) {
-    const gone = new Set(get().sessions.filter((x) => x.workspaceId === id).map((x) => x.id));
+    const gone = get().sessions.filter((x) => x.workspaceId === id).map((x) => x.id);
+    const goneSet = new Set(gone);
     await request("workspace.delete", { id });
-    chat().forgetSessions(gone);
+    chat().forgetSessions(goneSet);
     set((s) => {
-      const bySession = { ...s.bySession };
-      for (const sid of gone) delete bySession[sid];
-      const memCards = { ...s.memCards };
-      for (const key of Object.keys(memCards)) {
-        if (gone.has(key.split(":")[0] ?? "")) delete memCards[key];
-      }
+      const { state, activeSessionId } = scopeForget(s, gone, s.activeSessionId);
       return {
+        ...state,
         sessions: s.sessions.filter((x) => x.workspaceId !== id),
         workspaces: s.workspaces.filter((w) => w.id !== id),
         memories: s.memories.filter((m) => m.workspaceId !== id),
-        bySession,
-        memCards,
-        activeSessionId: s.activeSessionId && gone.has(s.activeSessionId) ? null : s.activeSessionId,
+        activeSessionId,
         // 看板所选田块被删 → 回到跟随当前会话（票 43）
         dashWorkspaceId: s.dashWorkspaceId === id ? null : s.dashWorkspaceId,
         draftWorkspaceId: s.draftWorkspaceId === id ? null : s.draftWorkspaceId,
@@ -436,7 +432,7 @@ export const useStore = create<Store>((set, get) => ({
   setView(v) {
     // 显隐全部由组件级条件渲染负责；此前这里还切 body 类，
     // 但 openSession 直接改 view 绕过本方法，残留 body.market-open 会把中栏藏成白屏
-    set({ view: v, flyout: null, focusTurn: null });
+    set((s) => ({ ...scopeClearFocus(s), view: v, flyout: null }));
   },
   openSettings(page) {
     set({ settingsOpen: true, settingsPage: page });
@@ -455,8 +451,11 @@ export const useStore = create<Store>((set, get) => ({
   setFlyout(f) {
     set({ flyout: f });
   },
-  setMemCard(key, state) {
-    set((s) => ({ memCards: { ...s.memCards, [key]: state } }));
+  setMemCard(sessionId, rowId, state) {
+    set((s) => scopeSetMemCard(s, sessionId, rowId, state));
+  },
+  clearFocusTurn() {
+    set((s) => scopeClearFocus(s));
   },
   setPaneTabs(tabs) {
     set({ paneTabs: tabs });
@@ -654,32 +653,17 @@ export const useStore = create<Store>((set, get) => ({
     switch (evt.type) {
       case "rows": {
         const { sessionId, transport } = evt;
-        set((s) => {
-          const cur = s.bySession[sessionId] ?? { rows: [], status: "idle" as const };
-          const rows = transport.mode === "snapshot" ? transport.rows : applyRowDeltas(cur.rows, transport.deltas);
-          return { bySession: { ...s.bySession, [sessionId]: { ...cur, rows } } };
-        });
+        set((s) => scopeRows(s, sessionId, transport));
         break;
       }
       case "session.status": {
-        set((s) => {
-          const cur = s.bySession[evt.sessionId] ?? { rows: [], status: "idle" as const };
-          return { bySession: { ...s.bySession, [evt.sessionId]: { ...cur, status: evt.status } } };
-        });
+        set((s) => scopeStatus(s, evt.sessionId, evt.status));
         chatController?.onStatus(evt.sessionId, evt.status);
         break;
       }
       case "usage": {
         const { sessionId, usage, contextWindow } = evt;
-        set((s) => {
-          const cur = s.bySession[sessionId] ?? { rows: [], status: "idle" as const };
-          return {
-            bySession: {
-              ...s.bySession,
-              [sessionId]: { ...cur, usage: { promptTokens: usage.promptTokens, contextWindow } },
-            },
-          };
-        });
+        set((s) => scopeUsage(s, sessionId, { promptTokens: usage.promptTokens, contextWindow }));
         break;
       }
       case "mcp": {
@@ -738,11 +722,10 @@ chatController = createChatController({
   openSession: (id) => useStore.getState().openSession(id),
   onSessionRollback: (id) => {
     useStore.setState((st) => {
-      const bySession = { ...st.bySession };
-      delete bySession[id];
+      const { state, activeSessionId } = scopeForget(st, [id], st.activeSessionId);
       return {
-        activeSessionId: st.activeSessionId === id ? null : st.activeSessionId,
-        bySession,
+        ...state,
+        activeSessionId,
         sessions: st.sessions.filter((x) => x.id !== id),
       };
     });
@@ -756,4 +739,22 @@ chatController = createChatController({
   now: () => Date.now(),
   setTimeout: (fn, ms) => setTimeout(fn, ms),
   clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+  pickImages: async () => {
+    const picked = await window.agri.pickImage();
+    return await resolvePickedImages(picked, (p) => request("asset.ingestImage", p));
+  },
+  ingestFiles: async (files) => {
+    const assets: Array<{ assetId: string; mimeType: string }> = [];
+    const errors: string[] = [];
+    for (const f of files) {
+      try {
+        const dataBase64 = await fileToBase64(f);
+        const stored = await request("asset.ingestImage", { dataBase64, mimeType: f.type || undefined, name: f.name || undefined });
+        assets.push({ assetId: stored.assetId, mimeType: stored.mimeType });
+      } catch (err) {
+        errors.push(`${f.name || "图片"}：${err instanceof Error ? err.message : "无法读取"}`);
+      }
+    }
+    return { assets, errors };
+  },
 });
