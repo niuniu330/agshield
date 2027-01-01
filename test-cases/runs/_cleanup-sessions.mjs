@@ -4,8 +4,10 @@
  * 用法：node test-cases/runs/_cleanup-sessions.mjs "会话标题片段1,片段2"
  */
 import { DatabaseSync } from "node:sqlite";
+import { join } from "node:path";
+import { homedir } from "node:os";
 
-const DB_PATH = "C:/Users/35244/AppData/Roaming/Agshield/agri.db";
+const DB_PATH = process.env.AGRI_DB ?? join(process.env.APPDATA ?? join(homedir(), "AppData", "Roaming"), "Agshield", "agri.db");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log(`[${new Date().toISOString().slice(11, 19)}]`, ...a);
 

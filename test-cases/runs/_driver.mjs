@@ -7,6 +7,7 @@
  */
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
+import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { withUiLock } from "./ui-lock.mjs";
@@ -15,7 +16,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const RUN_DIR = process.env.RUN_DIR ? resolve(process.env.RUN_DIR) : join(ROOT, "test-cases/runs/run-20261230-real");
 // 会话标题后缀：同一场景重复跑测时区分批次，避免与既有同名会话冲突（UI 不允许重名）
 const RUN_TAG = process.env.RUN_TAG ? `·${process.env.RUN_TAG}` : "";
-const DB_PATH = "C:/Users/35244/AppData/Roaming/Agshield/agri.db";
+const DB_PATH = process.env.AGRI_DB ?? join(process.env.APPDATA ?? join(homedir(), "AppData", "Roaming"), "Agshield", "agri.db");
 mkdirSync(RUN_DIR, { recursive: true });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
